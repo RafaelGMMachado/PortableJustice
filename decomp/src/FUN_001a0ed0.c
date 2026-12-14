@@ -1,0 +1,20 @@
+typedef struct S { char p[0x3C]; int a3C; int a40; int a44; short a48; short pad; int a4C; } S;
+extern char D_003D3068[];
+extern char D_003D3090[];
+extern S *FUN_001a1090(int);
+extern int FUN_001a0ec0(void);
+extern void FUN_00380ec0(int, char *, ...);
+extern void FUN_001a1668(int, int, int, int, int, int, int, int);
+
+void FUN_001a0ed0(int a, int b, int c)
+{
+    S *s = FUN_001a1090(b);
+    if (s != 0) {
+        FUN_00380ec0(8, D_003D3068, s);
+        if (s->a3C == 0) {
+            FUN_00380ec0(8, D_003D3090);
+            return;
+        }
+        FUN_001a1668(a, FUN_001a0ec0(), c, s->a40, s->a3C, s->a44, s->a48, s->a4C);
+    }
+}

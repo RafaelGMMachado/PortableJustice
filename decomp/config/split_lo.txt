@@ -32,7 +32,6 @@
 0x001a8890  0x0069df60  # FUN_001a84e8: sb $v0, -0x20A0($a3)
 0x001a889c  0x0069df60  # FUN_001a84e8: sb $v0, -0x20A0($a3)
 0x001a88a8  0x0069df60  # FUN_001a84e8: sb $v0, -0x20A0($a3)
-0x001be294  0x006bf160  # FUN_001bdf10: addiu $v0, $s1, -0xEA0
 0x003330c8  0x006d54d0  # FUN_00332e40: addiu $s1, $a3, 0x54D0
 0x00333110  0x006d54d0  # FUN_00332e40: addiu $s1, $a3, 0x54D0
 0x003331e0  0x006d54d0  # FUN_00332e40: addiu $s1, $a3, 0x54D0

@@ -1,11 +1,11 @@
 struct S { int a, pad, b, c; };
-extern struct S *FUN_0015c9f8(int);
+extern struct S *FUN_0015c9f8(int, int *);
 extern char D_003CCC18[];
 extern void FUN_00380ec0(int, char *, ...);
 
 int FUN_0015d7b0(int key, int *name)
 {
-    struct S *s = FUN_0015c9f8(key);
+    struct S *s = FUN_0015c9f8(key, name);
     int r;
     if (s) {
         r = s->b;

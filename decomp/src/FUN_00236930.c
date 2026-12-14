@@ -1,0 +1,64 @@
+typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
+typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
+
+typedef struct VGet {
+    s16 d;
+    s16 pad;
+    void *(*f)(void *);
+} VGet;
+
+typedef struct Mgr {
+    VGet *vt;
+} Mgr;
+
+typedef struct VQuery {
+    s16 d;
+    s16 pad;
+    void *(*f)(void *, s32);
+} VQuery;
+
+typedef struct Comp {
+    VQuery *vt;
+} Comp;
+
+typedef struct Obj {
+    u8 pad0[0x10];
+    Mgr *mgr;      /* 0x10 */
+    u8 pad14[0x18];
+    char *vt;      /* 0x2C */
+    u8 pad30[0x10];
+    u8 f40[4];     /* 0x40 */
+} Obj;
+
+extern char D_003BAF10[];
+extern s32 FUN_00382ef0(void);
+extern void FUN_00137490(void *);
+extern void FUN_0038d260(void *, s32);
+extern void FUN_0019f3d0(Obj *, s32);
+extern void FUN_0017b3b0(Obj *);
+
+static inline Comp *mgr_get(Mgr *m)
+{
+    return (Comp *)m->vt[42].f((u8 *)m + m->vt[42].d);
+}
+
+static inline void *comp_query(Comp *c)
+{
+    VQuery *e = &c->vt[4];
+    u8 *p = (u8 *)c + e->d;
+    return e->f(p, FUN_00382ef0());
+}
+
+void FUN_00236930(Obj *self, s32 flags)
+{
+    void *x;
+
+    self->vt = D_003BAF10;
+    x = comp_query(mgr_get(self->mgr));
+    if (x)
+        FUN_00137490(x);
+    FUN_0038d260(self->f40, 2);
+    FUN_0019f3d0(self, 0);
+    if (flags & 1)
+        FUN_0017b3b0(self);
+}

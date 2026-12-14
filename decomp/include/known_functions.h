@@ -13,6 +13,7 @@ typedef float f32;
 typedef double f64;
 
 struct Obj__FUN_00100520 { char pad[88]; long f58; };
+struct Obj__FUN_00188fc8__FUN_00100560 { char pad[80]; s64 f50; };
 struct Obj__FUN_001005c0 { int a; };
 struct Arg__FUN_001006d0 { int a0; int a4; int a8; };
 struct Arg__FUN_00100710 { int a0; int a4; int a8; };
@@ -39,6 +40,7 @@ struct Args__FUN_00101b28 { int a0; int a1; int a2; int a3; int a4; };
 struct Arg__FUN_00101cf0 { int a0; int a4; int a8; };
 struct Arg__FUN_00101f88 { int a0; int a4; int a8; };
 struct Arg__FUN_00101fc8 { int a0; int a4; int a8; };
+struct Args__FUN_00102170 { int a0; int a1; int a2; int a3; int a4; };
 struct Arg__FUN_001021e8 { int a0; int a4; int a8; };
 struct Args__FUN_00102220 { int a0; int a1; int a2; int a3; int a4; };
 struct Args__FUN_00102bb0 { int a0; int a1; };
@@ -94,6 +96,10 @@ struct Obj__FUN_00109e28 { char pad[148]; float f94; };
 struct Obj__FUN_00109e30 { char pad[80]; int cur; char pad2[20]; short h68[8]; };
 struct Obj__FUN_00109e68 { char pad[80]; int cur; char pad2[76]; float fa0[8]; };
 struct Obj__FUN_00109f38 { char pad[76]; int x4c; };
+struct V3__FUN_00109f40 { f32 x, y, z; };
+typedef struct V3__FUN_00109f40 V3__FUN_00109f40;
+struct Mtx__FUN_00109f40 { f32 m[3][4]; };
+struct Obj__FUN_00109f40 { char pad[100]; s16 roll; u16 yaw; };
 struct Obj__FUN_0010a5e8 { char pad[100]; short f64; };
 struct Obj__FUN_0010a5f0 { char pad[102]; short h66; };
 struct Obj__FUN_0010a5f8 { char pad[124]; float f7c; };
@@ -101,6 +107,7 @@ struct Obj__FUN_0010a600 { char pad[76]; int x4c; int x50; int x54; char pad2[40
 struct Obj__FUN_0010a640 { char pad[80]; int x; };
 struct Obj__FUN_0010a648 { char pad[52]; int x; };
 struct Obj__FUN_0010a650 { char pad[241]; char f1; };
+struct Obj__FUN_0010a8b0 { char pad[52]; int f34; };
 struct O__FUN_0010c100 { char p[128]; float f80; };
 struct Obj__FUN_0010d120 { char pad[184]; float fb8; };
 struct Obj__FUN_0010ec48 { char pad[324]; short h144; };
@@ -108,7 +115,6 @@ struct Obj__FUN_0010ec50 { char pad[52]; int x34; };
 struct Obj__FUN_0010ec68 { char pad[52]; int x34; };
 struct Obj__FUN_0010ec78 { int a; };
 struct E16__FUN_00110580 { int a, b, c, d; };
-struct S__FUN_00110da8 { char b[24]; };
 struct Obj__FUN_00111798 { int a; };
 struct O__FUN_00112d00 { char p0[924]; void *x39C; char p3A0[48]; void *vt; };
 struct Obj__FUN_00112e30 { char pad[972]; int x3cc; };
@@ -117,6 +123,8 @@ struct O__FUN_00112e40 { char p0[864]; struct V3__FUN_00112e40 a, b, c, d; };
 struct FUN_00112eb0_object__FUN_00112eb0 { char pad[944]; unsigned int count; };
 struct V3__FUN_00112ed8 { int x, y, z; };
 struct O__FUN_00112ed8 { char p0[768]; char x300[160]; int x3A0; int x3A4; };
+struct Span__FUN_00113170 { char pad_00[948]; f32 x; f32 y; f32 length; };
+typedef struct Span__FUN_00113170 Span__FUN_00113170;
 struct Obj__FUN_00115220 { int a; };
 struct Obj__FUN_001152a8 { int a; };
 struct Obj__FUN_001182d0 { int a; };
@@ -227,6 +235,9 @@ struct V3__FUN_00166480 { int x, y, z; };
 struct Obj__FUN_00166480 { int a, b, c; struct V3__FUN_00166480 v; };
 struct Obj__FUN_00167c88 { int a; };
 struct obj__FUN_0016a160 { short s0, s2; char pad4[64]; float f44, f48; int x4c; char pad50[16]; int x60, x64, x68, x6c, x70, x74, x78; };
+struct Q__FUN_0025a298__FUN_0016a1e8 { char p[12]; int fC; };
+struct Obj__FUN_00188fc8__FUN_0016a1e8 { s8 unk0; char pad1[43]; char *unk2C; char pad30[32]; s32 f50; };
+struct Ram_D_003FAD40__FUN_0016a1e8 { u32 f0; char pad4[4]; };
 struct S__FUN_0016b428 { short a; short b; };
 struct O__FUN_0016b8a0 { int pad; float x, y; };
 struct O__FUN_001712a0 { int a; int n; };
@@ -253,6 +264,7 @@ struct Node__FUN_00174dc8 { struct Node__FUN_00174dc8 *next; struct Node__FUN_00
 struct Iter__FUN_00174dc8 { struct Node__FUN_00174dc8 *head; struct Node__FUN_00174dc8 *cur; int x8; int xC; s64 mask; };
 struct Obj__FUN_00174e70 { int a; };
 struct Obj__FUN_00174ef8 { int a; };
+typedef struct { char name[16]; char *path; int flags; char pad[16]; } E__FUN_00176f38;
 struct E__FUN_00177078 { int id; int a; int b; };
 struct Obj__FUN_001772f0 { int a; };
 struct O__FUN_00179858 { char pad[108]; int f6c; };
@@ -317,14 +329,16 @@ struct Obj__FUN_00189290 { char pad[20]; float f14; };
 struct E__FUN_00189e88 { char pad[56]; };
 struct Obj__FUN_0018a868 { int a; };
 struct Obj__FUN_0018a970 { int a; };
-struct Slot__FUN_0018ad50 { char buf[4144]; int id; int state; };
-typedef struct Slot__FUN_0018ad50 Slot__FUN_0018ad50;
-struct Slot__FUN_0018ad88 { char buf[4144]; int id; int state; };
-typedef struct Slot__FUN_0018ad88 Slot__FUN_0018ad88;
 struct Xf__FUN_0018adc8 { int w[12]; };
 typedef struct Xf__FUN_0018adc8 Xf__FUN_0018adc8;
 struct O__FUN_0018b700 { int pad; int a; int b; };
 struct O__FUN_0018b780 { int pad; int a; int b; };
+typedef struct { f32 x, y, z; } Vec3__FUN_0018b7e0;
+struct Block__FUN_0018b7e0 { struct Block__FUN_0018b7e0 *next; };
+typedef struct Block__FUN_0018b7e0 Block__FUN_0018b7e0;
+typedef struct { s32 group; u16 unk4; u16 pad6; s32 count; s32 unkC; s32 cost; s32 pad14[3]; f32 gravity; } Emitter__FUN_0018b7e0;
+typedef struct { s16 x, y, z; u16 time; u16 vx, vy, vz; u16 unkE; } Particle__FUN_0018b7e0;
+typedef struct { Block__FUN_0018b7e0 *free; } Pool__FUN_0018b7e0;
 struct H__FUN_0018df00 { char buf[1024]; short id; short pad; unsigned char b[12]; };
 typedef struct H__FUN_0018df00 H__FUN_0018df00;
 struct S__FUN_0018eaf8 { char pad[1024]; short id; };
@@ -407,6 +421,10 @@ struct O__FUN_001a0538 { struct V__FUN_001a0538 *vt; };
 struct Obj__FUN_001a0c08 { int a; };
 struct E__FUN_001a0c90 { short a; short b; int c; };
 struct O__FUN_001a42e8 { char pad[16]; int x10; };
+struct Fn__FUN_001a43f8 { u8 p0[8]; s16 off; u8 pA[2]; void *(*cb)(void *); };
+struct Arg__FUN_001a43f8 { struct Fn__FUN_001a43f8 *fn; };
+struct Obj__FUN_001a43f8 { u8 p0[60]; u8 type; };
+struct Ent__FUN_001a43f8 { u32 x0; s8 alive; u8 p5; u16 x6; struct Obj__FUN_001a43f8 *obj; u8 pC[28]; u8 pl[4]; u8 v[12]; u16 idx; u8 x3A; s8 x3B; u8 x3C; u8 p3D[3]; f32 f40, f44, f48; void *owner; };
 struct V3__FUN_001a5a38 { float x, y, z; };
 struct Obj__FUN_001a5e10 { int a; };
 struct Obj__FUN_001a72e0 { int a; };
@@ -456,7 +474,10 @@ struct O__FUN_001ca4f8 { char p[1936]; int a; int b; int c; };
 struct O__FUN_001ca520 { char pad0[168]; int sub[2]; int a; char pad1[28]; int b; char pad2[28]; int c; char pad3[28]; int d; char pad4[332]; char *src; char pad5[376]; int alt; };
 struct O__FUN_001ca648 { char pad0[168]; int sub[2]; int a; char pad1[28]; int b; char pad2[28]; int c; char pad3[28]; int d; char pad4[332]; char *src; char pad5[376]; int alt; };
 struct O__FUN_001ca6b8 { char pad0[168]; int sub[2]; int a; char pad1[28]; int b; char pad2[28]; int c; char pad3[28]; int d; char pad4[332]; char *src; char pad5[376]; int alt; };
-struct E__FUN_001cd0f0 { char p[184]; };
+struct VEnt__FUN_001caf90 { s16 delta; s16 index; void *(*fn)(); };
+struct V3__FUN_001caf90 { f32 x, y, z; };
+typedef struct V3__FUN_001caf90 V3__FUN_001caf90;
+struct Hero__FUN_001caf90 { struct VEnt__FUN_001caf90 *vt; char pad04[868]; s32 player; };
 typedef struct { char pad[872]; int index; char pad2[155]; unsigned char flags; } Obj__FUN_001cd760;
 typedef struct { char pad[872]; int index; char pad2[155]; unsigned char flags; } Obj__FUN_001cd7e0;
 struct V__FUN_001cdf00 { char p[436]; int f1b4; };
@@ -501,6 +522,7 @@ struct O__FUN_001ddb58 { int *p; };
 struct Obj__FUN_001ddba0 { int a; };
 typedef struct { char pad[872]; int index; } Inner__FUN_001defb8;
 struct Obj__FUN_001df000 { int a; };
+struct Obj__FUN_001df2f0 { char pad000[348]; s32 state; s32 timer; char pad164[8]; s32 mode; char pad170[12]; s32 flags; };
 struct P__FUN_001df700 { char p[12]; int a; int b; int c; int d; int e; };
 struct O__FUN_001df700 { char p[324]; struct P__FUN_001df700 *q; };
 struct O__FUN_001e0228 { char p[352]; int n; };
@@ -552,6 +574,8 @@ typedef struct { char pad[864]; int x360, x364, x368, x36C, x370, x374; char *vt
 typedef struct { int a, b, c; } V3__FUN_00203860;
 typedef struct { char pad[48]; int mode; } Obj__FUN_00203860;
 struct Obj__FUN_002055c8 { int a; };
+struct V__FUN_00206378 { int a, b, c; };
+struct O__FUN_00206378 { struct V__FUN_00206378 a; struct V__FUN_00206378 b; int p0, p1; int z0, z1, z2; };
 struct O__FUN_002063c0 { int x; };
 struct Obj__FUN_0020d930 { int a; };
 struct Obj__FUN_0020e618 { int a; };
@@ -607,9 +631,16 @@ struct Obj__FUN_00266028 { void *vt; };
 typedef struct { unsigned int pad; float valor; } FUN_002660c8_obj__FUN_002660c8;
 struct V__FUN_00266148 { int a; int b; int c; };
 struct O__FUN_00266148 { int p; struct V__FUN_00266148 v; };
+struct O__FUN_003941c0__FUN_00266180 { char *vt; };
 struct Obj__FUN_002661d0 { void *vt; };
 struct S__FUN_00266930 { char p[8]; char *f8; };
 struct O__FUN_00266a60 { char p[8]; int f8; };
+struct VEnt__FUN_00266ab0 { short delta; short index; int (*fn)(); };
+struct Sub__FUN_00266ab0 { struct VEnt__FUN_00266ab0 *vt; };
+struct Obj__FUN_00266ab0 { char pad[4]; struct Sub__FUN_00266ab0 *sub; };
+struct VEnt__FUN_00266af0 { short delta; short index; int (*fn)(); };
+struct Sub__FUN_00266af0 { struct VEnt__FUN_00266af0 *vt; };
+struct Obj__FUN_00266af0 { char pad[4]; struct Sub__FUN_00266af0 *sub; };
 struct Obj__FUN_00268f18 { int a; };
 struct O__FUN_00268fa8 { int a; int b; int c; };
 struct T__FUN_00268fc0 { int a; int b; int c; };
@@ -654,6 +685,15 @@ struct Obj__FUN_00278ed0 { void *vt; };
 struct Obj__FUN_00278f08 { void *vt; };
 struct Obj__FUN_00278fa0 { void *vt; };
 struct Obj__FUN_0027a3b0 { int a; };
+struct V3__FUN_0027c0a8 { f32 x, y, z; };
+typedef struct V3__FUN_0027c0a8 V3__FUN_0027c0a8;
+struct VEnt__FUN_0027c0a8 { s16 delta; s16 index; void *(*fn)(); };
+struct Sub__FUN_0027c0a8 { struct VEnt__FUN_0027c0a8 *vt; char pad[44]; };
+struct Mover__FUN_0027c0a8 { s32 w[6]; };
+struct Params__FUN_0027c0a8 { f32 speed; f32 spread; };
+struct Weapon__FUN_0027c0a8 { s32 f0; struct Params__FUN_0027c0a8 *params; char pad[8]; struct VEnt__FUN_0027c0a8 *vt; };
+struct Proj__FUN_0027c0a8 { char *vt; char pad04[84]; struct Weapon__FUN_0027c0a8 *weapon; void *owner; struct Mover__FUN_0027c0a8 mover; struct Sub__FUN_0027c0a8 sub; char padA8[12]; s16 life; s16 fB6; f32 fB8; s32 padBC; s64 fC0; s32 fC8; };
+typedef struct Proj__FUN_0027c0a8 Proj__FUN_0027c0a8;
 struct B__FUN_0027d468 { char pad[8]; float f8; };
 struct A__FUN_0027d468 { char pad[4]; struct B__FUN_0027d468 *b; };
 struct Obj__FUN_0027d468 { char pad[88]; struct A__FUN_0027d468 *a; };
@@ -752,6 +792,7 @@ struct O__FUN_002b7b08 { char pad[16]; float f; };
 struct VEnt__FUN_002b7cd0 { short delta; short index; void (*fn)(); };
 struct O__FUN_002b7cd0 { struct VEnt__FUN_002b7cd0 *vt; char pad[8]; int wc; };
 struct O__FUN_002b7d10 { char pad[16]; char f; };
+struct O__FUN_002b7d18 { char pad[16]; u8 b10; };
 struct O__FUN_002b8208 { char pad[12]; int f; };
 struct O__FUN_002b8210 { char p[8]; int f8; };
 struct O__FUN_002ba000 { char pad[276]; short f; };
@@ -766,7 +807,12 @@ struct O__FUN_002ba7d8 { char pad[20]; int w14; char b18; };
 struct T__FUN_002bb130 { int a; int b; int c; };
 struct O__FUN_002bb130 { int p; struct T__FUN_002bb130 t; };
 struct Obj__FUN_002bcdb8 { char pad[52]; int x; };
+struct O__FUN_003941c0__FUN_002bcf10 { char *vt; };
 struct Obj__FUN_002bcf58 { void *vt; };
+struct VEnt__FUN_002bcff0 { short delta; short index; int (*fn)(); };
+struct Sub__FUN_002bcff0 { struct VEnt__FUN_002bcff0 *vt; };
+struct Obj__FUN_002bcff0 { char pad[4]; struct Sub__FUN_002bcff0 *sub; };
+struct O__FUN_003941d8__FUN_002bf138 { char *vt; };
 struct Obj__FUN_002bf3d8 { void *vt; };
 struct Key__FUN_002bf438 { int x0; int a; int b; int c; int h; };
 struct S__FUN_002bf440 { char pad0[8]; long a; int b; };
@@ -789,6 +835,10 @@ struct Obj__FUN_002c41c8 { int a; };
 struct S__FUN_002c42d8 { char *vt; };
 struct S__FUN_002c5898 { char pad0[1200]; int a; char pad1[4]; int b; };
 struct S__FUN_002c58a8 { char pad0[1204]; int a; char pad1[4]; int b; };
+struct VEntry__FUN_002ca258 { s16 delta; s16 pad; void *(*method)(void *); };
+typedef struct VEntry__FUN_002ca258 VEntry__FUN_002ca258;
+struct VObject__FUN_002ca258 { VEntry__FUN_002ca258 *vtable; };
+typedef struct VObject__FUN_002ca258 VObject__FUN_002ca258;
 struct S__FUN_002cdbd0 { char pad0[1292]; int a; int b; char pad1[4]; int c; };
 struct S__FUN_002d1c68 { char pad0[1284]; int a; int b; char pad1[8]; int c; char pad2[208]; int d; };
 struct C__FUN_002d8ca8 { char pad0[356]; float f164; char pad1[8]; int f170; };
@@ -800,12 +850,14 @@ struct S__FUN_002dada0 { char pad0[1168]; int a; };
 struct S__FUN_002dae20 { char pad0[1168]; int a; };
 struct S__FUN_002dd2d8 { char pad0[1160]; int a; char pad1[4]; int b; };
 struct S__FUN_002e29e0 { char pad0[1160]; int a; char pad1[4]; int b; };
+struct S__FUN_002e3008__FUN_002e2a80 { char pad0[1160]; int a; char pad1[4]; int b; };
 struct S__FUN_002e2d68 { char pad0[1164]; int a; };
 struct S__FUN_002e3008 { char pad0[1160]; int a; char pad1[4]; int b; };
 struct S__FUN_002e4aa8 { char pad0[1160]; int a; char pad1[4]; int b; };
 struct S__FUN_002e7ba0 { char pad0[1172]; int a; char pad1[76]; int b; };
 struct S__FUN_002e7dc8 { char pad0[1196]; int a; int b; char pad1[8]; int c; };
 struct S__FUN_002e8880 { char pad0[1204]; int a; };
+struct S__FUN_002e8910__FUN_002e8890 { char pad0[1204]; int a; };
 struct S__FUN_002e8910 { char pad0[1204]; int a; };
 struct S__FUN_002eb8c0 { char pad0[1164]; int a; int b; };
 struct S__FUN_002f19f8 { char pad0[1164]; int a; int b; char pad1[40]; int c; };
@@ -836,6 +888,8 @@ struct S__FUN_00301d28 { char pad0[108]; int a; };
 struct S__FUN_00303248 { char pad0[28]; int a; };
 struct Obj__FUN_003042c0 { int a; };
 struct Obj__FUN_00305ca8 { int a; };
+typedef struct { u8 pad[1148]; u32 unk47C; } FUN_00305fe0_Inner__FUN_00305fe0;
+typedef struct { FUN_00305fe0_Inner__FUN_00305fe0 *unk0; u8 pad[304]; s32 unk134; } FUN_00305fe0_Outer__FUN_00305fe0;
 struct Obj__FUN_00308730 { int a; };
 struct S__FUN_003087c8 { char pad[8]; int a; };
 struct Obj__FUN_00309308 { int a; };
@@ -933,6 +987,8 @@ struct Obj__FUN_00346130 { void *vt; };
 struct Obj__FUN_003485e0 { void *vt; };
 struct Obj__FUN_00348678 { void *vt; };
 struct O__FUN_00381290 { int a; int b; int c; };
+typedef struct { u32 a, b; u32 size; u16 step; } Obj__FUN_00381a80;
+struct S__FUN_00381b98__FUN_00381b98 { s32 unk0; s32 unk4; s32 unk8; s16 unkC; u8 padE[2]; void *unk10; };
 struct E__FUN_00381c50 { char p[52]; };
 struct O__FUN_003837c8 { int a; float b; };
 struct O__FUN_003837e0 { char p[8]; char *f8; };
@@ -951,9 +1007,15 @@ struct Obj__FUN_00386610 { struct Elem__FUN_00386610 *p; };
 struct VE__FUN_003873e0 { short d; short i; void *(*fn)(void *); };
 struct VT1__FUN_003873e0 { char pad[312]; struct VE__FUN_003873e0 e; };
 struct Obj1__FUN_003873e0 { struct VT1__FUN_003873e0 *vt; };
+struct Obj__FUN_00388370__FUN_00387878 { int a, b, c; void *vt; };
 struct Obj__FUN_00387a50 { char pad[12]; void *vt; };
 struct Obj__FUN_00387a88 { char pad[12]; void *vt; };
+struct Obj__FUN_00388370__FUN_00387ac0 { int a, b, c; void *vt; };
+struct Obj__FUN_00388370__FUN_00387b10 { int a, b, c; void *vt; };
+struct Obj__FUN_00388370__FUN_00387bd8 { int a, b, c; void *vt; };
+struct Obj__FUN_00388370__FUN_00387c88 { int a, b, c; void *vt; };
 struct Obj__FUN_00387dd8 { char pad[12]; void *vt; };
+struct Obj__FUN_00388370__FUN_00387e10 { int a, b, c; void *vt; };
 struct Obj__FUN_00387fd8 { char pad[12]; void *vt; };
 struct Obj__FUN_00388010 { char pad[12]; void *vt; };
 struct Obj__FUN_003881a0 { void *vt; };
@@ -1193,6 +1255,7 @@ struct O__func_002674D0 { char p[352]; int f160; };
 struct O__func_00267D78 { char p[568]; int f238; char c23C; };
 struct O__func_002682E8 { char p[568]; int f238; };
 struct O__func_002682F8 { char p[568]; int f238; };
+struct L__func_0026A5B8 { void *p; float f; int a; int b; int c; short s; short pad; int d; };
 struct O__func_00273EC8 { char p[8]; int f8; };
 struct O__func_00273ED0 { int p; char *f4; };
 struct V__func_00275E18 { float x, y, z; };
@@ -1380,6 +1443,327 @@ struct Ram_D_003A5CE0 {
     f32 fC; /* superman_xp_to_next_level: Superman - XP p/ proximo nivel */
     f32 f10; /* superman_xp_total: Superman - XP total */
 };
+struct Ram_D_003A5CF4 {
+    u8 f0; /* superman_power_0_rank: Superman - Rank Super Punch | Superman: power 0: rank (0-5) */
+    char pad1[0x1];
+    u8 f2; /* superman_power_0_boost_slot_1_quality: Superman: power 0, Boost slot 1: quality (1-7) */
+    char pad3[0x1];
+    u8 f4; /* superman_power_0_boost_slot_2_quality: Superman: power 0, Boost slot 2: quality (1-7) */
+    char pad5[0x1];
+    u8 f6; /* superman_power_0_boost_slot_3_quality: Superman: power 0, Boost slot 3: quality (1-7) */
+    char pad7[0x1];
+    u8 f8; /* superman_power_0_boost_slot_4_quality: Superman: power 0, Boost slot 4: quality (1-7) */
+    char pad9[0x1];
+    u8 fA; /* superman_power_0_boost_slot_5_quality: Superman: power 0, Boost slot 5: quality (1-7) */
+    u8 fB; /* superman_power_1_rank: Superman - Rank Heat Vision | Superman: power 1: rank (0-5) */
+    char padC[0x1];
+    u8 fD; /* superman_power_1_boost_slot_1_quality: Superman: power 1, Boost slot 1: quality (1-7) */
+    char padE[0x1];
+    u8 fF; /* superman_power_1_boost_slot_2_quality: Superman: power 1, Boost slot 2: quality (1-7) */
+    char pad10[0x1];
+    u8 f11; /* superman_power_1_boost_slot_3_quality: Superman: power 1, Boost slot 3: quality (1-7) */
+    char pad12[0x1];
+    u8 f13; /* superman_power_1_boost_slot_4_quality: Superman: power 1, Boost slot 4: quality (1-7) */
+    char pad14[0x1];
+    u8 f15; /* superman_power_1_boost_slot_5_quality: Superman: power 1, Boost slot 5: quality (1-7) */
+    u8 f16; /* superman_power_2_rank: Superman - Rank Super Breath | Superman: power 2: rank (0-5) */
+    char pad17[0x1];
+    u8 f18; /* superman_power_2_boost_slot_1_quality: Superman: power 2, Boost slot 1: quality (1-7) */
+    char pad19[0x1];
+    u8 f1A; /* superman_power_2_boost_slot_2_quality: Superman: power 2, Boost slot 2: quality (1-7) */
+    char pad1B[0x1];
+    u8 f1C; /* superman_power_2_boost_slot_3_quality: Superman: power 2, Boost slot 3: quality (1-7) */
+    char pad1D[0x1];
+    u8 f1E; /* superman_power_2_boost_slot_4_quality: Superman: power 2, Boost slot 4: quality (1-7) */
+    char pad1F[0x1];
+    u8 f20; /* superman_power_2_boost_slot_5_quality: Superman: power 2, Boost slot 5: quality (1-7) */
+    u8 f21; /* superman_power_3_rank: Superman - Rank Man of Steel | Superman: power 3: rank (0-5) */
+    char pad22[0x1];
+    u8 f23; /* superman_power_3_boost_slot_1_quality: Superman: power 3, Boost slot 1: quality (1-7) */
+    char pad24[0x1];
+    u8 f25; /* superman_power_3_boost_slot_2_quality: Superman: power 3, Boost slot 2: quality (1-7) */
+    char pad26[0x1];
+    u8 f27; /* superman_power_3_boost_slot_3_quality: Superman: power 3, Boost slot 3: quality (1-7) */
+    char pad28[0x1];
+    u8 f29; /* superman_power_3_boost_slot_4_quality: Superman: power 3, Boost slot 4: quality (1-7) */
+    char pad2A[0x1];
+    u8 f2B; /* superman_power_3_boost_slot_5_quality: Superman: power 3, Boost slot 5: quality (1-7) */
+    u8 f2C; /* superman_power_4_rank: Superman - Rank Flying Strike | Superman: power 4: rank (0-5) */
+    char pad2D[0x1];
+    u8 f2E; /* superman_power_4_boost_slot_1_quality: Superman: power 4, Boost slot 1: quality (1-7) */
+    char pad2F[0x1];
+    u8 f30; /* superman_power_4_boost_slot_2_quality: Superman: power 4, Boost slot 2: quality (1-7) */
+    char pad31[0x1];
+    u8 f32; /* superman_power_4_boost_slot_3_quality: Superman: power 4, Boost slot 3: quality (1-7) */
+    char pad33[0x1];
+    u8 f34; /* superman_power_4_boost_slot_4_quality: Superman: power 4, Boost slot 4: quality (1-7) */
+    char pad35[0x1];
+    u8 f36; /* superman_power_4_boost_slot_5_quality: Superman: power 4, Boost slot 5: quality (1-7) */
+    u8 f37; /* superman_power_5_rank: Superman - Rank Combat | Superman: power 5: rank (0-5) */
+    char pad38[0x1];
+    u8 f39; /* superman_power_5_boost_slot_1_quality: Superman: power 5, Boost slot 1: quality (1-7) */
+    char pad3A[0x1];
+    u8 f3B; /* superman_power_5_boost_slot_2_quality: Superman: power 5, Boost slot 2: quality (1-7) */
+    char pad3C[0x1];
+    u8 f3D; /* superman_power_5_boost_slot_3_quality: Superman: power 5, Boost slot 3: quality (1-7) */
+    char pad3E[0x1];
+    u8 f3F; /* superman_power_5_boost_slot_4_quality: Superman: power 5, Boost slot 4: quality (1-7) */
+    char pad40[0x1];
+    u8 f41; /* superman_power_5_boost_slot_5_quality: Superman: power 5, Boost slot 5: quality (1-7) */
+    u8 f42; /* superman_power_6_rank: Superman - Rank Health | Superman: power 6: rank (0-5) */
+    char pad43[0x1];
+    u8 f44; /* superman_power_6_boost_slot_1_quality: Superman: power 6, Boost slot 1: quality (1-7) */
+    char pad45[0x1];
+    u8 f46; /* superman_power_6_boost_slot_2_quality: Superman: power 6, Boost slot 2: quality (1-7) */
+    char pad47[0x1];
+    u8 f48; /* superman_power_6_boost_slot_3_quality: Superman: power 6, Boost slot 3: quality (1-7) */
+    char pad49[0x1];
+    u8 f4A; /* superman_power_6_boost_slot_4_quality: Superman: power 6, Boost slot 4: quality (1-7) */
+    char pad4B[0x1];
+    u8 f4C; /* superman_power_6_boost_slot_5_quality: Superman: power 6, Boost slot 5: quality (1-7) */
+    u8 f4D; /* superman_power_7_rank: Superman - Rank Energy | Superman: power 7: rank (0-5) */
+    char pad4E[0x1];
+    u8 f4F; /* superman_power_7_boost_slot_1_quality: Superman: power 7, Boost slot 1: quality (1-7) */
+    char pad50[0x1];
+    u8 f51; /* superman_power_7_boost_slot_2_quality: Superman: power 7, Boost slot 2: quality (1-7) */
+    char pad52[0x1];
+    u8 f53; /* superman_power_7_boost_slot_3_quality: Superman: power 7, Boost slot 3: quality (1-7) */
+    char pad54[0x1];
+    u8 f55; /* superman_power_7_boost_slot_4_quality: Superman: power 7, Boost slot 4: quality (1-7) */
+    char pad56[0x1];
+    u8 f57; /* superman_power_7_boost_slot_5_quality: Superman: power 7, Boost slot 5: quality (1-7) */
+    u8 f58; /* superman_power_8_rank: Superman - Rank Recovery | Superman: power 8: rank (0-5) */
+    char pad59[0x1];
+    u8 f5A; /* superman_power_8_boost_slot_1_quality: Superman: power 8, Boost slot 1: quality (1-7) */
+    char pad5B[0x1];
+    u8 f5C; /* superman_power_8_boost_slot_2_quality: Superman: power 8, Boost slot 2: quality (1-7) */
+    char pad5D[0x1];
+    u8 f5E; /* superman_power_8_boost_slot_3_quality: Superman: power 8, Boost slot 3: quality (1-7) */
+    char pad5F[0x1];
+    u8 f60; /* superman_power_8_boost_slot_4_quality: Superman: power 8, Boost slot 4: quality (1-7) */
+    char pad61[0x1];
+    u8 f62; /* superman_power_8_boost_slot_5_quality: Superman: power 8, Boost slot 5: quality (1-7) */
+    char pad63[0x1];
+    u8 f64; /* martian_manhunter_locked: Martian Manhunter - bloqueado (1) / liberado (0) | Hero data: Martian Manhunter; +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency, 5 Luck, 6 Range, 7... */
+    u8 f65; /* martian_manhunter_skins: Martian Manhunter - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 f66; /* martian_manhunter_newest_skin: Martian Manhunter - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+    u8 f67; /* martian_manhunter_level: Martian Manhunter - Nivel | Martian Manhunter: level (max 20) */
+    u8 f68; /* martian_manhunter_power_points: Martian Manhunter - Pontos de poder | Martian Manhunter: power points */
+    char pad69[0x3];
+    f32 f6C; /* martian_manhunter_xp_current: Martian Manhunter - XP no nivel atual */
+    f32 f70; /* martian_manhunter_xp_to_next_level: Martian Manhunter - XP p/ proximo nivel */
+    f32 f74; /* martian_manhunter_xp_total: Martian Manhunter - XP total */
+    u8 f78; /* martian_manhunter_power_0_rank: Martian Manhunter - Rank Psychic Pulse | Martian Manhunter: power 0: rank (0-5) */
+    char pad79[0xA];
+    u8 f83; /* martian_manhunter_power_1_rank: Martian Manhunter - Rank Phase Charge | Martian Manhunter: power 1: rank (0-5) */
+    char pad84[0xA];
+    u8 f8E; /* martian_manhunter_power_2_rank: Martian Manhunter - Rank Shadow Shift | Martian Manhunter: power 2: rank (0-5) */
+    char pad8F[0xA];
+    u8 f99; /* martian_manhunter_power_3_rank: Martian Manhunter - Rank Mind Burst | Martian Manhunter: power 3: rank (0-5) */
+    char pad9A[0xA];
+    u8 fA4; /* martian_manhunter_power_4_rank: Martian Manhunter - Rank Shape Shift | Martian Manhunter: power 4: rank (0-5) */
+    char padA5[0xA];
+    u8 fAF; /* martian_manhunter_power_5_rank: Martian Manhunter - Rank Combat | Martian Manhunter: power 5: rank (0-5) */
+    char padB0[0xA];
+    u8 fBA; /* martian_manhunter_power_6_rank: Martian Manhunter - Rank Health | Martian Manhunter: power 6: rank (0-5) */
+    char padBB[0xA];
+    u8 fC5; /* martian_manhunter_power_7_rank: Martian Manhunter - Rank Energy | Martian Manhunter: power 7: rank (0-5) */
+    char padC6[0xA];
+    u8 fD0; /* martian_manhunter_power_8_rank: Martian Manhunter - Rank Recovery | Martian Manhunter: power 8: rank (0-5) */
+    char padD1[0xB];
+    u8 fDC; /* batman_locked: Batman - bloqueado (1) / liberado (0) | Hero data: Batman; +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency, 5 Luck, 6 Range, 7 Speed (0 = empty); qu... */
+    u8 fDD; /* batman_skins: Batman - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 fDE; /* batman_newest_skin: Batman - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+    u8 fDF; /* batman_level: Batman - Nivel | Batman: level (max 20) */
+    u8 fE0; /* batman_power_points: Batman - Pontos de poder | Batman: power points */
+    char padE1[0x3];
+    f32 fE4; /* batman_xp_current: Batman - XP no nivel atual */
+    f32 fE8; /* batman_xp_to_next_level: Batman - XP p/ proximo nivel */
+    f32 fEC; /* batman_xp_total: Batman - XP total */
+    u8 fF0; /* batman_power_0_rank: Batman - Rank Batarang | Batman: power 0: rank (0-5) */
+    char padF1[0xA];
+    u8 fFB; /* batman_power_1_rank: Batman - Rank Grapple Claw | Batman: power 1: rank (0-5) */
+    char padFC[0xA];
+    u8 f106; /* batman_power_2_rank: Batman - Rank The Dark Knight | Batman: power 2: rank (0-5) */
+    char pad107[0xA];
+    u8 f111; /* batman_power_3_rank: Batman - Rank Flash Bang | Batman: power 3: rank (0-5) */
+    char pad112[0xA];
+    u8 f11C; /* batman_power_4_rank: Batman - Rank Bat Swarm | Batman: power 4: rank (0-5) */
+    char pad11D[0xA];
+    u8 f127; /* batman_power_5_rank: Batman - Rank Combat | Batman: power 5: rank (0-5) */
+    char pad128[0xA];
+    u8 f132; /* batman_power_6_rank: Batman - Rank Health | Batman: power 6: rank (0-5) */
+    char pad133[0xA];
+    u8 f13D; /* batman_power_7_rank: Batman - Rank Energy | Batman: power 7: rank (0-5) */
+    char pad13E[0xA];
+    u8 f148; /* batman_power_8_rank: Batman - Rank Recovery | Batman: power 8: rank (0-5) */
+    char pad149[0xB];
+    u8 f154; /* wonder_woman_locked: Wonder Woman - bloqueado (1) / liberado (0) | Hero data: Wonder Woman; +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency, 5 Luck, 6 Range, 7 Speed (0... */
+    u8 f155; /* wonder_woman_skins: Wonder Woman - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 f156; /* wonder_woman_newest_skin: Wonder Woman - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+    u8 f157; /* wonder_woman_level: Wonder Woman - Nivel | Wonder Woman: level (max 20) */
+    u8 f158; /* wonder_woman_power_points: Wonder Woman - Pontos de poder | Wonder Woman: power points */
+    char pad159[0x3];
+    f32 f15C; /* wonder_woman_xp_current: Wonder Woman - XP no nivel atual */
+    f32 f160; /* wonder_woman_xp_to_next_level: Wonder Woman - XP p/ proximo nivel */
+    f32 f164; /* wonder_woman_xp_total: Wonder Woman - XP total */
+    u8 f168; /* wonder_woman_power_0_rank: Wonder Woman - Rank Ricochet | Wonder Woman: power 0: rank (0-5) */
+    char pad169[0xA];
+    u8 f173; /* wonder_woman_power_1_rank: Wonder Woman - Rank Lasso Capture | Wonder Woman: power 1: rank (0-5) */
+    char pad174[0xA];
+    u8 f17E; /* wonder_woman_power_2_rank: Wonder Woman - Rank Lasso Snare | Wonder Woman: power 2: rank (0-5) */
+    char pad17F[0xA];
+    u8 f189; /* wonder_woman_power_3_rank: Wonder Woman - Rank Lasso Spin | Wonder Woman: power 3: rank (0-5) */
+    char pad18A[0xA];
+    u8 f194; /* wonder_woman_power_4_rank: Wonder Woman - Rank Flying Charge | Wonder Woman: power 4: rank (0-5) */
+    char pad195[0xA];
+    u8 f19F; /* wonder_woman_power_5_rank: Wonder Woman - Rank Combat | Wonder Woman: power 5: rank (0-5) */
+    char pad1A0[0xA];
+    u8 f1AA; /* wonder_woman_power_6_rank: Wonder Woman - Rank Health | Wonder Woman: power 6: rank (0-5) */
+    char pad1AB[0xA];
+    u8 f1B5; /* wonder_woman_power_7_rank: Wonder Woman - Rank Energy | Wonder Woman: power 7: rank (0-5) */
+    char pad1B6[0xA];
+    u8 f1C0; /* wonder_woman_power_8_rank: Wonder Woman - Rank Recovery | Wonder Woman: power 8: rank (0-5) */
+    char pad1C1[0xB];
+    u8 f1CC; /* flash_locked: Flash - bloqueado (1) / liberado (0) | Hero data: Flash; +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency, 5 Luck, 6 Range, 7 Speed (0 = empty); qual... */
+    u8 f1CD; /* flash_skins: Flash - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 f1CE; /* flash_newest_skin: Flash - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+    u8 f1CF; /* flash_level: Flash - Nivel | Flash: level (max 20) */
+    u8 f1D0; /* flash_power_points: Flash - Pontos de poder | Flash: power points */
+    char pad1D1[0x3];
+    f32 f1D4; /* flash_xp_current: Flash - XP no nivel atual */
+    f32 f1D8; /* flash_xp_to_next_level: Flash - XP p/ proximo nivel */
+    f32 f1DC; /* flash_xp_total: Flash - XP total */
+    u8 f1E0; /* flash_power_0_rank: Flash - Rank Charge | Flash: power 0: rank (0-5) */
+    char pad1E1[0xA];
+    u8 f1EB; /* flash_power_1_rank: Flash - Rank Pinball Attack | Flash: power 1: rank (0-5) */
+    char pad1EC[0xA];
+    u8 f1F6; /* flash_power_2_rank: Flash - Rank Whirlwind | Flash: power 2: rank (0-5) */
+    char pad1F7[0xA];
+    u8 f201; /* flash_power_3_rank: Flash - Rank Speed Force | Flash: power 3: rank (0-5) */
+    char pad202[0xA];
+    u8 f20C; /* flash_power_4_rank: Flash - Rank Supersonic Evade | Flash: power 4: rank (0-5) */
+    char pad20D[0xA];
+    u8 f217; /* flash_power_5_rank: Flash - Rank Combat | Flash: power 5: rank (0-5) */
+    char pad218[0xA];
+    u8 f222; /* flash_power_6_rank: Flash - Rank Health | Flash: power 6: rank (0-5) */
+    char pad223[0xA];
+    u8 f22D; /* flash_power_7_rank: Flash - Rank Energy | Flash: power 7: rank (0-5) */
+    char pad22E[0xA];
+    u8 f238; /* flash_power_8_rank: Flash - Rank Recovery | Flash: power 8: rank (0-5) */
+    char pad239[0xB];
+    u8 f244; /* green_lantern_locked: Green Lantern - bloqueado (1) / liberado (0) | Hero data: Green Lantern (John Stewart); +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency, 5 Luck, 6 R... */
+    u8 f245; /* green_lantern_skins: Green Lantern - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 f246; /* green_lantern_newest_skin: Green Lantern - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+    u8 f247; /* green_lantern_john_stewart_level: Green Lantern - Nivel | Green Lantern (John Stewart): level (max 20) */
+    u8 f248; /* green_lantern_john_stewart_power_points: Green Lantern - Pontos de poder | Green Lantern (John Stewart): power points */
+    char pad249[0x3];
+    f32 f24C; /* green_lantern_xp_current: Green Lantern - XP no nivel atual */
+    f32 f250; /* green_lantern_xp_to_next_level: Green Lantern - XP p/ proximo nivel */
+    f32 f254; /* green_lantern_xp_total: Green Lantern - XP total */
+    u8 f258; /* green_lantern_john_stewart_power_0_rank: Green Lantern - Rank Plasma Bolt | Green Lantern (John Stewart): power 0: rank (0-5) */
+    char pad259[0xA];
+    u8 f263; /* green_lantern_john_stewart_power_1_rank: Green Lantern - Rank Detention | Green Lantern (John Stewart): power 1: rank (0-5) */
+    char pad264[0xA];
+    u8 f26E; /* green_lantern_john_stewart_power_2_rank: Green Lantern - Rank Sledgehammer | Green Lantern (John Stewart): power 2: rank (0-5) */
+    char pad26F[0xA];
+    u8 f279; /* green_lantern_john_stewart_power_3_rank: Green Lantern - Rank Protection Dome | Green Lantern (John Stewart): power 3: rank (0-5) */
+    char pad27A[0xA];
+    u8 f284; /* green_lantern_john_stewart_power_4_rank: Green Lantern - Rank Grinder | Green Lantern (John Stewart): power 4: rank (0-5) */
+    char pad285[0xA];
+    u8 f28F; /* green_lantern_john_stewart_power_5_rank: Green Lantern - Rank Combat | Green Lantern (John Stewart): power 5: rank (0-5) */
+    char pad290[0xA];
+    u8 f29A; /* green_lantern_john_stewart_power_6_rank: Green Lantern - Rank Health | Green Lantern (John Stewart): power 6: rank (0-5) */
+    char pad29B[0xA];
+    u8 f2A5; /* green_lantern_john_stewart_power_7_rank: Green Lantern - Rank Energy | Green Lantern (John Stewart): power 7: rank (0-5) */
+    char pad2A6[0xA];
+    u8 f2B0; /* green_lantern_john_stewart_power_8_rank: Green Lantern - Rank Recovery | Green Lantern (John Stewart): power 8: rank (0-5) */
+    char pad2B1[0xB];
+    u8 f2BC; /* zatanna_locked: Zatanna - bloqueado (1) / liberado (0) | Hero data: Zatanna; +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency, 5 Luck, 6 Range, 7 Speed (0 = empty);... */
+    u8 f2BD; /* zatanna_skins: Zatanna - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 f2BE; /* zatanna_newest_skin: Zatanna - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+    u8 f2BF; /* zatanna_level: Zatanna - Nivel | Zatanna: level (max 20) */
+    u8 f2C0; /* zatanna_power_points: Zatanna - Pontos de poder | Zatanna: power points */
+    char pad2C1[0x3];
+    f32 f2C4; /* zatanna_xp_current: Zatanna - XP no nivel atual */
+    f32 f2C8; /* zatanna_xp_to_next_level: Zatanna - XP p/ proximo nivel */
+    f32 f2CC; /* zatanna_xp_total: Zatanna - XP total */
+    u8 f2D0; /* zatanna_power_0_rank: Zatanna - Rank Fire Bolt | Zatanna: power 0: rank (0-5) */
+    char pad2D1[0xA];
+    u8 f2DB; /* zatanna_power_1_rank: Zatanna - Rank Heal | Zatanna: power 1: rank (0-5) */
+    char pad2DC[0xA];
+    u8 f2E6; /* zatanna_power_2_rank: Zatanna - Rank Polymorph | Zatanna: power 2: rank (0-5) */
+    char pad2E7[0xA];
+    u8 f2F1; /* zatanna_power_3_rank: Zatanna - Rank Protect | Zatanna: power 3: rank (0-5) */
+    char pad2F2[0xA];
+    u8 f2FC; /* zatanna_power_4_rank: Zatanna - Rank Time Shift | Zatanna: power 4: rank (0-5) */
+    char pad2FD[0xA];
+    u8 f307; /* zatanna_power_5_rank: Zatanna - Rank Combat | Zatanna: power 5: rank (0-5) */
+    char pad308[0xA];
+    u8 f312; /* zatanna_power_6_rank: Zatanna - Rank Health | Zatanna: power 6: rank (0-5) */
+    char pad313[0xA];
+    u8 f31D; /* zatanna_power_7_rank: Zatanna - Rank Energy | Zatanna: power 7: rank (0-5) */
+    char pad31E[0xA];
+    u8 f328; /* zatanna_power_8_rank: Zatanna - Rank Recovery | Zatanna: power 8: rank (0-5) */
+    char pad329[0xB];
+    u8 f334; /* green_lantern_kyle_rayner_locked: Green Lantern Kyle Rayner - bloqueado (1) / liberado (0) | Hero data: Green Lantern (Kyle Rayner); +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency,... */
+    u8 f335; /* green_lantern_kyle_rayner_skins: Green Lantern Kyle Rayner - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 f336; /* green_lantern_kyle_rayner_newest_skin: Green Lantern Kyle Rayner - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+    u8 f337; /* green_lantern_kyle_rayner_level: Green Lantern Kyle Rayner - Nivel | Green Lantern (Kyle Rayner): level (max 20) */
+    u8 f338; /* green_lantern_kyle_rayner_power_points: Green Lantern Kyle Rayner - Pontos de poder | Green Lantern (Kyle Rayner): power points */
+    char pad339[0x3];
+    f32 f33C; /* green_lantern_kyle_rayner_xp_current: Green Lantern Kyle Rayner - XP no nivel atual */
+    f32 f340; /* green_lantern_kyle_rayner_xp_to_next_level: Green Lantern Kyle Rayner - XP p/ proximo nivel */
+    f32 f344; /* green_lantern_kyle_rayner_xp_total: Green Lantern Kyle Rayner - XP total */
+    u8 f348; /* green_lantern_kyle_rayner_power_0_rank [hipotese]: Green Lantern Kyle Rayner - Rank Plasma Bolt (presumido = GL) | Green Lantern (Kyle Rayner): power 0: rank (0-5) */
+    char pad349[0xA];
+    u8 f353; /* green_lantern_kyle_rayner_power_1_rank [hipotese]: Green Lantern Kyle Rayner - Rank Detention (presumido = GL) | Green Lantern (Kyle Rayner): power 1: rank (0-5) */
+    char pad354[0xA];
+    u8 f35E; /* green_lantern_kyle_rayner_power_2_rank [hipotese]: Green Lantern Kyle Rayner - Rank Sledgehammer (presumido = GL) | Green Lantern (Kyle Rayner): power 2: rank (0-5) */
+    char pad35F[0xA];
+    u8 f369; /* green_lantern_kyle_rayner_power_3_rank [hipotese]: Green Lantern Kyle Rayner - Rank Protection Dome (presumido = GL) | Green Lantern (Kyle Rayner): power 3: rank (0-5) */
+    char pad36A[0xA];
+    u8 f374; /* green_lantern_kyle_rayner_power_4_rank [hipotese]: Green Lantern Kyle Rayner - Rank Grinder (presumido = GL) | Green Lantern (Kyle Rayner): power 4: rank (0-5) */
+    char pad375[0xA];
+    u8 f37F; /* green_lantern_kyle_rayner_power_5_rank: Green Lantern Kyle Rayner - Rank Combat | Green Lantern (Kyle Rayner): power 5: rank (0-5) */
+    char pad380[0xA];
+    u8 f38A; /* green_lantern_kyle_rayner_power_6_rank: Green Lantern Kyle Rayner - Rank Health | Green Lantern (Kyle Rayner): power 6: rank (0-5) */
+    char pad38B[0xA];
+    u8 f395; /* green_lantern_kyle_rayner_power_7_rank: Green Lantern Kyle Rayner - Rank Energy | Green Lantern (Kyle Rayner): power 7: rank (0-5) */
+    char pad396[0xA];
+    u8 f3A0; /* green_lantern_kyle_rayner_power_8_rank: Green Lantern Kyle Rayner - Rank Recovery | Green Lantern (Kyle Rayner): power 8: rank (0-5) */
+    char pad3A1[0xB];
+    u8 f3AC; /* green_lantern_hal_jordan_locked: Green Lantern Hal Jordan - bloqueado (1) / liberado (0) | Hero data: Green Lantern (Hal Jordan); +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency, 5... */
+    u8 f3AD; /* green_lantern_hal_jordan_skins: Green Lantern Hal Jordan - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 f3AE; /* green_lantern_hal_jordan_newest_skin: Green Lantern Hal Jordan - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+    u8 f3AF; /* green_lantern_hal_jordan_level: Green Lantern Hal Jordan - Nivel | Green Lantern (Hal Jordan): level (max 20) */
+    u8 f3B0; /* green_lantern_hal_jordan_power_points: Green Lantern Hal Jordan - Pontos de poder | Green Lantern (Hal Jordan): power points */
+    char pad3B1[0x3];
+    f32 f3B4; /* green_lantern_hal_jordan_xp_current: Green Lantern Hal Jordan - XP no nivel atual */
+    f32 f3B8; /* green_lantern_hal_jordan_xp_to_next_level: Green Lantern Hal Jordan - XP p/ proximo nivel */
+    f32 f3BC; /* green_lantern_hal_jordan_xp_total: Green Lantern Hal Jordan - XP total */
+    u8 f3C0; /* green_lantern_hal_jordan_power_0_rank [hipotese]: Green Lantern Hal Jordan - Rank Plasma Bolt (presumido = GL) | Green Lantern (Hal Jordan): power 0: rank (0-5) */
+    char pad3C1[0xA];
+    u8 f3CB; /* green_lantern_hal_jordan_power_1_rank [hipotese]: Green Lantern Hal Jordan - Rank Detention (presumido = GL) | Green Lantern (Hal Jordan): power 1: rank (0-5) */
+    char pad3CC[0xA];
+    u8 f3D6; /* green_lantern_hal_jordan_power_2_rank [hipotese]: Green Lantern Hal Jordan - Rank Sledgehammer (presumido = GL) | Green Lantern (Hal Jordan): power 2: rank (0-5) */
+    char pad3D7[0xA];
+    u8 f3E1; /* green_lantern_hal_jordan_power_3_rank [hipotese]: Green Lantern Hal Jordan - Rank Protection Dome (presumido = GL) | Green Lantern (Hal Jordan): power 3: rank (0-5) */
+    char pad3E2[0xA];
+    u8 f3EC; /* green_lantern_hal_jordan_power_4_rank [hipotese]: Green Lantern Hal Jordan - Rank Grinder (presumido = GL) | Green Lantern (Hal Jordan): power 4: rank (0-5) */
+    char pad3ED[0xA];
+    u8 f3F7; /* green_lantern_hal_jordan_power_5_rank: Green Lantern Hal Jordan - Rank Combat | Green Lantern (Hal Jordan): power 5: rank (0-5) */
+    char pad3F8[0xA];
+    u8 f402; /* green_lantern_hal_jordan_power_6_rank: Green Lantern Hal Jordan - Rank Health | Green Lantern (Hal Jordan): power 6: rank (0-5) */
+    char pad403[0xA];
+    u8 f40D; /* green_lantern_hal_jordan_power_7_rank: Green Lantern Hal Jordan - Rank Energy | Green Lantern (Hal Jordan): power 7: rank (0-5) */
+    char pad40E[0xA];
+    u8 f418; /* green_lantern_hal_jordan_power_8_rank: Green Lantern Hal Jordan - Rank Recovery | Green Lantern (Hal Jordan): power 8: rank (0-5) */
+    char pad419[0xB];
+    u8 f424; /* green_arrow_locked: Green Arrow - bloqueado (1) / liberado (0) | Hero data: Green Arrow; +0x00 = locked flag; +0x01 = skins owned; +0x03 = level (max 20); +0x04 = power points; +0x08 = XP (float); +0x0c = XP to next level (float); +0x10 = total XP (float); +0x14 + 0x0b*N = power N (0-8): rank (0-5), then 5 Boost slots of (type, quality); Slot type: 2 Damage, 3 Duration, 4 Efficiency, 5 Luck, 6 Range, 7 Speed (0 =... */
+    u8 f425; /* green_arrow_skins: Green Arrow - skins (bits 4-7 compradas: b4 padrao b5 skin1 b6 skin2 b7 skin3; bits 0-3 skin em uso: 0 padrao 1-3) */
+    u8 f426; /* green_arrow_newest_skin: Green Arrow - ultima skin comprada? (marcador de novo; 255 = nenhuma) */
+};
 #pragma pack(1)
 struct Ram_D_003A611B {
     u8 f0; /* green_arrow_level: Green Arrow - Nivel | Green Arrow: level (max 20) */
@@ -1503,6 +1887,30 @@ struct Ram_D_003A611B {
     char pad269[0x64];
 };
 #pragma pack()
+struct Ram_D_003A63E8 {
+    u8 f0; /* unlockables_shop_martian_manhunter_true_form_skin: Loja - comprado: skin Martian Manhunter True Form (15 shields) | Unlockables shop: Martian Manhunter True Form skin (15) shields - 1 = bought (written when leaving the shop) */
+    u8 f1; /* unlockables_shop_flash_jay_garrick_skin: Loja - comprado: skin Flash Jay Garrick (21 shields) | Unlockables shop: Flash Jay Garrick skin (21) shields - 1 = bought (written when leaving the shop) */
+    u8 f2; /* unlockables_shop_green_lantern_retro_skin: Loja - comprado: skin Green Lantern retro (23 shields) | Unlockables shop: Green Lantern Retro skin (23) shields - 1 = bought (written when leaving the shop) */
+    u8 f3; /* unlockables_shop_zatanna_classic_blue_skin: Loja - comprado: skin Zatanna Classic Blue (25 shields) | Unlockables shop: Zatanna Classic Blue skin (25) shields - 1 = bought (written when leaving the shop) */
+    u8 f4; /* unlockables_shop_aquaman: Loja - comprado: Aquaman (27 shields) | Unlockables shop: Aquaman (27) shields - 1 = bought (written when leaving the shop) */
+    u8 f5; /* unlockables_shop_martian_manhunter_modern_look_skin: Loja - comprado: skin Martian Manhunter Modern Look (29 shields) | Unlockables shop: Martian Manhunter Modern Look skin (29) shields - 1 = bought (written when leaving the shop) */
+    u8 f6; /* unlockables_shop_green_lantern_bald_skin: Loja - comprado: skin Green Lantern Bald (30 shields) | Unlockables shop: Green Lantern Bald skin (30) shields - 1 = bought (written when leaving the shop) */
+    u8 f7; /* unlockables_shop_superman_recovery_suit_skin: Loja - comprado: skin Superman Recovery Suit (32 shields) | Unlockables shop: Superman Recovery Suit skin (32) shields - 1 = bought (written when leaving the shop) */
+    u8 f8; /* unlockables_shop_zatanna_identity_crisis_skin: Loja - comprado: skin Zatanna Identity Crisis (38 shields) | Unlockables shop: Zatanna Identity Crisis skin (38) shields - 1 = bought (written when leaving the shop) */
+    u8 f9; /* unlockables_shop_wonder_woman_toga_skin: Loja - comprado: skin Wonder Woman Toga (44 shields) | Unlockables shop: Wonder Woman Toga skin (44) shields - 1 = bought (written when leaving the shop) */
+    u8 fA; /* unlockables_shop_flash_wally_west_skin: Loja - comprado: skin Flash Wally West (48 shields) | Unlockables shop: Flash Wally West skin (48) shields - 1 = bought (written when leaving the shop) */
+    u8 fB; /* unlockables_shop_huntress: Loja - comprado: Huntress (53 shields) | Unlockables shop: Huntress (53) shields - 1 = bought (written when leaving the shop) */
+    u8 fC; /* unlockables_shop_green_lantern_kyle_rayner: Loja - comprado: Green Lantern Kyle Rayner (55 shields) | Unlockables shop: Green Lantern Kyle Rayner (55) shields - 1 = bought (written when leaving the shop) */
+    u8 fD; /* unlockables_shop_batman_classic_blue_skin: Loja - comprado: skin Batman Classic Blue (59 shields) | Unlockables shop: Batman Classic Blue skin (59) shields - 1 = bought (written when leaving the shop) */
+    u8 fE; /* unlockables_shop_wonder_woman_biker_style_skin: Loja - comprado: skin Wonder Woman Biker Style (61 shields) | Unlockables shop: Wonder Woman Biker Style skin (61) shields - 1 = bought (written when leaving the shop) */
+    u8 fF; /* unlockables_shop_superman_earth_2_skin: Loja - comprado: skin Superman Earth 2 (65 shields) | Unlockables shop: Superman Earth 2 skin (65) shields - 1 = bought (written when leaving the shop) */
+    u8 f10; /* unlockables_shop_hawkgirl: Loja - comprado: Hawkgirl (70 shields) | Unlockables shop: Hawkgirl (70) shields - 1 = bought (written when leaving the shop) */
+    u8 f11; /* unlockables_shop_batman_infiltration_suit_skin: Loja - comprado: skin Batman Infiltration Suit (74 shields) | Unlockables shop: Batman Infiltration Suit skin (74) shields - 1 = bought (written when leaving the shop) */
+    u8 f12; /* unlockables_shop_green_arrow: Loja - comprado: Green Arrow (76 shields) | Unlockables shop: Green Arrow (76) shields - 1 = bought (written when leaving the shop) */
+    u8 f13; /* unlockables_shop_green_lantern_hal_jordan: Loja - comprado: Green Lantern Hal Jordan (84 shields) | Unlockables shop: Green Lantern Hal Jordan (84) shields - 1 = bought (written when leaving the shop) */
+    u8 f14; /* unlockables_shop_superman_kandor_skin: Loja - comprado: skin Superman Kandor (91 shields) | Unlockables shop: Superman Kandor skin (91) shields - 1 = bought (written when leaving the shop) */
+    char pad15[0x3];
+};
 struct Ram_D_003F6F50 {
     u32 f0; /* stage_load_counter: Contador de CARREGAMENTOS DE FASE (sobe 1 a cada fase carregada, inclusive a recarga do game over | Stage load counter (+1 on every stage load, including the reload after a game over) */
     char pad4[0x4];
@@ -1511,19 +1919,9 @@ struct Ram_D_003FACB8 {
     u32 f0; /* left_hero_down: Heroi da ESQUERDA caido (1 = sim; PISCA 1 em derrubadas sem morte (visto ao vivo) - usar vida 0 ou 0x3FABCC) */
     u32 f4; /* right_hero_down: Heroi da DIREITA caido (1 = sim; PISCA 1 em derrubadas sem morte (visto ao vivo) - usar vida 0 ou 0x3FABCC) */
 };
-struct Ram_D_003FAD40 {
-    u32 f0; /* hud_target_health_bar_node: Ponteiro -> no de lista; [no+0xC] = ATOR do inimigo atingido (10/10 capturas em estados/alvo) | HUD target health bar node; [this + 0xc] = enemy actor shown in the bar; Enemy actor (class 0x3c2ca0): +0x444 = health (float), +0x180 = AI script, +0x480 = Time Shift scale */
-    char pad4[0x4];
-};
 struct Ram_D_003FB1C9 {
     u8 f0; /* controlling_left_hero: Controlando o heroi da ESQUERDA (1 = sim) */
     char pad1[0x6];
-};
-struct Ram_D_005ADA50 {
-    char pad0[0x2F8];
-    u32 f2F8; /* current_stage_file: Fase carregada - 4 primeiros chars (e1l1 = 0x316C3165, e1l2 = 0x326C3165, e1l3 = 0x336C3165, e1l4 = 0x346C3165, e1l6 = 0x366C3165, e1l7 = 0x376C3165, e2l1 = 0x316C3265) | Current stage file (first 4 ASCII chars of the .lmp name); 0x00000000 = Booting (before the title); 0x72746e69 = Title screen / main menu (intro.lmp); 0x72747461 = Title screen demo (attract.lmp); 0x72616863 = Hero select (cha... */
-    u8 f2FC; /* stage_file_5th_char: Fase carregada - sub-fase (0x61 'a', 0x62 'b', 0x2E '.' = sem letra) | Stage file 5th char; Episodes 1-9: sub-stage letter (0x61 'a', 0x62 'b', 0x63 'c', 0x2e '.' = none); Episodes 10-11: stage number (ASCII '1'-'5') */
-    char pad2FD[0x703];
 };
 struct Ram_D_00667AF8 {
     char pad0[0x84];
@@ -1617,12 +2015,12 @@ extern s16 D_003A5B10[8]; /* deduzido */
 extern int D_003A5B20[];
 extern f32 D_003A5CD0[4]; /* deduzido */
 extern struct Ram_D_003A5CE0 D_003A5CE0; /* superman_locked e mais 7 campo(s) */
-extern unsigned char D_003A5CF4[]; /* superman_power_0_rank; +0x2 superman_power_0_boost_slot_1_quality; +0x4 superman_power_0_boost_slot_2_quality; +0x6 superman_power_0_boost_slot_3_quality; +0x8 superman_power_0_boost_slot_4_quality; +0xA superman_power_0_boost_slot_5_quality; +0xB superman_power_1_rank; +0xD superman_power_1_boost_slot_1_quality; +0xF superman_power_1_boost_slot_2_quality; +0x11 superman_power_1_boost_slot_3_quality; +0x13 superman_power_1_boost_slot_4_quality; +0x15 superman_power_1_boost_slot_5_quality; +0x16 superman_power_2_rank; +0x18 superman_power_2_boost_slot_1_quality; +0x1A superman_power_2_boost_slot_2_quality; +0x1C superman_power_2_boost_slot_3_quality; +0x1E superman_power_2_boost_slot_4_quality; +0x20 superman_power_2_boost_slot_5_quality; +0x21 superman_power_3_rank; +0x23 superman_power_3_boost_slot_1_quality; +0x25 superman_power_3_boost_slot_2_quality; +0x27 superman_power_3_boost_slot_3_quality; +0x29 superman_power_3_boost_slot_4_quality; +0x2B superman_power_3_boost_slot_5_quality; +0x2C superman_power_4_rank; +0x2E superman_power_4_boost_slot_1_quality; +0x30 superman_power_4_boost_slot_2_quality; +0x32 superman_power_4_boost_slot_3_quality; +0x34 superman_power_4_boost_slot_4_quality; +0x36 superman_power_4_boost_slot_5_quality; +0x37 superman_power_5_rank; +0x39 superman_power_5_boost_slot_1_quality; +0x3B superman_power_5_boost_slot_2_quality; +0x3D superman_power_5_boost_slot_3_quality; +0x3F superman_power_5_boost_slot_4_quality; +0x41 superman_power_5_boost_slot_5_quality; +0x42 superman_power_6_rank; +0x44 superman_power_6_boost_slot_1_quality; +0x46 superman_power_6_boost_slot_2_quality; +0x48 superman_power_6_boost_slot_3_quality; +0x4A superman_power_6_boost_slot_4_quality; +0x4C superman_power_6_boost_slot_5_quality; +0x4D superman_power_7_rank; +0x4F superman_power_7_boost_slot_1_quality; +0x51 superman_power_7_boost_slot_2_quality; +0x53 superman_power_7_boost_slot_3_quality; +0x55 superman_power_7_boost_slot_4_quality; +0x57 superman_power_7_boost_slot_5_quality; +0x58 superman_power_8_rank; +0x5A superman_power_8_boost_slot_1_quality; +0x5C superman_power_8_boost_slot_2_quality; +0x5E superman_power_8_boost_slot_3_quality; +0x60 superman_power_8_boost_slot_4_quality; +0x62 superman_power_8_boost_slot_5_quality; +0x64 martian_manhunter_locked; +0x65 martian_manhunter_skins; +0x66 martian_manhunter_newest_skin; +0x67 martian_manhunter_level; +0x68 martian_manhunter_power_points; +0x6C martian_manhunter_xp_current; +0x70 martian_manhunter_xp_to_next_level; +0x74 martian_manhunter_xp_total; +0x78 martian_manhunter_power_0_rank; +0x83 martian_manhunter_power_1_rank; +0x8E martian_manhunter_power_2_rank; +0x99 martian_manhunter_power_3_rank; +0xA4 martian_manhunter_power_4_rank; +0xAF martian_manhunter_power_5_rank; +0xBA martian_manhunter_power_6_rank; +0xC5 martian_manhunter_power_7_rank; +0xD0 martian_manhunter_power_8_rank; +0xDC batman_locked; +0xDD batman_skins; +0xDE batman_newest_skin; +0xDF batman_level; +0xE0 batman_power_points; +0xE4 batman_xp_current; +0xE8 batman_xp_to_next_level; +0xEC batman_xp_total; +0xF0 batman_power_0_rank; +0xFB batman_power_1_rank; +0x106 batman_power_2_rank; +0x111 batman_power_3_rank; +0x11C batman_power_4_rank; +0x127 batman_power_5_rank; +0x132 batman_power_6_rank; +0x13D batman_power_7_rank; +0x148 batman_power_8_rank; +0x154 wonder_woman_locked; +0x155 wonder_woman_skins; +0x156 wonder_woman_newest_skin; +0x157 wonder_woman_level; +0x158 wonder_woman_power_points; +0x15C wonder_woman_xp_current; +0x160 wonder_woman_xp_to_next_level; +0x164 wonder_woman_xp_total; +0x168 wonder_woman_power_0_rank; +0x173 wonder_woman_power_1_rank; +0x17E wonder_woman_power_2_rank; +0x189 wonder_woman_power_3_rank; +0x194 wonder_woman_power_4_rank; +0x19F wonder_woman_power_5_rank; +0x1AA wonder_woman_power_6_rank; +0x1B5 wonder_woman_power_7_rank; +0x1C0 wonder_woman_power_8_rank; +0x1CC flash_locked; +0x1CD flash_skins; +0x1CE flash_newest_skin; +0x1CF flash_level; +0x1D0 flash_power_points; +0x1D4 flash_xp_current; +0x1D8 flash_xp_to_next_level; +0x1DC flash_xp_total; +0x1E0 flash_power_0_rank; +0x1EB flash_power_1_rank; +0x1F6 flash_power_2_rank; +0x201 flash_power_3_rank; +0x20C flash_power_4_rank; +0x217 flash_power_5_rank; +0x222 flash_power_6_rank; +0x22D flash_power_7_rank; +0x238 flash_power_8_rank; +0x244 green_lantern_locked; +0x245 green_lantern_skins; +0x246 green_lantern_newest_skin; +0x247 green_lantern_john_stewart_level; +0x248 green_lantern_john_stewart_power_points; +0x24C green_lantern_xp_current; +0x250 green_lantern_xp_to_next_level; +0x254 green_lantern_xp_total; +0x258 green_lantern_john_stewart_power_0_rank; +0x263 green_lantern_john_stewart_power_1_rank; +0x26E green_lantern_john_stewart_power_2_rank; +0x279 green_lantern_john_stewart_power_3_rank; +0x284 green_lantern_john_stewart_power_4_rank; +0x28F green_lantern_john_stewart_power_5_rank; +0x29A green_lantern_john_stewart_power_6_rank; +0x2A5 green_lantern_john_stewart_power_7_rank; +0x2B0 green_lantern_john_stewart_power_8_rank; +0x2BC zatanna_locked; +0x2BD zatanna_skins; +0x2BE zatanna_newest_skin; +0x2BF zatanna_level; +0x2C0 zatanna_power_points; +0x2C4 zatanna_xp_current; +0x2C8 zatanna_xp_to_next_level; +0x2CC zatanna_xp_total; +0x2D0 zatanna_power_0_rank; +0x2DB zatanna_power_1_rank; +0x2E6 zatanna_power_2_rank; +0x2F1 zatanna_power_3_rank; +0x2FC zatanna_power_4_rank; +0x307 zatanna_power_5_rank; +0x312 zatanna_power_6_rank; +0x31D zatanna_power_7_rank; +0x328 zatanna_power_8_rank; +0x334 green_lantern_kyle_rayner_locked; +0x335 green_lantern_kyle_rayner_skins; +0x336 green_lantern_kyle_rayner_newest_skin; +0x337 green_lantern_kyle_rayner_level; +0x338 green_lantern_kyle_rayner_power_points; +0x33C green_lantern_kyle_rayner_xp_current; +0x340 green_lantern_kyle_rayner_xp_to_next_level; +0x344 green_lantern_kyle_rayner_xp_total; +0x348 green_lantern_kyle_rayner_power_0_rank [hipotese]; +0x353 green_lantern_kyle_rayner_power_1_rank [hipotese]; +0x35E green_lantern_kyle_rayner_power_2_rank [hipotese]; +0x369 green_lantern_kyle_rayner_power_3_rank [hipotese]; +0x374 green_lantern_kyle_rayner_power_4_rank [hipotese]; +0x37F green_lantern_kyle_rayner_power_5_rank; +0x38A green_lantern_kyle_rayner_power_6_rank; +0x395 green_lantern_kyle_rayner_power_7_rank; +0x3A0 green_lantern_kyle_rayner_power_8_rank; +0x3AC green_lantern_hal_jordan_locked; +0x3AD green_lantern_hal_jordan_skins; +0x3AE green_lantern_hal_jordan_newest_skin; +0x3AF green_lantern_hal_jordan_level; +0x3B0 green_lantern_hal_jordan_power_points; +0x3B4 green_lantern_hal_jordan_xp_current; +0x3B8 green_lantern_hal_jordan_xp_to_next_level; +0x3BC green_lantern_hal_jordan_xp_total; +0x3C0 green_lantern_hal_jordan_power_0_rank [hipotese]; +0x3CB green_lantern_hal_jordan_power_1_rank [hipotese]; +0x3D6 green_lantern_hal_jordan_power_2_rank [hipotese]; +0x3E1 green_lantern_hal_jordan_power_3_rank [hipotese]; +0x3EC green_lantern_hal_jordan_power_4_rank [hipotese]; +0x3F7 green_lantern_hal_jordan_power_5_rank; +0x402 green_lantern_hal_jordan_power_6_rank; +0x40D green_lantern_hal_jordan_power_7_rank; +0x418 green_lantern_hal_jordan_power_8_rank; +0x424 green_arrow_locked; +0x425 green_arrow_skins; +0x426 green_arrow_newest_skin */
+extern struct Ram_D_003A5CF4 D_003A5CF4; /* superman_power_0_rank e mais 192 campo(s) */
 extern struct Ram_D_003A611B D_003A611B; /* green_arrow_level e mais 77 campo(s) */
-extern struct S__FUN_00110da8 D_003A63E8; /* unlockables_shop_martian_manhunter_true_form_skin; +0x1 unlockables_shop_flash_jay_garrick_skin; +0x2 unlockables_shop_green_lantern_retro_skin; +0x3 unlockables_shop_zatanna_classic_blue_skin; +0x4 unlockables_shop_aquaman; +0x5 unlockables_shop_martian_manhunter_modern_look_skin; +0x6 unlockables_shop_green_lantern_bald_skin; +0x7 unlockables_shop_superman_recovery_suit_skin; +0x8 unlockables_shop_zatanna_identity_crisis_skin; +0x9 unlockables_shop_wonder_woman_toga_skin; +0xA unlockables_shop_flash_wally_west_skin; +0xB unlockables_shop_huntress; +0xC unlockables_shop_green_lantern_kyle_rayner; +0xD unlockables_shop_batman_classic_blue_skin; +0xE unlockables_shop_wonder_woman_biker_style_skin; +0xF unlockables_shop_superman_earth_2_skin; +0x10 unlockables_shop_hawkgirl; +0x11 unlockables_shop_batman_infiltration_suit_skin; +0x12 unlockables_shop_green_arrow; +0x13 unlockables_shop_green_lantern_hal_jordan; +0x14 unlockables_shop_superman_kandor_skin */
-extern void *D_003A6400[8]; /* deduzido */
+extern struct Ram_D_003A63E8 D_003A63E8; /* unlockables_shop_martian_manhunter_true_form_skin e mais 20 campo(s) */
+extern char *D_003A6400[];
 extern void *D_003A6420[8]; /* deduzido */
-extern void *D_003A6440[8]; /* deduzido */
+extern char *D_003A6440[];
 extern void *D_003A65C0[18]; /* deduzido */
 extern s16 D_003A6628[8]; /* deduzido */
 extern void *D_003A6638[108]; /* deduzido */
@@ -1630,13 +2028,13 @@ extern void *D_003A67E8[16]; /* deduzido */
 extern void *D_003A6828[9]; /* deduzido */
 extern void *D_003A684C[7]; /* deduzido */
 extern void *D_003A6868[16]; /* deduzido */
-extern void *D_003A68A8[16]; /* deduzido */
+extern char *D_003A68A8[];
 extern void *D_003A68E8[22]; /* deduzido */
 extern int *D_003A9BE0[];
 extern struct R__FUN_001c0478 D_003A9C20[];
 extern void *D_003A9D88[8]; /* deduzido */
 extern void *D_003A9DA8[16]; /* deduzido */
-extern void *D_003A9DE8[6]; /* deduzido */
+extern int D_003A9DE8[];
 extern f32 D_003A9E10[4]; /* deduzido */
 extern void *D_003A9E20[6]; /* deduzido */
 extern void *D_003A9E38[4]; /* deduzido */
@@ -1808,10 +2206,9 @@ extern char D_003B2A50[];
 extern void (*D_003B2B08[46])(); /* deduzido */
 extern char D_003B2BC0[];
 extern char D_003B2C78[];
-extern void (*D_003B2D30[46])(); /* deduzido */
+extern volatile long long D_003B2D30;
 extern char D_003B2DE8[];
 extern char D_003B2EA0[];
-extern void (*D_003B2F58[6])(); /* deduzido */
 extern char D_003B2F70[];
 extern char D_003B3028[];
 extern char D_003B30E0[];
@@ -1928,6 +2325,7 @@ extern char D_003B7D38[];
 extern char D_003B7D70[];
 extern char D_003B7DA8[];
 extern char D_003B7DE0[];
+extern char D_003B7E18[];
 extern char D_003B7E58[];
 extern void (*D_003B7E90[14])(); /* deduzido */
 extern char D_003B7EC8[];
@@ -1935,7 +2333,7 @@ extern char D_003B7F00[];
 extern void (*D_003B7F38[16])(); /* deduzido */
 extern void (*D_003B7F78[16])(); /* deduzido */
 extern char D_003B7FB8[];
-extern void (*D_003B7FF0[14])(); /* deduzido */
+extern char D_003B7FF0[];
 extern char D_003B80C0[];
 extern char D_003B8100[];
 extern char D_003B8190[];
@@ -2068,7 +2466,8 @@ extern char D_003BE030[];
 extern char D_003BE098[];
 extern char D_003BE130[];
 extern char D_003BE1F0[];
-extern void (*D_003BEC68[16])(); /* deduzido */
+extern char D_003BE6A8[];
+extern char D_003BEC68[];
 extern void (*D_003BECA8[16])(); /* deduzido */
 extern void (*D_003BECE8[16])(); /* deduzido */
 extern void (*D_003BED28[16])(); /* deduzido */
@@ -2089,7 +2488,7 @@ extern void (*D_003BF0A8[16])(); /* deduzido */
 extern void (*D_003BF0E8[16])(); /* deduzido */
 extern void (*D_003BF128[16])(); /* deduzido */
 extern char D_003BF168[];
-extern void (*D_003BF1A8[16])(); /* deduzido */
+extern char D_003BF1A8[];
 extern char D_003BF1E8[];
 extern char D_003BF228[];
 extern char D_003BF268[];
@@ -2119,11 +2518,12 @@ extern void (*D_003C2090[10])(); /* deduzido */
 extern char D_003C20B8[];
 extern void (*D_003C2B08[10])(); /* deduzido */
 extern char D_003C2CA0[];
-extern void (*D_003C2F80[34])(); /* deduzido */
+extern char D_003C2E10;
+extern char D_003C2F80[];
 extern void (*D_003C3008[32])(); /* deduzido */
 extern char D_003C3088[];
 extern void (*D_003C3138[32])(); /* deduzido */
-extern void (*D_003C31B8[32])(); /* deduzido */
+extern char D_003C31B8;
 extern void (*D_003C3238[32])(); /* deduzido */
 extern void (*D_003C32B8[28])(); /* deduzido */
 extern char D_003C3328[];
@@ -2319,6 +2719,7 @@ extern char D_003CA3F0[]; /* deduzido */
 extern char D_003CA440[]; /* deduzido */
 extern char D_003CA4A8[];
 extern char D_003CA4D0[]; /* deduzido */
+extern s32 D_003CA4E8;
 extern char D_003CA5A0[]; /* deduzido */
 extern char D_003CA5B0[]; /* deduzido */
 extern char D_003CA648[]; /* deduzido */
@@ -2364,51 +2765,94 @@ extern char D_003CAF40[]; /* deduzido */
 extern char D_003CAF90[]; /* deduzido */
 extern char D_003CAFC0[]; /* deduzido */
 extern char D_003CAFD0[]; /* deduzido */
+extern char D_003CB008[];
 extern char D_003CB030[]; /* deduzido */
 extern char D_003CB088[]; /* deduzido */
-extern char D_003CB0B8[]; /* deduzido */
-extern char D_003CB140[]; /* deduzido */
-extern char D_003CB158[]; /* deduzido */
-extern char D_003CB1B8[]; /* deduzido */
-extern char D_003CB1C8[]; /* deduzido */
-extern char D_003CB1F8[]; /* deduzido */
-extern char D_003CB208[]; /* deduzido */
-extern char D_003CB218[]; /* deduzido */
-extern char D_003CB288[]; /* deduzido */
-extern char D_003CB2D0[]; /* deduzido */
-extern char D_003CB2E8[]; /* deduzido */
-extern char D_003CB308[]; /* deduzido */
-extern char D_003CB368[]; /* deduzido */
-extern char D_003CB380[]; /* deduzido */
-extern char D_003CB398[]; /* deduzido */
-extern char D_003CB3B8[]; /* deduzido */
-extern char D_003CB3E0[]; /* deduzido */
-extern char D_003CB408[]; /* deduzido */
-extern char D_003CB418[]; /* deduzido */
-extern char D_003CB4B0[]; /* deduzido */
-extern char D_003CB4C8[]; /* deduzido */
-extern char D_003CB4F8[]; /* deduzido */
-extern char D_003CB510[]; /* deduzido */
-extern char D_003CB528[]; /* deduzido */
-extern char D_003CB580[]; /* deduzido */
-extern char D_003CB5B8[]; /* deduzido */
-extern char D_003CB5E8[]; /* deduzido */
-extern char D_003CB608[]; /* deduzido */
-extern char D_003CB640[]; /* deduzido */
+extern s32 D_003CB0B8;
+extern char D_003CB0C8[];
+extern char D_003CB0E0[];
+extern char D_003CB0F8[];
+extern char D_003CB120[];
+extern char D_003CB140[];
+extern char D_003CB158[];
+extern char D_003CB170[];
+extern char D_003CB198[];
+extern char D_003CB1B8[];
+extern char D_003CB1C8[];
+extern char D_003CB1D8[];
+extern char D_003CB1F8[];
+extern char D_003CB208[];
+extern char D_003CB218[];
+extern char D_003CB228[];
+extern char D_003CB258[];
+extern char D_003CB288[];
+extern char D_003CB2A0[];
+extern char D_003CB2B8[];
+extern char D_003CB2D0[];
+extern char D_003CB2E8[];
+extern char D_003CB308[];
+extern char D_003CB320[];
+extern char D_003CB350[];
+extern char D_003CB368[];
+extern char D_003CB380[];
+extern char D_003CB398[];
+extern char D_003CB3B8[];
+extern char D_003CB3C8[];
+extern char D_003CB3E0[];
+extern char D_003CB3F0[];
+extern char D_003CB408[];
+extern char D_003CB418[];
+extern char D_003CB430[];
+extern char D_003CB468[];
+extern char D_003CB480[];
+extern char D_003CB498[];
+extern char D_003CB4B0[];
+extern char D_003CB4C8[];
+extern char D_003CB4E0[];
+extern char D_003CB4F8[];
+extern char D_003CB510[];
+extern char D_003CB528[];
+extern char D_003CB538[];
+extern char D_003CB550[];
+extern char D_003CB568[];
+extern char D_003CB580[];
+extern char D_003CB598[];
+extern char D_003CB5B8[];
+extern char D_003CB5D0[];
+extern char D_003CB5E8[];
+extern char D_003CB608[];
+extern char D_003CB620[];
+extern char D_003CB640[];
+extern char D_003CB658[];
 extern char D_003CB678[];
-extern char D_003CB6F8[]; /* deduzido */
-extern char D_003CB708[]; /* deduzido */
-extern char D_003CB768[]; /* deduzido */
-extern char D_003CB780[]; /* deduzido */
-extern char D_003CB798[]; /* deduzido */
-extern char D_003CB7A8[]; /* deduzido */
-extern char D_003CB7F0[]; /* deduzido */
-extern char D_003CB800[]; /* deduzido */
-extern char D_003CB818[]; /* deduzido */
-extern char D_003CB840[]; /* deduzido */
-extern char D_003CB850[]; /* deduzido */
-extern char D_003CB8C0[]; /* deduzido */
-extern char D_003CB8F0[]; /* deduzido */
+extern char D_003CB6A8[];
+extern char D_003CB6C8[];
+extern char D_003CB6E0[];
+extern char D_003CB6F8[];
+extern char D_003CB708[];
+extern char D_003CB718[];
+extern char D_003CB730[];
+extern char D_003CB748[];
+extern char D_003CB768[];
+extern char D_003CB780[];
+extern char D_003CB798[];
+extern char D_003CB7A8[];
+extern char D_003CB7C0[];
+extern char D_003CB7D8[];
+extern char D_003CB7F0[];
+extern char D_003CB800[];
+extern char D_003CB818[];
+extern char D_003CB828[];
+extern char D_003CB840[];
+extern char D_003CB850[];
+extern char D_003CB868[];
+extern char D_003CB888[];
+extern char D_003CB8A8[];
+extern char D_003CB8C0[];
+extern char D_003CB8D8[];
+extern char D_003CB8F0[];
+extern char D_003CB910[];
+extern char D_003CB928[];
 extern char D_003CB9B0[]; /* deduzido */
 extern char D_003CB9C8[];
 extern char D_003CB9D8[]; /* deduzido */
@@ -2424,7 +2868,8 @@ extern char D_003CBF38[]; /* deduzido */
 extern char D_003CBF48[]; /* deduzido */
 extern char D_003CC8A0[]; /* deduzido */
 extern char D_003CCB38[]; /* deduzido */
-extern char D_003CCB78[]; /* deduzido */
+extern char D_003CCB68[];
+extern char D_003CCB78[];
 extern char D_003CCC18[];
 extern char D_003CCC58[];
 extern char D_003CCCE8[]; /* deduzido */
@@ -2444,6 +2889,7 @@ extern char D_003CD9D0[];
 extern char D_003CD9F0[];
 extern char D_003CDA08[];
 extern char D_003CDA38[];
+extern char D_003CDA60[];
 extern char D_003CDA78[];
 extern char D_003CDBE0[]; /* deduzido */
 extern char D_003CDC60[]; /* deduzido */
@@ -2485,7 +2931,7 @@ extern char D_003CEA80[]; /* deduzido */
 extern char D_003CEA98[]; /* deduzido */
 extern char D_003CEAD8[]; /* deduzido */
 extern char D_003CEB08[]; /* deduzido */
-extern char D_003CEB20[]; /* deduzido */
+extern char D_003CEB20[];
 extern char D_003CEB30[]; /* deduzido */
 extern char D_003CEB40[]; /* deduzido */
 extern char D_003CEBB0[]; /* deduzido */
@@ -2517,7 +2963,9 @@ extern char D_003CF188[]; /* deduzido */
 extern char D_003CF198[]; /* deduzido */
 extern char D_003CF1A8[]; /* deduzido */
 extern char D_003CF1B8[];
-extern char D_003CF228[]; /* deduzido */
+extern char D_003CF228[];
+extern char D_003CF238[];
+extern char D_003CF248[];
 extern char D_003CF2B0[];
 extern char D_003CF2C0[];
 extern char D_003CF2D0[];
@@ -2556,7 +3004,11 @@ extern char D_003CFEA0[]; /* deduzido */
 extern char D_003CFEB8[]; /* deduzido */
 extern char D_003CFF18[]; /* deduzido */
 extern char D_003CFF28[];
-extern char D_003CFF80[]; /* deduzido */
+extern char D_003CFF38[];
+extern char D_003CFF50[];
+extern char D_003CFF68[];
+extern char D_003CFF80[];
+extern char D_003CFF90[];
 extern char D_003CFFA8[];
 extern char D_003CFFD0[];
 extern char D_003D0070[];
@@ -2565,6 +3017,7 @@ extern char D_003D00A0[]; /* deduzido */
 extern char D_003D00C8[]; /* deduzido */
 extern char D_003D0148[];
 extern char D_003D0180[];
+extern char D_003D01B0[];
 extern char D_003D01D8[];
 extern char D_003D02A8[]; /* deduzido */
 extern char D_003D0318[]; /* deduzido */
@@ -2578,6 +3031,7 @@ extern char D_003D0490[]; /* deduzido */
 extern char D_003D04C0[]; /* deduzido */
 extern char D_003D04F0[]; /* deduzido */
 extern char D_003D0560[];
+extern char D_003D0600[];
 extern char D_003D0738[]; /* deduzido */
 extern char D_003D0748[]; /* deduzido */
 extern char D_003D0758[]; /* deduzido */
@@ -2625,6 +3079,7 @@ extern char D_003D1810[]; /* deduzido */
 extern char D_003D18B0[]; /* deduzido */
 extern char D_003D1950[]; /* deduzido */
 extern char D_003D1990[];
+extern char D_003D19A0[];
 extern char D_003D1A18[];
 extern char D_003D1A28[];
 extern char D_003D1A38[];
@@ -2639,6 +3094,7 @@ extern char D_003D1B60[];
 extern char D_003D1BB8[]; /* deduzido */
 extern char D_003D1C38[]; /* deduzido */
 extern char D_003D1C80[]; /* deduzido */
+extern char D_003D1D10[];
 extern char D_003D1E68[]; /* deduzido */
 extern char D_003D1E78[]; /* deduzido */
 extern char D_003D1E88[]; /* deduzido */
@@ -2720,7 +3176,8 @@ extern char D_003D3410[]; /* deduzido */
 extern char D_003D3458[]; /* deduzido */
 extern char D_003D3548[]; /* deduzido */
 extern char D_003D3658[];
-extern char D_003D36C8[]; /* deduzido */
+extern char D_003D3670[];
+extern char D_003D36C8[];
 extern char D_003D37C8[]; /* deduzido */
 extern char D_003D3980[]; /* deduzido */
 extern char D_003D39C0[]; /* deduzido */
@@ -2756,6 +3213,7 @@ extern char D_003D48E8[]; /* deduzido */
 extern char D_003D4910[];
 extern char D_003D4940[];
 extern char D_003D4970[];
+extern char D_003D49A0[];
 extern char D_003D4B10[]; /* deduzido */
 extern char D_003D4B30[]; /* deduzido */
 extern char D_003D4B68[]; /* deduzido */
@@ -2932,8 +3390,16 @@ extern char D_003D7768[]; /* deduzido */
 extern char D_003D7778[]; /* deduzido */
 extern char D_003D7788[]; /* deduzido */
 extern char D_003D7798[]; /* deduzido */
-extern char D_003D77D8[]; /* deduzido */
-extern char D_003D77F8[]; /* deduzido */
+extern char D_003D77A8[];
+extern char D_003D77B8[];
+extern char D_003D77C8[];
+extern char D_003D77D8[];
+extern char D_003D77E8[];
+extern char D_003D77F8[];
+extern char D_003D7808[];
+extern char D_003D7818[];
+extern char D_003D7828[];
+extern char D_003D7838[];
 extern char D_003D79D8[];
 extern char D_003D79F0[]; /* deduzido */
 extern char D_003D7A00[]; /* deduzido */
@@ -2998,6 +3464,7 @@ extern char D_003DA638[]; /* deduzido */
 extern char D_003DA678[]; /* deduzido */
 extern char D_003DA938[];
 extern char D_003DA950[];
+extern char D_003DA970[];
 extern char D_003DAA88[]; /* deduzido */
 extern char D_003DAB30[];
 extern char D_003DAB48[];
@@ -3357,19 +3824,49 @@ extern char D_003E47B8[]; /* deduzido */
 extern char D_003E4828[]; /* deduzido */
 extern char D_003E4950[]; /* deduzido */
 extern char D_003E49B8[]; /* deduzido */
-extern char D_003E4AE8[]; /* deduzido */
-extern char D_003E4B68[]; /* deduzido */
-extern char D_003E4B80[]; /* deduzido */
-extern char D_003E4BE0[]; /* deduzido */
-extern char D_003E4C18[]; /* deduzido */
-extern char D_003E4C38[]; /* deduzido */
-extern char D_003E4D20[]; /* deduzido */
-extern char D_003E4D38[]; /* deduzido */
-extern char D_003E4D88[]; /* deduzido */
-extern char D_003E4DA0[]; /* deduzido */
-extern char D_003E4E00[]; /* deduzido */
-extern char D_003E4EC8[]; /* deduzido */
-extern char D_003E4EE0[]; /* deduzido */
+extern char D_003E4A48[];
+extern char D_003E4A68[];
+extern char D_003E4A88[];
+extern char D_003E4AA8[];
+extern char D_003E4AD0[];
+extern char D_003E4AE8[];
+extern char D_003E4B00[];
+extern char D_003E4B38[];
+extern char D_003E4B50[];
+extern char D_003E4B68[];
+extern char D_003E4B80[];
+extern char D_003E4B98[];
+extern char D_003E4BB0[];
+extern char D_003E4BC8[];
+extern char D_003E4BE0[];
+extern char D_003E4C00[];
+extern char D_003E4C18[];
+extern char D_003E4C38[];
+extern char D_003E4C58[];
+extern char D_003E4C80[];
+extern char D_003E4CA0[];
+extern char D_003E4CC8[];
+extern char D_003E4CF0[];
+extern char D_003E4D08[];
+extern char D_003E4D20[];
+extern char D_003E4D38[];
+extern char D_003E4D50[];
+extern char D_003E4D68[];
+extern char D_003E4D88[];
+extern char D_003E4DA0[];
+extern char D_003E4DB8[];
+extern char D_003E4DD0[];
+extern char D_003E4DE8[];
+extern char D_003E4E00[];
+extern char D_003E4E18[];
+extern char D_003E4E30[];
+extern char D_003E4E48[];
+extern char D_003E4E60[];
+extern char D_003E4E78[];
+extern char D_003E4E90[];
+extern char D_003E4EA8[];
+extern char D_003E4EC8[];
+extern char D_003E4EE0[];
 extern char D_003E5028[]; /* deduzido */
 extern char D_003E5080[]; /* deduzido */
 extern char D_003E5090[]; /* deduzido */
@@ -3414,7 +3911,8 @@ extern char D_003E5C28[]; /* deduzido */
 extern char D_003E5C50[]; /* deduzido */
 extern char D_003E5C80[]; /* deduzido */
 extern char D_003E5CB0[];
-extern char D_003E5CC8[]; /* deduzido */
+extern char D_003E5CC8[];
+extern char D_003E5CE0[];
 extern char D_003E5D00[]; /* deduzido */
 extern char D_003E5DA8[]; /* deduzido */
 extern char D_003E5DB8[]; /* deduzido */
@@ -3480,8 +3978,8 @@ extern char D_003E7860[]; /* deduzido */
 extern char D_003E7870[]; /* deduzido */
 extern char D_003E7880[];
 extern char D_003E7890[];
-extern char D_003E78C0[]; /* deduzido */
-extern char D_003E78F0[]; /* deduzido */
+extern char D_003E78C0[];
+extern char D_003E78F0[];
 extern char D_003E7900[]; /* deduzido */
 extern char D_003E7910[]; /* deduzido */
 extern char D_003E7970[];
@@ -3495,14 +3993,14 @@ extern char D_003E7F60[]; /* deduzido */
 extern char D_003E80D0[]; /* deduzido */
 extern char D_003E80E0[]; /* deduzido */
 extern char D_003E80F0[]; /* deduzido */
-extern char D_003E8100[]; /* deduzido */
+extern char D_003E8100[];
 extern char D_003E8110[]; /* deduzido */
 extern char D_003E8148[]; /* deduzido */
 extern char D_003E8160[]; /* deduzido */
 extern char D_003E8378[]; /* deduzido */
 extern char D_003E8390[]; /* deduzido */
 extern char D_003E83A0[]; /* deduzido */
-extern char D_003E83B0[]; /* deduzido */
+extern char D_003E83B0[];
 extern char D_003E83F0[]; /* deduzido */
 extern char D_003E8430[]; /* deduzido */
 extern char D_003E8440[]; /* deduzido */
@@ -3552,22 +4050,27 @@ extern char D_003E98B8[]; /* deduzido */
 extern char D_003E98C8[]; /* deduzido */
 extern char D_003E98D8[]; /* deduzido */
 extern char D_003E9928[];
-extern char D_003E9948[]; /* deduzido */
-extern char D_003E9998[]; /* deduzido */
+extern char D_003E9948[];
+extern char D_003E9970[];
+extern char D_003E9998[];
+extern char D_003E99C0[];
+extern char D_003E99E8[];
 extern char D_003E9A70[]; /* deduzido */
 extern char D_003E9BA0[]; /* deduzido */
 extern char D_003E9C20[];
 extern char D_003E9C58[];
+extern u8 D_003E9C78;
+extern u8 D_003E9D50;
 extern char D_003E9D80[]; /* deduzido */
 extern char D_003E9DA8[]; /* deduzido */
 extern char D_003E9E28[]; /* deduzido */
 extern char D_003E9E48[]; /* deduzido */
 extern char D_003E9E58[]; /* deduzido */
 extern char D_003E9EF8[];
-extern char D_003E9F18[]; /* deduzido */
-extern char D_003E9F40[]; /* deduzido */
-extern char D_003E9F68[]; /* deduzido */
-extern char D_003E9F90[]; /* deduzido */
+extern char D_003E9F18[];
+extern char D_003E9F40[];
+extern char D_003E9F68[];
+extern char D_003E9F90[];
 extern char D_003E9FF0[]; /* deduzido */
 extern char D_003EA000[]; /* deduzido */
 extern char D_003EA070[]; /* deduzido */
@@ -3587,10 +4090,12 @@ extern char D_003EA7D0[]; /* deduzido */
 extern char D_003EA820[]; /* deduzido */
 extern char D_003EA870[]; /* deduzido */
 extern char D_003EAA58[];
-extern char D_003EAA78[]; /* deduzido */
-extern char D_003EAAD0[]; /* deduzido */
-extern char D_003EAAF8[]; /* deduzido */
-extern char D_003EAB20[]; /* deduzido */
+extern char D_003EAA78[];
+extern char D_003EAAA0[];
+extern char D_003EAAD0[];
+extern char D_003EAAF8[];
+extern char D_003EAB20[];
+extern char D_003EAB48[];
 extern char D_003EAB70[]; /* deduzido */
 extern char D_003EAC58[]; /* deduzido */
 extern char D_003EAEA0[]; /* deduzido */
@@ -3603,6 +4108,7 @@ extern char D_003EB320[]; /* deduzido */
 extern char D_003EB330[]; /* deduzido */
 extern char D_003EB340[]; /* deduzido */
 extern char D_003EB440[]; /* deduzido */
+extern char D_003EB458[];
 extern char D_003EB480[]; /* deduzido */
 extern char D_003EB498[]; /* deduzido */
 extern char D_003EB4B0[]; /* deduzido */
@@ -4020,13 +4526,13 @@ extern char D_003F7208[]; /* deduzido */
 extern char D_003F7218[]; /* deduzido */
 extern char D_003F7220[]; /* deduzido */
 extern char D_003F7228[]; /* deduzido */
+extern s32 D_003F7230;
 extern char D_003F7238[]; /* deduzido */
 extern char D_003F7248[]; /* deduzido */
 extern char D_003F7258[]; /* deduzido */
 extern char D_003F7260[]; /* deduzido */
 extern char D_003F7268[]; /* deduzido */
 extern char D_003F7270[];
-extern unsigned int D_003F7278;
 extern unsigned int D_003F727C;
 extern int D_003F7288;
 extern int D_003F728C;
@@ -4077,11 +4583,11 @@ extern char D_003F7498[]; /* deduzido */
 extern char D_003F74A0[]; /* deduzido */
 extern char D_003F74A8[]; /* deduzido */
 extern char D_003F74B0[]; /* deduzido */
-extern char D_003F74F8[]; /* deduzido */
-extern char D_003F7500[]; /* deduzido */
-extern char D_003F7508[]; /* deduzido */
-extern char D_003F7510[]; /* deduzido */
-extern char D_003F7518[]; /* deduzido */
+extern char D_003F74F8[];
+extern char D_003F7500[];
+extern char D_003F7508[];
+extern char D_003F7510[];
+extern char D_003F7518[];
 extern int D_003F759C;
 extern int D_003F75A0;
 extern int D_003F75AC;
@@ -4157,15 +4663,21 @@ extern int D_003F7880;
 extern int D_003F7884;
 extern int D_003F7888;
 extern char D_003F7890;
+extern char D_003F789E;
 extern char D_003F78BF;
 extern int D_003F78C0;
+extern s32 D_003F78CC;
 extern int D_003F78D4;
+extern s32 D_003F7914;
+extern s32 D_003F7918;
+extern char D_003F7980;
 extern short D_003F7982;
 extern char D_003F798C;
 extern char D_003F7998[]; /* deduzido */
 extern char D_003F79A8[];
 extern void *D_003F79B0;
-extern char D_003F79B8[]; /* deduzido */
+extern char D_003F79B8[];
+extern char D_003F79C0[];
 extern char D_003F79C8[]; /* deduzido */
 extern char D_003F79D0[];
 extern char D_003F79F0[]; /* deduzido */
@@ -4241,8 +4753,8 @@ extern char D_003F7DD0[]; /* deduzido */
 extern char D_003F7DD8[]; /* deduzido */
 extern char D_003F7DE0[];
 extern char D_003F7E90;
-extern Slot__FUN_0018ad50 *D_003F7E9C;
-extern Slot__FUN_0018ad50 *D_003F7EA0;
+extern s32 D_003F7EA4;
+extern s32 D_003F7EA8;
 extern char D_003F7EB0[]; /* deduzido */
 extern int D_003F7EE8;
 extern char D_003F7EF0[];
@@ -4257,8 +4769,10 @@ extern char D_003F7F38[];
 extern char D_003F7F39;
 extern int D_003F7F44;
 extern char D_003F7F58[]; /* deduzido */
+extern int D_003F7F60;
 extern char D_003F7F68[];
 extern char D_003F7F70[];
+extern u16 D_003F7F78;
 extern float D_003F7F88;
 extern int D_003F7F90;
 extern int D_003F7F98;
@@ -4324,7 +4838,7 @@ extern char D_003F8240[]; /* deduzido */
 extern char D_003F8248[]; /* deduzido */
 extern char D_003F8250[]; /* deduzido */
 extern char D_003F8268[]; /* deduzido */
-extern char D_003F8278[]; /* deduzido */
+extern char D_003F8278[];
 extern char D_003F8280[]; /* deduzido */
 extern char D_003F8288[]; /* deduzido */
 extern char D_003F8290[]; /* deduzido */
@@ -4459,7 +4973,8 @@ extern char D_003F8818[]; /* deduzido */
 extern char D_003F8820[]; /* deduzido */
 extern char D_003F8828[]; /* deduzido */
 extern char D_003F8830[]; /* deduzido */
-extern char D_003F8848[]; /* deduzido */
+extern char D_003F8848[];
+extern char D_003F8858[];
 extern char D_003F8878[]; /* deduzido */
 extern char D_003F8890[]; /* deduzido */
 extern char D_003F8898[]; /* deduzido */
@@ -4472,7 +4987,7 @@ extern char D_003F8970[]; /* deduzido */
 extern char D_003F8978[]; /* deduzido */
 extern char D_003F8980[]; /* deduzido */
 extern char D_003F8988[]; /* deduzido */
-extern char D_003F8990[]; /* deduzido */
+extern char D_003F8990[];
 extern char D_003F8998[]; /* deduzido */
 extern char D_003F89A0[]; /* deduzido */
 extern char D_003F89A8[]; /* deduzido */
@@ -4976,7 +5491,8 @@ extern char D_003FABA0;
 extern int D_003FABC4;
 extern int D_003FABCC; /* heroes_standing: Herois de pe (2 = os dois, 1 = um caido, 0 = GAME OVER - confirmado em 1P e 2P; copias em 0x3FABD0 e 0x3FABD4) | Heroes standing; 2 = both; 1 = one knocked out; 0 = game over (stage reloads ~4 s later) */
 extern int D_003FABF0; /* number_of_human_players: Numero de jogadores HUMANOS (1 / 2): 2 so com o 2o controle jogando; volta a 1 se o player 2 desconectar | Number of human players; 1 = one player (also when player 2 disconnects and the AI takes over); 2 = two players */
-extern int D_003FABF4; /* human_players_with_a_hero_standing: Jogadores humanos com heroi de pe (2P: cai 1 por jogador caido; 1P: fica 1 enquanto um dos dois | Human players with a hero standing (0 = game over) */
+extern u32 D_003FABF4; /* human_players_with_a_hero_standing: Jogadores humanos com heroi de pe (2P: cai 1 por jogador caido; 1P: fica 1 enquanto um dos dois | Human players with a hero standing (0 = game over) */
+extern f32 D_003FAC08;
 extern u16 D_003FAC30; /* left_hero_down_timer: Temporizador do heroi da esquerda (240 -> 0 em ~4 s apos cair; 180 ao voltar) */
 extern u16 D_003FAC32; /* right_hero_down_timer: Temporizador do heroi da direita (240 -> 0 em ~4 s apos cair; 180 ao voltar) */
 extern int D_003FAC48;
@@ -4990,7 +5506,8 @@ extern char D_003FAC69;
 extern struct Obj__FUN_00167c88 D_003FAC98;
 extern char D_003FACB0;
 extern struct Ram_D_003FACB8 D_003FACB8; /* left_hero_down e mais 1 campo(s) */
-extern struct Ram_D_003FAD40 D_003FAD40; /* hud_target_health_bar_node */
+extern struct Ram_D_003FAD40__FUN_0016a1e8 D_003FAD40; /* hud_target_health_bar_node: Ponteiro -> no de lista; [no+0xC] = ATOR do inimigo atingido (10/10 capturas em estados/alvo) | HUD target health bar node; [this + 0xc] = enemy actor shown in the bar; Enemy actor (class 0x3c2ca0): +0x444 = health (float), +0x180 = AI script, +0x480 = Time Shift scale */
+extern struct Q__FUN_0025a298__FUN_0016a1e8 *D_003FAD48;
 extern short D_003FAD52;
 extern int D_003FAD58;
 extern int D_003FAD5C;
@@ -5066,6 +5583,8 @@ extern int D_003FAF84;
 extern struct Obj__FUN_0018a868 D_003FAF88;
 extern char D_003FAF90[];
 extern struct Obj__FUN_0018a970 D_003FAF98;
+extern Pool__FUN_0018b7e0 D_003FAFA4;
+extern u16 D_003FAFA8;
 extern struct Obj__FUN_00196958 D_003FAFC0;
 extern struct Obj__FUN_00196d28 D_003FAFC8;
 extern float D_003FAFCC;
@@ -5084,6 +5603,7 @@ extern int D_003FB018;
 extern struct Obj__FUN_0019c650 D_003FB020;
 extern struct Obj__FUN_0019d728 D_003FB028;
 extern char D_003FB030[];
+extern int D_003FB038;
 extern struct Obj__FUN_0019dd08 D_003FB040;
 extern struct Obj__FUN_0019e1c8 D_003FB048;
 extern struct Obj__FUN_001a0c08 D_003FB058;
@@ -5213,6 +5733,8 @@ extern int D_003FBB98; /* boss_health_bar_node: Ponteiro -> no; [no+0xC] = ATOR 
 extern s32 D_003FBC3C;
 extern int D_003FBC40;
 extern int D_003FBC48;
+extern f32 D_003FBC90;
+extern f32 D_003FBCD0;
 extern struct Obj__FUN_002fb578 D_003FBD48;
 extern float D_003FBD4C;
 extern float D_003FBD50;
@@ -5259,6 +5781,7 @@ extern int D_003FBF1C;
 extern struct Obj__FUN_0031bf28 D_003FBF38;
 extern struct Obj__FUN_0031c208 D_003FBF40;
 extern struct Obj__FUN_0031c778 D_003FBF48;
+extern s32 D_003FBF54;
 extern int D_003FBF58;
 extern struct Obj__FUN_0031e0c0 D_003FBF70;
 extern char D_003FBF8C;
@@ -5287,25 +5810,18 @@ extern struct Obj__FUN_00340110 D_003FC088;
 extern struct Obj__FUN_003401d0 D_003FC090;
 extern int D_003FC0B0;
 extern int D_003FC0C0;
-extern int D_003FC0C8;
 extern int D_003FC0D0;
-extern int D_003FC0D8;
-extern int D_003FC0E0;
 extern int D_003FC0E8;
 extern int D_003FC0F0;
 extern int D_003FC0F8;
 extern int D_003FC100;
 extern int D_003FC108;
 extern int D_003FC110;
-extern int D_003FC118;
 extern int D_003FC120;
 extern int D_003FC128;
-extern int D_003FC130;
-extern int D_003FC138;
 extern int D_003FC140;
 extern int D_003FC148;
 extern int D_003FC150;
-extern int D_003FC158;
 extern int D_003FC160;
 extern int D_003FC168;
 extern int D_003FC170;
@@ -5318,15 +5834,12 @@ extern int D_003FC1A0;
 extern int D_003FC1A8;
 extern int D_003FC1B0;
 extern int D_003FC1B8;
-extern int D_003FC1C0;
 extern int D_003FC1C8;
 extern int D_003FC1D0;
 extern int D_003FC1D8;
 extern int D_003FC1E0;
 extern int D_003FC1E8;
 extern int D_003FC1F0;
-extern int D_003FC1F8;
-extern int D_003FC200;
 extern int D_003FC208;
 extern int D_003FC210;
 extern int D_003FC218;
@@ -5334,16 +5847,12 @@ extern int D_003FC220;
 extern int D_003FC228;
 extern int D_003FC230;
 extern int D_003FC238;
-extern int D_003FC240;
 extern int D_003FC248;
 extern int D_003FC250;
-extern int D_003FC258;
 extern int D_003FC260;
 extern int D_003FC268;
-extern int D_003FC270;
 extern int D_003FC278;
 extern int D_003FC280;
-extern int D_003FC288;
 extern int D_003FC290;
 extern struct E16__FUN_00110580 D_004BFF40[];
 extern int D_004BFF70[];
@@ -5368,7 +5877,7 @@ extern struct list__FUN_001747d0 D_005760D8;
 extern struct list__FUN_001747d0 D_005760E8;
 extern char D_005760F8[];
 extern struct N__FUN_00174890 D_0057DF98[];
-extern struct Ram_D_005ADA50 D_005ADA50; /* current_stage_file e mais 1 campo(s) */
+extern E__FUN_00176f38 D_005ADA50[]; /* +0x2F8 current_stage_file; +0x2F9 stage_key_used_by_rich_presence; +0x2FB stage_level_char; +0x2FC stage_file_5th_char */
 extern struct E__FUN_001798c0 D_005B6A80[];
 extern struct E__FUN_0017a158 D_005CD850[];
 extern char D_005CE6D8[];
@@ -5378,7 +5887,8 @@ extern struct V__FUN_0017eb08 D_005CE728;
 extern struct Ent__FUN_0017eac8 D_005CE748[];
 extern struct S__FUN_00181778 D_005EAB70[];
 extern struct S__func_00181AC0 D_005EAE70[];
-extern Slot__FUN_0018ad88 D_005ECC60;
+extern Block__FUN_0018b7e0 D_00616AF8[];
+extern Particle__FUN_0018b7e0 D_00616C00[][256];
 extern H__FUN_0018df00 D_00657480[64];
 extern char D_00667880[];
 extern char D_006678D8[];
@@ -5388,8 +5898,10 @@ extern char D_00682340[];
 extern char D_00683340[];
 extern char D_00683408[];
 extern char D_006969C0[];
+extern struct Ent__FUN_001a43f8 D_00696A10[];
 extern struct Ram_D_00696E75 D_00696E75; /* effect_intensity e mais 1 campo(s) */
 extern char D_00697410[];
+extern s8 D_006978A0[];
 extern struct E__FUN_001a0c90 D_00699CC0[];
 extern struct G__FUN_001abf10 D_0069E3E0;
 extern struct E__FUN_001b33e8 D_006B44C0[];
@@ -5412,10 +5924,167 @@ extern float D_006CDA88[];
 extern char D_006D1878[];
 extern char D_006D18B8[];
 extern int D_006E1280[];
+extern char D_006E9C88[];
+extern s32 D_006E9CF8;
+extern s32 D_006E9D08;
+extern char D_006E9D18[];
+extern char D_006E9D28[];
+extern int D_006E9D38[];
+extern char D_006E9D48[];
+extern char D_006E9D58[];
+extern char D_006E9D68[];
+extern char D_006E9D78[];
+extern char D_006E9D90[];
+extern char D_006E9DA8[];
+extern char D_006E9DB8[];
+extern char D_006E9DC8[];
+extern char D_006E9DD8[];
+extern char D_006E9DE8[];
+extern char D_006E9DF8[];
+extern char D_006E9E08[];
+extern char D_006E9E20[];
+extern char D_006E9E38[];
+extern char D_006E9E48[];
+extern char D_006E9E58[];
+extern char D_006E9E68[];
+extern char D_006E9E78[];
+extern char D_006E9E88[];
+extern char D_006E9E98[];
+extern char D_006E9EB0[];
+extern char D_006E9EC0[];
+extern char D_006E9ED0[];
+extern char D_006E9EE0[];
+extern char D_006E9EF0[];
+extern char D_006E9F00[];
+extern char D_006E9F10[];
+extern char D_006E9F20[];
+extern char D_006E9F30[];
+extern char D_006E9F40[];
+extern char D_006E9F50[];
+extern char D_006E9F70[];
+extern char D_006E9F80[];
+extern char D_006E9F90[];
+extern char D_006E9FA0[];
+extern char D_006E9FB0[];
+extern char D_006E9FC0[];
+extern char D_006E9FD0[];
+extern char D_006E9FE0[];
+extern char D_006E9FF0[];
+extern char D_006EA000[];
+extern char D_006EA010[];
+extern char D_006EA020[];
+extern char D_006EA030[];
+extern char D_006EA040[];
+extern char D_006EA050[];
+extern char D_006EA060[];
+extern char D_006EA070[];
+extern char D_006EA080[];
+extern char D_006EA090[];
+extern char D_006EA0A0[];
+extern char D_006EA0B0[];
+extern char D_006EA0C0[];
+extern char D_006EA0D0[];
+extern char D_006EA0E0[];
+extern char D_006EA0F0[];
+extern char D_006EA100[];
+extern char D_006EA110[];
+extern char D_006EA120[];
+extern char D_006EA130[];
+extern char D_006EA140[];
+extern char D_006EA150[];
+extern char D_006EA160[];
+extern char D_006EA170[];
+extern char D_006EA180[];
+extern char D_006EA190[];
+extern char D_006EA1A0[];
+extern char D_006EA1B0[];
+extern char D_006EA1C0[];
+extern char D_006EA1D0[];
+extern char D_006EA1E0[];
+extern char D_006EA1F0[];
+extern char D_006EA200[];
+extern char D_006EA210[];
+extern char D_006EA220[];
+extern char D_006EA230[];
+extern char D_006EA240[];
+extern char D_006EA250[];
+extern char D_006EA260[];
+extern char D_006EA270[];
+extern char D_006EA328[];
+extern char D_006EA340[];
+extern char D_006EA350[];
+extern char D_006EA360[];
+extern char D_006EA370[];
+extern char D_006EA380[];
+extern char D_006EA390[];
+extern char D_006EA3A0[];
+extern char D_006EB180[];
+extern char D_006EB470[];
+extern char D_006EBFF8[];
+extern char D_006EC008[];
+extern char D_006EC018[];
+extern char D_006EC028[];
+extern char D_006EC038[];
+extern char D_006EC048[];
+extern char D_006EC058[];
+extern char D_006EC070[];
+extern char D_006EC080[];
+extern char D_006EC090[];
+extern char D_006EC0A0[];
+extern char D_006EC0B0[];
+extern char D_006EC0C0[];
+extern char D_006EC0D0[];
+extern char D_006EC0E0[];
+extern char D_006EC0F0[];
+extern char D_006EC100[];
+extern char D_006EC110[];
+extern char D_006EC120[];
+extern char D_006EC130[];
+extern char D_006EC140[];
+extern char D_006EC150[];
+extern char D_006EC160[];
+extern char D_006EC170[];
+extern char D_006EC180[];
+extern char D_006EC190[];
+extern char D_006EC1A0[];
+extern char D_006EC1B0[];
+extern char D_006EC1C0[];
+extern char D_006EC1D0[];
+extern char D_006EC1E0[];
+extern char D_006EC1F0[];
+extern char D_006EC200[];
+extern char D_006EC210[];
+extern char D_006EC220[];
+extern char D_006EC230[];
+extern char D_006EC240[];
+extern char D_006EC250[];
+extern char D_006EC260[];
+extern char D_006EC270[];
+extern char D_006EC280[];
+extern char D_006EC290[];
+extern char D_006EC2A0[];
+extern char D_006EC388[];
+extern char D_006EC398[];
+extern char D_006EC7E0[];
+extern char D_006EC7F0[];
+extern char D_006EC800[];
+extern char D_006EC810[];
+extern char D_006EC820[];
+extern char D_006EC860[];
+extern char D_006EC870[];
+extern char D_006EC880[];
+extern char D_006EC890[];
+extern char D_006EC970[];
+extern char D_006EC980[];
+extern char D_006EC990[];
+extern char D_006EC9A0[];
+extern char D_006EC9B0[];
+extern char D_006EC9C0[];
 extern char D_716474[];
 extern char D_717874[];
 
 int FUN_00100520(struct Obj__FUN_00100520 *a0, int a1);
+void FUN_00100560(struct Obj__FUN_00188fc8__FUN_00100560 *a0, s32 a1);
 void FUN_001005c0(int a0, int a1);
 void FUN_00100608(void);
 void FUN_00100628(void);
@@ -5450,9 +6119,12 @@ int FUN_00101b28(void *a0, struct Args__FUN_00101b28 *a1);
 int FUN_00101cf0(void *a0, struct Arg__FUN_00101cf0 *a1);
 int FUN_00101f88(void *a0, struct Arg__FUN_00101f88 *a1);
 int FUN_00101fc8(void *a0, struct Arg__FUN_00101fc8 *a1);
+int FUN_001020a8(void);
+int FUN_00102170(void *a0, struct Args__FUN_00102170 *a1);
 int FUN_001021e8(void *a0, struct Arg__FUN_001021e8 *a1);
 int FUN_00102220(void *a0, struct Args__FUN_00102220 *a1);
 int FUN_001023c0(void);
+void FUN_00102420(char *a0, int a1, int a2);
 int FUN_00102bb0(void *a0, struct Args__FUN_00102bb0 *a1);
 int FUN_00102fd8(void);
 int FUN_00102ff8(void);
@@ -5519,7 +6191,7 @@ void FUN_00109e30(struct Obj__FUN_00109e30 *a0, int a1, int a2);
 void FUN_00109e68(struct Obj__FUN_00109e68 *a0, int a1, float a2);
 void FUN_00109ea8(int, int);
 void FUN_00109f38(struct Obj__FUN_00109f38 *a0);
-void FUN_00109f40(struct O__FUN_00109c30 *, int, float, float, float);
+void FUN_00109f40(struct Obj__FUN_00109f40 *a0, V3__FUN_00109f40 *a1, f32 a2, f32 a3, f32 a4);
 void FUN_0010a4c8(int, int, int, int, int);
 void FUN_0010a558(int, int, int, int);
 int FUN_0010a5e8(struct Obj__FUN_0010a5e8 *a0);
@@ -5529,7 +6201,7 @@ void FUN_0010a600(struct Obj__FUN_0010a600 *a0, int a1);
 int FUN_0010a640(struct Obj__FUN_0010a640 *a0);
 int FUN_0010a648(struct Obj__FUN_0010a648 *a0);
 int FUN_0010a650(struct Obj__FUN_0010a650 *a0);
-int FUN_0010a8b0(int);
+int FUN_0010a8b0(struct Obj__FUN_0010a8b0 *a0);
 int FUN_0010c100(struct O__FUN_0010c100 *a0);
 void FUN_0010d120(struct Obj__FUN_0010d120 *a0);
 int FUN_0010ec48(struct Obj__FUN_0010ec48 *a0);
@@ -5558,6 +6230,7 @@ void FUN_00110d30(unsigned char *a0, int a1);
 void FUN_00110d68(unsigned char *a0, int a1);
 void FUN_00110d88(unsigned char *a0, int a1);
 void FUN_00110da8(unsigned char *a0);
+void FUN_00110e08(u8 *a0);
 void FUN_001111e0(unsigned char *a0, int a1);
 void FUN_00111370(char *a0);
 int FUN_001116f0(unsigned char *a0);
@@ -5579,6 +6252,7 @@ void FUN_00112e40(struct O__FUN_00112e40 *a0, struct V3__FUN_00112e40 *a1, struc
 void *FUN_00112eb0(struct FUN_00112eb0_object__FUN_00112eb0 *a0, unsigned int a1);
 void FUN_00112ed8(struct O__FUN_00112ed8 *a0, struct V3__FUN_00112ed8 *a1, int a2);
 void FUN_00112f30(char *a0, void *a1, int a2);
+void FUN_00113170(Span__FUN_00113170 *a0, f32 a1);
 void FUN_00115220(int a0, int a1);
 void FUN_00115268(void);
 void FUN_00115288(void);
@@ -5714,6 +6388,7 @@ void FUN_00136b58(char *);
 struct Obj__FUN_00136eb8 *FUN_00136eb8(struct Obj__FUN_00136eb8 *a0);
 void FUN_00136ef8(char *a0, int a1);
 void FUN_00137430(char *a0, int a1);
+void FUN_00137ce8(s8 *a0, s32 a1);
 char *FUN_001396d0(char *a0, int a1, int a2);
 void FUN_00139730(char *a0, int a1);
 int FUN_00139980(void *a0, struct Obj__FUN_00139980 *a1);
@@ -5768,6 +6443,7 @@ void FUN_00140f80(float *a0);
 void FUN_00140fb0(float *a0);
 void FUN_00140ff0(float *a0);
 float FUN_00141158(float a0, float a1, float a2, float a3, float a4);
+void FUN_00141bf0(struct Mtx__FUN_00109f40 *, s32, s16);
 void FUN_00141fc8(float *a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7);
 void FUN_00142168(float *a0, float a1, float a2, float a3);
 void FUN_001421f0(float *a0, float a1);
@@ -5945,6 +6621,7 @@ int FUN_001633b0(void);
 void FUN_00163408(float, float, int, int, int, int, int, int, int);
 int FUN_00164d40(int);
 void FUN_00164e10(void);
+int FUN_001651b0(int a0);
 void FUN_00165500(void);
 int FUN_00165ac8(void);
 void FUN_00165d68(void);
@@ -5994,10 +6671,12 @@ void FUN_00169c58(int a0);
 void FUN_00169c70(int);
 struct obj__FUN_0016a160 *FUN_0016a160(struct obj__FUN_0016a160 *a0);
 void *FUN_0016a1b0(void);
+void FUN_0016a1e8(void *a0, struct Obj__FUN_00188fc8__FUN_0016a1e8 *a1, s32 a2);
 void FUN_0016a580(void *);
 int FUN_0016ab90(char *a0);
 int FUN_0016abc0(char *a0);
 void FUN_0016abf0(void *);
+void FUN_0016b250(int);
 void FUN_0016b408(short *a0);
 void FUN_0016b428(struct S__FUN_0016b428 *a0);
 void FUN_0016b448(void *);
@@ -6059,6 +6738,7 @@ char *FUN_00170558(char *a0);
 void FUN_00170650(int, char *);
 void FUN_00170b28(void *);
 void FUN_00170c10(int, int);
+void FUN_00170f98(int);
 int FUN_001712a0(struct O__FUN_001712a0 *a0);
 int FUN_001712a8(struct O__FUN_001712a8 *a0, unsigned int a1);
 void *FUN_001712d8(int, const char *);
@@ -6133,7 +6813,6 @@ void FUN_00175218(void);
 s32 FUN_00175228(s32 a0, s32 a1);
 void FUN_00175880(int, int, int);
 void FUN_00175a20(unsigned short *a0);
-int *FUN_00175c30(int, char *, int);
 int FUN_00175f10(unsigned char *a0, int a1);
 void FUN_00176508(void);
 void FUN_00176630(int, int, char *, int, int);
@@ -6148,6 +6827,7 @@ void FUN_00176d30(void);
 void FUN_00176d40(void);
 int *FUN_00176d48(char *);
 int *FUN_00176ec0(char *a0);
+void *FUN_00176f38(char *a0, char *a1, int a2);
 struct E__FUN_00177078 *FUN_00177078(struct E__FUN_00177078 *a0, int a1, int a2);
 void FUN_001772f0(int a0, int a1);
 void FUN_00177338(void);
@@ -6302,6 +6982,8 @@ void FUN_00181bd0(void);
 void FUN_00181c88(void);
 void FUN_00181cb8(void);
 void FUN_00181ce8(struct O__FUN_00181ce8 *a0);
+void FUN_00181d58(void *a0);
+void FUN_00181df0(void *a0);
 void FUN_00181e88(struct O__FUN_00181e88 *a0);
 void FUN_00181ef8(struct O__FUN_00181ef8 *a0);
 void FUN_00182110(struct O__FUN_00182110 *a0);
@@ -6309,7 +6991,6 @@ void FUN_00182188(void);
 void FUN_00182260(void);
 void FUN_001822a0(void *);
 void FUN_00182420(void);
-void FUN_00182558(struct O__FUN_00188e30 *);
 void FUN_00182690(struct O__FUN_00182690 *a0);
 void FUN_00182700(void(*)(void));
 void FUN_00183178(s32 a0);
@@ -6332,8 +7013,8 @@ int FUN_001865c8(int a0, int a1, int a2);
 int FUN_00186638(int a0, int a1, int a2);
 int FUN_001866a8(int a0, int a1, int a2, int a3);
 int FUN_001867b8(int a0, int a1, int a2);
+void FUN_00187bd8(Proj__FUN_0027c0a8 *, void *);
 void FUN_001881c0(char *a0);
-void FUN_00188550(struct O__FUN_001b3a70 *, int, struct Vec__FUN_001b3a70 *, int);
 void FUN_00188710(struct Obj__FUN_00278fa0 *, int);
 void FUN_001887d0(char *a0, int a1);
 void FUN_00188980(void);
@@ -6354,6 +7035,7 @@ void FUN_00189e48(void);
 void FUN_00189e68(void);
 struct E__FUN_00189e88 *FUN_00189e88(int a0);
 int FUN_00189f38(int a0);
+void FUN_00189f80(s32 a0, s32 a1);
 int FUN_0018a848(int a0);
 void FUN_0018a868(int a0, int a1);
 f32 FUN_0018a8b0(f32 a0);
@@ -6372,6 +7054,9 @@ int FUN_0018af88(int a0);
 void FUN_0018b2c0(void *, int, int, int, int, int, int, int, float, float, float, int, int, int, int, int);
 struct O__FUN_0018b700 *FUN_0018b700(struct O__FUN_0018b700 *a0);
 struct O__FUN_0018b780 *FUN_0018b780(struct O__FUN_0018b780 *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float a8, float a9, float a10, int a11, int a12, int a13, int a14, int a15);
+void FUN_0018b7e0(Emitter__FUN_0018b7e0 *a0, Vec3__FUN_0018b7e0 *a1, Vec3__FUN_0018b7e0 *a2, f32 a3);
+void FUN_0018c0a8(void *);
+void FUN_0018c1b0(void);
 int FUN_0018de00(int, int, float, int, int, int, int, int);
 void FUN_0018df00(int a0, int a1, int a2, int a3, int a4);
 int FUN_0018e238(int a0);
@@ -6379,6 +7064,8 @@ void FUN_0018e298(int a0);
 void FUN_0018eaf8(struct O__FUN_0018eaf8 *a0);
 void FUN_00190418(void *);
 int FUN_00191238(struct K__FUN_00191238 *a0, struct K__FUN_00191238 *a1);
+s32 FUN_00191e40(void);
+void FUN_00191e88(Emitter__FUN_0018b7e0 *a0);
 struct O__FUN_00191f90 *FUN_00191f90(struct O__FUN_00191f90 *a0);
 void FUN_00192008(int, int);
 void FUN_00192350(void);
@@ -6499,6 +7186,7 @@ int FUN_0019c2e0(float a0);
 int FUN_0019c2f0(float a0);
 int FUN_0019c300(int a0);
 int FUN_0019c328(int a0);
+s32 FUN_0019c408(void);
 void FUN_0019c650(int a0, int a1);
 void FUN_0019c698(void);
 void FUN_0019c6b8(void);
@@ -6534,7 +7222,7 @@ void FUN_0019d7a8(void);
 char *FUN_0019d7c8(char *a0);
 void FUN_0019d830(void *, int);
 void FUN_0019d8b8(void);
-int FUN_0019d8e0(void);
+char *FUN_0019d8e0(void);
 void FUN_0019d928(void *);
 char *FUN_0019db60(Tbl__FUN_0019db60 *a0, char *a1);
 unsigned FUN_0019dc38(Tbl__FUN_0019db60 *a0, char *a1, int a2);
@@ -6562,6 +7250,7 @@ int FUN_0019f428(struct O__FUN_0019f710 *, int);
 void FUN_0019f5d0(void *);
 void FUN_0019f6b8(struct O__FUN_0019f6b8 *a0);
 int FUN_0019f710(struct O__FUN_0019f710 *a0, int a1);
+float FUN_0019f790(void *a0);
 int FUN_0019f950(int a0);
 void FUN_0019f968(int, int);
 void FUN_001a02e0(void);
@@ -6574,6 +7263,7 @@ void FUN_001a0c70(void);
 void FUN_001a0c90(int a0, int a1, int a2);
 void FUN_001a0ea0(void);
 char *FUN_001a0ec0(void);
+void FUN_001a0ed0(s32, char *, s32);
 void FUN_001a1278(void);
 void FUN_001a12b0(int a0, int a1);
 void FUN_001a13c0(int, char *, int, int, int);
@@ -6593,6 +7283,7 @@ void FUN_001a3f40(void);
 int FUN_001a42e8(struct O__FUN_001a42e8 *a0);
 unsigned int FUN_001a43a8(unsigned int a0);
 void FUN_001a43d0(int a0);
+s32 FUN_001a43f8(struct Obj__FUN_001a43f8 *a0, struct Arg__FUN_001a43f8 *a1, f32 a2);
 void FUN_001a4640(int, struct V3__FUN_001a5a38 *, float);
 void FUN_001a5210(void);
 void FUN_001a5510(void);
@@ -6648,9 +7339,13 @@ void FUN_001aa370(void);
 void FUN_001aa390(void);
 int FUN_001aa5a0(int);
 int FUN_001aa628(int a0, int a1);
+unsigned char FUN_001aa6a8(int a0, int a1);
 int FUN_001aa6d0(int *a0);
+unsigned char FUN_001aa720(int *a0, int a1);
+int FUN_001aa800(int a0);
 void FUN_001abe00(int, int);
 void FUN_001abf10(int a0, int a1, int a2, unsigned char *a3);
+f32 FUN_001ac028(u8 a0, u8 a1, char *a2, char *a3, char *a4);
 void FUN_001acf48(void *);
 void FUN_001ad5d8(int a0, int a1);
 void FUN_001ad620(void);
@@ -6662,7 +7357,6 @@ void FUN_001ae7c8(int a0, int a1);
 void FUN_001ae810(void);
 void FUN_001ae830(void);
 int FUN_001ae850(signed char *a0, int a1);
-int FUN_001aea70(int);
 void FUN_001aead8(int a0, int a1);
 void FUN_001aeb20(void);
 void FUN_001aeb40(void);
@@ -6701,6 +7395,7 @@ void FUN_001b8988(int);
 void FUN_001bb850(void);
 void FUN_001bb878(int);
 void FUN_001bbdd0(void);
+void FUN_001bbe20(V3__FUN_00109f40 *, struct Mtx__FUN_00109f40 *);
 void FUN_001bc0a0(void);
 float FUN_001bd1c0(int, struct P__FUN_00158368 *);
 void FUN_001bd9e0(int a0);
@@ -6737,9 +7432,11 @@ void FUN_001c0450(void);
 int FUN_001c0478(int a0);
 int FUN_001c0498(int a0);
 void FUN_001c04b8(int a0, int a1);
+s32 FUN_001c5090(Vec3__FUN_0018b7e0 *a0, f32 a1);
 void FUN_001c5430(int *, int);
 int FUN_001c72f8(struct O__FUN_001c72f8 *a0, void *a1);
 int FUN_001c76f0(void *a0);
+void FUN_001c87a0(s32 a0, s16 a1);
 void FUN_001c8b68(struct O__FUN_001c8b68 *a0);
 void FUN_001c8be8(float, char *);
 void FUN_001c8d38(void);
@@ -6753,19 +7450,20 @@ void FUN_001ca4f8(struct O__FUN_001ca4f8 *a0);
 void FUN_001ca520(struct O__FUN_001ca520 *a0);
 void FUN_001ca648(struct O__FUN_001ca648 *a0);
 void FUN_001ca6b8(struct O__FUN_001ca6b8 *a0);
-void FUN_001caf90(int, int);
+void FUN_001caf90(struct Hero__FUN_001caf90 *a0);
 void FUN_001cba28(int, float, float);
-int FUN_001ccca8(int);
+int FUN_001ccca8(int a0);
 void FUN_001cccc8(int);
 void FUN_001ccd58(int);
 void FUN_001ccdc0(int a0);
 void FUN_001cce40(void);
 char FUN_001cce68(int a0);
 void FUN_001cce80(int a0);
-int FUN_001cd0c0(struct E__FUN_001cd0f0 *);
 int FUN_001cd0f0(int a0);
+int FUN_001cd120(int a0, int a1);
 void FUN_001cd1e0(int a0);
 void FUN_001cd440(void);
+int FUN_001cd490(int a0);
 void FUN_001cd4b0(int a0, int a1);
 int FUN_001cd4d0(int a0);
 void FUN_001cd518(int a0);
@@ -6855,10 +7553,11 @@ void FUN_001defb8(Inner__FUN_001defb8 **a0);
 void FUN_001df000(int a0, int a1);
 void FUN_001df048(void);
 void FUN_001df068(void);
-void FUN_001df2f0(char *, int);
+void FUN_001df2f0(struct Obj__FUN_001df2f0 *a0, s32 a1);
 void FUN_001df698(char *a0, int a1, int a2);
 void FUN_001df700(struct O__FUN_001df700 *a0);
 int FUN_001e0228(struct O__FUN_001e0228 *a0, int a1);
+void FUN_001e0f58(struct Obj__FUN_001df2f0 *, s32);
 int FUN_001e12e8(struct O__FUN_001e12e8 *a0);
 void FUN_001e1318(char *a0);
 void FUN_001e1338(char *a0);
@@ -6988,6 +7687,7 @@ void FUN_002055c8(int a0, int a1);
 void FUN_00205610(void);
 void FUN_00205630(void);
 void FUN_00205cd8(char *a0);
+struct O__FUN_00206378 *FUN_00206378(struct O__FUN_00206378 *a0, struct V__FUN_00206378 *a1, struct V__FUN_00206378 *a2);
 void FUN_002063c0(struct O__FUN_002063c0 *a0, int a1);
 int FUN_00207d00(void);
 void FUN_00208c58(int, int);
@@ -7054,6 +7754,7 @@ void FUN_0021e720(void);
 void FUN_00221298(int, int);
 void FUN_00221498(void);
 void FUN_002214b8(void);
+void FUN_00221ae8(char *a0);
 void FUN_00221b30(int, int);
 void FUN_00221bd0(void);
 void FUN_00221bf0(void);
@@ -7064,6 +7765,7 @@ void FUN_002248f0(void);
 void FUN_002248f8(int, int);
 void FUN_00224bb8(void);
 void FUN_00224bd8(void);
+void FUN_00226020(char *a0);
 void FUN_002261f8(int, int);
 void FUN_00226368(void);
 void FUN_00226388(void);
@@ -7086,6 +7788,8 @@ void FUN_00228cd0(void);
 void *FUN_00228d58(int a0, int a1, int a2, int a3, short a4);
 void *FUN_00228dd0(void *, int, int, int, int, int);
 void FUN_00228ec8(char *a0, int a1);
+void FUN_00228f20(void *a0);
+void FUN_00229ac0(char *a0);
 void FUN_00229c10(int, int);
 void FUN_00229ca8(void);
 void FUN_00229cc8(void);
@@ -7121,14 +7825,17 @@ void FUN_00234a98(int a0, int a1);
 void FUN_00234ae0(void);
 void FUN_00234b00(void);
 void FUN_00234e78(struct O__FUN_00234e78 *a0);
+void FUN_00235828(void *a0);
 void FUN_00235858(int a0, int a1);
 void FUN_002358a0(void);
 void FUN_002358c0(void);
 void FUN_00235c40(struct O__FUN_00235c40 *a0);
+void FUN_00236648(void *a0);
 void FUN_00236678(int a0, int a1);
 void FUN_002366c0(void);
 void FUN_002366e0(void);
 void FUN_002369f8(struct O__FUN_002369f8 *a0);
+void FUN_002374a8(void *a0);
 void FUN_002374d8(int a0, int a1);
 void FUN_00237520(void);
 void FUN_00237540(void);
@@ -7138,12 +7845,14 @@ void FUN_002389b8(int a0, int a1);
 void FUN_00238a00(void);
 void FUN_00238a20(void);
 void FUN_00238da8(struct O__FUN_00238da8 *a0);
+void FUN_00239860(void *a0);
 void FUN_00239890(int a0, int a1);
 void FUN_002398d8(void);
 void FUN_002398f8(void);
 void FUN_00239b10(char *a0, int a1);
 s32 FUN_0023a7c0(void *);
 void FUN_0023ae10(void *a0);
+void FUN_0023ae68(char *a0);
 void FUN_0023aeb0(int, int);
 void FUN_0023b0c8(void);
 void FUN_0023b0e8(void);
@@ -7156,9 +7865,11 @@ void FUN_0023d1e0(void);
 void FUN_0023d200(void);
 void FUN_0023d450(char *a0, int a1);
 void FUN_0023db68(struct O__FUN_0023db68 *a0);
+void FUN_0023db78(char *a0);
 void FUN_0023dbc0(int, int);
 void FUN_0023dc60(void);
 void FUN_0023dc80(void);
+void FUN_0023eb68(char *a0);
 void FUN_0023ed70(int, int);
 void FUN_0023ee08(void);
 void FUN_0023ee28(void);
@@ -7174,6 +7885,7 @@ void FUN_00240540(void);
 void FUN_00241390(int, int);
 void FUN_00241498(void);
 void FUN_002414b8(void);
+void FUN_002421c0(char *a0);
 void FUN_00242960(int a0, int a1);
 void FUN_002429a8(void);
 void FUN_002429c8(void);
@@ -7229,8 +7941,11 @@ void FUN_00253d80(void);
 char *FUN_00253da0(char *a0);
 char *FUN_00253db8(char *a0);
 void FUN_002586b8(void *, int, int);
+void FUN_00258758(void *, struct L__func_0026A5B8 *);
 void FUN_00258bf8(void);
+void FUN_00258c18(void *);
 void FUN_00258c58(void *a0);
+void FUN_00259510(void *, void *);
 void FUN_0025a200(H__FUN_0025a200 **a0, char *a1);
 int FUN_0025a298(struct Q__FUN_0025a298 **a0);
 void FUN_0025a2b8(int a0, int a1);
@@ -7238,6 +7953,8 @@ void FUN_0025a318(void);
 void FUN_0025a338(void);
 int FUN_0025a358(int a0);
 int FUN_00260090(void *a0, struct A__FUN_00260090 *a1);
+int FUN_002601a8(void *a0, char *a1);
+int FUN_002601f0(void *a0, char *a1);
 int FUN_00260640(void *a0, struct A__FUN_00260640 *a1);
 int FUN_00263768(void *a0, struct A__FUN_00263768 *a1);
 int FUN_00263820(void *a0, struct A__FUN_00263820 *a1);
@@ -7252,11 +7969,14 @@ void FUN_00265fb8(void);
 void FUN_00266028(struct Obj__FUN_00266028 *a0, int a1);
 int FUN_002660c8(const FUN_002660c8_obj__FUN_002660c8 *a0);
 struct V__FUN_00266148 *FUN_00266148(struct V__FUN_00266148 *a0, struct O__FUN_00266148 *a1);
+struct O__FUN_003941c0__FUN_00266180 *FUN_00266180(struct O__FUN_003941c0__FUN_00266180 *a0, s32 a1);
 void FUN_002661d0(struct Obj__FUN_002661d0 *a0, int a1);
 void FUN_00266480(void);
 void FUN_00266488(void);
 void FUN_00266930(void);
 int FUN_00266a60(struct O__FUN_00266a60 *a0);
+int FUN_00266ab0(struct Obj__FUN_00266ab0 *a0, void *a1, unsigned int a2);
+int FUN_00266af0(struct Obj__FUN_00266af0 *a0, void *a1, unsigned int a2);
 void FUN_00267480(char *a0);
 void FUN_002674a0(char *a0);
 void FUN_00267688(char *a0);
@@ -7356,6 +8076,8 @@ void FUN_0027a418(void);
 void FUN_0027b180(int, int);
 void FUN_0027b2e0(void);
 void FUN_0027b300(void);
+Proj__FUN_0027c0a8 *FUN_0027c0a8(Proj__FUN_0027c0a8 *a0, void *a1, V3__FUN_0027c0a8 *a2, s16 a3, V3__FUN_0027c0a8 *a4, void *a5, void *a6, s32 a7, void *a8);
+void FUN_0027cb18(char *a0);
 void FUN_0027d468(struct Obj__FUN_0027d468 *a0, float a1);
 void FUN_0027ddb0(int a0, int a1);
 void FUN_0027ddf8(void);
@@ -7388,16 +8110,17 @@ struct Obj__FUN_00289190 *FUN_00289190(struct Obj__FUN_00289190 *a0);
 struct Obj__FUN_002894b0 *FUN_002894b0(struct Obj__FUN_002894b0 *a0);
 void FUN_0028a0e0(struct Obj__FUN_0028a0e0 *a0, int a1, int a2, int a3, int a4);
 struct Obj__FUN_0028a120 *FUN_0028a120(struct Obj__FUN_0028a120 *a0);
+char *FUN_0028a3c8(char *a0, int a1, int a2);
 void FUN_0028a8e0(struct Obj__FUN_0028a8e0 *a0, int a1, int a2, int a3, int a4);
 struct Obj__FUN_0028a920 *FUN_0028a920(struct Obj__FUN_0028a920 *a0);
 void FUN_0028b140(struct Obj__FUN_0028b140 *a0, int a1, int a2, int a3, int a4);
 void FUN_0028d5d8(struct Obj__FUN_0028d5d8 *a0, int a1, int a2, int a3, int a4);
+char *FUN_002920e8(char *a0);
 void FUN_00292548(struct Obj__FUN_00292548 *a0, int a1, int a2, int a3, int a4);
 void FUN_00294640(struct Obj__FUN_00294640 *a0, int a1, int a2, int a3, int a4);
 struct Obj__FUN_00294680 *FUN_00294680(struct Obj__FUN_00294680 *a0);
-int FUN_002946b8(void *);
+void FUN_002946b8(int *a0);
 void *FUN_00294700(void);
-int FUN_002947c8(int, int, int);
 void *FUN_002960e8(void *);
 void *FUN_00296300(void);
 int FUN_00296c18(struct Obj__FUN_00296c18 *a0);
@@ -7407,7 +8130,10 @@ void FUN_00299808(int, int);
 void FUN_0029bf20(void);
 void FUN_0029bf40(void);
 short FUN_0029d0b0(struct Obj__FUN_0029d0b0 *a0);
+void FUN_0029d0b8(char *a0, int a1);
 unsigned char FUN_0029d100(struct Obj__FUN_0029d100 *a0);
+void FUN_0029d108(char *a0, int a1);
+void FUN_0029e5e0(void *, V3__FUN_001caf90 *, void *, void *, void *, void *, s32, f32);
 void FUN_0029eac8(struct Obj__FUN_0029eac8 *a0, int a1);
 void FUN_002a01e0(int, int);
 void FUN_002a0300(void);
@@ -7448,6 +8174,7 @@ void FUN_002a1b98(void);
 void FUN_002a1bb8(void);
 int FUN_002a3040(int a0, int a1);
 int FUN_002a3878(void *a0, int a1);
+void FUN_002a4070(s32 a0, s32 a1);
 void FUN_002a4158(void);
 int FUN_002a4588(char *a0, int a1);
 void FUN_002a4608(struct Obj__FUN_002a4608 *a0);
@@ -7457,6 +8184,7 @@ void FUN_002a6cd8(struct O__FUN_002a6cd8 *a0, int a1);
 void FUN_002a7248(struct O__FUN_002a7248 *a0, int a1);
 int FUN_002a7da8(void *a0, int *a1);
 void FUN_002a7de8(struct O__FUN_002a7de8 *a0);
+void FUN_002a8308(void *a0, u32 a1);
 void FUN_002a8330(void *, int);
 int FUN_002a8d98(void *a0, int a1);
 s32 FUN_002abc20(s32 a0, s32 a1);
@@ -7475,20 +8203,27 @@ void FUN_002b5580(char *a0);
 void FUN_002b55a0(int, int);
 void FUN_002b6360(void);
 void FUN_002b6380(void);
+s32 FUN_002b63a0(struct O__FUN_003941d8__FUN_002bf138 *a0, s32 a1);
 void FUN_002b6420(struct Obj__FUN_002b6420 *a0, int a1);
 void FUN_002b64b8(void *a0);
+int FUN_002b64d8(char *a0);
 void FUN_002b6a98(struct O__FUN_002b6a98 *a0);
+void FUN_002b6ab8(float *, char *);
+void FUN_002b6ba8(struct Mover__FUN_0027c0a8 *);
 void FUN_002b6c10(struct Obj__FUN_002b6c10 *a0, int a1);
 void FUN_002b6fb8(void *a0, void *a1);
 struct V__FUN_002b7a50 *FUN_002b7a50(struct V__FUN_002b7a50 *a0, struct O__FUN_002b7a50 *a1);
+void FUN_002b7a70(struct Mover__FUN_0027c0a8 *, Proj__FUN_0027c0a8 *, V3__FUN_0027c0a8 *);
 void FUN_002b7b08(struct O__FUN_002b7b08 *a0, float a1);
 void FUN_002b7b78(char *a0, int a1);
 void FUN_002b7cd0(struct O__FUN_002b7cd0 *a0, int *a1);
 void FUN_002b7d10(struct O__FUN_002b7d10 *a0, int a1);
+u8 FUN_002b7d18(struct O__FUN_002b7d18 *a0);
 char *FUN_002b8008(void *a0);
 int FUN_002b8208(struct O__FUN_002b8208 *a0);
 int FUN_002b8210(struct O__FUN_002b8210 *a0);
 void FUN_002b82a0(char *a0, int a1);
+s32 FUN_002b99f8(struct O__FUN_003941d8__FUN_002bf138 *a0);
 short FUN_002ba000(struct O__FUN_002ba000 *a0);
 void FUN_002ba0a8(struct Obj__FUN_002ba0a8 *a0, int a1);
 void FUN_002ba118(void);
@@ -7505,13 +8240,19 @@ char *FUN_002ba808(void *a0);
 struct O__FUN_002bb130 *FUN_002bb130(struct O__FUN_002bb130 *a0);
 void FUN_002bbc50(void *);
 int FUN_002bcdb8(struct Obj__FUN_002bcdb8 *a0);
+s32 FUN_002bcde8(void *a0);
+struct O__FUN_003941c0__FUN_002bcf10 *FUN_002bcf10(struct O__FUN_003941c0__FUN_002bcf10 *a0, s32 a1);
 void FUN_002bcf58(struct Obj__FUN_002bcf58 *a0, int a1);
+int FUN_002bcff0(struct Obj__FUN_002bcff0 *a0, void *a1, unsigned int a2);
+void FUN_002bd030(void *a0, s32 a1, s32 a2);
 void FUN_002bd588(char *a0);
 char *FUN_002bd698(void *a0);
 char *FUN_002bf0e8(void *a0);
 char *FUN_002bf0f0(void *a0);
 char *FUN_002bf130(void *a0);
+struct O__FUN_003941d8__FUN_002bf138 *FUN_002bf138(struct O__FUN_003941d8__FUN_002bf138 *a0, s32 a1);
 s32 FUN_002bf190(s32, s32);
+char *FUN_002bf378(char *a0);
 void FUN_002bf3d8(struct Obj__FUN_002bf3d8 *a0, int a1);
 int FUN_002bf438(struct Key__FUN_002bf438 *a0);
 void FUN_002bf440(struct S__FUN_002bf440 *a0, int a1);
@@ -7535,7 +8276,11 @@ void FUN_002bf848(char *a0);
 void FUN_002bf868(char *, char *, int);
 void FUN_002bf8c8(char *a0);
 void FUN_002bf8e8(char *, char *, int);
-s32 FUN_002c0090(s32, s32);
+char *FUN_002bf958(char *a0);
+void FUN_002bf9a0(char *a0, s32 a1);
+s32 FUN_002bf9f8(void);
+void FUN_002bfe98(void *);
+void FUN_002c0090(char *a0, s32 a1);
 void FUN_002c0100(void *a0);
 void FUN_002c0388(char *a0, int a1);
 void FUN_002c04b8(void *a0);
@@ -7578,12 +8323,15 @@ void FUN_002c9298(void);
 void FUN_002c96f8(int, int);
 void FUN_002c99d0(void);
 void FUN_002c99f0(void);
+f32 FUN_002ca258(VObject__FUN_002ca258 *a0);
+void FUN_002ca6c8(void **a0);
+void FUN_002ca738(void **a0);
 void FUN_002ca790(void *, int, int);
+void FUN_002ca920(void **a0);
 void FUN_002ca978(void *, int);
 void FUN_002caaf0(void *, int);
 void FUN_002cac98(void *a0);
 void FUN_002cad58(void *a0);
-void FUN_002cae10(void *, char *);
 void FUN_002cb100(void *, char *);
 unsigned FUN_002cb438(void);
 int FUN_002cb490(void);
@@ -7593,7 +8341,9 @@ int FUN_002cb708(unsigned a0);
 int FUN_002cb710(float a0);
 void FUN_002cb8b0(void *);
 void FUN_002cc230(void *, int);
-int FUN_002cc2a0(void *);
+s32 FUN_002cc2a0(void *a0);
+void FUN_002cc798(void **a0);
+void FUN_002cc800(void **a0, s32 a1);
 void FUN_002cc878(int, int);
 void FUN_002cc8f0(void);
 void FUN_002cc910(void);
@@ -7615,8 +8365,10 @@ void FUN_002da5e8(void);
 void FUN_002da6a0(struct S__FUN_002da6a0 *a0);
 void FUN_002da6e0(void);
 void FUN_002da700(struct S__FUN_002da700 *a0);
+void FUN_002da810(void *a0);
 void FUN_002dada0(struct S__FUN_002dada0 *a0);
 void FUN_002dae20(struct S__FUN_002dae20 *a0);
+void FUN_002dae58(void *a0);
 void FUN_002daea8(void *a0);
 void FUN_002dd2d8(struct S__FUN_002dd2d8 *a0);
 void FUN_002dd8a8(void);
@@ -7633,12 +8385,21 @@ void FUN_002e22a0(int, int);
 void FUN_002e24d0(void);
 void FUN_002e24f0(void);
 void FUN_002e29e0(struct S__FUN_002e29e0 *a0);
+void FUN_002e2a18(void *a0);
+void FUN_002e2a80(struct S__FUN_002e3008__FUN_002e2a80 *a0);
 void FUN_002e2d68(struct S__FUN_002e2d68 *a0);
+void FUN_002e2d90(s32 a0);
+s32 FUN_002e2e10(s32, u32);
 void FUN_002e3008(struct S__FUN_002e3008 *a0);
 void FUN_002e3048(void *a0);
+void FUN_002e3080(void *a0);
 void FUN_002e3128(void *a0);
+s32 FUN_002e3198(void *, u32);
 void FUN_002e31e8(void);
+s32 FUN_002e31f0(void *, u32);
 s32 FUN_002e3350(void *);
+void FUN_002e33d0(void *a0);
+void FUN_002e4830(void *a0);
 void FUN_002e4aa8(struct S__FUN_002e4aa8 *a0);
 void FUN_002e5860(void *);
 void FUN_002e5a00(void *);
@@ -7646,9 +8407,16 @@ void FUN_002e5ad0(void *a0);
 void FUN_002e5b48(int, int);
 void FUN_002e5e30(void);
 void FUN_002e5e50(void);
+s32 FUN_002e77e0(void *);
+void FUN_002e79a0(void *a0);
+void FUN_002e79e8(void *a0);
 void FUN_002e7ba0(struct S__FUN_002e7ba0 *a0);
+void FUN_002e7cf0(void *a0);
 void FUN_002e7dc8(struct S__FUN_002e7dc8 *a0);
+void FUN_002e7df8(void *a0);
+s32 FUN_002e86e8(void *);
 void FUN_002e8880(struct S__FUN_002e8880 *a0);
+void FUN_002e8890(struct S__FUN_002e8910__FUN_002e8890 *a0);
 void FUN_002e8910(struct S__FUN_002e8910 *a0);
 void FUN_002e8920(void *a0);
 void FUN_002ea610(int, int);
@@ -7676,6 +8444,7 @@ void FUN_002f6010(void);
 void FUN_002f6498(void *a0);
 void FUN_002f64e8(void);
 int FUN_002f94b0(struct S__FUN_002f94b0 *a0, struct T__FUN_002f94b0 *a1);
+void FUN_002f9a90(char *a0);
 void FUN_002f9ad8(int, int);
 void FUN_002f9d50(void);
 void FUN_002f9d70(void);
@@ -7715,6 +8484,8 @@ void FUN_00300fc8(struct S__FUN_00300fc8 *a0);
 void FUN_00301008(int, int);
 void FUN_003013c8(void);
 void FUN_003013e8(void);
+void FUN_00301660(char *a0);
+void FUN_00301710(char *a0);
 void FUN_00301d28(struct S__FUN_00301d28 *a0);
 void FUN_00303248(struct S__FUN_00303248 *a0);
 void FUN_00303f00(int, int);
@@ -7726,6 +8497,7 @@ void FUN_00304328(void);
 void FUN_00305ca8(int a0, int a1);
 void FUN_00305d00(void);
 void FUN_00305d20(void);
+void FUN_00305fe0(FUN_00305fe0_Outer__FUN_00305fe0 *a0);
 void FUN_00308190(int, int);
 void FUN_00308240(void);
 void FUN_00308260(void);
@@ -7758,6 +8530,7 @@ void FUN_0030c530(struct S__FUN_0030c530 *a0);
 void FUN_0030ced0(int, int);
 void FUN_0030d148(void);
 void FUN_0030d168(void);
+void FUN_0030d6f0(char *a0);
 int FUN_0030d918(int a0, int a1);
 void FUN_0030e4f0(int a0, int a1);
 void FUN_0030e548(void);
@@ -7792,6 +8565,8 @@ s32 FUN_00312b28(void *);
 void FUN_00313918(void);
 void FUN_00313938(char *a0);
 void FUN_00313a08(struct S__FUN_00313a08 *a0);
+void FUN_00313d40(char *a0);
+void FUN_00313d88(void *a0);
 void FUN_00313ec0(struct S__FUN_00313ec0 *a0);
 void FUN_00314448(struct S__FUN_00314448 *a0);
 void FUN_00315110(void *a0);
@@ -7849,9 +8624,11 @@ void FUN_0031c658(void);
 void FUN_0031c678(void);
 int FUN_0031c680(void);
 float FUN_0031c688(void);
-float FUN_0031c6e8(void);
+void FUN_0031c6a0(void);
+f32 FUN_0031c6e8(void);
 int FUN_0031c758(void);
 void FUN_0031c778(int a0, int a1);
+s32 FUN_0031c7c0(void);
 void FUN_0031c7d0(void);
 void FUN_0031c7f0(void);
 void FUN_0031ce30(void);
@@ -7933,6 +8710,11 @@ void FUN_00329908(void *);
 void FUN_00329938(int a0, int a1);
 void FUN_00329988(void);
 void FUN_003299a8(void);
+void FUN_00329b18(void *a0);
+void FUN_00329b48(void *a0);
+void FUN_00329b78(void *a0);
+void FUN_00329bb0(void *a0);
+void FUN_00329be8(void *a0);
 void FUN_0032a590(int a0, int a1);
 void FUN_0032a5d8(void);
 void FUN_0032a5f8(void);
@@ -8044,7 +8826,6 @@ void FUN_003401d0(int a0, int a1);
 void FUN_00340218(void);
 void FUN_00340238(void);
 float FUN_00345798(int);
-s32 FUN_003459c0(f32);
 void FUN_00345b48(struct Obj__FUN_00345b48 *a0, int a1);
 void FUN_00345b78(struct O__FUN_00345b78 *a0, int a1);
 void FUN_00345f60(void);
@@ -8130,18 +8911,104 @@ char *FUN_003811b0(char *a0);
 struct O__FUN_00381290 *FUN_00381290(struct O__FUN_00381290 *a0);
 void FUN_003812a8(void *);
 void FUN_003814b8(void);
-void FUN_00381b98(void *, int);
-void FUN_00381bf8(void *, int);
+s32 *FUN_003814d8(void);
+void FUN_00381a28(Obj__FUN_00381a80 *, u32);
+void FUN_00381a80(Obj__FUN_00381a80 *a0);
+struct S__FUN_00381b98__FUN_00381b98 *FUN_00381b98(struct S__FUN_00381b98__FUN_00381b98 *a0, s32 a1);
+void FUN_00381bf8(void *a0, s32 a1);
 struct E__FUN_00381c50 *FUN_00381c50(struct E__FUN_00381c50 **a0, int a1);
 void *FUN_00381c68(void);
+void *FUN_00381c88(void);
+void *FUN_00381ce0(void);
 int *FUN_00381d38(void);
+int *FUN_00381d78(void);
+void *FUN_00381dc8(void);
+void *FUN_00381e18(void);
+void *FUN_00381e68(void);
+void *FUN_00381eb8(void);
+void *FUN_00381f08(void);
+void *FUN_00381f58(void);
+void *FUN_00381fa8(void);
+void *FUN_00381ff8(void);
+void *FUN_00382048(void);
+void *FUN_00382098(void);
+void *FUN_003820e8(void);
+void *FUN_00382138(void);
+void *FUN_00382188(void);
+void *FUN_003821d8(void);
+void *FUN_00382228(void);
+void *FUN_00382278(void);
+void *FUN_003822c8(void);
+void *FUN_00382318(void);
+void *FUN_00382368(void);
+void *FUN_003823b8(void);
+void *FUN_00382408(void);
+void *FUN_00382458(void);
+void *FUN_003824a8(void);
+void *FUN_003824f8(void);
+void *FUN_00382548(void);
+void *FUN_00382598(void);
+void *FUN_003825e8(void);
+void *FUN_00382638(void);
+void *FUN_00382688(void);
+void *FUN_003826d8(void);
+void *FUN_00382728(void);
+void *FUN_003827d0(void);
+void *FUN_00382820(void);
+void *FUN_00382870(void);
+void *FUN_003828c0(void);
+void *FUN_00382910(void);
+void *FUN_00382960(void);
+void *FUN_003829b0(void);
+void *FUN_00382a00(void);
+void *FUN_00382a50(void);
+void *FUN_00382aa0(void);
+void *FUN_00382af0(void);
+void *FUN_00382b40(void);
+void *FUN_00382b90(void);
+void *FUN_00382be0(void);
+void *FUN_00382c30(void);
+void *FUN_00382c80(void);
+void *FUN_00382cd0(void);
+void *FUN_00382d20(void);
+void *FUN_00382d70(void);
+void *FUN_00382dc0(void);
+void *FUN_00382e10(void);
 int *FUN_00382e60(void);
-int FUN_00382ef0(void);
+void *FUN_00382ea0(void);
+void *FUN_00382ef0(void);
+void *FUN_00382f40(void);
+void *FUN_00382f90(void);
+void *FUN_00382fe0(void);
+void *FUN_00383030(void);
+void *FUN_00383080(void);
+void *FUN_003830d0(void);
+void *FUN_00383120(void);
+void *FUN_00383170(void);
+void *FUN_003831c0(void);
+void *FUN_00383210(void);
+void *FUN_00383260(void);
+void *FUN_003832b0(void);
+void *FUN_00383300(void);
+void *FUN_00383350(void);
+void *FUN_003833a0(void);
+void *FUN_003833f0(void);
+void *FUN_00383440(void);
+void *FUN_00383490(void);
+void *FUN_003834e0(void);
+void *FUN_00383530(void);
+void *FUN_00383580(void);
+void *FUN_003835d0(void);
+void *FUN_00383620(void);
+void *FUN_00383670(void);
+void *FUN_003836c0(void);
+void *FUN_00383710(void);
 float FUN_003837c0(char *a0);
 void FUN_003837c8(struct O__FUN_003837c8 *a0, float a1);
 void FUN_003837e0(struct O__FUN_003837e0 *a0);
 void FUN_00383808(struct O__FUN_00383808 *a0);
 void FUN_003838d0(char *a0, int a1);
+void FUN_00383ad0(s32 a0, s32 a1);
 void FUN_00383b30(char *a0, int a1);
 void FUN_00383ba0(char *a0, int a1);
 void FUN_00383c08(char *a0, int a1);
@@ -8161,6 +9028,7 @@ void FUN_00384730(void);
 void FUN_00384750(void);
 void FUN_00384770(void);
 void FUN_00384790(void);
+void FUN_00384858(s32 a0, s32 a1);
 void FUN_003849d8(s32 a0, s32 a1);
 void FUN_00384ab8(void);
 void FUN_00384ad8(void);
@@ -8217,6 +9085,7 @@ int *FUN_00385f88(void);
 int *FUN_00385fc8(void);
 int *FUN_00386008(void);
 int *FUN_00386048(void);
+void *FUN_00386088(void);
 struct Obj__FUN_003860d8 *FUN_003860d8(struct Obj__FUN_003860d8 *a0);
 s32 FUN_00386488(s32 *a0);
 int *FUN_003864e8(void);
@@ -8224,6 +9093,11 @@ void FUN_00386558(char *, int);
 struct Elem__FUN_00386610 *FUN_00386610(struct Obj__FUN_00386610 *a0, int a1);
 void *FUN_00386628(void **a0, int a1);
 int *FUN_003867e0(void);
+void *FUN_00386820(void);
+void *FUN_00386870(void);
+void *FUN_003868c0(void);
+void *FUN_00386910(void);
+void *FUN_00386960(void);
 int *FUN_003869b0(void);
 int *FUN_003869f0(void);
 int FUN_00386a58(char *a0);
@@ -8235,13 +9109,21 @@ char *FUN_00386ba8(void);
 void FUN_00386bd8(void *);
 void FUN_00386c58(void *, int);
 int *FUN_00386cf8(void);
+void *FUN_00386d38(void);
 int *FUN_00386d90(void);
 void FUN_00386dd0(void);
+void *FUN_00386df0(void);
 int FUN_00386e98(int, int);
 void *FUN_003873e0(struct Obj1__FUN_003873e0 *a0);
+struct Obj__FUN_00388370__FUN_00387878 *FUN_00387878(struct Obj__FUN_00388370__FUN_00387878 *a0, struct Obj__FUN_00388370__FUN_00387878 *a1);
 struct Obj__FUN_00387a50 *FUN_00387a50(struct Obj__FUN_00387a50 *a0, void *a1);
 struct Obj__FUN_00387a88 *FUN_00387a88(struct Obj__FUN_00387a88 *a0, void *a1);
+struct Obj__FUN_00388370__FUN_00387ac0 *FUN_00387ac0(struct Obj__FUN_00388370__FUN_00387ac0 *a0, struct Obj__FUN_00388370__FUN_00387ac0 *a1);
+struct Obj__FUN_00388370__FUN_00387b10 *FUN_00387b10(struct Obj__FUN_00388370__FUN_00387b10 *a0, struct Obj__FUN_00388370__FUN_00387b10 *a1);
+struct Obj__FUN_00388370__FUN_00387bd8 *FUN_00387bd8(struct Obj__FUN_00388370__FUN_00387bd8 *a0, struct Obj__FUN_00388370__FUN_00387bd8 *a1);
+struct Obj__FUN_00388370__FUN_00387c88 *FUN_00387c88(struct Obj__FUN_00388370__FUN_00387c88 *a0, struct Obj__FUN_00388370__FUN_00387c88 *a1);
 struct Obj__FUN_00387dd8 *FUN_00387dd8(struct Obj__FUN_00387dd8 *a0, void *a1);
+struct Obj__FUN_00388370__FUN_00387e10 *FUN_00387e10(struct Obj__FUN_00388370__FUN_00387e10 *a0, struct Obj__FUN_00388370__FUN_00387e10 *a1);
 struct Obj__FUN_00387fd8 *FUN_00387fd8(struct Obj__FUN_00387fd8 *a0, void *a1);
 struct Obj__FUN_00388010 *FUN_00388010(struct Obj__FUN_00388010 *a0, void *a1);
 struct Obj__FUN_003881a0 *FUN_003881a0(struct Obj__FUN_003881a0 *a0);
@@ -8264,6 +9146,7 @@ struct Obj__FUN_00388740 *FUN_00388740(struct Obj__FUN_00388740 *a0);
 struct Obj__FUN_00388758 *FUN_00388758(struct Obj__FUN_00388758 *a0);
 int *FUN_00388770(void);
 int *FUN_003887b0(void);
+void *FUN_003887f0(void);
 struct Obj__FUN_00388848 *FUN_00388848(struct Obj__FUN_00388848 *a0);
 char *FUN_00388870(char *a0);
 struct Obj__FUN_003888d0 *FUN_003888d0(struct Obj__FUN_003888d0 *a0);
@@ -8305,12 +9188,16 @@ int *FUN_0038c610(void);
 int *FUN_0038c758(void);
 int *FUN_0038c798(void);
 int *FUN_0038c7d8(void);
+void *FUN_0038c818(void);
 int FUN_0038c868(void);
 void FUN_0038c890(struct Obj__FUN_0038c890 *a0, int a1);
 void FUN_0038c8c0(struct Obj__FUN_0038c8c0 *a0, int a1);
 void FUN_0038c8f0(struct Obj__FUN_0038c8f0 *a0, int a1);
 int FUN_0038ca18(struct O__FUN_0038ca18 *a0, struct O__FUN_0038ca18 *a1);
 int FUN_0038caa0(struct O__FUN_0038caa0 *a0, struct O__FUN_0038caa0 *a1);
+void FUN_0038cb08(s32 a0, s32 a1);
+void FUN_0038cba8(s32 a0, s32 a1);
+void FUN_0038cca0(s32 a0, s32 a1);
 void FUN_0038cd40(void);
 void FUN_0038cd60(void);
 void FUN_0038cd80(void);
@@ -8337,6 +9224,7 @@ void FUN_0038d000(void);
 void FUN_0038d020(void);
 struct O__FUN_0038d040 *FUN_0038d040(struct O__FUN_0038d040 *a0);
 void FUN_0038d070(s32 a0, s32 a1);
+void FUN_0038d198(s8 *a0, s32 a1);
 void FUN_0038d260(s32 a0, s32 a1);
 struct O__FUN_0038d2a8 *FUN_0038d2a8(struct O__FUN_0038d2a8 *a0);
 struct O__FUN_0038d2c0 *FUN_0038d2c0(struct O__FUN_0038d2c0 *a0);
@@ -8344,6 +9232,7 @@ struct O__FUN_0038d2f8 *FUN_0038d2f8(struct O__FUN_0038d2f8 *a0);
 struct O__FUN_0038d330 *FUN_0038d330(struct O__FUN_0038d330 *a0);
 struct O__FUN_0038d368 *FUN_0038d368(struct O__FUN_0038d368 *a0);
 struct O__FUN_0038d3f0 *FUN_0038d3f0(struct O__FUN_0038d3f0 *a0);
+char *FUN_0038d428(char *a0);
 struct O__FUN_0038d470 *FUN_0038d470(struct O__FUN_0038d470 *a0);
 struct O__FUN_0038d4a8 *FUN_0038d4a8(struct O__FUN_0038d4a8 *a0);
 struct O__FUN_0038d580 *FUN_0038d580(struct O__FUN_0038d580 *a0);
@@ -8361,6 +9250,7 @@ int *FUN_0038e260(void);
 void FUN_0038e360(char *a0, char *a1, char *a2);
 int FUN_0038e810(void);
 int *FUN_0038e998(void);
+void *FUN_0038e9d8(void);
 void FUN_0038ead8(void);
 void FUN_0038eaf8(void);
 void FUN_0038eb18(void);
@@ -8461,6 +9351,7 @@ void FUN_003936b0(struct Obj__FUN_003936b0 *a0, int a1);
 void FUN_003937b8(struct Obj__FUN_003937b8 *a0, int a1);
 void FUN_003938c0(struct Obj__FUN_003938c0 *a0, int a1);
 void FUN_003939c8(struct Obj__FUN_003939c8 *a0, int a1);
+void FUN_00393b80(s8 *a0, s32 a1);
 void FUN_00393c48(void);
 void FUN_00393c68(void);
 void FUN_00393c88(void);
@@ -8485,6 +9376,7 @@ void FUN_00394548(void);
 void FUN_00394570(void);
 void FUN_00394590(void);
 int *FUN_00394648(void);
+void FUN_00394688(s32 a0, s32 a1);
 void FUN_00394728(void);
 void FUN_00394748(void);
 void FUN_00394768(void);
@@ -8549,6 +9441,49 @@ void FUN_00395b50(void);
 void FUN_00395b70(void);
 void FUN_00395b98(void);
 void FUN_00395bb8(void);
+void *FUN_00395c38(void);
+void *FUN_00395c88(void);
+void *FUN_00395cd8(void);
+void *FUN_00395d28(void);
+void *FUN_00395d78(void);
+void *FUN_00395dc8(void);
+void *FUN_00395e18(void);
+void *FUN_00395e68(void);
+void *FUN_00395eb8(void);
+void *FUN_00395f08(void);
+void *FUN_00395f58(void);
+void *FUN_00395fa8(void);
+void *FUN_00395ff8(void);
+void *FUN_00396048(void);
+void *FUN_00396098(void);
+void *FUN_003960e8(void);
+void *FUN_00396138(void);
+void *FUN_00396188(void);
+void *FUN_003961d8(void);
+void *FUN_00396228(void);
+void *FUN_00396278(void);
+void *FUN_003962c8(void);
+void *FUN_00396318(void);
+void *FUN_00396368(void);
+void *FUN_003963b8(void);
+void *FUN_00396408(void);
+void *FUN_00396458(void);
+void *FUN_003964a8(void);
+void *FUN_003964f8(void);
+void *FUN_00396548(void);
+void *FUN_00396598(void);
+void *FUN_003965e8(void);
+void *FUN_00396638(void);
+void *FUN_00396688(void);
+void *FUN_003966d8(void);
+void *FUN_00396728(void);
+void *FUN_00396778(void);
+void *FUN_003967c8(void);
+void *FUN_00396818(void);
+void *FUN_00396868(void);
+void *FUN_003968b8(void);
+void *FUN_00396908(void);
+void *FUN_00396958(void);
 void FUN_00397a40(void);
 void FUN_00397a60(void);
 void FUN_00397a80(void);
@@ -8564,6 +9499,8 @@ void FUN_00397bd8(void);
 void FUN_00397bf8(void);
 void FUN_00397c18(void);
 void FUN_00397c38(void);
+void FUN_00397d10(s32 a0, s32 a1);
+void FUN_00397db0(s32 a0, s32 a1);
 void FUN_00397ef8(s32 a0, s32 a1);
 void FUN_00397f60(void);
 void FUN_00397f88(void);
@@ -8571,6 +9508,7 @@ void FUN_00397fa8(void);
 void FUN_00397fd0(void);
 void FUN_00397ff0(void);
 void FUN_00398010(void);
+void FUN_00398030(s32 a0, s32 a1);
 void FUN_003980d0(void);
 void FUN_003980f0(void);
 void FUN_00398110(void);
@@ -8581,7 +9519,13 @@ void FUN_00398190(void);
 void FUN_003981b0(void);
 int *FUN_00398228(void);
 int *FUN_003984d0(void);
+void *FUN_00398510(void);
+void *FUN_00398560(void);
+void FUN_003988d8(s32 a0, s32 a1);
+void FUN_003989d0(s32 a0, s32 a1);
+void FUN_00398a70(s32 a0, s32 a1);
 void FUN_00398b10(s32 a0, s32 a1);
+void FUN_00398bc0(s32 a0, s32 a1);
 void FUN_00398c60(s32 a0, s32 a1);
 void FUN_00398d10(s32 a0, s32 a1);
 void FUN_00398dc0(s32 a0, s32 a1);
@@ -8687,6 +9631,7 @@ void FUN_0039a848(void);
 struct Obj__FUN_0039a9e8 *FUN_0039a9e8(struct Obj__FUN_0039a9e8 *a0);
 void FUN_0039aa28(char *a0, int a1);
 struct O__FUN_0039ab58 *FUN_0039ab58(struct O__FUN_0039ab58 *a0);
+void FUN_0039acc8(s32 a0, s32 a1);
 int *FUN_0039b1c0(void);
 struct Obj__FUN_0039b200 *FUN_0039b200(struct Obj__FUN_0039b200 *a0);
 struct Obj__FUN_0039b218 *FUN_0039b218(struct Obj__FUN_0039b218 *a0);
@@ -8705,6 +9650,11 @@ void FUN_0039b688(void);
 void FUN_0039b6b0(void);
 void FUN_0039b6d0(void);
 int *FUN_0039b700(void);
+void *FUN_0039b740(void);
+void *FUN_0039b790(void);
+void *FUN_0039b7e0(void);
+void *FUN_0039b830(void);
+void *FUN_0039b880(void);
 void FUN_0039b928(void);
 void FUN_0039b948(void);
 void FUN_0039b968(void);
@@ -8721,6 +9671,10 @@ void FUN_0039be58(void);
 struct Obj__FUN_0039bea8 *FUN_0039bea8(struct Obj__FUN_0039bea8 *a0);
 int *FUN_0039bec0(void);
 int *FUN_0039bf10(void);
+void *FUN_0039bf50(void);
+void *FUN_0039bfa0(void);
+void *FUN_0039bff0(void);
+void *FUN_0039c040(void);
 void FUN_0039c600(void);
 int *FUN_0039c688(void);
 struct Obj__FUN_0039c6c8 *FUN_0039c6c8(struct Obj__FUN_0039c6c8 *a0);
@@ -8733,6 +9687,7 @@ void FUN_0039c808(void);
 void FUN_0039c828(void);
 void FUN_0039c850(void);
 int *FUN_0039c890(void);
+void FUN_0039c9e8(s32 a0, s32 a1);
 void FUN_0039cae0(void);
 void FUN_0039cb00(void);
 void FUN_0039cb20(void);
@@ -8744,7 +9699,14 @@ void FUN_0039cbd0(void);
 void FUN_0039cbf0(void);
 void FUN_0039cc10(void);
 void FUN_0039cc38(void);
+void FUN_0039ce30(s32 a0, s32 a1);
 int *FUN_0039d120(void);
+void *FUN_0039d160(void);
+void *FUN_0039d1b0(void);
+void *FUN_0039d200(void);
+void *FUN_0039d250(void);
+void *FUN_0039d2a0(void);
+void *FUN_0039d2f0(void);
 int FUN_0039d398(void);
 void FUN_0039d3f0(void);
 void FUN_0039d460(void);
@@ -8759,6 +9721,10 @@ void FUN_0039ebb8(void);
 struct O__FUN_0039eca0 *FUN_0039eca0(struct O__FUN_0039eca0 *a0);
 void FUN_0039ecf0(void);
 struct O__FUN_0039ed68 *FUN_0039ed68(struct O__FUN_0039ed68 *a0);
+void FUN_0039f050(s32 a0, s32 a1);
+void FUN_0039f0f0(s32 a0, s32 a1);
+void FUN_0039f190(s32 a0, s32 a1);
+void FUN_0039f230(s32 a0, s32 a1);
 void FUN_0039f420(void);
 void FUN_0039f440(void);
 void FUN_0039f460(void);
@@ -8927,8 +9893,10 @@ int func_0013F7F0(struct Obj__func_0013F7F0 *a0, struct Obj__func_0013F7F0 *a1);
 void func_0013F800(char *a0, struct Target__func_0013F800 *a1);
 int func_0014FEC0(int a0, int *a1);
 void func_0015B970(struct Obj__func_0015B970 *a0, int a1);
+char *func_0015CDD8(void *a0, unsigned int a1);
 int func_0015E750(struct Key__func_0015E750 *a0);
 void func_00167EC8(void);
+void func_001694A0(void);
 void func_00169DD0(void);
 char *func_0016BCD0(char *a0);
 int func_0016CD58(char *a0, int a1, int a2);
@@ -9078,6 +10046,7 @@ void func_002682E8(struct O__func_002682E8 *a0, int a1);
 int func_002682F8(struct O__func_002682F8 *a0);
 int func_0026A5A8(void);
 int func_0026A5B0(void);
+void func_0026A5B8(void *a0);
 int func_0026F728(void);
 int func_00273EB8(char *a0);
 int func_00273EC8(struct O__func_00273EC8 *a0);
@@ -9275,6 +10244,7 @@ void func_00278F78(void);
 void func_00278F80(void);
 float func_00278F88(void);
 void func_00278F98(void);
+void func_0027A2C8(void *a0);
 void func_0027E178(void);
 void func_0027E180(void);
 void func_0027E188(void);
@@ -9465,6 +10435,7 @@ void func_00319DC8(void);
 int func_0031E580(int a0, float *a1);
 void func_003220C0(void);
 int func_00322C08(void);
+s32 func_00326350(void *a0, void *a1);
 int func_003263D8(int a0, float *a1);
 int func_003263F0(int a0, float *a1);
 int func_00326408(int a0, float *a1);
@@ -9495,6 +10466,7 @@ int func_00364668(void);
 int func_00364670(void);
 int func_00364678(void);
 int func_00375D48(void);
+void func_00380BA0(s8 *a0, s32 a1);
 void func_00380C48(void);
 char *func_00381108(char *a0);
 void func_00383830(void);
@@ -9813,6 +10785,7 @@ void func_0038D920(void);
 void func_0038D980(void);
 void func_0038DB48(void);
 int func_0038DFB0(struct O__func_0038DFB0 *a0);
+void func_0038DFC8(void *a0, f32 a1);
 void func_0038E8C0(void);
 void func_0038E8C8(void);
 void func_0038E8D0(void);
@@ -9992,6 +10965,7 @@ void func_00396F08(void);
 void func_00397B58(void);
 char *func_00397F80(char *a0);
 s32 func_00397FC8(s32 a0);
+void func_003990E0(void *a0);
 char *func_00399128(void);
 char *func_00399138(void);
 char *func_00399148(void);

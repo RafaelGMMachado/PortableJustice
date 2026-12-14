@@ -47,6 +47,7 @@ THIRD_PARTY_SEP = "::"
 THIRD_PARTY_FLAGS = "-O2 -G0"  # libc do jogo; function_flags.tsv ainda pode excetuar uma função
 SHIM_DIR = ROOT / "third_party/newlib-1.8.2-shim"
 NEWLIB_MAP = ROOT / "decomp/config/newlib_map.tsv"
+NEWLIB_OVERRIDES = ROOT / "decomp/config/newlib_overrides.tsv"
 _UNIT_LOCKS: dict = {}
 _UNIT_GUARD = threading.Lock()
 
@@ -72,6 +73,25 @@ def load_newlib_map(path: Path = NEWLIB_MAP) -> dict:
     return out
 
 
+def load_newlib_overrides(path: Path | None = None) -> dict:
+    """{função do jogo: {símbolo do newlib: nome no jogo}}: exceções do newlib_map.tsv para UMA função
+    (ex.: o fread do jogo chama uma cópia byte a byte e não o memcpy da newlib). Arquivo ausente = vazio."""
+    path = NEWLIB_OVERRIDES if path is None else path
+    out: dict = {}
+    if not path.is_file():
+        return out
+    for line_no, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        cols = line.split()
+        if len(cols) != 3 or cols[1] in out.get(cols[0], {}):
+            raise SystemExit(f"{path}:{line_no}: esperado função do jogo, símbolo do newlib, nome no jogo "
+                             "(cada par função+símbolo uma só vez)")
+        out.setdefault(cols[0], {})[cols[1]] = cols[2]
+    return out
+
+
 def include_dirs(source: Path, shim: Path = SHIM_DIR) -> list[Path]:
     libc = next((p for p in source.resolve().parents if p.name == "libc"), None)
     dirs = [libc / "include"] if libc else []
@@ -86,9 +106,13 @@ def include_args(source: Path, shim: Path = SHIM_DIR) -> list[str]:
 _SYMBOL_TOKEN = re.compile(r'"[^"\n]*"|(?<![\w.$%])[A-Za-z_][\w.$]*')
 
 
-def extract_function(asm_text: str, symbol: str, rename: dict, section: str) -> str:
+def extract_function(asm_text: str, symbol: str, rename: dict, section: str, jump_tables: bool = False) -> str:
     """Recorta `.ent símbolo` .. `.end símbolo` do assembly do arquivo inteiro para a seção `section`,
-    trocando os nomes pelos do jogo. ValueError se o trecho precisa de dado que só existe no objeto."""
+    trocando os nomes pelos do jogo. ValueError se o trecho precisa de dado que só existe no objeto.
+
+    Com `jump_tables`, um bloco `.rdata` que seja só uma tabela de saltos (o `switch` do C) é mantido: o
+    build o troca depois pelo `jtbl_` do jogo (use_game_tables), que confere entrada por entrada e remove
+    o bloco (com o `.text` que o fecha). Qualquer outro dado próprio continua recusado."""
     lines = asm_text.splitlines()
 
     def find(directive: str):
@@ -99,8 +123,12 @@ def extract_function(asm_text: str, symbol: str, rename: dict, section: str) -> 
     if first is None or last is None or last < first:
         raise ValueError(f"símbolo ausente no assembly: {symbol}")
     body = [line if '"' in line else line.split("#", 1)[0].rstrip() for line in lines[first:last + 1]]
-    for line in body:
-        if re.match(r"^\s*\.(rdata|data|sdata|bss|sbss|section|lcomm|comm)\b", line):
+    table_lines: set[int] = set()
+    if jump_tables:
+        for first_line, last_line, _label, _count in jt._local_table_blocks(body):
+            table_lines.update(range(first_line, last_line + 1))
+    for index, line in enumerate(body):
+        if index not in table_lines and re.match(r"^\s*\.(rdata|data|sdata|bss|sbss|section|lcomm|comm)\b", line):
             raise ValueError(f"{symbol}: depende de dado próprio do objeto ({line.strip()})")
     defined = {m.group(1) for line in body if (m := re.match(r"^\s*(\$[\w.$]+):", line))}
     for line in body:
@@ -153,16 +181,34 @@ def third_party_key(source: Path, symbol: str, rename: dict) -> str:
 
 
 def build_third_party(compiler: dict, name: str, start: int, source: Path, symbol: str, flags: str,
-                      work: Path, rename: dict, size: int) -> None:
+                      work: Path, rename: dict, size: int, tables=None) -> None:
     asm_text = probe.pad_short_loops(compile_unit(compiler, source, flags, work))
-    text = extract_function(asm_text, symbol, {**rename, symbol: name}, f".text.code_{start:08x}")
+    text = extract_function(asm_text, symbol, {**rename, symbol: name}, f".text.code_{start:08x}",
+                            jump_tables=tables is not None)
     s_path = work / f"{name}.s"
-    s_path.write_text(re.sub(r"(?m)^\s*\.align\s+\d+\s*$", "", text), encoding="utf-8")
+    o_path = work / f"{name}.o"
+    text = re.sub(r"(?m)^\s*\.align\s+\d+\s*$", "", text)
+    if tables is not None:
+        # O ps2eeas não volta a uma seção nomeada depois do `.rdata` e, sem a diretiva `.file` do compilador,
+        # recusa a tabela ("Out of memory"): o primeiro passo usa `.text` e o `.file` do arquivo (como o
+        # caminho dos fontes próprios), o `switch` passa a usar a tabela do jogo (e confere que é igual) e só
+        # então o assembly sem tabela ganha a seção da função.
+        header = f'.section .text.code_{start:08x}, "ax",@progbits'
+        file_line = next((line for line in asm_text.splitlines()[:5] if line.lstrip().startswith(".file")), "")
+        s_path.write_text((file_line + "\n" if file_line else "") + text.replace(header, ".text", 1), encoding="utf-8")
+        ok, err = probe.sn_assemble(compiler["assembler"], s_path, o_path)
+        if not ok:
+            raise ValueError(f"montagem de {name} falhou: {err}")
+        err = use_game_tables(compiler, tables, s_path, o_path)
+        if err:
+            raise ValueError(err)
+        text = header + "\n" + s_path.read_text(encoding="utf-8").split(".text\n", 1)[1]
+    s_path.write_text(text, encoding="utf-8")
     shutil.copyfile(s_path, work / f"{name}.section.s")
-    ok, err = probe.sn_assemble(compiler["assembler"], s_path, work / f"{name}.o")
+    ok, err = probe.sn_assemble(compiler["assembler"], s_path, o_path)
     if not ok:
         raise ValueError(f"montagem de {name} falhou: {err}")
-    trim_code_section(work / f"{name}.o", start, start + size)
+    trim_code_section(o_path, start, start + size)
 
 
 def rows(path: Path):
@@ -356,7 +402,8 @@ def build_one(compiler: dict, task: tuple, flags: str, tool_key: str, work: Path
     s_path = work / f"{name}.s"
     o_path = work / f"{name}.o"
     patched_s = work / f"{name}.section.s"
-    rename = {sym: game for sym, (_addr, game) in load_newlib_map().items()} if symbol else {}
+    rename = ({**{sym: game for sym, (_addr, game) in load_newlib_map().items()},
+               **load_newlib_overrides().get(name, {})} if symbol else {})
     key = cache_key(name, start, end, source, flags, tool_key) if cache_dir else None
     if key and symbol:
         key = _sha((key + third_party_key(source, symbol, rename)).encode())
@@ -376,7 +423,7 @@ def build_one(compiler: dict, task: tuple, flags: str, tool_key: str, work: Path
                 return None, True
     if symbol:
         try:
-            build_third_party(compiler, name, start, source, symbol, flags, work, rename, end - start)
+            build_third_party(compiler, name, start, source, symbol, flags, work, rename, end - start, tables)
             err = check_object(name, o_path, start, end)
         except (ValueError, LookupError) as exc:
             err = f"{name}: {exc}"
@@ -465,8 +512,6 @@ def prepare(asm: Path, c_list: Path, source_root: Path, work: Path, compilers: P
                         pre_error = str(exc)
                     if tables:
                         used_tables.append(tables)
-                    if tables and symbol:
-                        pre_error = f"{name}: jtbl_ em fonte de terceiros não é suportado"
             tasks.append((name, start, end, source, pre_error, symbol, tables))
         t0 = time.monotonic()
         with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:

@@ -11,6 +11,7 @@ Saída: tabela no stdout, JSON em --out; código 0 se alguma combinação bater 
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -32,6 +33,13 @@ SHORT_LOOP_MIN = 6  # o assembler do jogo completa laços curtos até 6 instruç
 PINNED_COMPILER = "sn-2.95.3-136+loop6"
 SQRTF_GAME_NAME = "FUN_0036e610"  # a sqrtf do jogo (alvo da chamada de reserva do sqrt.s)
 SONY_VERSIONS = ["2.9-990721", "2.9-991111", "2.9-991111a", "2.9-991111-01", "2.96"]
+# Perfil de biblioteca: flags que começam pelo id de um compilador Sony ("sony-2.9-991111-01 -O2 -G0") usam
+# esse cc1 E o `as` do mesmo pacote no lugar da toolchain fixada. Vale em function_flags.tsv e em --flags, sem
+# as ferramentas precisarem saber: compile_s, pad_short_loops e sn_assemble reconhecem o perfil.
+SONY_FLAGS = "sony-2.9-991111-01 -O2 -G0"  # libm (fdlibm), fp-bit e printf do jogo
+_SONY_PROFILE = re.compile(r"^\s*(sony-[\w.-]+)\s+(.*)$")
+_SONY_MARK = re.compile(r"(?m)^#jlh-cc (\S+)\t(.*)\t(.*)$")  # id, driver, flags: diz a sn_assemble como montar
+INCLUDE_DIR = Path(__file__).resolve().parents[1] / "include"
 R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16, R_MIPS_PC16 = 4, 5, 6, 7, 10
 FUNCTION_FLAGS = Path(__file__).resolve().parents[1] / "config" / "function_flags.tsv"
 
@@ -94,6 +102,28 @@ def candidates(root: Path, wanted: list[str]) -> list[dict]:
     return out
 
 
+@functools.lru_cache(maxsize=1)
+def wsl_ready_cached() -> bool:
+    return wsl_ready()
+
+
+def split_profile(flags: str) -> tuple[str | None, str]:
+    """"sony-2.9-991111-01 -O2 -G0" -> ("sony-2.9-991111-01", "-O2 -G0"); sem perfil -> (None, flags)."""
+    m = _SONY_PROFILE.match(flags)
+    return (m.group(1), m.group(2)) if m else (None, flags)
+
+
+def sony_candidate(cand: dict, compiler_id: str) -> dict | None:
+    """O compilador Sony pedido, procurado na mesma pasta de compiladores do candidato SN."""
+    version = compiler_id.removeprefix("sony-")
+    root = Path(cand["driver"]).resolve().parents[2]
+    for base in (root, root.parent):
+        driver = base / f"ee-gcc{version}" / "bin" / "ee-gcc"
+        if driver.is_file():
+            return {"id": compiler_id, "kind": "wsl" if wsl_ready_cached() else "unavailable", "driver": str(driver)}
+    return None
+
+
 def wsl_ready() -> bool:
     """WSL instalado E com alguma distribuição (o wsl.exe existe no Windows mesmo sem distribuição)."""
     if not (shutil.which("wsl") or shutil.which("wsl.exe")):
@@ -118,17 +148,23 @@ def wsl_script(driver: str, src: Path, flags: str, out: Path, mode: str, extra: 
     q = shlex.quote
     steps = ["set -e", "d=$(mktemp -d /tmp/jlh-cc.XXXXXX)", "trap 'rm -rf \"$d\"' EXIT", 'mkdir "$d/src"',
              f'cp {q(to_wsl(src))} "$d/src/"']
+    if INCLUDE_DIR.is_dir():  # o "../include/common.h" do C casado, visto de $d/src
+        steps.append(f'cp -r {q(to_wsl(INCLUDE_DIR))} "$d/include"')
     headers = sorted(Path(src).parent.glob("*.h"))
     if headers:
         steps.append("cp " + " ".join(q(to_wsl(h)) for h in headers) + ' "$d/src/"')
     args, copies = [], 0
     for arg in extra:
         if arg.startswith("-I") and len(arg) > 2:
+            if not any(Path(arg[2:]).rglob("*.h")):
+                continue  # sem header não há o que incluir de lá (copiar decomp/src custava ~10 s por compilação)
             steps.append(f'cp -r {q(to_wsl(Path(arg[2:])))} "$d/inc{copies}"')
             args.append(f'-I"$d/inc{copies}"')
             copies += 1
         else:
             args.append(q(arg))
+    # o cpp de Linux não aceita "\\" de continuação seguido de CRLF
+    steps.append("""find "$d" -type f -name '*.[chs]' -exec sed -i 's/\\r$//' {} +""")
     command = [q(driver), mode] + [q(f) for f in flags.split()] + args
     command += ['"$d/src/"' + q(Path(src).name), "-o", '"$d/out"']
     steps += [" ".join(command), f'cp "$d/out" {q(to_wsl(out))}']
@@ -140,13 +176,22 @@ def compile_s(cand: dict, src: Path, flags: str, out: Path, mode: str = "-S",
     """mode "-S": assembly (diagnóstico); "-c": objeto montado pelo assembler do PRÓPRIO pacote (o GAS
     moderno codifica 'move' como 'or'; o assembler da época usa 'daddu', como o jogo)."""
     extra = list(extra or [])
+    compiler_id, flags = split_profile(flags)
+    mark = ""
+    if compiler_id:
+        sony = sony_candidate(cand, compiler_id)
+        if sony is None:
+            return False, f"compilador {compiler_id} não encontrado ao lado de {cand['driver']}"
+        cand = sony
+        if mode == "-S":
+            mark = f"#jlh-cc {compiler_id}\t{sony['driver']}\t{flags}\n"
     args = [mode] + flags.split() + extra + [str(src), "-o", str(out)]
     if cand["kind"] == "windows":
         cmd = [cand["driver"]] + args
     elif cand["kind"] == "wsl":
         drv = to_wsl(Path(cand["driver"]))
         out.unlink(missing_ok=True)
-        cmd = ["wsl", "--", "bash", "-c", wsl_script(drv, src, flags, out, mode, extra)]
+        cmd = ["wsl", "-e", "bash", "-c", wsl_script(drv, src, flags, out, mode, extra)]
     else:
         return False, "indisponível (binário Linux; instale o WSL)"
     try:
@@ -155,6 +200,8 @@ def compile_s(cand: dict, src: Path, flags: str, out: Path, mode: str = "-S",
         return False, str(exc)
     if p.returncode != 0 or not out.is_file():
         return False, (p.stderr or p.stdout or f"código {p.returncode}").strip()[-1500:]
+    if mark:
+        out.write_bytes(mark.encode("utf-8") + out.read_bytes())
     return True, ""
 
 
@@ -224,11 +271,23 @@ def pad_fdiv_block_start(text: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def _noreorder_at(lines, i):
+    for k in range(i - 1, -1, -1):
+        s = lines[k].strip().split()
+        if s[:2] == [".set", "noreorder"]:
+            return True
+        if s[:2] == [".set", "reorder"]:
+            break
+    return False
+
+
 def pad_short_loops(text: str, minimum: int = SHORT_LOOP_MIN) -> str:
     """Ajustes no assembly do cc1 antes do ps2eeas, comuns a todos os caminhos de compilação: alvo da
     `sqrtf` (retarget_sqrtf), nops antes de div.s/sqrt.s (pad_fdiv_block_start) e laços curtos. Laço =
     rótulo seguido, sem outro rótulo no meio, de um desvio de volta para ele. Se o laço tem menos de
     `minimum` instruções (contando o desvio e o delay slot), insere nops antes do desvio."""
+    if _SONY_MARK.search(text):
+        return text  # as emulações são do cc1/ps2eeas do SN; o as da Sony monta o assembly como está
     lines = pad_fdiv_block_start(retarget_sqrtf(text)).splitlines()
     out = list(lines)
     inserts = []  # (índice antes do qual inserir, quantidade)
@@ -245,6 +304,10 @@ def pad_short_loops(text: str, minimum: int = SHORT_LOOP_MIN) -> str:
                 continue
             count += 1
             parts = ln.split()
+            # Desvio em modo reorder logo na cabeça do laço: não há instrução para puxar, o montador põe um nop.
+            if count == 1 and parts[0].startswith("b") and parts[0] != "break" \
+                    and parts[-1].split(",")[-1] != label and not _noreorder_at(lines, j):
+                count += 1
             if parts[0].startswith("b") and parts[-1].split(",")[-1] == label:
                 total = count + 1  # + delay slot
                 if total < minimum:
@@ -259,6 +322,11 @@ def pad_short_loops(text: str, minimum: int = SHORT_LOOP_MIN) -> str:
 
 
 def sn_assemble(exe: str, s: Path, o: Path) -> tuple[bool, str]:
+    mark = _SONY_MARK.search(s.read_text(encoding="utf-8", errors="replace")) if s.is_file() else None
+    if mark:  # assembly de um perfil Sony: monta com o as do pacote dele
+        compiler_id, driver, flags = mark.groups()
+        cand = {"id": compiler_id, "kind": "wsl" if wsl_ready_cached() else "unavailable", "driver": driver}
+        return compile_s(cand, s, flags, o, "-c")
     try:
         p = subprocess.run([exe, "-o", str(o), str(s)], capture_output=True, text=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired) as exc:

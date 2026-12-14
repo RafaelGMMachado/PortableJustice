@@ -10,15 +10,16 @@ extern void FUN_00325e20(void *, int);
 void FUN_0019cd88(struct O *o)
 {
     int i = 0;
+    int k;
 
     if (o->n != 0) {
-again:
-        do { } while (0);
-        if (*(int *)((char *)o + i * 4 + 0xF0) != 0)
-            FUN_00325e20((char *)o + 8, *(int *)((char *)o + i * 4 + 0xE0));
-        i++;
-        if (i < o->n)
-            goto again;
+        k = i * 4;
+        do {
+            if (*(int *)((char *)o + k + 0xF0) != 0)
+                FUN_00325e20((char *)o + 8, *(int *)((char *)o + k + 0xE0));
+            i++;
+            k = i * 4;
+        } while (i < o->n);
     }
     o->n = 0;
 }

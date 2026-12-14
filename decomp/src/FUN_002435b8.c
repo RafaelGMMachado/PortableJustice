@@ -1,0 +1,13 @@
+extern char D_003BB708[];
+extern char D_003F9078[];
+extern char D_003E0100[];
+extern char D_003E0110[];
+typedef struct { char pad[0x360]; int x360, x364, x368, x36C, x370, x374; char *vt; } Obj;
+extern void FUN_0019e3d8(Obj *, int, int, char *, char *, char *);
+
+Obj *FUN_002435b8(Obj *o)
+{
+    FUN_0019e3d8(o, 68, 12, D_003F9078, D_003E0100, D_003E0110);
+    o->vt = D_003BB708;
+    return o;
+}

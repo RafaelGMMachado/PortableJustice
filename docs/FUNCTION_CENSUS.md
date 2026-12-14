@@ -2,7 +2,7 @@
 
 - `.text`: `0x00100000..0x0039FFD8` (fim exclusivo).
 - Funções no splat: 10024; lacunas: 4770.
-- Status: c 4378 funções / 179352 bytes; asm 5646 funções / 2551892 bytes.
+- Status: c 6202 funções / 734204 bytes; asm 3822 funções / 1997040 bytes.
 - Origens por funções/bytes: game 8812 (2414504 bytes); sdk 406 (50264 bytes); cxx_runtime 162 (20012 bytes); libc 166 (81784 bytes); middleware 207 (110688 bytes); unknown 271 (53992 bytes).
 - Fronteiras coincidentes com Ghidra: 8423; somente splat: 1601; somente Ghidra: 0.
 - `func_` e `thunk_` são rótulos alternativos do splat; os conjuntos são comparados por endereço, não por nome.

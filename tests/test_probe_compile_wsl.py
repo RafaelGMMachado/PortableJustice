@@ -41,10 +41,30 @@ class WslCompileTests(unittest.TestCase):
                 self.assertEqual(probe_compile.compile_s(cand, src, "-O2 -G0", out), (True, ""))
             spy.assert_called_once()
             cmd = spy.call_args.args[0]
-            self.assertEqual(cmd[:4], ["wsl", "--", "bash", "-c"])
+            self.assertEqual(cmd[:4], ["wsl", "-e", "bash", "-c"])
             self.assertIn("mktemp -d /tmp/", cmd[4])
             self.assertIn('"$d/src/"f.c -o "$d/out"', cmd[4])
             self.assertIn('cp "$d/out" ', cmd[4])
+
+
+class SonyProfileTests(unittest.TestCase):
+    """Flags que começam pelo id de um compilador Sony trocam o cc1 e o montador sem mudar quem chama."""
+
+    def test_split_profile(self) -> None:
+        self.assertEqual(probe_compile.split_profile(probe_compile.SONY_FLAGS), ("sony-2.9-991111-01", "-O2 -G0"))
+        self.assertEqual(probe_compile.split_profile("-Os -G8"), (None, "-Os -G8"))
+
+    def test_marked_assembly_is_not_padded_and_uses_the_sony_assembler(self) -> None:
+        text = "#jlh-cc sony-2.9-991111-01\t/x/ee-gcc\t-O2 -G0\nL1:\n\tbne\t$2,$0,L1\n"
+        self.assertEqual(probe_compile.pad_short_loops(text), text)
+        with tempfile.TemporaryDirectory() as tmp:
+            s, o = Path(tmp, "f.s"), Path(tmp, "f.o")
+            s.write_text(text, encoding="utf-8")
+            with mock.patch.object(probe_compile, "wsl_ready_cached", return_value=True), \
+                    mock.patch.object(probe_compile, "compile_s", return_value=(True, "")) as spy:
+                self.assertEqual(probe_compile.sn_assemble("ps2eeas.exe", s, o), (True, ""))
+            cand, src, flags, out, mode = spy.call_args.args
+            self.assertEqual((cand["kind"], src, flags, out, mode), ("wsl", s, "-O2 -G0", o, "-c"))
 
 
 if __name__ == "__main__":

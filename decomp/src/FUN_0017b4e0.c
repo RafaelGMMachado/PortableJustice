@@ -1,6 +1,6 @@
-extern void FUN_0017c708(void);
+extern int FUN_0017c708(void);
 
-void FUN_0017b4e0(void)
+int FUN_0017b4e0(void)
 {
-    FUN_0017c708();
+    return FUN_0017c708();
 }

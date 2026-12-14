@@ -9,7 +9,7 @@ MATCHED = """00144098 00145c58 00146038 00147710 00148358 001486b0 00148708 0014
 0015d7f8 0015daf0 0015dd08 0015e650 00160430 001628f8 00162bf8 00164e10 00165d68 001663d0 00166428
 00166640""".split()
 # Casavam no diff_function.py, mas saíram do build: a seção C alinhada em 8 quebra o SHA.
-SKIPPED_LATER = ("FUN_001484b0", "FUN_00166820")
+SKIPPED_LATER = ("FUN_00166820",)  # FUN_001484b0 voltou a entrar em C em 13/12/2026
 
 
 def table(path):

@@ -8423,3 +8423,5 @@ FUN_0039fe10 = 0x0039FE10; // type:func
 FUN_0039fe68 = 0x0039FE68; // type:func
 FUN_0039fe98 = 0x0039FE98; // type:func
 FUN_0039ff00 = 0x0039FF00; // type:func
+// Tabela do switch de SCTRL (FUN_00323c80): um falso ponteiro em 0x003F49E4 a partia em duas.
+jtbl_003ECAF0 = 0x003ECAF0; // type:jtbl size:0x20

@@ -208,6 +208,62 @@ __mcmp:
 """
 
 
+def jal(target: int) -> int:
+    return (3 << 26) | ((target >> 2) & 0x03FFFFFF)
+
+
+class AnalysisTests(unittest.TestCase):
+    """Modo --analisar: alinhamento com destinos mascarados e relatório de cada destino que difere."""
+
+    def test_align_masks_relocated_fields(self):
+        ref = words(jal(0x400), 0x03E00008, 0)
+        got = func("f", words(jal(0), 0x03E00008, 0), [reloc(0, R26, "bar")])
+        result = mn.align(ref, got)
+        self.assertEqual(result["unexplained"], 0)
+        self.assertEqual(result["pairs"], {0: 0, 1: 1, 2: 2})
+
+    def test_align_counts_extra_and_changed_words(self):
+        ref = words(1, 2, 0xAAAA, 3, 4)
+        got = func("f", words(1, 2, 3, 5))
+        result = mn.align(ref, got)
+        self.assertEqual(result["unexplained"], 2)  # uma palavra inserida na referência + 4 != 5
+        self.assertEqual(result["pairs"][0], 0)
+
+    def test_reference_targets_follow_the_alignment(self):
+        ref = words(0x11, jal(0x400), 9)
+        got = func("f", words(jal(0), 9), [reloc(0, R26, "bar")])
+        shifted = mn.align(ref, got)["pairs"]
+        (item,) = mn.reference_targets(got, ref, BASE, shifted)
+        self.assertEqual(item["target"], 0x400)
+
+    def _rows(self, newlib_map, overrides=None):
+        size = 8
+        game = census(BASE) + [{"name": "callee", "start": 0x400, "size": 8, "status": "asm"}]
+        body = words(jal(0), 0x03E00008)
+        unit = ("libc/x.c", [func("foo", body, [reloc(0, R26, "bar")])], "")
+        ref = words(jal(0x400), 0x03E00008)
+        return mn.analyze([unit], game, lambda s, e: ref[:size], newlib_map, overrides)
+
+    def test_destination_states(self):
+        (row,) = self._rows({})
+        self.assertEqual((row["symbol"], row["diffs"]), ("foo", 0))
+        self.assertEqual((row["relocs"][0]["state"], row["relocs"][0]["game"]), ("sem mapa", "callee"))
+        (row,) = self._rows({"bar": (0x400, "callee")})
+        self.assertEqual(row["relocs"][0]["state"], "ok")
+        (row,) = self._rows({"bar": (0x800, "other")})
+        self.assertEqual(row["relocs"][0]["state"], "difere")
+        (row,) = self._rows({"bar": (0x800, "other")}, {"func_%08X" % BASE: {"bar": "callee"}})
+        self.assertEqual(row["relocs"][0]["state"], "exceção")
+
+    def test_report_lists_only_destinations_that_differ(self):
+        (row,) = self._rows({})
+        line = mn.analysis_report([row]).splitlines()[1].split("\t")
+        self.assertEqual(line[2], "foo")
+        self.assertIn("bar->callee (sem mapa)", line[-1])
+        (row,) = self._rows({"bar": (0x400, "callee")})
+        self.assertEqual(mn.analysis_report([row]).splitlines()[1].split("\t")[-1], "-")
+
+
 class SectionTests(unittest.TestCase):
     def test_third_party_object_is_trimmed_and_aligned_to_4(self):
         """O objeto de uma fonte de terceiros passa pelo mesmo aparo das funções do jogo."""
@@ -235,6 +291,9 @@ class SectionTests(unittest.TestCase):
         self.assertIn("%lo(D_003F5A81+4)", out)
 
 
+STATIC_NEWLIB = {"malloc_extend_top"}
+
+
 class VersionedNewlibTests(unittest.TestCase):
     def test_promoted_rows_have_sources_and_map_entries(self):
         mapped = rc.load_newlib_map()
@@ -243,6 +302,8 @@ class VersionedNewlibTests(unittest.TestCase):
         for name, start, src in rows:
             path, symbol = rc.split_source(src)
             self.assertTrue((mn.ROOT / "decomp/src" / path).is_file(), path)
+            if symbol in STATIC_NEWLIB:  # função `static`: sem símbolo externo, fora do mapa
+                continue
             self.assertEqual(mapped[symbol], (start, name))
 
     def test_third_party_matches_origin_list(self):

@@ -31,11 +31,12 @@ class PinnedFlagTests(unittest.TestCase):
         table = probe.load_function_flags()
         third_party = {name for name, _s, _e, src in rc.rows(ROOT / "decomp/src/functions.tsv") if rc.split_source(src)[1]}
         game = {name: flags for name, flags in table.items() if name not in third_party}
-        self.assertEqual(sorted(game), ["FUN_001abf10", "FUN_001b33e8", "FUN_001b3410", "func_001B6B90"])
         self.assertLessEqual(set(table), listed)
-        self.assertEqual(set(game.values()), {EXCEPTION})
+        for name, flags in game.items():  # só variações conhecidas, e nunca a própria flag fixada
+            self.assertRegex(flags, r"^(sony-[\w.-]+ )?-O[12s] -G[08]( -f[a-z0-9-]+)*$", name)
+            self.assertNotEqual(flags, probe.PINNED_FLAGS, name)
         for name in set(table) & third_party:  # variantes do Makefile do newlib: só acrescentam -D
-            self.assertRegex(table[name], rf"^{rc.THIRD_PARTY_FLAGS}( -D\w+)+$", name)
+            self.assertRegex(table[name], rf"^{rc.THIRD_PARTY_FLAGS}( -D\w+(=\w+)?)+$", name)
 
 
 class FunctionFlagsFileTests(unittest.TestCase):

@@ -9,7 +9,7 @@
 - Headers que vinham do GCC (`stddef.h`, `stdarg.h`, `float.h`, `limits.h`) não são do newlib: os shims
   deste projeto ficam em `../newlib-1.8.2-shim/`.
 
-## Arquivos (56)
+## Arquivos (57)
 
 - `COPYING.NEWLIB`
 - `libc/ctype/tolower.c`
@@ -49,6 +49,7 @@
 - `libc/stdio/fflush.c`
 - `libc/stdio/findfp.c`
 - `libc/stdio/floatio.h`
+- `libc/stdio/fread.c`
 - `libc/stdio/fwalk.c`
 - `libc/stdio/local.h`
 - `libc/stdio/sprintf.c`

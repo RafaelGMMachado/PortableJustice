@@ -86,13 +86,27 @@ def split_addend(symbol: str) -> tuple[str, int]:
     return m.group(1), -value if m.group(2) == "-" else value
 
 
+def data_address(symbol: str | None) -> int | None:
+    """Endereço que o nome `D_xxxxxxxx` carrega; None para qualquer outro nome."""
+    m = re.fullmatch(r"D_([0-9A-F]{8})", symbol or "")
+    return int(m.group(1), 16) if m else None
+
+
 def reloc_symbol_ok(expected: str | None, actual: str | None, kind: int | None, word: int | None) -> bool:
-    """Mesmo símbolo; com adendo (`sym + N`), o campo REL da instrução compilada deve trazer N."""
+    """Mesmo símbolo; com adendo (`sym + N`), o campo REL da instrução compilada deve trazer N.
+
+    Também aceita `D_xxxxxxxx + N` no objeto quando o resultado é o endereço do `D_` esperado: o splat
+    dá nome próprio a um endereço no meio de uma tabela (campo de um elemento), e o C compila contra o
+    início dela. Só vale para N positivo e pequeno (0 < N < 0x8000), e N tem de estar no campo REL.
+    """
     if expected is None:
         return True
     base, addend = split_addend(expected)
     if base != actual:
-        return False
+        wanted, got = data_address(base), data_address(actual)
+        if wanted is None or got is None or not 0 < wanted + addend - got < 0x8000:
+            return False
+        addend = wanted + addend - got
     if addend == 0:
         return True
     if word is None:

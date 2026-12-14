@@ -182,6 +182,19 @@ class DiffFunctionAddend(unittest.TestCase):
         self.assertTrue(ok("D_x", "D_x", lo, 0x24840000))
         self.assertTrue(ok(None, None, None, 0))
 
+    def test_same_address_under_another_name(self):
+        """O splat chama D_003A6460+4 de D_003A6464; o objeto traz D_003A6460 com 4 no campo."""
+        ok = self.df.reloc_symbol_ok
+        lo, hi = self.df.probe.R_MIPS_LO16, self.df.probe.R_MIPS_HI16
+        self.assertTrue(ok("D_003A6464", "D_003A6460", hi, 0x3C050000))
+        self.assertTrue(ok("D_003A6464", "D_003A6460", lo, 0x24A50004))
+        self.assertFalse(ok("D_003A6464", "D_003A6460", lo, 0x24A50000), "sem o adendo é outro endereço")
+        self.assertFalse(ok("D_003A6464", "D_003A6460", lo, 0x24A50008))
+        self.assertFalse(ok("D_003A6464", "D_003A6468", lo, 0x24A5FFFC), "só a partir de um endereço anterior")
+        self.assertFalse(ok("D_003B6464", "D_003A6460", lo, 0x24A50004), "longe demais")
+        self.assertFalse(ok("D_003A6464", "FUN_003A6460", lo, 0x24A50004))
+        self.assertFalse(ok("D_003A6464", None, lo, 0x24A50004))
+
 
 BATCH3 = "20261205-170009-002-fase8-00139980"
 # Lote 0x00139980..0x00164e08 (até 0x40 bytes): todas as raízes casadas à mão.

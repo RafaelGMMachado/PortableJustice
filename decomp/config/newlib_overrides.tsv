@@ -1,0 +1,5 @@
+# Exceção de destino por função: o nome do jogo de um símbolo do newlib vale só dentro de UMA função.
+# Para as demais funções continua valendo decomp/config/newlib_map.tsv. Lido por relocatable_c.py.
+# função do jogo	símbolo do newlib	nome no jogo
+# No jogo o fread não chama o memcpy da newlib (FUN_00374a44) e sim a cópia byte a byte logo antes dele.
+FUN_0037deb0	memcpy	FUN_0037de80

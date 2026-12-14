@@ -74,7 +74,8 @@ class Tables(unittest.TestCase):
                 if name not in skip:  # casada depois (repescagem/permuter): tem que estar em C
                     self.assertIn(name, rows)
                     continue
-                self.assertEqual(skip[name][0], BATCH)
+                # Repescagens posteriores regravam a pulada com o id do lote novo.
+                self.assertTrue(skip[name][0] == BATCH or skip[name][0] > BATCH, skip[name][0])
                 self.assertGreater(len(skip[name][1]), 20)
                 self.assertNotIn(name, rows)
 

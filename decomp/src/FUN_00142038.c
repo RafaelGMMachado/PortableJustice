@@ -1,0 +1,65 @@
+typedef signed char s8;
+typedef unsigned char u8;
+typedef short s16;
+typedef unsigned short u16;
+typedef int s32;
+typedef unsigned int u32;
+typedef float f32;
+typedef double f64;
+struct FUN_00142038_Object
+{
+  f32 unk0;
+  s32 unk4;
+  s32 unk8;
+  s32 unkC;
+  s32 unk10;
+  f32 unk14;
+  s32 unk18;
+  s32 unk1C;
+  s32 unk20;
+  s32 unk24;
+  f32 unk28;
+  f32 unk2C;
+  s32 unk30;
+  s32 unk34;
+  f32 unk38;
+  s32 unk3C;
+};
+void FUN_00142038(f32 arg1, f32 arg3, f32 arg_f14, f32 arg_f15, f32 arg_f16, f32 arg_f17, f32 arg_f18, struct FUN_00142038_Object *arg0)
+{
+  f32 temp_f15;
+  f32 temp_f2;
+  float new_var;
+  f32 temp_f0;
+  f32 temp_f16;
+  temp_f15 = arg_f16 - arg_f15;
+  temp_f2 = arg_f18 - arg_f17;
+  temp_f15 = temp_f15 * arg_f18;
+  new_var = arg_f14 * arg1;
+  arg0->unk2C = 1.0f;
+  arg0->unk14 = arg_f14 * arg3;
+  arg0->unk3C = 0;
+  arg0->unk4 = 0;
+  arg0->unk0 = new_var;
+  arg0->unk8 = 0;
+  arg0->unkC = 0;
+  arg0->unk10 = 0;
+  temp_f0 = temp_f15 / temp_f2;
+  arg0->unk18 = 0;
+  arg0->unk1C = 0;
+  arg0->unk20 = 0;
+  arg0->unk24 = 0;
+  temp_f15 = temp_f15 * arg_f17;
+  arg0->unk30 = 0;
+  arg0->unk34 = 0;
+  temp_f15 = temp_f15 / temp_f2;
+  temp_f16 = arg_f16 - temp_f0;
+  temp_f16 = temp_f16 * 4.3980465e12f;
+  temp_f15 = temp_f15 * 4.3980465e12f;
+  temp_f16 = temp_f16 * 16.0f;
+  temp_f15 = temp_f15 * 16.0f;
+  temp_f16 = temp_f16 * 16.0f;
+  temp_f15 = temp_f15 * 16.0f;
+  arg0->unk28 = temp_f16;
+  arg0->unk38 = temp_f15;
+}

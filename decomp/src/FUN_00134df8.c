@@ -1,0 +1,58 @@
+/* Fabrica: cria o item (FUN_00134f08, 0x14 bytes) e poe na lista do ator. */
+#include "../include/common.h"
+
+typedef struct VEntry__FUN_0012d858 {
+    s16 d;
+    s16 pad;
+    void *f;
+} VEntry__FUN_0012d858;
+
+typedef struct Obj__FUN_0012d858 {
+    VEntry__FUN_0012d858 *vt;
+} Obj__FUN_0012d858;
+
+typedef struct Item__FUN_0012d858 {
+    s32 f0;
+    s32 f4;
+    VEntry__FUN_0012d858 *vt;
+} Item__FUN_0012d858;
+
+typedef Obj__FUN_0012d858 *(*GetListFn__FUN_0012d858)(void *);
+typedef s32 (*FindFn__FUN_0012d858)(void *, void *);
+typedef s32 (*AddFn__FUN_0012d858)(void *, Item__FUN_0012d858 *);
+typedef void (*DtorFn__FUN_0012d858)(void *, s32);
+
+extern void *FUN_00382be0(void);
+extern void *FUN_0017b380(s32);
+extern Item__FUN_0012d858 *FUN_00134f08(void *, Obj__FUN_0012d858 *, s32, s32);
+
+#define VENT(o, off) ((VEntry__FUN_0012d858 *)((char *)(o)->vt + (off)))
+#define GETLIST(o) (((GetListFn__FUN_0012d858)VENT(o, 0x150)->f)((char *)(o) + VENT(o, 0x150)->d))
+
+static inline s32 List_add(Obj__FUN_0012d858 *l, Item__FUN_0012d858 *p)
+{
+    return ((AddFn__FUN_0012d858)VENT(l, 0x10)->f)((char *)l + VENT(l, 0x10)->d, p);
+}
+
+s32 FUN_00134df8(Obj__FUN_0012d858 *self, s32 a, s32 b)
+{
+    Item__FUN_0012d858 *p = 0;
+    Obj__FUN_0012d858 *l;
+    s32 r;
+
+    l = GETLIST(self);
+    {
+        VEntry__FUN_0012d858 *e = VENT(l, 0x20);
+        char *o = (char *)l + e->d;
+
+        r = ((FindFn__FUN_0012d858)e->f)(o, FUN_00382be0());
+    }
+    if (!r) {
+        p = FUN_00134f08(FUN_0017b380(0x14), self, a, b);
+        if (List_add(GETLIST(self), p))
+            return 1;
+    }
+    if (p != 0)
+        ((DtorFn__FUN_0012d858)VENT(p, 0xA8)->f)((char *)p + VENT(p, 0xA8)->d, 3);
+    return 0;
+}

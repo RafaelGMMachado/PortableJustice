@@ -12,8 +12,10 @@ Reconstruction of the PlayStation 2 edition of Justice League Heroes (USA, `SLUS
 ## Status
 
 - The relocatable build reproduces the whole `SLUS_213.04` (SHA-256 `9f21fe99c96ddad20316b125541baca8b9094a2234b0adf22bc0d8c4b0ba6337`), both with and without the C functions.
-- In C: 4,378 of the 10,024 census functions (about 7% of the code bytes); the rest is assembled from the generated assembly. Figures in `docs/census/functions.json`.
-- The PC port (`port/`) has not started yet.
+- In C (2026-12-14): 6,202 of the 10,024 census functions (61.9%), 734,204 of 2,731,244 code bytes (26.9%). Game code alone: 5,999 of 8,812 functions (68.1%), 29.3% of its bytes. The rest is assembled from the generated assembly. Figures in `docs/census/functions.json`; totals by subsystem in [docs/progress/CLOSURE.md](docs/progress/CLOSURE.md).
+- What is left is mostly the larger functions: the share of bytes is well below the share of functions.
+- Two subsystems have their whole call tree in C: objects and script (35 functions each). Both run natively in [port/game](port/game/README.md) and match the original code in tests; they are not connected to a game loop yet. Water has 3 of its 4; the last one, `FUN_00100000`, is hand-written MMI assembly, rewritten natively in the port.
+- The PC port (`port/`) has its first pieces, each with its own command-line tool and tests: EE memory and clock, file system, input, a replay of PCSX2 GS dumps with D3D11 and a VU1 interpreter ([port/README.md](port/README.md)). Decompiled game code already runs there for three subsystems (water, script scheduler, objects), each checked against the original code. The pieces are not connected to each other yet.
 
 ## Getting started
 

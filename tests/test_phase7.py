@@ -67,6 +67,13 @@ OBSOLETE_PERMUTER = {
 }
 
 
+# Instruções órfãs do splat (sem label) que o bloco de uma função arrasta junto: não pertencem à função,
+# então a relocação delas não entra na comparação de símbolos.
+ORPHAN_ADDRESSES = {
+    "FUN_0017e9c8": {0x0017EA08},  # sw $a1, %gp_rel(D_003FACF0)($gp), depois do endlabel
+}
+
+
 def compiled_matches_asm(source: Path, name: str, start: int, end: int, flags: str | None = None) -> bool:
     """Compila com a toolchain fixada (ou a exceção da função) e compara com o asm do splat (relocações mascaradas)."""
     if not ASM.is_file():  # importado por outros módulos, que não passam pelo setUpModule daqui
@@ -84,7 +91,8 @@ def compiled_matches_asm(source: Path, name: str, start: int, end: int, flags: s
     same_syms = all(
         diff_function.reloc_symbol_ok(sym, got_syms.get(off), relocs.get(off),
                                       int.from_bytes(body[off:off + 4], "little") if off + 4 <= len(body) else None)
-        for off, sym in diff_function.asm_reloc_symbols(ASM, name).items())
+        for off, sym in diff_function.asm_reloc_symbols(ASM, name).items()
+        if start + off not in ORPHAN_ADDRESSES.get(name, ()))
     return probe.compare(ref, body, relocs)["match"] and same_syms
 
 

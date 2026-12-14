@@ -221,6 +221,191 @@ def match(units: list, census: list[dict], reference, newlib_map: dict) -> list[
     return results
 
 
+def _words(blob: bytes) -> list[int]:
+    return [w for (w,) in struct.iter_unpack("<I", blob[:len(blob) // 4 * 4])]
+
+
+def _trim(words: list[int], other: int) -> list[int]:
+    words = list(words)
+    while len(words) > other and words and words[-1] == 0:
+        words.pop()  # padding de alinhamento no fim da faixa
+    return words
+
+
+def _mask(kind) -> int:
+    return (0xFC000000 if kind == probe.R_MIPS_26 else
+            0xFFFF0000 if kind in (probe.R_MIPS_HI16, probe.R_MIPS_LO16, probe.R_MIPS_GPREL16, probe.R_MIPS_PC16)
+            else 0xFFFFFFFF)
+
+
+def align(ref: bytes, func: dict) -> dict:
+    """Alinha as palavras da referência com as do objeto do newlib (difflib; nos trechos de mesmo tamanho
+    sem igualdade, palavra a palavra). Palavras relocadas só precisam bater fora dos campos relocados.
+    -> {pairs: {índice_ref: índice_objeto}, unexplained, ref_words, got_words}; `unexplained` conta as
+    palavras que diferem fora das relocações, mais as inseridas/removidas. Sem E/S."""
+    import difflib
+    got = _words(func["body"])
+    ref_w = _trim(_words(ref), len(got))
+    got = _trim(got, len(ref_w))
+    kinds = {r["off"] // 4: r["type"] for r in func["relocs"]}
+    matcher = difflib.SequenceMatcher(None, ref_w, got, autojunk=False)
+    pairs, bad = {}, 0
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+            spans = [(i1, j1, i2 - i1)]
+        elif tag == "replace":  # tamanhos diferentes: pareia o que tem o mesmo opcode (relocações não são iguais)
+            keys_r, keys_g = _coarse_words(ref_w[i1:i2]), _coarse_words(got[j1:j2])
+            inner = difflib.SequenceMatcher(None, keys_r, keys_g, autojunk=False).get_matching_blocks()
+            spans = [(i1 + a, j1 + b, n) for a, b, n in inner if n]
+            bad += max(i2 - i1, j2 - j1) - sum(n for _a, _b, n in spans)
+        else:
+            spans = []
+            bad += max(i2 - i1, j2 - j1)
+        for si, sj, n in spans:
+            for k in range(n):
+                i, j = si + k, sj + k
+                pairs[i] = j
+                mask = _mask(kinds.get(j))
+                bad += (ref_w[i] & mask) != (got[j] & mask)
+    return {"pairs": pairs, "unexplained": bad, "ref_words": len(ref_w), "got_words": len(got)}
+
+
+def _coarse_words(words: list[int]) -> list[int]:
+    """Só o opcode (e o funct das instruções SPECIAL/COP): independe de registrador, imediato e destino."""
+    return [(w >> 26) if (w >> 26) not in (0, 1, 16, 17, 18, 28) else (w >> 26) << 8 | (w & 0x3F) for w in words]
+
+
+def _coarse(blob: bytes) -> list[int]:
+    return _coarse_words(_words(blob))
+
+
+def reference_targets(func: dict, ref: bytes, address: int, pairs: dict | None = None) -> list[dict]:
+    """Destino que a REFERÊNCIA usa em cada relocação da função do newlib: [{off, type, symbol, target}].
+    `pairs` (de align) leva o deslocamento do objeto à palavra certa da referência; sem ele, posição igual.
+    O %hi/%lo vira um item (no %lo). target = endereço final menos o addend do objeto."""
+    got, relocs, out = func["body"], func["relocs"], []
+    back = {j: i for i, j in pairs.items()} if pairs is not None else None
+
+    def word(blob, off):
+        return struct.unpack_from("<I", blob, off)[0] if 0 <= off and off + 4 <= len(blob) else 0
+
+    def ref_off(off):  # deslocamento da palavra do objeto -> da referência (None se não tem par)
+        if back is None:
+            return off
+        i = back.get(off // 4)
+        return None if i is None else i * 4
+
+    for index, r in enumerate(relocs):
+        off, kind = r["off"], r["type"]
+        at = ref_off(off)
+        item = {"off": off, "type": kind, "symbol": r["symbol"], "target": None, "addend": 0,
+                "kind": r["kind"], "section": r["section"]}
+        out.append(item)
+        if at is None:
+            continue
+        if kind == probe.R_MIPS_26:
+            found = ((address + at + 4) & 0xF0000000) | ((word(ref, at) & 0x03FFFFFF) << 2)
+            addend = (word(got, off) & 0x03FFFFFF) << 2
+        elif kind == probe.R_MIPS_LO16:
+            highs = [h for h in relocs[:index] if h["type"] == probe.R_MIPS_HI16 and h["symbol"] == r["symbol"]]
+            hi_at = ref_off(highs[-1]["off"]) if highs else None
+            if hi_at is None:
+                continue
+            hi = highs[-1]["off"]
+            found = (((word(ref, hi_at) & 0xFFFF) << 16) + _signed(word(ref, at) & 0xFFFF)) & 0xFFFFFFFF
+            addend = ((word(got, hi) & 0xFFFF) << 16) + _signed(word(got, off) & 0xFFFF)
+        else:
+            continue
+        item.update(target=(found - addend) & 0xFFFFFFFF, addend=addend)
+    return [x for x in out if x["type"] != probe.R_MIPS_HI16]
+
+
+def describe_address(address: int, census: list[dict]) -> str:
+    for f in census:
+        if f["start"] <= address < f["start"] + max(f["size"], 4):
+            return f["name"] if address == f["start"] else f"{f['name']}+0x{address - f['start']:x}"
+    return f"dado 0x{address:08x}"
+
+
+def analyze(units: list, census: list[dict], reference, newlib_map: dict, overrides: dict | None = None,
+            targets: dict | None = None) -> list[dict]:
+    """Para cada função da libc ainda em asm (`targets` = {endereço: nome}; padrão: todas fora do mapa já
+    promovido), acha a função do newlib com MENOS palavras diferentes com os campos relocados mascarados
+    (tamanho dentro de 25%, ou a do mapa) e lista cada relocação cujo destino difere do mapa.
+    Cada linha: address, game, symbol, source, diffs, words, size_ref, size_got, mapped, relocs=[...]. Sem E/S."""
+    overrides = overrides or {}
+    by_addr = {f["start"]: f for f in census if f["status"] == "asm" and LIBC_START <= f["start"] < LIBC_END}
+    if targets is not None:
+        by_addr = {a: f for a, f in by_addr.items() if a in targets}
+    mapped_at = {}
+    for name, (address, _game) in newlib_map.items():
+        mapped_at.setdefault(address, name)
+    candidates = [(src, func, _coarse(func["body"])) for src, funcs, _asm, *_x in units for func in funcs]
+    rows = []
+    for address, item in sorted(by_addr.items()):
+        ref = reference(address, address + item["size"])
+        coarse = _coarse(ref)
+        ranked = []
+        for src, func, tokens in candidates:
+            if mapped_at.get(address) != func["name"] and not 0.5 * item["size"] <= len(func["body"]) <= 2 * item["size"] + 8:
+                continue
+            import difflib
+            sm = difflib.SequenceMatcher(None, coarse, tokens, autojunk=False)
+            ranked.append((-1.0 if mapped_at.get(address) == func["name"] else -sm.ratio(), src, func))
+        ranked.sort(key=lambda x: (x[0], x[1], x[2]["name"]))
+        best = None
+        for _q, src, func in ranked[:3]:
+            cmp = align(ref, func)
+            score = (cmp["unexplained"] / max(cmp["ref_words"], cmp["got_words"], 1), cmp["unexplained"], src, func["name"])
+            if mapped_at.get(address) == func["name"]:
+                score = (-1.0,) + score[1:]  # a do mapa sempre vence
+            if best is None or score < best[0]:
+                best = (score, src, func, cmp)
+        row = {"address": address, "game": item["name"], "symbol": None, "source": None, "diffs": None,
+               "words": None, "size_ref": item["size"], "size_got": None, "mapped": address in mapped_at,
+               "relocs": []}
+        rows.append(row)
+        if best is None:
+            continue
+        _score, src, func, cmp = best
+        row.update(symbol=func["name"], source=src, diffs=cmp["unexplained"], size_got=len(func["body"]),
+                   words=max(cmp["ref_words"], cmp["got_words"]))
+        for t in reference_targets(func, ref, address, cmp["pairs"]):
+            expected = None
+            override = overrides.get(item["name"], {}).get(t["symbol"])
+            if t["symbol"] in newlib_map:
+                expected = newlib_map[t["symbol"]][0] + t.get("addend", 0)
+            if t.get("section"):
+                state, game = "interno", "-" if t["target"] is None else describe_address(t["target"], census)
+            elif t["target"] is None:
+                state, game = f"sem par/tipo {t['type']}", "-"
+            else:
+                game = describe_address(t["target"], census)
+                real = (t["target"] + t["addend"]) & 0xFFFFFFFF
+                if override is not None:
+                    state = "exceção" if override == game.split("+")[0] else "exceção errada"
+                elif expected is None:
+                    state = "sem mapa"
+                elif expected == real:
+                    state = "ok"
+                else:
+                    state = "difere"
+            row["relocs"].append({"off": t["off"], "symbol": t["symbol"], "game": game, "state": state,
+                                  "kind": t.get("kind", "?")})
+    return rows
+
+
+def analysis_report(rows: list[dict]) -> str:
+    lines = ["# endereço\tnome_do_jogo\tcandidata\tarquivo\tpalavras_diferentes\ttamanho_jogo\ttamanho_newlib\tdestinos_que_diferem"]
+    for r in rows:
+        bad = [f"+0x{x['off']:x} {x['symbol']}->{x['game']} ({x['state']})" for x in r["relocs"]
+               if x["state"] not in ("ok", "exceção", "interno")]
+        diff = "-" if r["diffs"] is None else f"{r['diffs']}/{r['words']}"
+        lines.append("\t".join([f"0x{r['address']:08x}", r["game"], r["symbol"] or "-", r["source"] or "-", diff,
+                                 str(r["size_ref"]), str(r["size_got"] or "-"), "; ".join(bad) or "-"]))
+    return "\n".join(lines) + "\n"
+
+
 def load_census(path: Path) -> list[dict]:
     items = json.loads(path.read_text(encoding="utf-8"))["functions"]
     return [{"name": f["name"], "start": int(f["start"], 16), "size": f["size"], "status": f["status"]}
@@ -357,6 +542,9 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=None,
                     help="TSV (padrão: <work>/newlib_match.tsv; com --apply, docs/matching/newlib_match.tsv)")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--analisar", type=Path, default=None, metavar="TSV",
+                    help="só análise: para cada função da libc em asm, melhor candidata do newlib com os "
+                         "destinos de relocação mascarados e cada destino que difere; grava o TSV e não promove")
     ap.add_argument("--only", default="", help="com --apply: promove só arquivos que começam com estes prefixos (vírgula)")
     a = ap.parse_args(argv)
     compiler = next((c for c in probe.candidates(a.compilers, ["sn-2.95.3-136"])
@@ -385,6 +573,16 @@ def main(argv=None) -> int:
                 errors.append(f"{rel} [{flags}]: {(str(exc).splitlines() or ['erro'])[-1]}")
     elf = a.elf.read_bytes()
     census = reopen_promoted(load_census(a.census), ROOT / "decomp/src/functions.tsv")
+    if a.analisar:
+        skipped_names = {line.split("\t")[0] for line in (ROOT / "docs/matching/skipped.tsv").read_text(
+            encoding="utf-8-sig").splitlines() if "\t" in line and line.split("\t")[1] == LOT}
+        targets = {f["start"]: f["name"] for f in census if f["name"] in skipped_names}
+        rows = analyze(units, census, lambda s, e: probe.slice_elf(elf, s, e), rc.load_newlib_map(a.map),
+                       rc.load_newlib_overrides(), targets)
+        a.analisar.parent.mkdir(parents=True, exist_ok=True)
+        a.analisar.write_text(analysis_report(rows), encoding="utf-8", newline="\n")
+        print(f"analisadas: {len(rows)}; relatório: {a.analisar}")
+        return 0
     results = match(units, census, lambda s, e: probe.slice_elf(elf, s, e), rc.load_newlib_map(a.map))
     out = a.out or (ROOT / "docs/matching/newlib_match.tsv" if a.apply else a.work / "newlib_match.tsv")
     out.parent.mkdir(parents=True, exist_ok=True)

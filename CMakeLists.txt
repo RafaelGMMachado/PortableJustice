@@ -8,5 +8,5 @@ set(CMAKE_CXX_STANDARD 20)
 option(JLH_BUILD_PORT "Compila o port nativo (port/)" OFF)
 
 if(JLH_BUILD_PORT)
-  message(FATAL_ERROR "O port ainda não existe: começa depois do decomp (ver port/README.md).")
+  message(FATAL_ERROR "O port ainda não tem alvo de CMake: o que existe (port/graphics) é compilado por tools/build_port.py (ver port/README.md).")
 endif()

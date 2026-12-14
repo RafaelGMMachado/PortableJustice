@@ -1,0 +1,65 @@
+typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
+typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
+struct VEnt { short delta; short index; void *(*fn)(); };
+s32 func_0011E9F0(void **arg0, s32 arg1) {
+    void **temp_v0_10;
+    void **temp_v0_11;
+    void **temp_v0_12;
+    void **temp_v0_14;
+    void **temp_v0_15;
+    void **temp_v0_2;
+    void **temp_v0_3;
+    void **temp_v0_4;
+    void **temp_v0_6;
+    void **temp_v0_7;
+    void **temp_v0_8;
+    void *temp_v0;
+    void *temp_v0_13;
+    void *temp_v0_5;
+    void *temp_v0_9;
+    void *temp_v1;
+    void *temp_v1_10;
+    void *temp_v1_11;
+    void *temp_v1_2;
+    void *temp_v1_3;
+    void *temp_v1_4;
+    void *temp_v1_5;
+    void *temp_v1_6;
+    void *temp_v1_7;
+    void *temp_v1_8;
+    void *temp_v1_9;
+
+    if (arg1 == 0) {
+        temp_v0 = *arg0;
+        temp_v0_2 = ((struct VEnt *)temp_v0)[36].fn((char *)arg0 + ((struct VEnt *)temp_v0)[36].delta);
+        temp_v1 = *temp_v0_2;
+        temp_v0_3 = ((struct VEnt *)temp_v1)[9].fn((char *)temp_v0_2 + ((struct VEnt *)temp_v1)[9].delta);
+        temp_v1_2 = *temp_v0_3;
+        temp_v0_4 = ((struct VEnt *)temp_v1_2)[6].fn((char *)temp_v0_3 + ((struct VEnt *)temp_v1_2)[6].delta);
+        temp_v1_3 = *temp_v0_4;
+        ((struct VEnt *)temp_v1_3)[12].fn((char *)temp_v0_4 + ((struct VEnt *)temp_v1_3)[12].delta, 2);
+        temp_v0_5 = *arg0;
+        temp_v0_6 = ((struct VEnt *)temp_v0_5)[36].fn((char *)arg0 + ((struct VEnt *)temp_v0_5)[36].delta);
+        temp_v1_4 = *temp_v0_6;
+        temp_v0_7 = ((struct VEnt *)temp_v1_4)[9].fn((char *)temp_v0_6 + ((struct VEnt *)temp_v1_4)[9].delta);
+        temp_v1_5 = *temp_v0_7;
+        temp_v0_8 = ((struct VEnt *)temp_v1_5)[6].fn((char *)temp_v0_7 + ((struct VEnt *)temp_v1_5)[6].delta);
+        temp_v1_6 = *temp_v0_8;
+        ((struct VEnt *)temp_v1_6)[14].fn((char *)temp_v0_8 + ((struct VEnt *)temp_v1_6)[14].delta, 2);
+        temp_v0_9 = *arg0;
+        temp_v0_10 = ((struct VEnt *)temp_v0_9)[36].fn((char *)arg0 + ((struct VEnt *)temp_v0_9)[36].delta);
+        temp_v1_7 = *temp_v0_10;
+        temp_v0_11 = ((struct VEnt *)temp_v1_7)[9].fn((char *)temp_v0_10 + ((struct VEnt *)temp_v1_7)[9].delta);
+        temp_v1_8 = *temp_v0_11;
+        temp_v0_12 = ((struct VEnt *)temp_v1_8)[6].fn((char *)temp_v0_11 + ((struct VEnt *)temp_v1_8)[6].delta);
+        temp_v1_9 = *temp_v0_12;
+        ((struct VEnt *)temp_v1_9)[16].fn((char *)temp_v0_12 + ((struct VEnt *)temp_v1_9)[16].delta, 0x8002);
+        temp_v0_13 = *arg0;
+        temp_v0_14 = ((struct VEnt *)temp_v0_13)[36].fn((char *)arg0 + ((struct VEnt *)temp_v0_13)[36].delta);
+        temp_v1_10 = *temp_v0_14;
+        temp_v0_15 = ((struct VEnt *)temp_v1_10)[9].fn((char *)temp_v0_14 + ((struct VEnt *)temp_v1_10)[9].delta);
+        temp_v1_11 = *temp_v0_15;
+        ((struct VEnt *)temp_v1_11)[7].fn((char *)temp_v0_15 + ((struct VEnt *)temp_v1_11)[7].delta, 0x22);
+    }
+    return 0;
+}

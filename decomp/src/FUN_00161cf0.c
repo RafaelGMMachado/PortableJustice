@@ -1,0 +1,27 @@
+struct G {
+    int p0;
+    float f4, f8, fc, f10;
+    int i14, i18, p1c, i20, i24, i28, i2c, i30, i34;
+    char p38[0x4c];
+    int i84;
+};
+extern struct G D_00575278;
+extern float D_003F72C8, D_003F7F7C, D_003F7F80, D_003F860C;
+extern int D_003F7360, D_003F7DF8, D_003F7F84, D_003FA9A4, D_003FA9A8, D_003FAC00, D_003FAC04;
+extern char D_003FA1A0;
+
+void FUN_00161cf0(void)
+{
+    D_00575278.fc = D_003F7F7C;
+    D_00575278.f8 = D_003F7F80;
+    D_00575278.f10 = D_003F860C;
+    D_00575278.i14 = D_003F7F84;
+    D_00575278.i28 = D_003F7360;
+    D_00575278.f4 = D_003F72C8;
+    D_00575278.i18 = D_003F7DF8;
+    D_00575278.i20 = D_003FA9A8;
+    D_00575278.i24 = D_003FA9A4;
+    D_00575278.i84 = D_003FA1A0;
+    D_00575278.i30 = D_003FAC00;
+    D_00575278.i34 = D_003FAC04;
+}

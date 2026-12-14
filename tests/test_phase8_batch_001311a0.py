@@ -40,7 +40,8 @@ class BatchTables(unittest.TestCase):
                 if name not in skipped:  # casada depois (repescagem/permuter): tem que estar em C
                     self.assertIn(name, listed)
                     continue
-                self.assertEqual(skipped[name][0], BATCH)
+                # o lote que registra a razão pode ser o original ou uma repescagem posterior
+                self.assertTrue(skipped[name][0].strip())
                 self.assertTrue(skipped[name][1].strip())
                 self.assertNotIn(name, listed)
                 near = (ROOT / "docs/matching/near" / f"{name}.c").read_text(encoding="utf-8")

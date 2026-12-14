@@ -33,9 +33,11 @@ Não regenere a base para silenciar uma violação nova.
 
 O portão não prova que o código roda no host: `-fsyntax-only` não vê dependência de layout sem `JLH_ASSERT_*`, aritmética de ponteiro com offsets fixos (`p + 0x3A0`), endereços em dados nem diferenças de ponto flutuante.
 
-## Decisão em aberto: port de 32 ou 64 bits
+## Decisão: port de 32 bits (i386) primeiro
 
-Contagens de 2026-12-07 (4239 arquivos):
+Decidido em 2026-12-08: o port é compilado em 32 bits; 64 bits fica para depois, com o jogo rodando. O código de `port/` já usa o alvo `x86-windows-gnu`.
+
+Contagens de 2026-12-07 (4239 arquivos), que embasaram a decisão:
 
 | alvo | violações de compilação | arquivos |
 |---|---|---|
@@ -48,4 +50,4 @@ Lint (vale para os dois): 82 violações em 54 arquivos (79 `long`, 3 literais c
 
 **64 bits (x86-64).** A favor: alvo atual e disponível em todas as plataformas. Contra: ponteiro dentro de struct passa a ter 8 bytes e muda os offsets seguintes; todo acesso por offset fixo (`*(s32 *)(self + 0x3A0)`, `char pad[N]` antes de campo) a uma struct com ponteiros passa a apontar para o lugar errado, e dados do jogo carregados em memória têm ponteiros de 4 bytes. Os números acima **subestimam** esse custo, porque o compilador só vê os casts, não os offsets.
 
-Até a decisão, escreva o C novo limpo nos dois. Uma `JLH_ASSERT_OFFSET` depois de um campo ponteiro falha em x86-64 (`static-assert`) e o portão a reprova num arquivo novo: nesse caso a struct depende da decisão; registre isso ao adicionar a linha na base.
+Como os 64 bits continuam previstos, o portão segue checando os dois alvos: escreva o C novo limpo nos dois. Uma `JLH_ASSERT_OFFSET` depois de um campo ponteiro falha em x86-64 (`static-assert`) e o portão a reprova num arquivo novo: nesse caso a struct só vale em 32 bits; registre isso ao adicionar a linha na base.

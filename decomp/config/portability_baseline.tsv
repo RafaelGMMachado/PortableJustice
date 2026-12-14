@@ -20,6 +20,7 @@ FUN_0014d3c0.c	x86_64:pointer-to-int-cast	3
 FUN_00174b78.c	x86_64:int-to-pointer-cast	1
 FUN_00174bc8.c	i386:int-conversion	2
 FUN_00174bc8.c	x86_64:int-conversion	2
+FUN_00177ac8.c	lint:literal-pointer	1
 FUN_0017cc70.c	x86_64:pointer-to-int-cast	1
 FUN_0017eac8.c	lint:long	2
 FUN_00181bb8.c	lint:long	4
@@ -28,12 +29,10 @@ FUN_00181ce8.c	lint:long	1
 FUN_00181e88.c	lint:long	1
 FUN_00181ef8.c	lint:long	1
 FUN_00182110.c	lint:long	1
-FUN_00182188.c	lint:long	1
 FUN_00188e30.c	lint:long	1
 FUN_00188ea8.c	lint:long	1
 FUN_00188f00.c	lint:long	1
 FUN_00188f60.c	lint:long	1
-FUN_00188fc8.c	lint:long	2
 FUN_0018a8b0.c	i386:implicit-function-declaration	1
 FUN_0018a8b0.c	x86_64:implicit-function-declaration	1
 FUN_00196698.c	i386:implicit-function-declaration	1
@@ -82,7 +81,6 @@ FUN_00385280.c	i386:int-conversion	1
 FUN_00385280.c	x86_64:int-conversion	1
 FUN_00385588.c	i386:int-conversion	1
 FUN_00385588.c	x86_64:int-conversion	1
-FUN_0038b348.c	lint:long	1
 FUN_00394e08.c	x86_64:int-to-pointer-cast	3
 FUN_00394e40.c	x86_64:int-to-pointer-cast	3
 FUN_00394e78.c	x86_64:int-to-pointer-cast	3
@@ -99,8 +97,6 @@ func_001E02E0.c	x86_64:pointer-to-int-cast	3
 func_00273EB8.c	x86_64:int-to-pointer-cast	1
 func_002BF408.c	lint:long	1
 func_002F2F68.c	lint:long	1
-func_0038C970.c	lint:long	1
-func_0038C988.c	lint:long	1
 func_00394250.c	lint:long	1
 func_00394290.c	lint:long	2
 func_00394298.c	lint:long	2

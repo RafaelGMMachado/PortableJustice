@@ -112,6 +112,9 @@ class Tables(unittest.TestCase):
         rows, skip = listed(), skipped()
         for name in SKIPPED:
             with self.subTest(name=name):
+                if name not in skip:  # casada depois: tem que estar em C
+                    self.assertIn(name, rows)
+                    continue
                 self.assertEqual(skip[name][0], BATCH)
                 self.assertGreater(len(skip[name][1]), 20)
                 self.assertNotIn(name, rows)

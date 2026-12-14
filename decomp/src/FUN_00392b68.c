@@ -1,0 +1,14 @@
+extern char D_006EBB80[];
+extern char D_003DFB00[];
+extern char D_003FC1B8;
+void FUN_0038acb0(void);
+void FUN_00345c10(void *, char *, void *);
+
+void *FUN_00392b68(void)
+{
+    if (*(int *)D_006EBB80 == 0) {
+        FUN_0038acb0();
+        FUN_00345c10(D_006EBB80, D_003DFB00, &D_003FC1B8);
+    }
+    return D_006EBB80;
+}

@@ -1,4 +1,5 @@
-struct Obj { void *vt; long x; };
+typedef int s64 __attribute__((mode(DI)));
+struct Obj { void *vt; s64 x; };
 extern char D_003B7548[];
 extern void FUN_003860d8(struct Obj *);
 

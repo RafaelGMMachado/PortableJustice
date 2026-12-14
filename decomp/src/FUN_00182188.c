@@ -1,4 +1,4 @@
-typedef unsigned long u64;
+typedef unsigned int u64 __attribute__((mode(DI)));
 struct E { short delta; short index; void (*fn)(void *, int); };
 struct Obj { struct E *vt; };
 struct Node { int a, b, c; struct Obj *obj; };

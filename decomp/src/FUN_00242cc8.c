@@ -1,0 +1,187 @@
+/* FUN_00242cc8: atualiza o objeto (animacao, raycast a frente e giro ate o alvo). Parente da FUN_00236b00. */
+typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
+typedef int s32; typedef unsigned int u32; typedef int s64 __attribute__((mode(DI))); typedef float f32;
+
+typedef struct V3 { f32 x, y, z; } V3;
+
+struct Obj;
+
+/* objeto consultado pelo slot 36 */
+struct Ctl;
+typedef struct CtlVt {
+    char p00[0x30];
+    s16 d30; s16 i30;
+    s32 (*f34)(void *);
+} CtlVt;
+typedef struct Ctl { CtlVt *vt; } Ctl;
+
+typedef struct ObjVt {
+    char p00[8];
+    s16 d08; s16 i08;
+    V3 *(*f0C)(void *);
+    char p10[8];
+    s16 d18; s16 i18;
+    s32 (*f1C)(void *);
+    s16 d20; s16 i20;
+    void (*f24)(void *, s16);
+    char p28[0x120 - 0x28];
+    s16 d120; s16 i120;
+    Ctl *(*f124)(void *);
+} ObjVt;
+
+typedef struct Obj {
+    ObjVt *vt;
+    char p004[0xA8 - 4];
+    char pool[4];
+    s8 fAC;
+    char p0AD[0x260 - 0xAD];
+    void **mgr;
+} Obj;
+
+typedef struct Alvo {
+    char p00[0xC];
+    Obj *obj;
+} Alvo;
+
+/* handle preenchido pelo raycast; 12 bytes para ficar em sp+0, antes dos vetores */
+typedef struct Hit { Alvo *p; s32 pad[2]; } Hit;
+
+typedef struct Self {
+    char p00[0x10];
+    Obj *obj;
+    char p14[0x30 - 0x14];
+    s32 f30;
+    s32 f34;
+    s32 f38;
+    f32 f3C;
+    s32 f40;
+    char p44[0x54 - 0x44];
+    f32 f54;
+    char p58[0x180 - 0x58];
+    void *f180;
+    s32 f184;
+} Self;
+
+asm(".extern D_003F9054, 4");
+asm(".extern D_003F905C, 4");
+asm(".extern D_003F8F28, 4");
+
+extern s32 D_003F736C;
+extern char *D_003F9054;
+extern char *D_003F905C;
+extern char *D_003F8F28;
+
+extern s32 FUN_001f4ba0(Obj *, char *, char *, s32, s32, void **, f32);
+extern void *FUN_00176f38(void *, char *, s32);
+extern void FUN_00106a88(f32, void *, void *, s32);
+extern s32 FUN_00137280(Obj *, s32, s32, f32);
+extern s32 FUN_001a43f8(void *, Obj *, f32);
+extern void FUN_001a36b8(s32);
+extern s32 FUN_00108860(void *, void *, s32, s32);
+extern void FUN_00181bb8(s64 *);
+extern void FUN_00181bd0(void);
+extern void FUN_00322300(V3 *, s32, f32, f32, s64, Hit *, s32, f32, s32);
+extern void FUN_001894d0(V3 *, void *, s32);
+extern s16 FUN_00142d70(f32, f32);
+extern s16 FUN_001440e0(s32, s32, f32, f32, f32);
+extern void FUN_00174b78(void *);
+extern f32 sqrtf(f32);
+
+static inline V3 *obj_pos(Obj *o)
+{
+    return o->vt->f0C((char *)o + o->vt->d08);
+}
+
+static inline s32 obj_ang(Obj *o)
+{
+    return o->vt->f1C((char *)o + o->vt->d18);
+}
+
+static inline void obj_set_ang(Obj *o, s16 a)
+{
+    o->vt->f24((char *)o + o->vt->d20, a);
+}
+
+static inline Ctl *obj_ctl(Obj *o)
+{
+    return o->vt->f124((char *)o + o->vt->d120);
+}
+
+static inline s32 ctl_flags(Ctl *c)
+{
+    return c->vt->f34((char *)c + c->vt->d30);
+}
+
+static inline void v3_set(V3 *v, f32 x, f32 y, f32 z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static inline void v3_sub(V3 *o, V3 *a, V3 *b)
+{
+    o->x = a->x - b->x;
+    o->y = a->y - b->y;
+    o->z = a->z - b->z;
+}
+
+void FUN_00242cc8(Self *self)
+{
+    if (D_003F736C >= self->f34 - 1) {
+        /* *& força a ordem do store de f34 antes da leitura de D_003F905C (C30) */
+        *&self->f34 = D_003F736C + FUN_001f4ba0(self->obj, 0, D_003F9054, 1, 0x803, 0, 0.02f);
+        {
+            void *res = FUN_00176f38(*self->obj->mgr, D_003F905C, 1);
+            FUN_00106a88(0.1f, self->obj->pool, res, 0x3801);
+        }
+        FUN_00137280(self->obj, self->obj->fAC - 2, 0, 0.1f);
+        self->f30 = 1;
+    }
+    {
+        Hit h;
+        V3 pos;
+
+        {
+            s64 cor = (((s64)0x8002 << 20) | 0x8080) << 2;
+            h.p = 0;
+            FUN_00181bb8(&cor);
+        }
+        pos = *obj_pos(self->obj);
+        FUN_00322300(&pos, obj_ang(self->obj), 300.0f, 75.0f, (s64)0x8000 << 21, &h, 0, 0.0f, 1);
+        if (h.p == 0) {
+            pos = *obj_pos(self->obj);
+            FUN_00322300(&pos, obj_ang(self->obj), 300.0f, 75.0f, (s64)0x8000 << 18, &h, 0, 0.0f, 1);
+        }
+        FUN_00181bd0();
+        self->f3C = 0.0f;
+        if (h.p != 0) {
+            Obj *alvo = h.p->obj;
+            V3 *t = obj_pos(alvo);
+            V3 *m = obj_pos(self->obj);
+            f32 k;
+            s32 ang;
+            s32 dir;
+
+            v3_set(&pos, t->x - m->x, t->y - m->y, t->z - m->z);
+            if (sqrtf(pos.x * pos.x + pos.y * pos.y) >= 36.0f) {
+                V3 zero;
+                V3 p;
+                V3 d;
+
+                FUN_001894d0(&zero, self->obj, 0x13);
+                p = *obj_pos(alvo);
+                p.z += 26.400002f;
+                v3_sub(&d, &p, &zero);
+                self->f3C = d.z / sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+            }
+            k = 0.5f;
+            ang = obj_ang(self->obj);
+            dir = FUN_00142d70(pos.y, pos.x);
+            if (ctl_flags(obj_ctl(self->obj)) & 1)
+                k = 0.1f;
+            obj_set_ang(self->obj, FUN_001440e0(ang, dir, k, -1.0f, -1.0f));
+        }
+        FUN_00174b78(&h);
+    }
+}

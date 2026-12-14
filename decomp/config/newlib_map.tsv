@@ -48,6 +48,14 @@ __udivdi3	0x00380068	FUN_00380068
 __umoddi3	0x00380638	FUN_00380638
 dpdiv	0x003452a8	FUN_003452a8
 dptofp	0x00345798	FUN_00345798
+dpsub	0x00344f98	FUN_00344f98
+dpcmp	0x00345528	FUN_00345528
+__floatdidf	0x003449b0	FUN_003449b0
+__fixdfdi	0x0037f8b0	FUN_0037f8b0
+litodp	0x00345578	FUN_00345578
+dpadd	0x00344f40	FUN_00344f40
+dpmul	0x00345000	FUN_00345000
+dptoli	0x00345630	FUN_00345630
 __malloc_lock	0x003770c0	FUN_003770c0
 __malloc_unlock	0x00377120	FUN_00377120
 _malloc_r	0x0037bcf8	FUN_0037bcf8
@@ -59,6 +67,7 @@ __svfscanf	0x00375f58	FUN_00375f58
 __srefill	0x00375ab8	FUN_00375ab8
 eofread	0x00375d48	func_00375D48
 fflush	0x0037dc78	FUN_0037dc78
+fread	0x0037deb0	FUN_0037deb0
 std	0x0037dd88	FUN_0037dd88
 # -- dados
 _impure_ptr	0x003b073c	D_003B073C
@@ -69,6 +78,10 @@ p05.27	0x003f66e8	D_003F66E8
 __malloc_av_	0x003b0ae0	D_003B0AE0
 __malloc_sbrk_base	0x003b0ef8	D_003B0EF8
 __malloc_current_mallinfo	0x003b0f10	D_003B0F10
+__malloc_top_pad	0x003b0ef0	D_003B0EF0
+__malloc_max_sbrked_mem	0x003b0f00	D_003B0F00
+__malloc_max_total_mem	0x003b0f08	D_003B0F08
+_free_r	0x0037c428	FUN_0037c428
 __errno	0x003749a0	FUN_003749a0
 _fwalk	0x003758c8	FUN_003758c8
 sprintf	0x00375cc8	FUN_00375cc8
@@ -89,3 +102,7 @@ strrchr	0x00378e68	FUN_00378e68
 _malloc_trim_r	0x0037c720	FUN_0037c720
 strtol	0x0037cac0	FUN_0037cac0
 __sinit	0x0037ddf0	FUN_0037ddf0
+__infinity	0x003f6698	D_003F6698
+__mprec_tens	0x003f66f8	D_003F66F8
+__mprec_bigtens	0x003f67c0	D_003F67C0
+__mprec_tinytens	0x003f67e8	D_003F67E8

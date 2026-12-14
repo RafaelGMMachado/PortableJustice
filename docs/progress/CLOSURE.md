@@ -15,14 +15,20 @@ Um subsistema pode começar a ser portado quando a árvore de chamadas dele cheg
 
 | Raiz | Funções | Bytes | % C (funções) | % C (bytes) | Diretas (% C bytes) | Só indiretas (funções / bytes) | Substituídas (funções / bytes) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| entrada | 6318 | 1801552 | 42.9 | 5.3 | 1280 (6.0) | 5038 / 1439388 | 178 / 46996 |
-| frontend | 2825 | 765684 | 41.8 | 6.2 | 713 (6.3) | 2112 / 589216 | 128 / 39416 |
-| carga_de_fase | 3636 | 1017576 | 42.4 | 6.1 | 1028 (6.6) | 2608 / 748328 | 127 / 34868 |
-| personagem | 3419 | 947472 | 42.7 | 6.1 | 427 (8.8) | 2992 / 857912 | 119 / 33912 |
-| camera | 442 | 97920 | 45.2 | 9.7 | 134 (6.7) | 308 / 61220 | 43 / 10836 |
-| render | 2869 | 805484 | 41.4 | 6.0 | 357 (8.0) | 2512 / 728016 | 118 / 33764 |
-| audio | 2810 | 764012 | 41.6 | 6.2 | 323 (7.1) | 2487 / 691300 | 122 / 34656 |
-| save | 2792 | 755848 | 41.8 | 6.2 | 658 (6.4) | 2134 / 592744 | 117 / 33512 |
+| entrada | 6318 | 1801552 | 63.8 | 24.9 | 1280 (25.9) | 5038 / 1439388 | 178 / 46996 |
+| frontend | 2825 | 765684 | 63.7 | 30.1 | 713 (29.0) | 2112 / 589216 | 128 / 39416 |
+| carga_de_fase | 3636 | 1017576 | 63.1 | 28.1 | 1028 (30.4) | 2608 / 748328 | 127 / 34868 |
+| personagem | 3419 | 947472 | 63.9 | 29.3 | 668 (39.4) | 2751 / 743184 | 119 / 33912 |
+| camera | 443 | 97976 | 75.6 | 41.5 | 135 (32.3) | 308 / 61220 | 43 / 10836 |
+| render | 2870 | 810912 | 63.2 | 29.3 | 488 (33.7) | 2382 / 662932 | 118 / 33764 |
+| objetos | 35 | 7568 | 100.0 | 100.0 | 34 (100.0) | 1 / 76 | 2 / 2708 |
+| particulas | 2808 | 774368 | 63.6 | 29.8 | 302 (30.2) | 2506 / 700768 | 117 / 33512 |
+| hud | 2831 | 769964 | 63.7 | 30.0 | 430 (28.9) | 2401 / 673516 | 122 / 34236 |
+| agua | 4 | 2080 | 75.0 | 66.3 | 4 (66.3) | 0 / 0 | 0 / 0 |
+| script | 35 | 3436 | 100.0 | 100.0 | 12 (100.0) | 23 / 2020 | 4 / 224 |
+| sincronia | 3499 | 978164 | 63.5 | 28.9 | 940 (28.7) | 2559 / 730480 | 119 / 33912 |
+| audio | 2810 | 764012 | 63.6 | 30.3 | 323 (32.9) | 2487 / 691300 | 122 / 34656 |
+| save | 2792 | 755848 | 63.8 | 30.4 | 658 (29.7) | 2134 / 592744 | 117 / 33512 |
 
 ## entrada
 
@@ -33,26 +39,26 @@ Um subsistema pode começar a ser portado quando a árvore de chamadas dele cheg
 
 | Função | Tamanho | Bytes desbloqueados |
 |---|---:|---:|
-| `FUN_00117e68` | 1064 | 653324 |
-| `FUN_0031e888` | 9232 | 613032 |
-| `FUN_002c9a10` | 1084 | 310500 |
-| `FUN_001c0d30` | 3984 | 136296 |
-| `FUN_001171a8` | 3224 | 122992 |
-| `FUN_002947c8` | 1792 | 107988 |
-| `FUN_002cc930` | 1124 | 43868 |
-| `FUN_00334b58` | 1216 | 41240 |
-| `FUN_002cd0b8` | 2020 | 38228 |
-| `FUN_002df468` | 432 | 36844 |
-| `FUN_0032eee0` | 584 | 36680 |
-| `FUN_002eab80` | 2096 | 36668 |
-| `FUN_00147768` | 1292 | 35876 |
-| `FUN_0032ead8` | 792 | 35772 |
-| `FUN_0032e748` | 872 | 34496 |
-| `FUN_002d99c8` | 324 | 32880 |
-| `FUN_002eb4c8` | 956 | 32656 |
-| `FUN_003341f0` | 124 | 31292 |
-| `FUN_00335578` | 508 | 31168 |
-| `FUN_002f6900` | 392 | 29016 |
+| `FUN_00117e68` | 1064 | 537632 |
+| `FUN_001c0d30` | 3984 | 118464 |
+| `FUN_001171a8` | 3224 | 108024 |
+| `FUN_002947c8` | 1792 | 85384 |
+| `FUN_002eab80` | 2096 | 35564 |
+| `FUN_002eb4c8` | 956 | 32028 |
+| `FUN_00147768` | 1292 | 30400 |
+| `FUN_00334b58` | 1216 | 30372 |
+| `FUN_001154c0` | 1092 | 26176 |
+| `FUN_002cc930` | 1124 | 25992 |
+| `FUN_002f33d0` | 864 | 24216 |
+| `FUN_00160d58` | 3588 | 23028 |
+| `FUN_001c2160` | 2620 | 22632 |
+| `FUN_002cd0b8` | 2020 | 21224 |
+| `FUN_002c4c18` | 1172 | 21132 |
+| `FUN_002f9d90` | 932 | 21060 |
+| `FUN_00304f58` | 788 | 19704 |
+| `FUN_00313130` | 1216 | 18172 |
+| `FUN_00309d68` | 792 | 16976 |
+| `FUN_002e5e70` | 1096 | 15360 |
 
 ## frontend
 
@@ -65,26 +71,26 @@ Um subsistema pode começar a ser portado quando a árvore de chamadas dele cheg
 
 | Função | Tamanho | Bytes desbloqueados |
 |---|---:|---:|
-| `FUN_00335578` | 508 | 516632 |
-| `FUN_00337a30` | 972 | 440244 |
-| `FUN_001cccc8` | 140 | 438980 |
-| `FUN_001e3708` | 136 | 438840 |
-| `FUN_001df088` | 464 | 438600 |
-| `FUN_001e4468` | 328 | 179092 |
-| `FUN_001ce5a0` | 10556 | 178764 |
-| `FUN_0027c0a8` | 980 | 149776 |
-| `FUN_002947c8` | 1792 | 125220 |
-| `FUN_00163408` | 6052 | 66044 |
-| `FUN_00165dd8` | 236 | 57220 |
-| `FUN_00279340` | 716 | 56984 |
-| `FUN_00258288` | 116 | 46336 |
-| `FUN_002561a0` | 848 | 40052 |
-| `FUN_0019d9b0` | 432 | 39204 |
-| `FUN_0032eee0` | 584 | 36680 |
-| `FUN_0032ead8` | 792 | 35772 |
-| `FUN_0032e748` | 872 | 34496 |
-| `FUN_0029e5e0` | 460 | 26384 |
-| `FUN_0010f230` | 1832 | 24252 |
+| `FUN_002947c8` | 1792 | 96048 |
+| `FUN_00279340` | 716 | 49992 |
+| `FUN_002561a0` | 848 | 34472 |
+| `FUN_0010f230` | 1832 | 23500 |
+| `FUN_001c0750` | 1500 | 20152 |
+| `FUN_0029edd8` | 4692 | 15896 |
+| `FUN_001e5140` | 1828 | 12828 |
+| `FUN_003194b8` | 772 | 11004 |
+| `FUN_00334b58` | 1216 | 9448 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_00319dd0` | 532 | 8468 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_0014fa38` | 776 | 7576 |
+| `FUN_00339ff0` | 3944 | 6768 |
+| `FUN_001e17c0` | 732 | 5952 |
+| `FUN_00279678` | 808 | 5796 |
+| `FUN_00338800` | 4924 | 5612 |
+| `FUN_0019a470` | 1616 | 5604 |
+| `FUN_0015bbd8` | 2548 | 5416 |
+| `FUN_00149bb8` | 748 | 5328 |
 
 ## carga_de_fase
 
@@ -95,114 +101,235 @@ Um subsistema pode começar a ser portado quando a árvore de chamadas dele cheg
 
 | Função | Tamanho | Bytes desbloqueados |
 |---|---:|---:|
-| `FUN_001154c0` | 1092 | 184200 |
-| `FUN_001c0d30` | 3984 | 180148 |
-| `FUN_001ce5a0` | 10556 | 162432 |
-| `FUN_0027c0a8` | 980 | 142896 |
-| `FUN_002947c8` | 1792 | 120500 |
-| `FUN_00160d58` | 3588 | 61908 |
-| `FUN_00334b58` | 1216 | 48916 |
-| `FUN_001cccc8` | 140 | 39356 |
-| `FUN_001e3708` | 136 | 39216 |
-| `FUN_001df088` | 464 | 38976 |
-| `FUN_003341f0` | 124 | 38828 |
-| `FUN_00335578` | 508 | 38704 |
-| `FUN_0032eee0` | 584 | 36680 |
-| `FUN_0032ead8` | 792 | 35772 |
-| `FUN_0032e748` | 872 | 34496 |
-| `FUN_001c2160` | 2620 | 28416 |
-| `FUN_0019d9b0` | 432 | 28256 |
-| `FUN_00163408` | 6052 | 24012 |
-| `FUN_001a9de8` | 212 | 23284 |
-| `FUN_001d1a48` | 708 | 18940 |
+| `FUN_001154c0` | 1092 | 147504 |
+| `FUN_001c0d30` | 3984 | 143812 |
+| `FUN_002947c8` | 1792 | 94968 |
+| `FUN_00160d58` | 3588 | 57508 |
+| `FUN_00334b58` | 1216 | 37928 |
+| `FUN_001c2160` | 2620 | 23104 |
+| `FUN_0029edd8` | 4692 | 15328 |
+| `FUN_00279340` | 716 | 13764 |
+| `FUN_001d1a48` | 708 | 13304 |
+| `FUN_00339ff0` | 3944 | 11848 |
+| `FUN_001e5140` | 1828 | 11128 |
+| `FUN_00160488` | 1040 | 9604 |
+| `FUN_001da500` | 5960 | 8996 |
+| `FUN_001dde98` | 4384 | 8924 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_001d6b20` | 2764 | 6876 |
+| `FUN_001168a0` | 1452 | 6704 |
+| `FUN_001dc9d8` | 2704 | 6416 |
+| `FUN_001e17c0` | 732 | 5952 |
 
 ## personagem
 
-- `FUN_001c0d30`: Criação e inicialização do jogador (a atualização por quadro não foi identificada). Evidência: referencia "Create player @ %f,%f,%f" e "Done player init for player %d"
+- `FUN_001c0d30`: Criação e inicialização do jogador (a atualização por quadro está em FUN_001c2160, abaixo). Evidência: referencia "Create player @ %f,%f,%f" e "Done player init for player %d"
+- `FUN_001c2160`: Atualização do herói por quadro (mapeamento 2026-12-08 [C]; o caminho a partir de runObjects é hipótese). Evidência: lê e grava ator+0x784/+0x78C (ação), chama FUN_001cd440 e FUN_001c3b88 (que chama FUN_001c4690, o dano)
+- `FUN_0012e6d8`: Regeneração de vida e energia do herói [C]. Evidência: não regenera energia na ação 0x11 (ator+0x784); usa Player+0x0C/+0x44 de D_006C2D60
+- `FUN_001c4c88`: Soma pontos na barra de super (limite 100) [C]. Evidência: limita Player+0x06 a 100 e liga ator+0x3CC no máximo
 
 20 funções em asm que mais bytes bloqueiam:
 
 | Função | Tamanho | Bytes desbloqueados |
 |---|---:|---:|
-| `FUN_001c0d30` | 3984 | 889056 |
-| `FUN_001ce5a0` | 10556 | 162432 |
-| `FUN_0027c0a8` | 980 | 142896 |
-| `FUN_002947c8` | 1792 | 120500 |
-| `FUN_00163408` | 6052 | 66940 |
-| `FUN_00334b58` | 1216 | 60244 |
-| `FUN_00165dd8` | 236 | 58116 |
-| `FUN_00279340` | 716 | 57880 |
-| `FUN_003341f0` | 124 | 50104 |
-| `FUN_00258288` | 116 | 50060 |
-| `FUN_00335578` | 508 | 49980 |
-| `FUN_002561a0` | 848 | 43776 |
-| `FUN_0019d9b0` | 432 | 42928 |
-| `FUN_001cccc8` | 140 | 40700 |
-| `FUN_001e3708` | 136 | 40560 |
-| `FUN_001df088` | 464 | 40320 |
-| `FUN_0032eee0` | 584 | 36680 |
-| `FUN_0032ead8` | 792 | 35772 |
-| `FUN_0032e748` | 872 | 34496 |
-| `FUN_001c2160` | 2620 | 28416 |
+| `FUN_001c0d30` | 3984 | 115128 |
+| `FUN_002947c8` | 1792 | 94968 |
+| `FUN_00279340` | 716 | 50220 |
+| `FUN_00334b58` | 1216 | 48960 |
+| `FUN_002561a0` | 848 | 37304 |
+| `FUN_001c2160` | 2620 | 23104 |
+| `FUN_00339ff0` | 3944 | 21696 |
+| `FUN_001c0750` | 1500 | 20152 |
+| `FUN_0029edd8` | 4692 | 15328 |
+| `FUN_003194b8` | 772 | 13988 |
+| `FUN_001d1a48` | 708 | 13304 |
+| `FUN_001e5140` | 1828 | 11128 |
+| `FUN_001da500` | 5960 | 8996 |
+| `FUN_001dde98` | 4384 | 8924 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_00319dd0` | 532 | 8468 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_001d6b20` | 2764 | 6876 |
+| `FUN_001dc9d8` | 2704 | 6416 |
+| `FUN_001e17c0` | 732 | 5952 |
 
 ## camera
 
-- `FUN_001099e0`: Atualização da câmera (hipótese). Evidência: chamado pelo laço principal FUN_001171a8; referencia ">>>  CAMERA FIRST TIME  <<<"; chama FUN_0010b060, que chama FUN_0010c830 ("Camera Info: Failed to obtain target")
+- `FUN_0015f5f8`: Tarefa por quadro "camera" (prio 11) [C]. Evidência: registrada por FUN_00148240 com o nome "camera"; chama FUN_001099e0 se *(u32*)0x3FABF8 != 0 e *(s8*)0x3F7D52 == 0
+- `FUN_001099e0`: Atualização da câmera; a chamada no laço principal (0x117530) é de PREPARAÇÃO, num laço contado, não por quadro. Evidência: chamada por FUN_0015f5f8 (tarefa por quadro) e, no laço principal, em 0x117530 só na preparação; referencia ">>>  CAMERA FIRST TIME  <<<"; chama FUN_0010b060 -> FUN_0010c830 ("Camera Info: Failed to obtain target")
 - `FUN_00109ca8`: Troca do modo de câmera. Evidência: referencia "set camera mode to %d"
 
 20 funções em asm que mais bytes bloqueiam:
 
 | Função | Tamanho | Bytes desbloqueados |
 |---|---:|---:|
-| `FUN_00109ca8` | 260 | 62700 |
-| `FUN_0015f3a0` | 260 | 62440 |
-| `FUN_001a9de8` | 212 | 40664 |
-| `FUN_001a84e8` | 3384 | 26316 |
-| `FUN_001099e0` | 472 | 25636 |
-| `FUN_0015dca0` | 104 | 17360 |
-| `FUN_0019d8e0` | 68 | 14816 |
-| `FUN_00323c80` | 8296 | 8296 |
+| `FUN_001a84e8` | 3384 | 12072 |
 | `FUN_0010b060` | 1448 | 7788 |
-| `FUN_0015bbd8` | 2548 | 7280 |
-| `FUN_00109f40` | 1024 | 4320 |
-| `FUN_0019d928` | 136 | 3784 |
-| `FUN_0019c7b8` | 176 | 3648 |
-| `FUN_001bbe20` | 640 | 2776 |
+| `FUN_0015bbd8` | 2548 | 5672 |
 | `FUN_0010b890` | 1148 | 2368 |
-| `FUN_0010e608` | 852 | 2220 |
-| `FUN_0010c830` | 1836 | 2204 |
+| `FUN_001bbe20` | 640 | 2336 |
+| `FUN_0010e608` | 852 | 2148 |
 | `FUN_003230d0` | 556 | 1980 |
 | `FUN_0010a8f8` | 1892 | 1892 |
+| `FUN_0010c830` | 1836 | 1836 |
 | `FUN_0015e1e0` | 652 | 1556 |
+| `FUN_0010c150` | 1404 | 1404 |
+| `FUN_0010d370` | 1300 | 1300 |
+| `FUN_001b0ac8` | 820 | 1236 |
+| `FUN_00166b68` | 1220 | 1220 |
+| `FUN_001b8028` | 1212 | 1212 |
+| `FUN_0017c390` | 180 | 1088 |
+| `FUN_001a92b8` | 1060 | 1060 |
+| `FUN_0015b568` | 1032 | 1032 |
+| `FUN_0010bd10` | 1008 | 1008 |
+| `FUN_001a8080` | 980 | 980 |
 
 ## render
 
 - `FUN_00162070`: Desenho do mundo e do automapa pelo jogo (hipótese). Evidência: chamado só pelo laço principal; marcadores "gameDrawWorld" e "gameDrawAutoMap"
+- `FUN_00160430`: Tarefa por quadro "gameDrawWorld" (prio 30) [C]. Evidência: registrada por FUN_00148240 com o nome "gameDrawWorld"
+- `FUN_00160408`: Tarefa por quadro "gameDrawAutoMap" (prio 29) [C]. Evidência: registrada por FUN_00148240 com o nome "gameDrawAutoMap"
+- `FUN_0014be00`: Tarefa por quadro "drawFloorSprites" (prio 28) [C]. Evidência: registrada por FUN_00148240 com o nome "drawFloorSprites"
+- `FUN_00172488`: Tarefa por quadro "transformSceneLight" (prio 12) [C]. Evidência: registrada por FUN_00148240 com o nome "transformSceneLight"
 
 20 funções em asm que mais bytes bloqueiam:
 
 | Função | Tamanho | Bytes desbloqueados |
 |---|---:|---:|
-| `FUN_00162070` | 612 | 757036 |
-| `FUN_001cccc8` | 140 | 427840 |
-| `FUN_001e3708` | 136 | 427700 |
-| `FUN_001df088` | 464 | 427460 |
-| `FUN_001e4468` | 328 | 179092 |
-| `FUN_001ce5a0` | 10556 | 178764 |
-| `FUN_0027c0a8` | 980 | 149776 |
-| `FUN_002947c8` | 1792 | 125220 |
-| `FUN_00334b58` | 1216 | 84884 |
-| `FUN_003341f0` | 124 | 74744 |
-| `FUN_00335578` | 508 | 74620 |
-| `FUN_00163408` | 6052 | 63504 |
-| `FUN_00165dd8` | 236 | 54680 |
-| `FUN_00279340` | 716 | 54444 |
-| `FUN_00258288` | 116 | 43796 |
-| `FUN_002561a0` | 848 | 37512 |
-| `FUN_0032eee0` | 584 | 36680 |
-| `FUN_0019d9b0` | 432 | 36664 |
-| `FUN_0032ead8` | 792 | 35772 |
-| `FUN_0032e748` | 872 | 34496 |
+| `FUN_002947c8` | 1792 | 96048 |
+| `FUN_00334b58` | 1216 | 72628 |
+| `FUN_00279340` | 716 | 47492 |
+| `FUN_002561a0` | 848 | 31972 |
+| `FUN_0010f230` | 1832 | 23500 |
+| `FUN_00339ff0` | 3944 | 21584 |
+| `FUN_001c0750` | 1500 | 20152 |
+| `FUN_00162070` | 612 | 18964 |
+| `FUN_001bb878` | 1360 | 16820 |
+| `FUN_0029edd8` | 4692 | 15896 |
+| `FUN_001ba550` | 3356 | 15460 |
+| `FUN_003194b8` | 772 | 13876 |
+| `FUN_001e5140` | 1828 | 12828 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_00319dd0` | 532 | 8468 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_0010b060` | 1448 | 7788 |
+| `FUN_001e17c0` | 732 | 5952 |
+| `FUN_00279678` | 808 | 5796 |
+| `FUN_00338800` | 4924 | 5612 |
+
+## objetos
+
+- `FUN_00183a58`: Tarefa por quadro "runObjects" (prio 10): atualização dos objetos e atores [C]. Evidência: registrada por FUN_00148240 com o nome "runObjects"
+- `func_001831D8`: Tarefa por quadro "drawObjects" (prio 21) [C]. Evidência: registrada por FUN_00148240 com o nome "drawObjects"
+- `FUN_00160310`: Tarefa por quadro "gameSetObjectVis" (prio 0) [C]. Evidência: registrada por FUN_00148240 com o nome "gameSetObjectVis"
+
+Nada em asm: o fechamento está todo em C.
+
+## particulas
+
+- `FUN_0018bf70`: Tarefa por quadro "updateParticles" (prio 15) [C]. Evidência: registrada por FUN_00148240 com o nome "updateParticles"
+- `FUN_0018a9f8`: Tarefa por quadro "drawParticles" (prio 65) [C]. Evidência: registrada por FUN_00148240 com o nome "drawParticles"
+
+20 funções em asm que mais bytes bloqueiam:
+
+| Função | Tamanho | Bytes desbloqueados |
+|---|---:|---:|
+| `FUN_00190418` | 3612 | 542096 |
+| `FUN_00334b58` | 1216 | 431096 |
+| `FUN_002947c8` | 1792 | 96048 |
+| `FUN_00279340` | 716 | 52936 |
+| `FUN_002561a0` | 848 | 37416 |
+| `FUN_0010f230` | 1832 | 23500 |
+| `FUN_00339ff0` | 3944 | 21696 |
+| `FUN_001c0750` | 1500 | 20152 |
+| `FUN_0029edd8` | 4692 | 15896 |
+| `FUN_003194b8` | 772 | 13988 |
+| `FUN_001e5140` | 1828 | 12828 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_00319dd0` | 532 | 8468 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_001e17c0` | 732 | 5952 |
+| `FUN_00279678` | 808 | 5796 |
+| `FUN_00338800` | 4924 | 5612 |
+| `FUN_0019a470` | 1616 | 5604 |
+| `FUN_0015bbd8` | 2548 | 5416 |
+| `FUN_00149bb8` | 748 | 5328 |
+
+## hud
+
+- `func_001694A0`: Tarefa por quadro "HUD Run" (prio 50) [C]. Evidência: registrada por FUN_00148240 com o nome "HUD Run"
+- `FUN_001694f0`: Tarefa por quadro "HUD Draw" (prio 51) [C]. Evidência: registrada por FUN_00148240 com o nome "HUD Draw"
+
+20 funções em asm que mais bytes bloqueiam:
+
+| Função | Tamanho | Bytes desbloqueados |
+|---|---:|---:|
+| `FUN_00334b58` | 1216 | 408160 |
+| `FUN_002947c8` | 1792 | 96048 |
+| `FUN_00279340` | 716 | 51108 |
+| `FUN_002561a0` | 848 | 35588 |
+| `FUN_0010f230` | 1832 | 23500 |
+| `FUN_00339ff0` | 3944 | 21696 |
+| `FUN_001c0750` | 1500 | 20152 |
+| `FUN_0029edd8` | 4692 | 15896 |
+| `FUN_003194b8` | 772 | 13988 |
+| `FUN_001e5140` | 1828 | 12828 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_00319dd0` | 532 | 8468 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_001e17c0` | 732 | 5952 |
+| `FUN_00279678` | 808 | 5796 |
+| `FUN_00338800` | 4924 | 5612 |
+| `FUN_0019a470` | 1616 | 5604 |
+| `FUN_0015bbd8` | 2548 | 5416 |
+| `FUN_00149bb8` | 748 | 5328 |
+| `FUN_001a6068` | 1796 | 5296 |
+
+## agua
+
+- `FUN_001bb850`: Tarefa por quadro "runwater" (prio 0) [C]. Evidência: registrada por FUN_00148240 com o nome "runwater"
+
+1 funções em asm que mais bytes bloqueiam:
+
+| Função | Tamanho | Bytes desbloqueados |
+|---|---:|---:|
+| `FUN_00100000` | 700 | 700 |
+
+## script
+
+- `FUN_00171f18`: Tarefa por quadro "Script" (prio 125) [C]. Evidência: registrada por FUN_00148240 com o nome "Script"
+
+Nada em asm: o fechamento está todo em C.
+
+## sincronia
+
+- `FUN_0015ec98`: Tarefa por quadro "gameMiscSync" (prio 1) [C]. Evidência: registrada por FUN_00148240 com o nome "gameMiscSync"; o nome também aparece no laço principal FUN_001171a8
+
+20 funções em asm que mais bytes bloqueiam:
+
+| Função | Tamanho | Bytes desbloqueados |
+|---|---:|---:|
+| `FUN_00149230` | 1664 | 166428 |
+| `FUN_001c0d30` | 3984 | 143840 |
+| `FUN_002947c8` | 1792 | 94968 |
+| `FUN_00334b58` | 1216 | 46884 |
+| `FUN_00279340` | 716 | 34772 |
+| `FUN_001c2160` | 2620 | 23104 |
+| `FUN_002561a0` | 848 | 21856 |
+| `FUN_00339ff0` | 3944 | 21696 |
+| `FUN_001c0750` | 1500 | 20152 |
+| `FUN_0029edd8` | 4692 | 15328 |
+| `FUN_003194b8` | 772 | 13988 |
+| `FUN_001d1a48` | 708 | 13304 |
+| `FUN_001e5140` | 1828 | 11128 |
+| `FUN_001da500` | 5960 | 8996 |
+| `FUN_001dde98` | 4384 | 8924 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_00319dd0` | 532 | 8468 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_0010b060` | 1448 | 7788 |
+| `FUN_001d6b20` | 2764 | 6876 |
 
 ## audio
 
@@ -214,26 +341,26 @@ Um subsistema pode começar a ser portado quando a árvore de chamadas dele cheg
 
 | Função | Tamanho | Bytes desbloqueados |
 |---|---:|---:|
-| `FUN_001a2690` | 392 | 710996 |
-| `FUN_001a4b80` | 864 | 698548 |
-| `FUN_001a1318` | 164 | 697496 |
-| `FUN_001a0f88` | 260 | 696720 |
-| `FUN_001a3508` | 140 | 696460 |
-| `FUN_00176f38` | 316 | 696152 |
-| `FUN_00176d48` | 372 | 695584 |
-| `FUN_00176878` | 452 | 692508 |
-| `FUN_00175520` | 864 | 691128 |
-| `FUN_001752c0` | 596 | 689176 |
-| `FUN_0032f908` | 384 | 624604 |
-| `FUN_0032eee0` | 584 | 624084 |
-| `FUN_0032ead8` | 792 | 620912 |
-| `FUN_0032e748` | 872 | 619236 |
-| `FUN_0032e650` | 204 | 568428 |
-| `FUN_0033ce60` | 128 | 568224 |
-| `FUN_00334b58` | 1216 | 561020 |
-| `FUN_003341f0` | 124 | 550588 |
-| `FUN_00335578` | 508 | 550464 |
-| `FUN_00337a30` | 972 | 451020 |
+| `FUN_00334b58` | 1216 | 421716 |
+| `FUN_002947c8` | 1792 | 96048 |
+| `FUN_00279340` | 716 | 52752 |
+| `FUN_002561a0` | 848 | 37232 |
+| `FUN_0010f230` | 1832 | 23500 |
+| `FUN_00339ff0` | 3944 | 21264 |
+| `FUN_001c0750` | 1500 | 20152 |
+| `FUN_0029edd8` | 4692 | 15896 |
+| `FUN_003194b8` | 772 | 13988 |
+| `FUN_001e5140` | 1828 | 12828 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_00319dd0` | 532 | 8468 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_001e17c0` | 732 | 5952 |
+| `FUN_00279678` | 808 | 5796 |
+| `FUN_00338800` | 4924 | 5612 |
+| `FUN_0019a470` | 1616 | 5604 |
+| `FUN_0015bbd8` | 2548 | 5416 |
+| `FUN_00149bb8` | 748 | 5328 |
+| `FUN_001a6068` | 1796 | 5296 |
 
 ## save
 
@@ -244,23 +371,23 @@ Um subsistema pode começar a ser portado quando a árvore de chamadas dele cheg
 
 | Função | Tamanho | Bytes desbloqueados |
 |---|---:|---:|
-| `FUN_00334b58` | 1216 | 558404 |
-| `FUN_003341f0` | 124 | 548264 |
-| `FUN_00335578` | 508 | 548140 |
-| `FUN_00337a30` | 972 | 454484 |
-| `FUN_001cccc8` | 140 | 453220 |
-| `FUN_001e3708` | 136 | 453080 |
-| `FUN_001df088` | 464 | 452840 |
-| `FUN_001e4468` | 328 | 179092 |
-| `FUN_001ce5a0` | 10556 | 178764 |
-| `FUN_0027c0a8` | 980 | 149776 |
-| `FUN_002947c8` | 1792 | 125220 |
-| `FUN_00163408` | 6052 | 66068 |
-| `FUN_00165dd8` | 236 | 57244 |
-| `FUN_00279340` | 716 | 57008 |
-| `FUN_00258288` | 116 | 46360 |
-| `FUN_002561a0` | 848 | 40076 |
-| `FUN_0019d9b0` | 432 | 39228 |
-| `FUN_0032eee0` | 584 | 36680 |
-| `FUN_0032ead8` | 792 | 35772 |
-| `FUN_0032e748` | 872 | 34496 |
+| `FUN_00334b58` | 1216 | 418996 |
+| `FUN_002947c8` | 1792 | 96048 |
+| `FUN_00279340` | 716 | 49688 |
+| `FUN_002561a0` | 848 | 34168 |
+| `FUN_0010f230` | 1832 | 23500 |
+| `FUN_00339ff0` | 3944 | 21696 |
+| `FUN_001c0750` | 1500 | 20152 |
+| `FUN_0029edd8` | 4692 | 15896 |
+| `FUN_003194b8` | 772 | 13988 |
+| `FUN_001e5140` | 1828 | 12828 |
+| `FUN_001df960` | 1344 | 8472 |
+| `FUN_00319dd0` | 532 | 8468 |
+| `FUN_001a84e8` | 3384 | 7880 |
+| `FUN_001e17c0` | 732 | 5952 |
+| `FUN_00279678` | 808 | 5796 |
+| `FUN_00338800` | 4924 | 5612 |
+| `FUN_0019a470` | 1616 | 5604 |
+| `FUN_0015bbd8` | 2548 | 5416 |
+| `FUN_00149bb8` | 748 | 5328 |
+| `FUN_001a6068` | 1796 | 5296 |

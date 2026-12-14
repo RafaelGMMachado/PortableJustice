@@ -8,6 +8,12 @@ from tests.asm_support import ensure_asm as setUpModule  # noqa: F401
 ROOT = Path(__file__).resolve().parents[1]
 BATCH = "20261207-144320-001-fase8-001abf78"
 START, END = 0x001ABF78, 0x001CD518
+# Casadas à mão depois do lote, com asm de propósito (docs/CODEGEN_MAP.md): (função, modelos de asm aceitos).
+LATER_ASM = {
+    "FUN_001b5610": {"max.s %0,%1,%2"},  # max.s do jogo vem de um inline com asm
+    "FUN_001c5478": {""},                # asm vazio: mantém uma comparação morta
+    "FUN_001ad6f8": {""},                # asm vazio: só a escolha de registrador
+}
 
 
 def table(path):
@@ -26,10 +32,15 @@ class Batch001abf78Tables(unittest.TestCase):
         for row in rows:
             with self.subTest(name=row[0]):
                 source = (ROOT / "decomp/src" / row[3]).read_text(encoding="utf-8")
-                for statement in re.findall(r'\basm\s*\(\s*"([^"]*)"', source):
-                    self.assertRegex(statement, r"^\.(extern|set)\b")
-                self.assertNotIn("__asm__", source)
-                self.assertNotIn("#include", source)
+                allowed = LATER_ASM.get(row[0], set())
+                for statement in re.findall(r'\b(?:asm|__asm__)\s*(?:volatile\s*)?\(\s*"([^"]*)"', source):
+                    if statement not in allowed:
+                        self.assertRegex(statement, r"^\.(extern|set)\b")
+                if not allowed:
+                    self.assertNotIn("__asm__", source)
+                # só o cabeçalho de tipos do projeto é aceito
+                for line in re.findall(r"^\s*#\s*include.*$", source, re.M):
+                    self.assertEqual(line.strip(), '#include "../include/common.h"')
 
     def test_skipped_are_not_in_c(self):
         names = {r[0] for r in table("decomp/src/functions.tsv")}

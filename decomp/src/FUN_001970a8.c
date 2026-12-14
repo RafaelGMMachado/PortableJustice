@@ -1,0 +1,22 @@
+typedef float f32;
+
+struct S { char p[0xC]; f32 fC; };
+
+static inline f32 fmin_s(f32 a, f32 b)
+{
+    f32 r;
+    asm("min.s %0,%1,%2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+static inline f32 fmax_s(f32 a, f32 b)
+{
+    f32 r;
+    asm("max.s %0,%1,%2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+void FUN_001970a8(struct S *s, f32 x)
+{
+    s->fC = fmax_s(1.0f, fmin_s(x, 1024.0f));
+}
