@@ -1,1 +1,2 @@
-char *func_00394378(char *p) { return p + 4; }
+#include "../include/function_names.h"
+char *CritterBehavior_v7(char *p) { return p + 4; }

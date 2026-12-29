@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VE {
@@ -34,9 +35,9 @@ typedef struct {
     /* 0x0C */ s32 value;
 } Item;
 
-extern void *FUN_00382ea0(void);
+extern void *EffectProjectileRemnant_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_00136eb8(void *, VObj *);
+extern Item *EffectProjectileRemnant_construct(void *, VObj *);
 extern void FUN_00381ad0(s32 *, void *);
 
 static inline VObj *get_owner(VObj *self)
@@ -60,13 +61,13 @@ s32 FUN_00136da8(VObj *self, void *value)
     VH *e = (VH *)(o->vtbl + 0x20);
     char *thisp = (char *)o + e->d;
 
-    found = e->call(thisp, FUN_00382ea0());
+    found = e->call(thisp, EffectProjectileRemnant_type());
     if (!found) {
         Item *item;
         VObj *p;
         VQ *q;
 
-        item = FUN_00136eb8(FUN_0017b380(0x20), self);
+        item = EffectProjectileRemnant_construct(FUN_0017b380(0x20), self);
         p = get_owner(self);
         q = (VQ *)(p->vtbl + 0x10);
         if (q->call((char *)p + q->d, item)) {

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { f32 x, y, z; } V3;
@@ -36,13 +37,13 @@ asm(".extern D_003F7D90, 1");
 asm(".extern D_003F7D88, 8");
 
 void FUN_001819c8(void);
-void *FUN_00374bec(void *, s32, u32);
+void *lib_memset(void *, s32, u32);
 s32 FUN_001b84e8(Box *, s32);
 s32 FUN_001b8628(Box *, s32);
 void FUN_001819d0(Obj *, s32);
 void FUN_00181b10(void);
 void FUN_00181778(void);
-s64 FUN_00188fc8(Obj *);
+s64 actor_get_flags(Obj *);
 void FUN_00174ce0(Iter *, Node **, u64);
 void FUN_00174dc8(Iter *);
 void FUN_00174d78(Iter *, s32);
@@ -89,7 +90,7 @@ static inline void iter_end(Iter *it)
  * against the view (mask 0x803F = fully inside) and draws the objects of the leaf cells while the draw
  * buffer still has room.
  */
-void func_001831D8(void)
+void task_drawObjects(void)
 {
     Cell stack[32];
     Box area;
@@ -107,8 +108,8 @@ void func_001831D8(void)
     n = 1;
     FUN_001819c8();
     {
-        FUN_00374bec(&u.t.x, 0, sizeof(Range));
-        FUN_00374bec(&u.t.y, 0, sizeof(Range));
+        lib_memset(&u.t.x, 0, sizeof(Range));
+        lib_memset(&u.t.y, 0, sizeof(Range));
         {
             f32 k = 840.0f, h = D_006BC8F8[0];
 
@@ -160,7 +161,7 @@ void func_001831D8(void)
                 FUN_00174ce0(p, &D_005CE970[y0][x0], D_003F7D88);
                 for (node = u.it.cur; node; node = u.it.cur) {
                     Obj *o = node->obj;
-                    if (!(FUN_00188fc8(o) & 0x200000)) {
+                    if (!(actor_get_flags(o) & 0x200000)) {
                         s32 m;
 
                         obj_box(&v.b, &tA, o);
@@ -187,7 +188,7 @@ void func_001831D8(void)
                 FUN_00174ce0(p, &D_005DCA70[y0][x0], D_003F7D88);
                 for (node = v.it.cur; node; node = v.it.cur) {
                     Obj *o = node->obj;
-                    if (!(FUN_00188fc8(o) & 0x200000)) {
+                    if (!(actor_get_flags(o) & 0x200000)) {
                         obj_box(&bB, &tB, o);
                         if (FUN_001b84e8(&bB, mask)) {
                             if (buffer_full()) {
@@ -208,7 +209,7 @@ void func_001831D8(void)
 
                 FUN_00174ce0(p, &D_005CE970[y0][x0], D_003F7D88);
                 for (node = u.it.cur; node; node = u.it.cur) {
-                    if (!(FUN_00188fc8(node->obj) & 0x200000)) {
+                    if (!(actor_get_flags(node->obj) & 0x200000)) {
                         if (buffer_full()) {
                             iter_end(&u.it);
                             return;
@@ -224,7 +225,7 @@ void func_001831D8(void)
 
                 FUN_00174ce0(p, &D_005DCA70[y0][x0], D_003F7D88);
                 for (node = v.it.cur; node; node = v.it.cur) {
-                    if (!(FUN_00188fc8(node->obj) & 0x200000)) {
+                    if (!(actor_get_flags(node->obj) & 0x200000)) {
                         if (buffer_full()) {
                             iter_end(&v.it);
                             return;

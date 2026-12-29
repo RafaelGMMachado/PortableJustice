@@ -1,3 +1,4 @@
-void func_00121390(void)
+#include "../include/function_names.h"
+void EffectBunny_v3(void)
 {
 }

@@ -1,2 +1,3 @@
+#include "../include/function_names.h"
 extern void FUN_002b6a98(void *);
-void FUN_002b64b8(void *o) { FUN_002b6a98(o); }
+void StandardSteering_v2(void *o) { FUN_002b6a98(o); }

@@ -1,10 +1,12 @@
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
 typedef struct { f32 x, y, z; } V3;
 typedef struct { f32 m[12]; } Mat34;
 
-s32 FUN_003459c0(f32);
+s32 lib_fixunssfsi(f32);
 
 static inline void v3_clear(V3 *v) {
     v->x = 0.0f;
@@ -22,7 +24,7 @@ static inline void v3_normalize(V3 *v) {
     f32 sum = v->x * v->x + v->y * v->y + v->z * v->z;
     u32 bits = *(u32 *)&sum;
     f32 var = (f32)bits;
-    s32 k = FUN_003459c0(var * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi(var * -0.5f + 1.5973587e9f);
     f32 sc = *(f32 *)&k;
     v->x = v->x * sc;
     v->y = v->y * sc;
@@ -36,7 +38,7 @@ static inline void v3_cross(V3 *r, V3 *a, V3 *b) {
     r->z = a->x * b->y - a->y * b->x;
 }
 
-void FUN_00143180(Mat34 *out, V3 pos, V3 dir, f32 scale) {
+void FUN_00143180(Mat34 *out, BYREF_PARAM(V3, pos), BYREF_PARAM(V3, dir), f32 scale) { BYREF_LOCAL(V3, pos) BYREF_LOCAL(V3, dir)
     V3 up;
     V3 side;
     V3 t;

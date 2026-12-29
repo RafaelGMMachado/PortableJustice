@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct Sub__FUN_002bd078
@@ -21,21 +22,21 @@ struct Obj__FUN_002bd078
 };
 extern char D_003C32B8[];
 extern char D_003B57D8[];
-void FUN_003955b8(struct Obj__FUN_002bd078 *);
-void FUN_002ba2c8(void *);
-void FUN_0019d000(void *);
-struct Obj__FUN_002bd078 *FUN_002bd078(struct Obj__FUN_002bd078 *o)
+void IBehaviorThread_construct(struct Obj__FUN_002bd078 *);
+void StandardTarget_construct(void *);
+void ScriptFunction_construct_0019d000(void *);
+struct Obj__FUN_002bd078 *StandardBehaviorThread_construct(struct Obj__FUN_002bd078 *o)
 {
   struct Sub__FUN_002bd078 *a = &o->s2c;
   struct Sub__FUN_002bd078 *b = &o->s40;
-  FUN_003955b8(o);
+  IBehaviorThread_construct(o);
   o->vt = D_003C32B8;
-  FUN_002ba2c8((char *)o + 4);
-  FUN_0019d000(a);
+  StandardTarget_construct((char *)o + 4);
+  ScriptFunction_construct_0019d000(a);
   a->f12 = 0;
   a->fc = 0;
   a->vt = D_003B57D8;
-  FUN_0019d000(b);
+  ScriptFunction_construct_0019d000(b);
   b->vt = D_003B57D8;
   b->fc = 0;
   b->f12 = 0;

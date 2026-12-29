@@ -1,3 +1,4 @@
-void func_00383CC8(void)
+#include "../include/function_names.h"
+void EffectRunThruData_v1(void)
 {
 }

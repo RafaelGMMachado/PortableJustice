@@ -1,5 +1,6 @@
 /* FUN_00204118: atualiza o ataque carregado da arma: quando a animação de preparo termina, aplica a área,
  * o dano (com crítico sorteado) e o tremor; depois espera a animação acabar. Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 {
@@ -99,7 +100,11 @@ extern char D_006C4E90[];
 
 extern s32 FUN_00108860(void *, void *, s32, s32);
 extern s32 FUN_00108660(void *, s32, f32);
+#ifdef __mips__
 extern void FUN_001c9ed0(void *, s32, s64, s32, f32, f32, f32);
+#else
+extern void FUN_001c9ed0(void *, s32, int, s32, f32, f32, f32);
+#endif
 extern f32 FUN_0019f790(void *);
 extern f32 FUN_001ac028(s32, s32, Info *, void *, s32);
 extern void FUN_001c83f8(void *, void *, u32, s32, f32, f32);
@@ -192,7 +197,7 @@ static inline f32 anim_frac(Player *p)
     return p->t[i].time / (f32)p->t[i].clip->len;
 }
 
-void FUN_00204118(Charge *self)
+void weapon_charged_attack_update(Charge *self)
 {
     V3 v;
 

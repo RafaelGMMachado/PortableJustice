@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct L { void *p; float f; int a; int b; int c; short s; short pad; int d; };
 extern void FUN_00258758(void *, struct L *);
 
-void func_003990E0(void *a0)
+void ModelActor_v23(void *a0)
 {
     struct L l;
     int *q;

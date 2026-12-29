@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,14 +8,14 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-s32 FUN_00345c10(s32 *, s32 *, s32 *);
-s32 FUN_0039ed10();
+s32 __si_type_info_construct(s32 *, s32 *, s32 *);
+s32 Cloth_PS2_type();
 
 extern s32 D_003CA4E8;
 extern s32 D_006E9CF8;
 extern s32 D_006E9D08;
 
-s32 *FUN_003814d8(void)
+s32 *Cloth_Load_type(void)
 {
     s32 *new_var2;
     s32 *new_var;
@@ -23,11 +24,11 @@ s32 *FUN_003814d8(void)
 
     if (D_006E9CF8 == 0)
     {
-        FUN_0039ed10();
+        Cloth_PS2_type();
 
         new_var = &D_003CA4E8;
 
-        FUN_00345c10(
+        __si_type_info_construct(
             new_var2,
             new_var,
             &D_006E9D08

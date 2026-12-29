@@ -1,2 +1,3 @@
-extern void FUN_0026cbb0();
-void FUN_002b4518(void) { FUN_0026cbb0(); }
+#include "../include/function_names.h"
+extern void Breakable_v24(void *);
+void APCSpawnerCar_v24(void *self) { Breakable_v24(self); }

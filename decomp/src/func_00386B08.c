@@ -1,4 +1,5 @@
-int func_00386B08(void)
+#include "../include/function_names.h"
+int HUDPauseMessage_v5(void)
 {
     return 0;
 }

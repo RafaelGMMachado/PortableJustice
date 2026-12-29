@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern char D_003BBAA0[];
 extern char D_003F90E8[];
 extern char D_003E0960[];
 extern char D_003E0978[];
 typedef struct { char pad[0x360]; int x360, x364, x368, x36C, x370, x374; char *vt; } Obj;
-extern void FUN_0019e3d8(Obj *, int, int, char *, char *, char *);
+extern void Skill_construct(Obj *, int, int, char *, char *, char *);
 
-Obj *FUN_0024bc20(Obj *o)
+Obj *SkillSGColdBreath_construct(Obj *o)
 {
-    FUN_0019e3d8(o, 78, 13, D_003F90E8, D_003E0960, D_003E0978);
+    Skill_construct(o, 78, 13, D_003F90E8, D_003E0960, D_003E0978);
     o->vt = D_003BBAA0;
     o->x368 = 0;
     o->x36C = 0;

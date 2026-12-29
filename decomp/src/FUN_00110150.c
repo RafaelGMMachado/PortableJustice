@@ -1,5 +1,6 @@
 /* FUN_00110150: acumula, por jogador humano, o tempo de uso do analogico em um contador u16 por personagem.
  * D_003FABF0 = numero de jogadores humanos (1 ou 2). */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 asm(".extern D_003F6E10, 4");
@@ -19,8 +20,8 @@ extern u16 D_004C0020[][4];
 
 extern s32 FUN_00119690(void);
 extern void FUN_0032fcb8(s32 a);
-extern Pad *FUN_00189e88(s32 player);
-extern s32 FUN_001cce68(s32 i);
+extern Pad *pad_input(s32 player);
+extern signed char player_pad_index(s32 i);
 
 static inline f32 absf(f32 x)
 {
@@ -33,7 +34,7 @@ static inline f32 absf(f32 x)
     return r;
 }
 
-void FUN_00110150(void)
+void task_characterSelectRunTask(void)
 {
     s32 i;
 
@@ -46,7 +47,7 @@ void FUN_00110150(void)
     }
     if (D_003FABF0 == 1) {
         if (D_003FA940[D_003FA94C] < (D_003F6E10 >> 1)) {
-            f32 v = FUN_00189e88(0)->stick;
+            f32 v = pad_input(0)->stick;
 
             if (absf(v) > 0.04f) {
                 D_004C0020[D_003FA94C][D_003FA940[D_003FA94C]] += (s32)(v * 600.0f);
@@ -55,7 +56,7 @@ void FUN_00110150(void)
     } else {
         for (i = 0; i < 2; i++) {
             if (D_003FA940[i] < (D_003F6E10 >> 1)) {
-                f32 v = FUN_00189e88(FUN_001cce68(i))->stick;
+                f32 v = pad_input(player_pad_index(i))->stick;
 
                 if (absf(v) > 0.04f) {
                     D_004C0020[i][D_003FA940[i]] += (s32)(v * 600.0f);

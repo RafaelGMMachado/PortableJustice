@@ -1,3 +1,4 @@
-void func_00384280(void)
+#include "../include/function_names.h"
+void EffectProjectileRemnant_v4(void)
 {
 }

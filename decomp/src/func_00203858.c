@@ -1,3 +1,4 @@
-void func_00203858(void)
+#include "../include/function_names.h"
+void SpellSuperPunch_v5(void)
 {
 }

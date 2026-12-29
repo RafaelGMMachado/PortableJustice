@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct Src { s32 f0; s32 f4; };
@@ -32,7 +33,7 @@ struct Self {
     s32 flags;              /* 0x14 */
 };
 
-extern void *FUN_0025a298(struct Handle *);
+extern void *handle_target(struct Handle *);
 
 static inline s32 hvalid(struct Handle *h)
 {
@@ -42,7 +43,7 @@ static inline s32 hvalid(struct Handle *h)
 void FUN_00137490(struct Self *self)
 {
     if (!(self->flags & 2) && hvalid(&self->h)) {
-        struct Obj *o = FUN_0025a298(&self->h);
+        struct Obj *o = handle_target(&self->h);
         if (o->e[self->idx].p) {
             o->e[self->idx].fC = o->e[self->idx].f14 = o->e[self->idx].f8 = 0.0f;
             o->e[self->idx].f1C = 0;

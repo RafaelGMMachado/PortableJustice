@@ -1,5 +1,7 @@
 /* FUN_00204600 (irmã: FUN_00252e30): área do ataque carregado: monta a caixa em volta do dono, busca os alvos e aplica o dano em cada um (menos no já atingido). Devolve se acertou alguém. Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 {
     f32 x, y, z;
@@ -49,9 +51,9 @@ extern s32 D_003A9DE8[];
 extern char D_003D8E50[], D_003F8980[];
 extern struct { s64 v; } D_003F7D88;
 
-extern void *FUN_00374bec(void *, s32, s32);
+extern void *lib_memset(void *, s32, s32);
 extern f32 FUN_001ac028(s32, s32, Info *, void *, s32);
-extern void FUN_00182890(V3, V3, Owner **, s32);
+extern void FUN_00182890(BYREF(V3), BYREF(V3), Owner **, s32);
 extern f32 FUN_0019f848(Charge *);
 extern void FUN_001894d0(V3 *, Owner *, s32);
 extern void FUN_001acd30(Owner *, Owner *, void *);
@@ -170,7 +172,7 @@ s32 FUN_00204600(Charge *self, Owner *skip)
     Owner **p;
     s32 hits = 0;
 
-    FUN_00374bec(list, 0, sizeof(list));
+    lib_memset(list, 0, sizeof(list));
     v3_set(&lo, 0.0f, 0.0f, 0.0f);
     v3_set(&hi, 0.0f, 0.0f, 0.0f);
     v3_copy(&hi, o_pos(self->o));
@@ -184,7 +186,7 @@ s32 FUN_00204600(Charge *self, Owner *skip)
     v3_add(&hi, &ext);
     saved = D_003F7D88.v;
     D_003F7D88.v = (((s64)0xA002 << 17) | 0x8010) << 5;
-    FUN_00182890(lo, hi, list, 0x28);
+    FUN_00182890(BYREF_ARG(lo), BYREF_ARG(hi), list, 0x28);
     D_003F7D88.v = saved;
     dmg = FUN_0019f848(self);
     dmg = dmg * self->bonus + dmg;

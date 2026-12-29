@@ -9,7 +9,7 @@ struct N
 };
 extern struct N *D_003FADB4;
 extern char D_005760F8[];
-extern void FUN_001730a8();
+extern void FUN_001730a8(struct N *);
 void FUN_00173128(struct N *n)
 {
   char *new_var;
@@ -17,7 +17,7 @@ void FUN_00173128(struct N *n)
   int cy;
   struct N **head;
   struct N *first;
-  FUN_001730a8();
+  FUN_001730a8(n);
   cx = (((int) n->x) + 0x2D00) >> 8;
   cy = (((int) n->y) + 0x2D00) >> 8;
   if (((((unsigned int) cx) < 0x5A) && (cy >= 0)) && (cy < 0x5A))

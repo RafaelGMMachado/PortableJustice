@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s64 __attribute__((mode(DI)));
 typedef int s32; typedef unsigned int u32; typedef float f32;
@@ -35,7 +36,7 @@ typedef struct {
 } Hash;
 
 extern Node *FUN_0017cbf8(Pool *);
-extern Node *FUN_0038b348(Node *);
+extern Node *LongHashKey_construct(Node *);
 
 static inline u32 key_hash(Node *key)
 {
@@ -47,7 +48,7 @@ static inline Node *node_new(Pool *pool)
 {
     Node *p = FUN_0017cbf8(pool);
     if (p)
-        p = FUN_0038b348(p);
+        p = LongHashKey_construct(p);
     return p;
 }
 

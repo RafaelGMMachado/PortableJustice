@@ -1,4 +1,5 @@
-void FUN_0016ba88(char *o)
+#include "../include/function_names.h"
+void HUDMessage_v10(char *o)
 {
     if (0.0f < *(float *)(o + 0x524)) {
         *(float *)(o + 0x524) -= 0.016666668f;

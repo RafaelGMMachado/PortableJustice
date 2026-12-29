@@ -1,6 +1,12 @@
-struct O { char p[0x50]; long a; long b; int c; int d; int e; };
+#include "../include/function_names.h"
+#include "../include/common.h"
+#ifdef __mips__
+struct O { char p[0x50]; s64 a; s64 b; int c; int d; int e; };
+#else
+struct O { char p[0x50]; s64 a; s64 b; int c; int d; int e; };
+#endif
 
-void FUN_00327928(struct O *o)
+void FButton_v26(struct O *o)
 {
     o->b = 0;
     o->d = 1;

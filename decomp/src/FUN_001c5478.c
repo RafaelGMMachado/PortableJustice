@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -111,18 +112,22 @@ extern f32 FUN_00142c98(s32);
 extern f32 FUN_00188c88(struct Obj *);
 extern s32 FUN_00163408(f32, f32, struct Obj *, struct Obj *, u32, s32, f32 *, s32 *, V3 *);
 extern s32 FUN_001bb550(s32, V3 *, f32, f32);
+#ifdef __mips__
 extern s32 FUN_001bb488(s32, V3 *, f32, s32 *);
-extern void FUN_00375cc8(char *, char *, ...);
-extern void *FUN_00176f38(char *, char *, s32);
+#else
+extern s32 FUN_001bb488(s32, V3 *, s32 *, f32);
+#endif
+extern void lib_sprintf(char *, char *, ...);
+extern void *lump_get_entry(char *, char *, s32);
 extern s32 FUN_001a43f8(void *, struct Obj *, f32);
-extern void *FUN_003918d0(void);
-extern void *FUN_003925e8(void);
+extern void *SpellWhirlwind_type(void);
+extern void *SpellGeyser_type(void);
 extern s32 FUN_001ca3b0(struct Obj *, void *);
 extern void FUN_001c5118(struct Obj *, V3 *, s32 *);
-extern void *FUN_0038e448(void);
+extern void *Power_BuffSpeedBurst_type(void);
 extern s32 FUN_00186828(struct Obj *, V3 *, s32, s32, s32, s32);
-extern s32 FUN_00181650(s32);
-extern s64 FUN_00188fc8(struct Obj *);
+extern s32 player_is_present(s32);
+extern s64 actor_get_flags(struct Obj *);
 extern void FUN_001d90b8(void *);
 extern void FUN_001d95e0(void *);
 extern void FUN_001d6578(void *);
@@ -315,11 +320,15 @@ s32 FUN_001c5478(struct Obj *self, s32 mode, struct In *in, V3 *dir)
     } else if (!(D_003F736C & 3)) {
         f32 h = 12.0f;
         t20 = *POS(self);
+#ifdef __mips__
         if (FUN_001bb488(D_003F7368, &t20, h, &hit2)) {
+#else
+        if (FUN_001bb488(D_003F7368, &t20, &hit2, h)) {
+#endif
             self->f1D0 |= BIT35;
             D_003F727C.seed = D_003F727C.seed * 0x19660D + 0x3C6EF35F;
-            FUN_00375cc8(u50.buf, D_003D76D0, 1);
-            FUN_001a43f8(FUN_00176f38(D_003F87D8, u50.buf, 1), self, 0.4f);
+            lib_sprintf(u50.buf, D_003D76D0, 1);
+            FUN_001a43f8(lump_get_entry(D_003F87D8, u50.buf, 1), self, 0.4f);
             {
                 V3 *p = POS(self);
                 v3set(&t90, 0, 0, 12.0f);
@@ -356,9 +365,9 @@ s32 FUN_001c5478(struct Obj *self, s32 mode, struct In *in, V3 *dir)
         else if (self->f784 == 6 || (f < 0.01f && self->f37C < 0.05f))
             ret = FUN_001c8be8(self, 1.0f);
         else {
-            if (D_006C2D60[self->f368].w == 4 && FUN_001ca3b0(self, FUN_003918d0()))
+            if (D_006C2D60[self->f368].w == 4 && FUN_001ca3b0(self, SpellWhirlwind_type()))
                 f = 1.0f;
-            if (D_006C2D60[self->f368].w == 10 && FUN_001ca3b0(self, FUN_003925e8()))
+            if (D_006C2D60[self->f368].w == 10 && FUN_001ca3b0(self, SpellGeyser_type()))
                 f = 1.0f;
             ret = FUN_001c8be8(self, f);
         }
@@ -504,7 +513,7 @@ s32 FUN_001c5478(struct Obj *self, s32 mode, struct In *in, V3 *dir)
         FUN_001c5118(self, &d, &mask);
     if (D_006C2D60[self->f368].w == 4) {
         void *o = VCALL(PFP, self, 0x150);
-        if (VCALL1(PFI1, o, 0x20, FUN_0038e448()))
+        if (VCALL1(PFI1, o, 0x20, Power_BuffSpeedBurst_type()))
             FUN_001c5118(self, &d, &mask);
     }
     {
@@ -543,7 +552,7 @@ s32 FUN_001c5478(struct Obj *self, s32 mode, struct In *in, V3 *dir)
     self->v80 = u30.w;
     if (res & 3)
         self->b3A0 = res;
-    if ((res & 2) && FUN_00181650(self->f368) && !(FUN_00188fc8(self) & 8))
+    if ((res & 2) && player_is_present(self->f368) && !(actor_get_flags(self) & 8))
         D_003F7D58 = 1;
     if (res & 3) {
         self->v214.x = self->v214.y = 0.0f;

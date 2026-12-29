@@ -1,3 +1,4 @@
-void func_002B50A0(void)
+#include "../include/function_names.h"
+void GLDome_v23(void)
 {
 }

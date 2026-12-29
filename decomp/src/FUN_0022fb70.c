@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -28,7 +29,7 @@ asm(".extern D_003FB480, 4");
 extern s32 D_003FB480;
 extern struct Obj_D_003FB478 D_003FB478;
 
-void FUN_00174b78(int **a0);
+void list_free_all(int **a0);
 
 void FUN_0017c720(struct Obj_D_003FB478 *a0);
 
@@ -37,7 +38,7 @@ void FUN_0017c738(
     int a1
 );
 
-void FUN_0025a200(
+void handle_set(
     H__FUN_0025a200 **a0,
     char *a1
 );
@@ -52,14 +53,14 @@ void FUN_0022fb70(s32 arg0, s32 arg1)
 
             D_003FB480 = 0;
 
-            FUN_0025a200(
+            handle_set(
                 (H__FUN_0025a200 **)&D_003FB480,
                 0
             );
         }
         else
         {
-            FUN_00174b78((s32 **)&D_003FB480);
+            list_free_all((s32 **)&D_003FB480);
 
             FUN_0017c738(&D_003FB478, 2);
         }

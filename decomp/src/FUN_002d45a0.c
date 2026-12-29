@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003FBBC8, 4\n.extern D_003FBBCC, 4\n.extern D_003FBBD0, 4\n.extern D_003FBBD4, 4");
 asm(".extern D_003FBBD8, 4\n.extern D_003FBBDC, 4\n.extern D_003FBBE0, 4\n.extern D_003FBBE4, 4");
 asm(".extern D_003FBBE8, 4\n.extern D_003FBBEC, 4\n.extern D_003FBBF0, 4\n.extern D_003FBBF4, 4");
@@ -5,6 +6,7 @@ asm(".extern D_003FBBF8, 4\n.extern D_003FBBFC, 4\n.extern D_003FBC00, 4\n.exter
 asm(".extern D_003FBC08, 4\n.extern D_003FBC0C, 4");
 asm(".extern D_003F9AF8, 4\n.extern D_003F9AD8, 4\n.extern D_003F9AC0, 4\n.extern D_003F9B00, 4");
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -121,28 +123,44 @@ extern Slot D_006C2D60[];
 extern u32 FUN_00188c60(void *);
 extern FxMgr *FUN_00296300(void);
 extern void *FUN_0017c778(s32);
-extern void FUN_0025a200(void *, void *);
-extern void *FUN_0025a298(void *);
+extern void handle_set(void *, void *);
+extern void *handle_target(void *);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern void FUN_002caaf0(Boss *, s32);
 extern void FUN_002cae10(Boss *, char *);
+#ifdef __mips__
 extern void FUN_00180f88(void *, void *, V3, s32, s32, V3 *, f32 *, void *, f32);
+#else
+extern void FUN_00180f88(void *, void *, BYREF(V3), s16, s32, V3 *, f32 *, void *, f32);
+#endif
+#ifdef __mips__
 extern s32 FUN_0018eb40(V3, V3, f32, s32, s32, u32, f32);
-extern void FUN_0018b7e0(void *, V3 *, V3 *, f32);
+#else
+extern s32 FUN_0018eb40(BYREF(V3), BYREF(V3), s32, s32, u32, f32, f32);
+#endif
+extern void particle_add(void *, V3 *, V3 *, f32);
 extern void FUN_001a5a38(char *, char *, V3 *, f32);
 extern void FUN_001a5a88(char *, char *, void *, f32);
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern void FUN_00188fd0(void *, u64);
+#ifdef __mips__
 extern void FUN_0010dbe0(s32, V3, s32, f32, f32);
-extern void *FUN_00176f38(char *, char *, s32);
+#else
+extern void FUN_0010dbe0(s32, BYREF(V3), s32, f32, f32);
+#endif
+extern void *lump_get_entry(char *, char *, s32);
 extern s32 FUN_001a43f8(void *, void *, f32);
 extern void FUN_001a36b8(s32);
 extern void FUN_001a4038(s32);
 extern void FUN_0015ead0(s32, f32);
 extern void FUN_00188d68(V3 *, void *);
 extern void FUN_00258300(void *);
+#ifdef __mips__
 extern void *FUN_001846f0(char *, V3, s32, s32);
+#else
+extern void *FUN_001846f0(char *, BYREF(V3), s32, s32);
+#endif
 extern s32 FUN_001ccca8(s32);
 extern void FUN_00297f10();
 extern void FUN_002d4348();
@@ -216,20 +234,24 @@ static inline Bolt *newBolt(V3 *a, V3 *b, s32 life, s32 kind, f32 size, V3 *ta, 
     v3_zero(&t->a);
     v3_zero(&t->b);
     t->h = 0;
-    FUN_0025a200(&t->h, 0);
+    handle_set(&t->h, 0);
     t->a = *a;
     t->b = *b;
     asm("" : "+m"(t->b)); /* só ordem: deixa o store de life por último, no delay slot do jal */
     t->life = life;
-    FUN_0025a200(&t->h, 0);
+    handle_set(&t->h, 0);
     h = t->h;
     *ta = *a;
     *tb = *b;
     if (h) {
-        v3_add(ta, POS(FUN_0025a298(&t->h)));
-        v3_add(tb, POS(FUN_0025a298(&t->h)));
+        v3_add(ta, POS(handle_target(&t->h)));
+        v3_add(tb, POS(handle_target(&t->h)));
     }
+#ifdef __mips__
     t->id = FUN_0018eb40(*ta, *tb2, size, kind, 8, 0xC87864FF, 0.5f);
+#else
+    t->id = FUN_0018eb40(BYREF_ARG(*ta), BYREF_ARG(*tb2), kind, 8, 0xC87864FF, size, 0.5f);
+#endif
     return t;
 }
 
@@ -298,7 +320,7 @@ typedef union Frame {
     s32 yaw_; \
     pos = *POS(self); \
     yaw_ = VCALL(PFI, self, 0x18); \
-    FUN_00180f88(m_, k_, pos, yaw_, frame, out, 0, 0, VCALL(PFF, self, 0x78)); })
+    FUN_00180f88(m_, k_, BYREF_ARG(pos), yaw_, frame, out, 0, 0, VCALL(PFF, self, 0x78)); })
 
 void FUN_002d45a0(Boss *self)
 {
@@ -365,7 +387,7 @@ void FUN_002d45a0(Boss *self)
             u.burst.b.v.y += FUN_00142d50(ang) * rad;
             u.burst.b.v.z += FUN_00142d50(ang) * rad;
             v3_set(&u.burst.d.v, u.burst.b.v.x - u.burst.a.v.x, u.burst.b.v.y - u.burst.a.v.y, u.burst.b.v.z - u.burst.a.v.z);
-            FUN_0018b7e0(D_006CBA48, &u.burst.b.v, &u.burst.d.v, 0.0f);
+            particle_add(D_006CBA48, &u.burst.b.v, &u.burst.d.v, 0.0f);
             u.burst.b.v = u.burst.a.v;
             u.burst.b.v.x -= FUN_00142c98(ang) * rad;
             u.burst.b.v.y -= FUN_00142d50(ang) * rad;
@@ -374,7 +396,7 @@ void FUN_002d45a0(Boss *self)
                 v3_set(&u.burst.e.v, u.burst.b.v.x - u.burst.a.v.x, u.burst.b.v.y - u.burst.a.v.y, u.burst.b.v.z - u.burst.a.v.z);
                 u.burst.d.v = u.burst.e.v;
             }
-            FUN_0018b7e0(D_006CBA48, &u.burst.b.v, &u.burst.d.v, 0.0f);
+            particle_add(D_006CBA48, &u.burst.b.v, &u.burst.d.v, 0.0f);
         }
     }
 
@@ -382,7 +404,7 @@ void FUN_002d45a0(Boss *self)
         s32 i;
 
         for (i = 0; i < 2; i++) {
-            if (D_006C2D60[i].f6C && !(FUN_00188fc8(D_006C2D60[i].f6C) & 0x800000)) {
+            if (D_006C2D60[i].f6C && !(actor_get_flags(D_006C2D60[i].f6C) & 0x800000)) {
                 Hero *o = D_006C2D60[i].f6C;
 
                 if (o->f784 == 0x11) {
@@ -396,7 +418,11 @@ void FUN_002d45a0(Boss *self)
         }
         u.burst.a.v = *POS(self);
         u.burst.a.v.z += 10.0f;
+#ifdef __mips__
         FUN_0010dbe0(D_003FABF8, u.burst.a.v, 0x50, 16.0f, 340.0f);
+#else
+        FUN_0010dbe0(D_003FABF8, BYREF_ARG(u.burst.a.v), 0x50, 16.0f, 340.0f);
+#endif
     }
 
     if (self->t > D_003FBBD0 && self->t < D_003FBC08) {
@@ -438,7 +464,7 @@ void FUN_002d45a0(Boss *self)
                 v3_sum(&u.ring.p.v, &u.ring.a.v, &u.ring.s.v);
                 u.ring.p.v;
             });
-            FUN_0018b7e0(D_006CBA48, &arr[i], &D_004D5838, 0.0f);
+            particle_add(D_006CBA48, &arr[i], &D_004D5838, 0.0f);
         }
         if (FUN_00188c60(self) % 100 < 20) {
             s32 j;
@@ -447,8 +473,8 @@ void FUN_002d45a0(Boss *self)
 
             addBolt(FUN_00296300(), &u.ring.arr[i1], &u.ring.arr[i2], 5, 0x64, 15.0f, &u.arcBolt.a.v, &u.arcBolt.b.v, &u.arcBolt.b.v);
             for (j = 0; j < 3; j++) {
-                FUN_0018b7e0(D_006CBA48, &arr[i1], &D_004D5838, 0.0f);
-                FUN_0018b7e0(D_006CBA48, &arr[i2], &D_004D5838, 0.0f);
+                particle_add(D_006CBA48, &arr[i1], &D_004D5838, 0.0f);
+                particle_add(D_006CBA48, &arr[i2], &D_004D5838, 0.0f);
             }
         }
         if (self->t > D_003FBBE0 && FUN_00188c60(self) % 100 < 20) {
@@ -487,7 +513,7 @@ void FUN_002d45a0(Boss *self)
         s32 j;
 
         if (self->t == D_003FBBE8) {
-            self->sound = FUN_001a43f8(FUN_00176f38(D_003F9AD8, D_003F9AC0, 1), self, 1.0f);
+            self->sound = FUN_001a43f8(lump_get_entry(D_003F9AD8, D_003F9AC0, 1), self, 1.0f);
             FUN_001a36b8(self->sound);
         }
         self->radius -= 0.25f;
@@ -506,7 +532,7 @@ void FUN_002d45a0(Boss *self)
                 r += step;
             v3_set(&u.cone.p.v, u.cone.a.v.x + u.cone.dir.v.x, u.cone.a.v.y + u.cone.dir.v.y, u.cone.a.v.z + u.cone.dir.v.z);
             u.cone.p.v.z -= self->drop * (1.0f - (f32)j / 262136.0f);
-            FUN_0018b7e0(D_006CBAA0, &u.cone.p.v, &D_004D5838, 0.0f);
+            particle_add(D_006CBAA0, &u.cone.p.v, &D_004D5838, 0.0f);
         }
     }
 
@@ -556,7 +582,7 @@ void FUN_002d45a0(Boss *self)
                 FUN_00188d68(d, self);
                 v3_set(&u.beam.e.v, u.beam.d.v.x * 3.0f, u.beam.d.v.y * 3.0f, u.beam.d.v.z * 3.0f);
                 v3_add(&u.beam.p.v, &u.beam.e.v);
-                FUN_0018b7e0(D_006CBB50, &u.beam.p.v, &D_004D5838, 0.0f);
+                particle_add(D_006CBB50, &u.beam.p.v, &D_004D5838, 0.0f);
                 if (FUN_00188c60(self) % 100 < 20)
                     addBolt(FUN_00296300(), &u.beam.p.v, &u.beam.p.v, 5, 0x64, 40.0f, &u.beam.e.v, &u.beam.d.v, d);
             }
@@ -596,7 +622,7 @@ void FUN_002d45a0(Boss *self)
             less = n < 50;
             if (less)
                 name = a;
-            FUN_001a43f8(FUN_00176f38(D_003F9AF0, name, 1), self, 1.0f);
+            FUN_001a43f8(lump_get_entry(D_003F9AF0, name, 1), self, 1.0f);
         }
     }
 
@@ -610,8 +636,8 @@ void FUN_002d45a0(Boss *self)
         FUN_00258300(self);
         sp = VCALL(PFF, VCALL(PFP, self, 0x148), 0x48) * 0.6f;
         VCALL1(PFVF, VCALL(PFP, self, 0x148), 0x50, sp);
-        VCALL1(PFVP, MODEL(self), 0x18, FUN_00176f38(D_003E71B0, D_003E73A8, 1));
-        VCALL1(PFVP, MODEL(self), 0x28, FUN_00176f38(D_003E71B0, D_003E73B8, 1));
+        VCALL1(PFVP, MODEL(self), 0x18, lump_get_entry(D_003E71B0, D_003E73A8, 1));
+        VCALL1(PFVP, MODEL(self), 0x28, lump_get_entry(D_003E71B0, D_003E73B8, 1));
         FUN_002cae10(self, D_003E71D0);
         VCALL1(PFVI, MODEL(self), 0x58, 0x80808080);
         VCALL1(PFVF, self, 0x80, 1.4f);
@@ -627,10 +653,14 @@ void FUN_002d45a0(Boss *self)
         self->f5DC = 0x62;
         self->f5E0 = 0x69;
         self->f5E4 = 0x37;
+#ifdef __mips__
         o = FUN_001846f0(D_003E73C8, ({ u.end.a.v = *POS(self); u.end.a.v; }), VCALL(PFI, self, 0x18), 0);
+#else
+        o = FUN_001846f0(D_003E73C8, BYREF_ARG(({ u.end.a.v = *POS(self); u.end.a.v; })), VCALL(PFI, self, 0x18), 0);
+#endif
         VCALL1(PFVF, o, 0x80, 1.4f);
         FUN_00188fd0(o, 0x1200);
-        FUN_0025a200(&D_003FBB98, self);
+        handle_set(&D_003FBB98, self);
         self->f558 = 0;
         for (i = 0; i < 2; i++) {
             if (FUN_001ccca8(i)) {
@@ -638,7 +668,7 @@ void FUN_002d45a0(Boss *self)
                 VCALL1(PFVP, D_006C2D60[i].f70, 0x60, self);
             }
         }
-        FUN_00188fd0(self, FUN_00188fc8(self) | 0xC000000000);
+        FUN_00188fd0(self, actor_get_flags(self) | 0xC000000000);
         self->prevState = self->state;
         self->state = 11;
         self->t = 0;

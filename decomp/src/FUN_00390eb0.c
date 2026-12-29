@@ -1,14 +1,15 @@
+#include "../include/function_names.h"
 extern char D_006EB820[];
 extern char D_003DD680[];
 extern char D_003FC1B8;
-void FUN_0038acb0(void);
-void FUN_00345c10(void *, char *, void *);
+void Spell_type(void);
+void __si_type_info_construct(void *, char *, void *);
 
-void *FUN_00390eb0(void)
+void *SpellMirrorImage_type(void)
 {
     if (*(int *)D_006EB820 == 0) {
-        FUN_0038acb0();
-        FUN_00345c10(D_006EB820, D_003DD680, &D_003FC1B8);
+        Spell_type();
+        __si_type_info_construct(D_006EB820, D_003DD680, &D_003FC1B8);
     }
     return D_006EB820;
 }

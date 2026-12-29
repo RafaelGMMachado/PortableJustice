@@ -1,10 +1,11 @@
+#include "../include/function_names.h"
 struct VE { short delta; short idx; void (*fn)(char *); };
 struct O { struct VE *vt; };
 extern char D_006C7400[];
-extern struct O *FUN_00279030(void *);
+extern struct O *DummyActor_v36(void *);
 
-void FUN_00394dc8(void)
+void CreatureBehavior_v7(void)
 {
-    struct O *o = FUN_00279030(D_006C7400);
+    struct O *o = DummyActor_v36(D_006C7400);
     o->vt[7].fn((char *)o + o->vt[7].delta);
 }

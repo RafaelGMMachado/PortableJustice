@@ -1,6 +1,8 @@
 /* FUN_002c2718: prepara e simula a malha solta (capa) presa ao ator: lê do modelo os pontos de colisão,
  * posiciona os quatro cantos pelos ossos e avança a simulação um quadro. Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -54,12 +56,12 @@ static inline f32 o_scale(void *o) { VE *e = VENT(o, 0x78); return ((PFF)e->f)((
 static inline void *o_120(void *o) { VE *e = VENT(o, 0x120); return ((PFP)e->f)((char *)o + e->d); }
 static inline void *o_138(void *o) { VE *e = VENT(o, 0x138); return ((PFP)e->f)((char *)o + e->d); }
 
-extern void *FUN_00374bec(void *, s32, u32);
+extern void *lib_memset(void *, s32, u32);
 extern void FUN_00143018(Mat *, V3 *, s32);
 extern Caps *FUN_00112eb0(Cloth *, s32);
 extern void FUN_00180f88(Model *, void *, V3 *, s32, s32, V3 *, s32, s32, f32);
-extern void FUN_0017e2c0(void *, V3, s32, void *, s32, V3 *, V3 *, f32);
-extern void FUN_0017e048(void *, V3, s32, void *, s32, Mat *, f32);
+extern void FUN_0017e2c0(void *, BYREF(V3), s32, void *, s32, V3 *, V3 *, f32);
+extern void FUN_0017e048(void *, BYREF(V3), s32, void *, f32, s32, Mat *);
 extern void FUN_00142708(Mat *, Mat *);
 extern void FUN_00142640(V3 *, Mat *, V3 *);
 extern void FUN_00141618(Mat *, Mat *, Mat *);
@@ -71,7 +73,7 @@ extern void FUN_00259510(Actor *, Mat *);
 extern void FUN_001430c8(Mat *, V3 *, s32, f32);
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
-static inline void mat_zero(Mat *m) { FUN_00374bec(m, 0, sizeof(Mat)); }
+static inline void mat_zero(Mat *m) { lib_memset(m, 0, sizeof(Mat)); }
 
 void FUN_002c2718(Actor *self)
 {
@@ -129,11 +131,11 @@ void FUN_002c2718(Actor *self)
     v3_set(&zero, 0.0f, 0.0f, 0.0f);
     mat_zero(&root);
     mat_zero(&inv);
-    FUN_0017e2c0(mdl, zero, 0, pose, 10, &c3, 0, 1.0f);
-    FUN_0017e2c0(mdl, zero, 0, pose, 11, &c2, 0, 1.0f);
-    FUN_0017e2c0(mdl, zero, 0, pose, 12, &c1, 0, 1.0f);
-    FUN_0017e2c0(mdl, zero, 0, pose, 13, &c0, 0, 1.0f);
-    FUN_0017e048(mdl, zero, 0, pose, 14, &root, 1.0f);
+    FUN_0017e2c0(mdl, BYREF_ARG(zero), 0, pose, 10, &c3, 0, 1.0f);
+    FUN_0017e2c0(mdl, BYREF_ARG(zero), 0, pose, 11, &c2, 0, 1.0f);
+    FUN_0017e2c0(mdl, BYREF_ARG(zero), 0, pose, 12, &c1, 0, 1.0f);
+    FUN_0017e2c0(mdl, BYREF_ARG(zero), 0, pose, 13, &c0, 0, 1.0f);
+    FUN_0017e048(mdl, BYREF_ARG(zero), 0, pose, 1.0f, 14, &root);
     FUN_00142708(&inv, &root);
     FUN_00142640(&c3, &inv, &c3);
     FUN_00142640(&c0, &inv, &c0);

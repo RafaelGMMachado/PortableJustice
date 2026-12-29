@@ -1,3 +1,4 @@
-void func_00383FC8(void)
+#include "../include/function_names.h"
+void EffectZatannaBlock_v5(void)
 {
 }

@@ -1,6 +1,7 @@
 /* FUN_00177ac8: desenha o minimapa. Primeiro os marcadores (um triângulo com sombra por item que `next`
  * devolve), depois o mapa em faixas de 30 colunas enviadas ao VU1; envia com FUN_0011a3e0.
  * Métodos inline = classe de pacote do g++ (os mesmos de FUN_00180560). */
+#include "../include/function_names.h"
 asm(".extern D_003F7C40, 4");
 asm(".extern D_003F7C44, 4");
 #include "../include/common.h"
@@ -37,21 +38,21 @@ extern V2 D_003A5750[];
 extern char D_003D0800[];
 extern u8 D_005B6BD0[];
 
-extern s32 FUN_0019bf70(f32);
+extern s32 screen_scale_x(f32);
 extern s32 FUN_0019c088(f32);
-extern s32 FUN_0031c480(void);
+extern s32 screen_width(void);
 extern s32 FUN_0031c488(void);
 extern s32 FUN_00179858(struct O *, f32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
-extern f32 FUN_0036d250(f32);
-extern f32 FUN_0036d090(f32);
+extern f32 lib_floorf(f32);
+extern f32 lib_ceilf(f32);
 extern void FUN_00179800(V2 *, f32 *, f32 *);
 extern void FUN_00179158(f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, V2 *);
-extern s32 *FUN_00176ec0(char *);
-extern Ent *FUN_00175c30(s32 *, char *, s32);
-extern void *FUN_00374a44(void *, void *, s32);
-extern s32 FUN_0011a3e0(u8 *, s32, s32, s32, s32);
+extern s32 *lump_get(char *);
+extern Ent *lump_find_entry(s32 *, char *, s32);
+extern void *lib_memcpy(void *, void *, s32);
+extern s32 dma_list_add(u8 *, s32, s32, s32, s32);
 
 static inline void pkt_ad(Pkt *k, u64 v, u64 r)
 {
@@ -152,7 +153,7 @@ static inline void pkt_send(Pkt *k, s32 a, s32 b)
 {
     u8 *old = D_003FAA68;
     D_003FAA68 = k->c.p;
-    FUN_0011a3e0(old, a, b, 0, 0);
+    dma_list_add(old, a, b, 0, 0);
 }
 
 static inline u64 gs_scissor(s32 x0, s32 x1, s32 y0, s32 y1)
@@ -212,6 +213,12 @@ static inline void v3_set(V3 *o, f32 x, f32 y, f32 z) { o->x = x; o->y = y; o->z
 #define TIMER0 0
 #endif
 
+/* Pixels do GS por ponto da tela, e um lado do recorte; o port troca numa imagem mais larga que 4:3 (port/app/minimap.c). */
+#ifndef MAP_ACROSS
+#define MAP_ACROSS 2.0f
+#define MAP_SIDE(x) (x)
+#endif
+
 /* Um vértice do triângulo do marcador, girado em torno de (X, Y). */
 #define VERTEX(X, Y) { \
     f32 x; \
@@ -225,7 +232,7 @@ static inline void v3_set(V3 *o, f32 x, f32 y, f32 z) { o->x = x; o->y = y; o->z
     AD(gs_xyz((s32)((X + (x * dx.x + y * dx.y)) * 32.0f + 32768.0f), \
               (s32)((Y + (x * dy.x + y * dy.y)) * 16.0f + 32768.0f), 10), 5); }
 
-void FUN_00177ac8(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32 scale, f32 w, f32 h, f32 size)
+void automap_draw(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32 scale, f32 w, f32 h, f32 size)
 {
     V2 ax;
     V2 ay;
@@ -243,14 +250,14 @@ void FUN_00177ac8(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32
     s32 time;
     f32 py;
 
-    cx = FUN_0019bf70(cx);
+    cx = screen_scale_x(cx);
     cy = FUN_0019c088(cy);
-    w = FUN_0019bf70(w);
+    w = screen_scale_x(w);
     h = FUN_0019c088(h);
     line = fmax2(0.5f, scale * 0.75f);
-    if (FUN_0031c480() > 0x280)
+    if (screen_width() > 0x280)
         scale *= 1.25f;
-    cx -= FUN_0031c480() >> 1;
+    cx -= screen_width() >> 1;
     cy -= FUN_0031c488() >> 1;
     py = 0.0f;
     tx = 0.0f;
@@ -301,10 +308,10 @@ void FUN_00177ac8(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32
         rad = hw * 1.333f / scale / 7.5f;
         ox = cx - (uu * axx + vv * ayx);
         oy = cy - (uu * axy + vv * ayy);
-        tx0 = FUN_0036d250(fmax2(uu - rad - 1.0f, 0.0f));
-        ty0 = FUN_0036d250(fmax2(vv - rad - 1.0f, 0.0f));
-        tx1 = FUN_0036d090(fmin2(uu + rad, D_003FAE10));
-        ty1 = FUN_0036d090(fmin2(vv + rad, D_003FAE14));
+        tx0 = lib_floorf(fmax2(uu - rad - 1.0f, 0.0f));
+        ty0 = lib_floorf(fmax2(vv - rad - 1.0f, 0.0f));
+        tx1 = lib_ceilf(fmin2(uu + rad, D_003FAE10));
+        ty1 = lib_ceilf(fmin2(vv + rad, D_003FAE14));
         if (tx0 < tx1 && ty0 < ty1) {
             if (scale > 0.125f) {
                 s32 n = 0;
@@ -316,7 +323,7 @@ void FUN_00177ac8(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32
                 AD(0x61, 0x14);
                 AD(0x44, 0x42);
                 AD(0x3001D, 0x47);
-                AD(gs_scissor(x0 * 2, x1 * 2, y0, y1), 0x40);
+                AD(gs_scissor(MAP_SIDE(x0 * 2), MAP_SIDE(x1 * 2), y0, y1), 0x40);
                 while (id != -1) {
                     if (id) {
                         f32 px;
@@ -369,12 +376,12 @@ void FUN_00177ac8(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32
                 AD(0x44, 0x42);
                 pkt_rgbaq(&u.pkt, 0x80808080, 0.0f);
                 AD((u64)0x12123030 << 32 | 0x12123030, 0x44);
-                AD(gs_scissor(x0 * 2, x1 * 2, y0, y1), 0x40);
+                AD(gs_scissor(MAP_SIDE(x0 * 2), MAP_SIDE(x1 * 2), y0, y1), 0x40);
                 pkt_gifend(&u.pkt);
                 pkt_align0(&u.pkt);
                 pkt_close(&u.pkt);
 
-                e = FUN_00175c30(FUN_00176ec0(D_003F7C48), D_003D0800, 1);
+                e = lump_find_entry(lump_get(D_003F7C48), D_003D0800, 1);
                 qwc = (e->size + 15) >> 4;
                 *(u64 *)u.pkt.c.p = (u64)e->addr << 32 | (qwc | 0x30000000);
                 qwc *= 16;
@@ -384,9 +391,9 @@ void FUN_00177ac8(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32
                 pkt_u32(&u.pkt, base | qwc << 13 | 0x4A000000);
                 pkt_begin(&u.pkt);
                 pkt_u32(&u.pkt, 0x6C0F0000);
-                pkt_v4(&u.pkt, 2.0f * (ox + x * axx + ty0 * ayx) + 2048.0f, oy + x * axy + ty0 * ayy + 2048.0f, 0.0f, 0.0f);
-                pkt_v4(&u.pkt, 2.0f * axx, axy, 0.0f, 0.0f);
-                pkt_v4(&u.pkt, 2.0f * ayx, ayy, 0.0f, 0.0f);
+                pkt_v4(&u.pkt, MAP_ACROSS * (ox + x * axx + ty0 * ayx) + 2048.0f, oy + x * axy + ty0 * ayy + 2048.0f, 0.0f, 0.0f);
+                pkt_v4(&u.pkt, MAP_ACROSS * axx, axy, 0.0f, 0.0f);
+                pkt_v4(&u.pkt, MAP_ACROSS * ayx, ayy, 0.0f, 0.0f);
                 pkt_v4(&u.pkt, 9.9f, 0.0f, 0.0f, 0.0f);
                 pkt_v4(&u.pkt, 0.0f, 9.9f, 0.0f, 0.0f);
                 pkt_u32(&u.pkt, (n - 1) | 0x8000);
@@ -414,7 +421,7 @@ void FUN_00177ac8(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32
                 buf = 0x200;
                 for (y = ty0; y < ty1; y++) {
                     pkt_u32(&u.pkt, vif_unpack(buf, n, 0x2004000));
-                    FUN_00374a44(u.pkt.c.p, cell(D_005B6BD0, x, y), n * 2);
+                    lib_memcpy(u.pkt.c.p, cell(D_005B6BD0, x, y), n * 2);
                     u.pkt.c.p += n * 2;
                     pkt_align0(&u.pkt);
                     pkt_mscal(&u.pkt, base + 2);
@@ -432,7 +439,7 @@ void FUN_00177ac8(struct O *obj, V2 *at, Next next, s16 yaw, f32 cx, f32 cy, f32
                 {
                     u8 *old = D_003FAA68;
                     D_003FAA68 = u.pkt.c.p;
-                    FUN_0011a3e0(old, 5, *(s32 *)((char *)obj + 0x6C), 0, 0);
+                    dma_list_add(old, 5, *(s32 *)((char *)obj + 0x6C), 0, 0);
                 }
             }
             D_003F7C40 += TIMER0 - time;

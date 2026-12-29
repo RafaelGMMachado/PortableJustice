@@ -1,7 +1,8 @@
 /* Plain forwarding wrapper. */
-extern int FUN_00143ee0();
+#include "../include/function_names.h"
+extern void camera_shake_table_init(void);
 
-int FUN_00144288(void *a)
+void FUN_00144288(void)
 {
-    return FUN_00143ee0(a);
+    camera_shake_table_init();
 }

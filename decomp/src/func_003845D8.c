@@ -1,3 +1,4 @@
-void func_003845D8(void)
+#include "../include/function_names.h"
+void EffectResurrectActor_v4(void)
 {
 }

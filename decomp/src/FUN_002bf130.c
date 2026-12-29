@@ -1,1 +1,2 @@
-char *FUN_002bf130(void *o) { return (char *)o + 496; }
+#include "../include/function_names.h"
+char *StandardBehavior_v13(void *o) { return (char *)o + 496; }

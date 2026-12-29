@@ -1,4 +1,5 @@
-int func_00102C20(void)
+#include "../include/function_names.h"
+int script_clearAllSkills(void)
 {
     return 0;
 }

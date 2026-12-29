@@ -1,4 +1,5 @@
 /* Construtor derivado (base FUN_0027e0d8): pega dois recursos e, se houver ator, configura-o. */
+#include "../include/function_names.h"
 typedef short s16;
 typedef int s32;
 typedef float f32;
@@ -29,15 +30,15 @@ typedef struct {
     s32 fC8;
 } Model;
 
-extern void FUN_0027e0d8(void *self, Actor *actor, s32 kind);
-extern void *FUN_00176f38(char *name, char *sub, s32 warn);
-extern void *FUN_00346850(void *, void *, s32, void *, void *, void *);
+extern void ProjectileEffect_construct(void *self, Actor *actor, s32 kind);
+extern void *lump_get_entry(char *name, char *sub, s32 warn);
+extern void *lib_dynamic_cast(void *, void *, s32, void *, void *, void *);
 extern char D_003BF428[];
 extern char D_003E4598[];
 extern char D_003E45A8[];
 extern char D_003E45B8[];
-extern char FUN_00395ac0[];
-extern char FUN_003887f0[];
+extern char ActorProjectile_type[];
+extern char GameObject_type[];
 
 #define VENT(o, k) (&(o)->vtbl[k])
 #define VTHIS(o, e) ((char *)(o) + (e)->d)
@@ -63,18 +64,18 @@ static inline void vcall_f(Actor *o, s32 k, f32 v)
 static inline Model *dcast(Actor *p)
 {
     VT0 *vt = (VT0 *)p->vtbl;
-    return FUN_00346850(vt->ti, FUN_00395ac0, 1, (char *)p + vt->off, FUN_003887f0, p);
+    return lib_dynamic_cast(vt->ti, ActorProjectile_type, 1, (char *)p + vt->off, GameObject_type, p);
 }
 
-Obj284F50 *FUN_00284f50(Obj284F50 *self, Actor *actor, s32 kind)
+Obj284F50 *RoboMissleEffect_construct(Obj284F50 *self, Actor *actor, s32 kind)
 {
     void *a;
     void *b;
 
-    FUN_0027e0d8(self, actor, kind);
+    ProjectileEffect_construct(self, actor, kind);
     self->vtbl = D_003BF428;
-    a = FUN_00176f38(D_003E4598, D_003E45A8, 1);
-    b = FUN_00176f38(D_003E4598, D_003E45B8, 1);
+    a = lump_get_entry(D_003E4598, D_003E45A8, 1);
+    b = lump_get_entry(D_003E4598, D_003E45B8, 1);
     if (actor) {
         vcall_p(sub(actor), 3, a);
         vcall_p(sub(actor), 5, b);

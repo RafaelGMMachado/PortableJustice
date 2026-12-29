@@ -1,4 +1,5 @@
 /* Registra no log o nome do objeto e o rotulo do valor; devolve 1. Nomes sao hipoteses. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef short s16;
 typedef unsigned char u8;
@@ -11,7 +12,7 @@ typedef struct { const char *name; } FUN_001aa018_Value;
 extern const char D_003D4780[];
 extern const char D_003D47B8[];
 extern const char D_003D47E0[];
-extern void FUN_00380ec0(s32 type, const char *message, ...);
+extern void debug_print(s32 type, const char *message, ...);
 
 s32 FUN_001aa018(FUN_001aa018_Self *self, FUN_001aa018_Value **value)
 {
@@ -27,6 +28,6 @@ s32 FUN_001aa018(FUN_001aa018_Self *self, FUN_001aa018_Value **value)
     } else {
         label = D_003D47E0;
     }
-    FUN_00380ec0(0x20, fmt, name, *value, label);
+    debug_print(0x20, fmt, name, *value, label);
     return 1;
 }

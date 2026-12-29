@@ -1,5 +1,6 @@
 asm(".extern D_003F7EAC, 4");
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct RGBA { u8 r, g, b, a; } RGBA;
@@ -35,15 +36,15 @@ extern s32 D_003F7EAC;
 extern s32 FUN_0018de00(s32, s32, f32, s32, s32, s32, s32, s32);
 extern void FUN_0018df68(s16, V3 *);
 extern void FUN_0018e298(s16);
-extern void FUN_0018e450(struct Ent *, s8, f32);
+extern void FUN_0018e450(struct Ent *, f32, s8);
 
 static inline s32 *imin(s32 *a, s32 *b)
 {
     return *b < *a ? b : a;
 }
 
-s32 FUN_0018eb40(V3 pos, V3 dir, s32 kind, s32 lvl, u32 col, f32 fa, f32 fb)
-{
+s32 FUN_0018eb40(BYREF_PARAM(V3, pos), BYREF_PARAM(V3, dir), s32 kind, s32 lvl, u32 col, f32 fa, f32 fb)
+{ BYREF_LOCAL(V3, pos) BYREF_LOCAL(V3, dir)
     s32 i;
     struct Ent *e;
     s32 r;
@@ -86,7 +87,7 @@ s32 FUN_0018eb40(V3 pos, V3 dir, s32 kind, s32 lvl, u32 col, f32 fa, f32 fb)
     lvl = *imin(&five, &lvl);
     D_003FAFB0 = 0;
     e->lvl = lvl;
-    FUN_0018e450(e, (s8)lvl, fa);
+    FUN_0018e450(e, fa, (s8)lvl);
     e->f72E = 0;
     e->t = D_003F736C + 10;
     e->id = i | (D_003F7EAC++ << 8);

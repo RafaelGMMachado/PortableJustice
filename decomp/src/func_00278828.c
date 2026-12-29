@@ -1,5 +1,6 @@
 /* Returns an int constant. */
-int func_00278828(void)
+#include "../include/function_names.h"
+int DummyActivityMetrics_v19(void)
 {
     return 0x64;
 }

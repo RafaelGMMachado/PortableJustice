@@ -1,3 +1,4 @@
-void func_0022A2B8(void)
+#include "../include/function_names.h"
+void SpellSupersonicEvade_v5(void)
 {
 }

@@ -1,3 +1,4 @@
-void func_0027E180(void)
+#include "../include/function_names.h"
+void GenericProjectileEffect_v3(void)
 {
 }

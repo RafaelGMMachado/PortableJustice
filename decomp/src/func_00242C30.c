@@ -1,3 +1,4 @@
-void func_00242C30(void)
+#include "../include/function_names.h"
+void SpellBullseye_v5(void)
 {
 }

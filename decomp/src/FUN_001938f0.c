@@ -1,4 +1,5 @@
 /* FUN_001938f0: (re)inicia a reproducao do recurso do handle entre dois instantes; devolve se deu certo. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -41,11 +42,16 @@ typedef struct {
 typedef void *(*DataFn)(void *);
 typedef f32 (*RateFn)(void *);
 
-extern Res *FUN_0025a298(Handle *h);
+extern Res *handle_target(Handle *h);
 extern void FUN_00196008(Res *r);
 extern void FUN_00195fe8(Res *r);
 extern s32 FUN_00192570(f32 t, void *data, s32 *a, s32 *b);
+#ifdef __mips__
 extern s32 FUN_00192c28(f32 rate, f32 t, s32 f8, s32 first, s32 last, u16 flags, u8 mode);
+#else  /* no PC a ordem dos parâmetros é a da definição */
+extern s32 FUN_00192c28(s32 f8, s32 first, s32 last, s16 flags, u8 mode, f32 rate, f32 t);
+#define FUN_00192c28(rate, t, f8, first, last, flags, mode) FUN_00192c28(f8, first, last, flags, mode, rate, t)
+#endif
 
 static inline void *res_data(Res *r) {
     VE *e = &r->vtbl[1];
@@ -71,18 +77,18 @@ s32 FUN_001938f0(Obj *self, void *data, f32 t, u16 flags, u8 mode) {
         self->e[i].b = -1.0f;
     }
     self->count = 0;
-    FUN_00196008(FUN_0025a298(&self->res));
-    d = res_data(FUN_0025a298(&self->res));
-    self->first = FUN_00192570(res_rate(FUN_0025a298(&self->res)), d, &a, &b);
+    FUN_00196008(handle_target(&self->res));
+    d = res_data(handle_target(&self->res));
+    self->first = FUN_00192570(res_rate(handle_target(&self->res)), d, &a, &b);
     info.begin = a;
     info.end = b;
     info.frame = self->first;
     self->last = FUN_00192570(t, data, &a, &b);
-    if (FUN_00192c28(res_rate(FUN_0025a298(&self->res)), t, self->f8, self->first, self->last, flags, mode)) {
+    if (FUN_00192c28(res_rate(handle_target(&self->res)), t, self->f8, self->first, self->last, flags, mode)) {
         self->playing = 1;
         return 1;
     }
     self->playing = 0;
-    FUN_00195fe8(FUN_0025a298(&self->res));
+    FUN_00195fe8(handle_target(&self->res));
     return 0;
 }

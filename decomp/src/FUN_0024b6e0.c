@@ -4,6 +4,7 @@
  * is a jitter proportional to the actor's size. Names and types are hypotheses.
  * Sister function: FUN_0024b6e0.
  */
+#include "../include/function_names.h"
 typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 typedef int s64 __attribute__((mode(DI))); /* 64 bits on the EE and on the host */
@@ -56,8 +57,8 @@ extern char *D_003A9DE8[];
 extern char D_003D8E50[];
 extern char D_003E0930[];
 
-extern s64 FUN_00188fc8(Actor *);
-extern void FUN_00380ec0(s32, char *, ...);
+extern s64 actor_get_flags(Actor *);
+extern void debug_print(s32, char *, ...);
 extern f32 FUN_0019f790(Obj *);
 extern f32 FUN_001ac028(u8, u8, Sub *, char *, char *);
 extern s32 FUN_00163408(f32, f32, Actor *, void *, u32, s32, f32 *, s32 *, V3 *);
@@ -150,15 +151,15 @@ static inline void box_init(Box *box, const V2 *center, const V2 *half, f32 radi
     box->dir = *t;
 }
 
-void FUN_0024b6e0(Obj *self, s32 unused, Actor *actor)
+void SpellSGColdBreath_v7(Obj *self, s32 unused, Actor *actor)
 {
     s32 count;
     s32 i;
     f32 radius;
 
-    if (FUN_00188fc8(actor) & 0x100000)
+    if (actor_get_flags(actor) & 0x100000)
         return;
-    FUN_00380ec0(0x800000, D_003E0930, actor, actor->id);
+    debug_print(0x800000, D_003E0930, actor, actor->id);
     radius = FUN_0019f790(self);
     {
     Sub *pw = &self->data->power;
@@ -187,7 +188,7 @@ void FUN_0024b6e0(Obj *self, s32 unused, Actor *actor)
         V2 v;
 
         pos.z += actor->height * 0.5f * frand(self);
-        if (!(FUN_00188fc8(actor) & 0x2000)) {
+        if (!(actor_get_flags(actor) & 0x2000)) {
             pos.x += frand(self) * actor_size(actor) * 0.5f - actor_size(actor) * 0.25f;
             pos.y += frand(self) * actor_size(actor) * 0.5f - actor_size(actor) * 0.25f;
         } else {

@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct VT { char p[0x18]; short d; short pad; void (*fn)(char *, int); };
 
-void FUN_00301660(char *o)
+void TheKeyStateAttack_v2(char *o)
 {
     unsigned int idx = *(unsigned int *)(o + 0xF4);
     if (idx < 5) {

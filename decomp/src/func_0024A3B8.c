@@ -1,3 +1,4 @@
-void func_0024A3B8(void)
+#include "../include/function_names.h"
+void SpellSGColdBreath_v5(void)
 {
 }

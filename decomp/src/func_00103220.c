@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern int D_003F7880;
 
-int func_00103220(void)
+int script_exitToMainMenu(void)
 {
     D_003F7880 = 1;
     return 0;

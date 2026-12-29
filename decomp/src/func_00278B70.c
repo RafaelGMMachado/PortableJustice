@@ -1,3 +1,4 @@
-void func_00278B70(void)
+#include "../include/function_names.h"
+void DummyBehavior_v2(void)
 {
 }

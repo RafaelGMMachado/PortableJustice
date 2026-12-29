@@ -1,7 +1,8 @@
 /* Hypothesis: forward this+4. */
-extern void FUN_002bbc50(void *);
+#include "../include/function_names.h"
+extern void StandardAction_v4(void *, void *);
 
-void FUN_002682c8(char *o)
+void ImmobileBehavior_v4(char *o, void *msg)
 {
-    FUN_002bbc50(o + 4);
+    StandardAction_v4(o + 4, msg);
 }

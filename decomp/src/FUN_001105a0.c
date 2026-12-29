@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern char D_003A51E8[];
-extern void FUN_00376cc0(char *);
+extern int lib_atoi(char *);
 
-void FUN_001105a0(void)
+int FUN_001105a0(void)
 {
-    FUN_00376cc0(D_003A51E8 + 1);
+    return lib_atoi(D_003A51E8 + 1);
 }

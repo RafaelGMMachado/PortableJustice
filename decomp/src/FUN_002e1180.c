@@ -1,2 +1,3 @@
-extern void FUN_002a4158(void);
-void FUN_002e1180(void) { FUN_002a4158(); }
+#include "../include/function_names.h"
+extern void SimpleAnimatedObject_v23(void *);
+void boss_StaticTesseract_v23(void *self) { SimpleAnimatedObject_v23(self); }

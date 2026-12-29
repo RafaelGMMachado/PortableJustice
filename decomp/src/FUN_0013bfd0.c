@@ -1,4 +1,5 @@
 /* Fabrica: se o ator aceita, cria o item (FUN_0013c118, 0x7C bytes) e poe na lista do ator. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry__FUN_0013bfd0 {
@@ -23,9 +24,9 @@ typedef s32 (*FindFn__FUN_0013bfd0)(void *, void *);
 typedef s32 (*AddFn__FUN_0013bfd0)(void *, Item__FUN_0013bfd0 *);
 typedef void (*DtorFn__FUN_0013bfd0)(void *, s32);
 
-extern void *FUN_00383440(void);
+extern void *EffectIceCube_type(void);
 extern void *FUN_0017b380(s32);
-extern Item__FUN_0013bfd0 *FUN_0013c118(void *, Obj__FUN_0013bfd0 *, s32, s32, s32);
+extern Item__FUN_0013bfd0 *EffectIceCube_construct(void *, Obj__FUN_0013bfd0 *, s32, s32, s32);
 
 #define VENT(o, off) ((VEntry__FUN_0013bfd0 *)((char *)(o)->vt + (off)))
 #define GET(o, off) (((GetFn__FUN_0013bfd0)VENT(o, off)->f)((char *)(o) + VENT(o, off)->d))
@@ -51,10 +52,10 @@ s32 FUN_0013bfd0(Obj__FUN_0013bfd0 *self, s32 a, s32 b, s32 c)
             VEntry__FUN_0013bfd0 *e = VENT(l, 0x20);
             char *o = (char *)l + e->d;
 
-            if (((FindFn__FUN_0013bfd0)e->f)(o, FUN_00383440()))
+            if (((FindFn__FUN_0013bfd0)e->f)(o, EffectIceCube_type()))
                 return 0;
         }
-        p = FUN_0013c118(FUN_0017b380(0x7C), self, a, b, c);
+        p = EffectIceCube_construct(FUN_0017b380(0x7C), self, a, b, c);
         if (List_add(GET(self, 0x150), p))
             return 1;
         if (p != 0)

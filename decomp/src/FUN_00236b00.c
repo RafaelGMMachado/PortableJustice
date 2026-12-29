@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef int s64 __attribute__((mode(DI))); typedef float f32;
 
@@ -75,7 +76,7 @@ extern char *D_003F8F24;
 extern char *D_003F8F28;
 
 extern s32 FUN_001f4ba0(Obj *, char *, char *, s32, s32, void **, f32);
-extern void *FUN_00176f38(void *, char *, s32);
+extern void *lump_get_entry(void *, char *, s32);
 extern void FUN_00106a88(f32, void *, void *, s32);
 extern s32 FUN_00137280(Obj *, s32, s32, f32);
 extern s32 FUN_001a43f8(void *, Obj *, f32);
@@ -83,11 +84,15 @@ extern void FUN_001a36b8(s32);
 extern s32 FUN_00108860(void *, void *, s32, s32);
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
+#ifdef __mips__
 extern void FUN_00322300(V3 *, s32, f32, f32, s64, Hit *, s32, f32, s32);
+#else
+extern void FUN_00322300(V3 *, s32, int, Hit *, s32, s32, f32, f32, f32);
+#endif
 extern void FUN_001f8018(void *, s32, V3 *, V3 *);
 extern s16 FUN_00142d70(f32, f32);
 extern s16 FUN_001440e0(s32, s32, f32, f32, f32);
-extern void FUN_00174b78(void *);
+extern void list_free_all(void *);
 extern f32 sqrtf(f32);
 
 static inline V3 *obj_pos(Obj *o)
@@ -147,12 +152,12 @@ void FUN_00236b00(Self *self)
         /* *& força a ordem do store de f34 antes da leitura de D_003F8F10 (C30) */
         *&self->f34 = D_003F736C + inicia_anim(self, self->obj);
         {
-            void *res = FUN_00176f38(*self->obj->mgr, D_003F8F10, 1);
+            void *res = lump_get_entry(*self->obj->mgr, D_003F8F10, 1);
             FUN_00106a88(0.1f, self->obj->pool, res, 0x3801);
         }
         FUN_00137280(self->obj, self->obj->fAC - 2, 0, 0.1f);
-        FUN_001a43f8(FUN_00176f38(*self->obj->mgr, D_003F8F24, 1), self->obj, 1.0f);
-        r = FUN_001a43f8(FUN_00176f38(*self->obj->mgr, D_003F8F28, 1), self->obj, 1.0f);
+        FUN_001a43f8(lump_get_entry(*self->obj->mgr, D_003F8F24, 1), self->obj, 1.0f);
+        r = FUN_001a43f8(lump_get_entry(*self->obj->mgr, D_003F8F28, 1), self->obj, 1.0f);
         self->f184 = r;
         FUN_001a36b8(r);
         self->f30 = 1;
@@ -170,10 +175,18 @@ void FUN_00236b00(Self *self)
             FUN_00181bb8(&cor);
         }
         pos = *obj_pos(self->obj);
+#ifdef __mips__
         FUN_00322300(&pos, obj_ang(self->obj), 300.0f, 75.0f, (s64)0x8000 << 21, &h, 0, 0.0f, 1);
+#else
+        FUN_00322300(&pos, obj_ang(self->obj), (s64)0x8000 << 21, &h, 0, 1, 300.0f, 75.0f, 0.0f);
+#endif
         if (h.p == 0) {
             pos = *obj_pos(self->obj);
+#ifdef __mips__
             FUN_00322300(&pos, obj_ang(self->obj), 300.0f, 75.0f, (s64)0x8000 << 18, &h, 0, 0.0f, 1);
+#else
+            FUN_00322300(&pos, obj_ang(self->obj), (s64)0x8000 << 18, &h, 0, 1, 300.0f, 75.0f, 0.0f);
+#endif
         }
         FUN_00181bd0();
         self->f54 = 0.0f;
@@ -205,6 +218,6 @@ void FUN_00236b00(Self *self)
                 k = 0.1f;
             obj_set_ang(self->obj, FUN_001440e0(ang, dir, k, -1.0f, -1.0f));
         }
-        FUN_00174b78(&h);
+        list_free_all(&h);
     }
 }

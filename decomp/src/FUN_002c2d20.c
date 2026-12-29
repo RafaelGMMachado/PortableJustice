@@ -3,6 +3,8 @@
  * monta a matriz a partir da posição e do ângulo, atualiza o modelo e recalcula
  * o volume (posição deslocada pelo ângulo, altura e raio).
  */
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
@@ -28,16 +30,16 @@ typedef void *(*PFP)(void *);
 typedef V3 *(*PFV3)(void *);
 typedef f32 (*PFF)(void *);
 
-extern void *FUN_00374bec(void *, s32, s32); /* memset */
-extern void FUN_00143018(Mat34 *, V3, s32);
-extern void FUN_0017e048(void *, V3 *, s32, void *, s32, Mat34 *, f32);
+extern void *lib_memset(void *, s32, s32); /* memset */
+extern void FUN_00143018(Mat34 *, BYREF(V3), s32);
+extern void FUN_0017e048(void *, V3 *, s32, void *, f32, s32, Mat34 *);
 extern void *FUN_00141618(Mat34 *, Mat34 *, Mat34 *); /* devolve Mat34 por valor */
 extern void FUN_00112d58(void *, Mat34 *);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
-extern void FUN_00112ed8(void *, V3 *, f32, f32, s32);
+extern void FUN_00112ed8(void *, V3 *, s32, f32, f32);
 
-static inline void mzero(Mat34 *m) { FUN_00374bec(m, 0, sizeof(Mat34)); }
+static inline void mzero(Mat34 *m) { lib_memset(m, 0, sizeof(Mat34)); }
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
 
 void FUN_002c2d20(Obj *self)
@@ -60,15 +62,9 @@ void FUN_002c2d20(Obj *self)
         mzero(&root);
         pos = *VCALL(PFV3, self, 0x8);
         v3_set(&zero, 0.0f, 0.0f, 0.0f);
-        FUN_00143018(&m, pos, self->ang);
+        FUN_00143018(&m, BYREF_ARG(pos), self->ang);
         mdl = VCALL(PFP, VCALL(PFP, self, 0x138), 0x10);
-        FUN_0017e048(mdl,
-                     &zero,
-                     0,
-                     VCALL(PFP, VCALL(PFP, VCALL(PFP, self, 0x120), 0x40), 0x58),
-                     14,
-                     &root,
-                     1.0f);
+        FUN_0017e048(mdl, &zero, 0, VCALL(PFP, VCALL(PFP, VCALL(PFP, self, 0x120), 0x40), 0x58), 1.0f, 14, &root);
         FUN_00141618(&root, &root, &m);
         FUN_00112d58(self->f488, &root);
         px = VCALL(PFV3, self, 0x8);
@@ -81,10 +77,6 @@ void FUN_002c2d20(Obj *self)
         a = v;
         h = VCALL(PFF, self, 0x38) * 0.5f;
         v3_set(&b, a.x, a.y, a.z + h);
-        FUN_00112ed8(self->f488,
-                     &b,
-                     (f32)self->f10,
-                     VCALL(PFF, VCALL(PFP, self, 0x138), 0x80),
-                     3);
+        FUN_00112ed8(self->f488, &b, 3, (f32)self->f10, VCALL(PFF, VCALL(PFP, self, 0x138), 0x80));
     }
 }

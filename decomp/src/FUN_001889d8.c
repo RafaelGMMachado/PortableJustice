@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 typedef struct W { char pad[0x30]; char **env; } W;
 extern char D_003F5A81[];
-extern int FUN_003751d8(char *);
-extern int FUN_003754d8(char *, char *, int);
+extern int lib_strlen(char *);
+extern int lib_strncmp(char *, char *, int);
 #define ENV(o, off) ((o)->env[off])
 
 char *FUN_001889d8(W *o, char *name, int idx)
@@ -24,11 +25,11 @@ char *FUN_001889d8(W *o, char *name, int idx)
             i++;
         }
         buf[i] = 0;
-        len = FUN_003751d8(buf);
+        len = lib_strlen(buf);
         if (*o->env != 0) {
             off = 0;
             do {
-                if (FUN_003754d8(ENV(o, off), buf, len) == 0 && ENV(o, off)[len] == 61) {
+                if (lib_strncmp(ENV(o, off), buf, len) == 0 && ENV(o, off)[len] == 61) {
                     idx--;
                     if (idx == -1) return ENV(o, off) + len + 1;
                 }

@@ -1,3 +1,4 @@
-void func_0038E938(void)
+#include "../include/function_names.h"
+void Power_EffectStanceOfSteel_v5(void)
 {
 }

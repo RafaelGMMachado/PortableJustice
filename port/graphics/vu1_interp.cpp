@@ -334,6 +334,7 @@ int32_t sext(uint32_t value, int bits) {
     return (value & (1u << (bits - 1))) ? static_cast<int32_t>(value) - (1 << bits) : static_cast<int32_t>(value);
 }
 
+const Mnemonic kNopLower = {"NOP", LKind::Nop};
 const Mnemonic kUnknownLower = {"?", LKind::Unknown};
 
 const Mnemonic* mainLower(uint32_t op7) {
@@ -366,7 +367,6 @@ const Mnemonic* specialLower(uint32_t index, uint32_t column) {
     static const Mnemonic divs[] = {{"DIV", LKind::Div}, {"SQRT", LKind::Sqrt}, {"RSQRT", LKind::Rsqrt}, {"WAITQ", LKind::Waitq}};
     static const Mnemonic ints[] = {{"MTIR", LKind::Mtir}, {"MFIR", LKind::Mfir}, {"ILWR", LKind::Ilwr}, {"ISWR", LKind::Iswr}};
     static const Mnemonic rnd[] = {{"RNEXT", LKind::Other}, {"RGET", LKind::Other}, {"RINIT", LKind::Other}, {"RXOR", LKind::Other}};
-    static const Mnemonic nop = {"NOP", LKind::Nop};
     static const Mnemonic mfp = {"MFP", LKind::Other};
     static const Mnemonic xtop = {"XTOP", LKind::Xtop}, xitop = {"XITOP", LKind::Xitop};
     static const Mnemonic xgkick = {"XGKICK", LKind::Xgkick};
@@ -375,12 +375,11 @@ const Mnemonic* specialLower(uint32_t index, uint32_t column) {
     static const Mnemonic e1e[] = {{"ESQRT", LKind::Other}, {"ERSQRT", LKind::Other}, {"ERCPR", LKind::Other}, {"WAITP", LKind::Other}};
     static const Mnemonic e1f[] = {{"ESIN", LKind::Other}, {"EATAN", LKind::Other}, {"EEXP", LKind::Other}};
     switch (index) {
-        case 0x07: return column < 2 ? &move[column] : nullptr;
+        case 0x0C: return column < 2 ? &move[column] : nullptr;
         case 0x0D: return &memq[column];
         case 0x0E: return &divs[column];
         case 0x0F: return &ints[column];
         case 0x10: return &rnd[column];
-        case 0x0C: return column == 0 ? &nop : nullptr;
         case 0x19: return column == 0 ? &mfp : nullptr;
         case 0x1A: return column == 0 ? &xtop : column == 1 ? &xitop : nullptr;
         case 0x1B: return column == 0 ? &xgkick : nullptr;
@@ -495,6 +494,7 @@ Lower decodeLower(uint32_t word) {
             case 0x35: { static const Mnemonic x = {"IOR", LKind::Ior}; m = &x; break; }
             default:
                 if (op6 >= 0x3C) m = specialLower(fd, op6 & 3);
+                if (m && m->kind == LKind::Move && ((word >> 21) & 15) == 0) m = &kNopLower;  // o NOP do montador
                 break;
         }
     } else {
@@ -571,7 +571,7 @@ void Machine::enqueue(int latency, Pending p) {
     p.seq = ++seq_;
     pending_.push_back(p);
     switch (p.kind) {
-        case PKind::Vf: vfDue_[p.reg] = std::max(vfDue_[p.reg], p.due); break;
+        case PKind::Vf: trackVf(p); break;
         case PKind::Acc: accDue_ = std::max(accDue_, p.due); break;
         case PKind::Flags: case PKind::Clip: flagDue_ = std::max(flagDue_, p.due); break;
         case PKind::Q: qDue_ = std::max(qDue_, p.due); break;
@@ -618,17 +618,23 @@ void Machine::commit() {
                 break;
         }
     }
-    std::fill(vfDue_, vfDue_ + 32, 0);
+    std::memset(vfDue_, 0, sizeof vfDue_);
     accDue_ = flagDue_ = qDue_ = 0;
     for (const Pending& p : pending_) {
         switch (p.kind) {
-            case PKind::Vf: vfDue_[p.reg] = std::max(vfDue_[p.reg], p.due); break;
+            case PKind::Vf: trackVf(p); break;
             case PKind::Acc: accDue_ = std::max(accDue_, p.due); break;
             case PKind::Flags: case PKind::Clip: flagDue_ = std::max(flagDue_, p.due); break;
             case PKind::Q: qDue_ = std::max(qDue_, p.due); break;
             case PKind::Vi: break;
         }
     }
+}
+
+void Machine::trackVf(const Pending& p) {
+    if (!p.reg) return;
+    for (int c = 0; c < 4; ++c)
+        if (p.mask & (1 << c)) vfDue_[p.reg][c] = std::max(vfDue_[p.reg][c], p.due);
 }
 
 void Machine::advanceTo(int64_t cycle) {
@@ -639,8 +645,10 @@ void Machine::advanceTo(int64_t cycle) {
     commit();
 }
 
-uint32_t* Machine::readVf(int reg) {
-    const int64_t due = vfDue_[reg];
+uint32_t* Machine::readVf(int reg, uint32_t dest) {
+    int64_t due = 0;
+    for (int c = 0; c < 4; ++c)
+        if (dest & (8u >> c)) due = std::max(due, vfDue_[reg][c]);
     if (due > cycle_) {
         if (!options_.interlock) {
             hazards_.pendingVfReads += 1;
@@ -696,12 +704,13 @@ void Machine::setVi(int reg, int value, int latency) {
 }
 
 void Machine::vfWrite(int reg, uint8_t mask, const uint32_t values[4]) {
+    if (reg == upperTarget_) return;  // os dois lados do par no mesmo registrador: vale o superior
     Pending p{};
     p.kind = PKind::Vf;
     p.reg = static_cast<uint8_t>(reg);
     p.mask = mask;
     std::memcpy(p.v, values, 16);
-    enqueue(kLowerLatency, p);
+    enqueue(kLoadLatency, p);
 }
 
 // --- execucao ---------------------------------------------------------------------------------
@@ -773,21 +782,53 @@ bool Machine::step(int pc, Step& out) {
     const uint32_t lowerWord = program_.raw(pc).lower;
     const bool lowerIsConstant = (program_.raw(pc).upper & kUpperI) != 0;
     pc_ = pc;
-    if (lowerIsConstant) i_ = lowerWord;  // visivel ao superior do par
+    if (!lowerIsConstant) issueLower(program_.lower(pc));
     if (!execUpper(up, pc)) return false;
     if (!lowerIsConstant) return execLower(program_.lower(pc), lowerWord, pc, out);
+    i_ = lowerWord;  // vale a partir do par seguinte: o microcodigo do jogo encadeia constantes contando com isso
     return true;
 }
 
+// As duas metades do par saem juntas: o que o inferior espera (VF pendente, unidade de divisao, WAITQ) trava tambem o
+// superior, e o inferior le os VF de antes do par.
+void Machine::issueLower(const Lower& low) {
+    switch (low.kind) {
+        case LKind::Sq: case LKind::Sqi: case LKind::Sqd: case LKind::Move:
+            std::memcpy(lowerFs_, readVf(low.fs, low.dest), 16);
+            break;
+        case LKind::Mr32:
+            std::memcpy(lowerFs_, readVf(low.fs, low.dest >> 1 | (low.dest & 1) << 3), 16);
+            break;
+        case LKind::Mtir:
+            std::memcpy(lowerFs_, readVf(low.fs, 8u >> low.fsf), 16);
+            break;
+        case LKind::Div: case LKind::Sqrt: case LKind::Rsqrt:
+            readVf(low.ft, 8u >> low.ftf);
+            if (low.kind != LKind::Sqrt) readVf(low.fs, 8u >> low.fsf);
+            std::memcpy(lowerFs_, vf_[low.fs], 16);
+            std::memcpy(lowerFt_, vf_[low.ft], 16);
+            if (qDue_ > cycle_) advanceTo(qDue_);
+            break;
+        case LKind::Waitq:
+            if (qDue_ > cycle_) advanceTo(qDue_);
+            break;
+        default: break;
+    }
+}
+
 bool Machine::execUpper(const Upper& up, int pc) {
+    upperTarget_ = up.kind == UKind::Abs || up.kind == UKind::Itof || up.kind == UKind::Ftoi ? up.ft
+                 : up.kind == UKind::OpMsub || (up.kind == UKind::Fmac && !up.toAcc)         ? up.fd
+                                                                                             : 0;
     switch (up.kind) {
         case UKind::Nop:
             return true;
         case UKind::Unknown:
             return fail("Unsupported", "superior desconhecido no pc " + std::to_string(pc));
         case UKind::Clip: {
-            const uint32_t* fs = readVf(up.fs);  // referencia viva, como no Python
-            const uint32_t wv = readVf(up.ft)[3];
+            readVf(up.ft, 1);
+            const uint32_t* fs = readVf(up.fs, 14);
+            const uint32_t wv = vf_[up.ft][3];
             const Unpacked limit = unpack(wv);
             const int64_t magnitude = limit.mant ? (wv & 0x7FFFFFFFu) : 0;
             uint32_t bits = 0;
@@ -803,7 +844,7 @@ bool Machine::execUpper(const Upper& up, int pc) {
             return true;
         }
         case UKind::Abs: case UKind::Itof: case UKind::Ftoi: {
-            const uint32_t* fs = readVf(up.fs);
+            const uint32_t* fs = readVf(up.fs, up.dest);
             Pending p{};
             p.kind = PKind::Vf;
             p.reg = up.ft;
@@ -826,17 +867,18 @@ bool Machine::execUpper(const Upper& up, int pc) {
 
 void Machine::fmac(const Upper& up) {
     uint32_t fs[4], ft[4], acc[4] = {0, 0, 0, 0};
-    std::memcpy(fs, readVf(up.fs), 16);
     switch (up.suffix) {
         case Suffix::X: case Suffix::Y: case Suffix::Z: case Suffix::W: {
-            const uint32_t v = readVf(up.ft)[static_cast<int>(up.suffix) - static_cast<int>(Suffix::X)];
+            const int c = static_cast<int>(up.suffix) - static_cast<int>(Suffix::X);
+            const uint32_t v = readVf(up.ft, 8u >> c)[c];
             ft[0] = ft[1] = ft[2] = ft[3] = v;
             break;
         }
         case Suffix::I: ft[0] = ft[1] = ft[2] = ft[3] = i_; break;
         case Suffix::Q: { const uint32_t v = readQ(); ft[0] = ft[1] = ft[2] = ft[3] = v; break; }
-        case Suffix::None: std::memcpy(ft, readVf(up.ft), 16); break;
+        case Suffix::None: std::memcpy(ft, readVf(up.ft, up.dest), 16); break;
     }
+    std::memcpy(fs, readVf(up.fs, up.dest), 16);
     const bool usesAcc = up.family == Family::Madd || up.family == Family::Msub;
     if (usesAcc) std::memcpy(acc, readAcc(), 16);
     const bool writesFlags = up.family != Family::Max && up.family != Family::Mini;
@@ -877,11 +919,11 @@ void Machine::fmac(const Upper& up) {
         if (r.under) macU |= bit;
         if (r.over) macO |= bit;
     }
-    enqueue(kFmacLatency, p);
+    enqueue(up.toAcc ? kAccLatency : kFmacLatency, p);
     if (writesFlags) {
         Pending f{};
         f.kind = PKind::Flags;
-        f.a = (macZ << 12) | (macS << 8) | (macU << 4) | macO;
+        f.a = macZ | (macS << 4) | (macU << 8) | (macO << 12);
         f.b = (macZ ? kStatusZ : 0) | (macS ? kStatusS : 0) | (macU ? kStatusU : 0) | (macO ? kStatusO : 0);
         enqueue(kFmacLatency, f);
     }
@@ -889,8 +931,8 @@ void Machine::fmac(const Upper& up) {
 
 void Machine::opmul(const Upper& up, bool subtract) {
     uint32_t fs[4], ft[4], acc[4] = {0, 0, 0, 0};
-    std::memcpy(fs, readVf(up.fs), 16);
-    std::memcpy(ft, readVf(up.ft), 16);
+    std::memcpy(fs, readVf(up.fs, 14), 16);
+    std::memcpy(ft, readVf(up.ft, 14), 16);
     if (subtract) std::memcpy(acc, readAcc(), 16);
     static const int pairs[3][2] = {{1, 2}, {2, 0}, {0, 1}};
     Pending p{};
@@ -905,10 +947,10 @@ void Machine::opmul(const Upper& up, bool subtract) {
         if ((value & 0x7FFFFFFFu) == 0) macZ |= 8u >> c;
         if (value >> 31) macS |= 8u >> c;
     }
-    enqueue(kFmacLatency, p);
+    enqueue(subtract ? kFmacLatency : kAccLatency, p);
     Pending f{};
     f.kind = PKind::Flags;
-    f.a = (macZ << 12) | (macS << 8);
+    f.a = macZ | (macS << 4);
     f.b = (macZ ? kStatusZ : 0) | (macS ? kStatusS : 0);
     enqueue(kFmacLatency, f);
 }
@@ -928,9 +970,6 @@ bool Machine::execLower(const Lower& low, uint32_t word, int pc, Step& out) {
         case LKind::Nop:
             return true;
         case LKind::Unknown:
-            if ((word >> 25) == 0x40 && ((word & 0x3F) == 0x3D || (word & 0x3F) == 0x3E || (word & 0x3F) == 0x3F) &&
-                ((word >> 6) & 31) == 0x0C)
-                return true;  // HIPOTESE: variante de NOP com campos reservados (aparece no bloco B)
             {
                 char text[64];
                 std::snprintf(text, sizeof text, "inferior desconhecido 0x%08X no pc %d", word, pc);
@@ -943,7 +982,7 @@ bool Machine::execLower(const Lower& low, uint32_t word, int pc, Step& out) {
             vfWrite(it, mask, row);
             return true;
         case LKind::Sq: {
-            const uint32_t* src = readVf(is);
+            const uint32_t* src = lowerFs_;
             const int target = static_cast<int>(vi(it)) + low.imm;
             for (int c = 0; c < 4; ++c)
                 if (mask & (1 << c)) storeComp(target, c, src[c]);
@@ -957,7 +996,7 @@ bool Machine::execLower(const Lower& low, uint32_t word, int pc, Step& out) {
             return true;
         }
         case LKind::Sqi: case LKind::Sqd: {
-            const uint32_t* src = readVf(is);
+            const uint32_t* src = lowerFs_;
             const int address = static_cast<int>(vi(it)) - (low.kind == LKind::Sqd ? 1 : 0);
             for (int c = 0; c < 4; ++c)
                 if (mask & (1 << c)) storeComp(address, c, src[c]);
@@ -989,19 +1028,19 @@ bool Machine::execLower(const Lower& low, uint32_t word, int pc, Step& out) {
         case LKind::Iand: setVi(id, static_cast<int>(vi(is) & vi(it))); return true;
         case LKind::Ior: setVi(id, static_cast<int>(vi(is) | vi(it))); return true;
         case LKind::Move: {
-            const uint32_t* src = readVf(is);
+            const uint32_t* src = lowerFs_;
             std::memcpy(row, src, 16);
             vfWrite(it, mask, row);
             return true;
         }
         case LKind::Mr32: {
-            const uint32_t* src = readVf(is);
+            const uint32_t* src = lowerFs_;
             for (int c = 0; c < 4; ++c) row[c] = src[(c + 1) & 3];
             vfWrite(it, mask, row);
             return true;
         }
         case LKind::Mtir:
-            setVi(it, static_cast<int>(readVf(is)[low.fsf]));
+            setVi(it, static_cast<int>(lowerFs_[low.fsf]));
             return true;
         case LKind::Mfir: {
             const uint32_t v = vi(is);
@@ -1013,9 +1052,7 @@ bool Machine::execLower(const Lower& low, uint32_t word, int pc, Step& out) {
         case LKind::Div: case LKind::Sqrt: case LKind::Rsqrt:
             divide(low);
             return true;
-        case LKind::Waitq:
-            if (qDue_ > cycle_) advanceTo(qDue_);
-            return true;
+        case LKind::Waitq: return true;  // a espera ja aconteceu em issueLower
         case LKind::Xtop: setVi(it, static_cast<int>(top_)); return true;
         case LKind::Xitop: setVi(it, static_cast<int>(itop_)); return true;
         case LKind::Xgkick:
@@ -1035,9 +1072,8 @@ bool Machine::execLower(const Lower& low, uint32_t word, int pc, Step& out) {
 }
 
 void Machine::divide(const Lower& low) {
-    const uint32_t fs = readVf(low.fs)[low.fsf];
-    const uint32_t ft = readVf(low.ft)[low.ftf];
-    if (qDue_ > cycle_) advanceTo(qDue_);  // unidade ocupada
+    const uint32_t fs = lowerFs_[low.fsf];
+    const uint32_t ft = lowerFt_[low.ftf];
     DivResult r;
     int latency;
     if (low.kind == LKind::Div) { r = fpu_.div(fs, ft); latency = 7; }

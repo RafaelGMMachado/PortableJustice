@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -14,7 +15,7 @@ extern u8 D_003B60A8[];
 extern s32 D_003CD8E8[];
 extern void *FUN_0017b478(s32, s32 *);
 
-struct Vec *FUN_003857a8(struct Vec *self) {
+struct Vec *DArray_DataTable_construct(struct Vec *self) {
     self->count = 0;
     self->unkC = 0;
     self->cap = 30;

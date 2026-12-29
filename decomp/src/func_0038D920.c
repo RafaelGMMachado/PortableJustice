@@ -1,3 +1,4 @@
-void func_0038D920(void)
+#include "../include/function_names.h"
+void PlayerStateGetUp_v2(void)
 {
 }

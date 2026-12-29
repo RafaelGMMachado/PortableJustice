@@ -1,4 +1,5 @@
-int func_0038CAF8(void)
+#include "../include/function_names.h"
+int StringManagerImpl_v23(void)
 {
     return 1;
 }

@@ -1,11 +1,12 @@
 /* g++ 2.95 constructor: base constructor, own vtable, returns `this`. */
+#include "../include/function_names.h"
 struct Obj { void *vt; };
 extern char D_003BDB90[];
-extern void FUN_003941c0(struct Obj *);
+extern void IAction_construct(struct Obj *);
 
-struct Obj *FUN_00278948(struct Obj *self)
+struct Obj *DummyAction_construct(struct Obj *self)
 {
-    FUN_003941c0(self);
+    IAction_construct(self);
     self->vt = D_003BDB90;
     return self;
 }

@@ -1,7 +1,8 @@
 /* Hypothesis: zero three words, return this. */
+#include "../include/function_names.h"
 struct O { int a; int b; int c; };
 
-struct O *func_00278380(struct O *o)
+struct O *DummySteering_v5(struct O *o)
 {
     o->a = 0;
     o->b = 0;

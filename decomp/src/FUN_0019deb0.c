@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct O { int x0; void *x4; };
 extern int FUN_00323678(void *, int *);
 
-int FUN_0019deb0(struct O *o)
+int ScriptFileHelper_v4(struct O *o)
 {
     int r;
     if (!o->x4)

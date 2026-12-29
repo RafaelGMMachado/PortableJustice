@@ -1,10 +1,11 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 s32 FUN_00147710();                                   /* extern */
-s32 FUN_0017b458(s32);                                /* extern */
+s32 heap_free(s32);                                /* extern */
 s32 FUN_001a5540();                                   /* extern */
-s32 FUN_001b35b8();                                   /* extern */
-s32 FUN_003581e8(s32);                                /* extern */
+s32 texture_buffer_realloc();                                   /* extern */
+s32 BinkClose(s32);                                /* extern */
 s32 FUN_00360930();                                   /* extern */
 extern s32 D_003F72B4;
 extern s32 D_003FBF0C;
@@ -19,15 +20,15 @@ void FUN_00319a40(s32 arg0) {
         if (D_003FBF14 == 0) {
 
         } else {
-            FUN_0017b458(D_003FBF14);
+            heap_free(D_003FBF14);
             D_003FBF14 = 0;
         }
         if (D_003FBF18 != 0) {
-            FUN_003581e8(D_003FBF18);
+            BinkClose(D_003FBF18);
             D_003FBF18 = 0;
         }
         FUN_00360930();
         FUN_001a5540();
-        FUN_001b35b8();
+        texture_buffer_realloc();
     }
 }

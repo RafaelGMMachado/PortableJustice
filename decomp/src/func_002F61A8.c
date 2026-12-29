@@ -1,3 +1,4 @@
-void func_002F61A8(void)
+#include "../include/function_names.h"
+void boss_QueenBee_v26(void)
 {
 }

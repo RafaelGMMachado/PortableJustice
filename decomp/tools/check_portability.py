@@ -36,6 +36,8 @@ _DIAG = re.compile(r"^(?P<path>\S.*?):\d+:\d+: (?:fatal )?error: (?P<msg>.*?)"
 _INCLUDED = re.compile(r"^In file included from (?P<path>.+?):\d+:")
 _NOISE = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
 _LONG = re.compile(r"\blong\s+long\b|\b(long)\b")
+# No PC, `long` do console (64 bits) vira `long long`: é a correção, não uma violação.
+_LONG_DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+long[ \t]+long[ \t]+long[ \t]*$", re.M)
 _WORD = r"[A-Za-z_]\w*"
 _STARS = r"(?:\*\s*(?:(?:const|volatile)\b\s*)?)+"
 _CAST = (rf"\(\s*{_WORD}(?:\s+{_WORD})*\s*(?:{_STARS}"                  # (T *)
@@ -51,6 +53,7 @@ class ToolError(Exception):
 def lint(text: str) -> Counter:
     """Violações textuais, ignorando comentários e literais de string/caractere."""
     code = _NOISE.sub(lambda m: " " * len(m.group(0)) if m.group(0)[0] == "/" else '""', text)
+    code = _LONG_DEFINE.sub("", code)
     found = Counter()
     found["lint:long"] = sum(1 for m in _LONG.finditer(code) if m.group(1))
     found["lint:literal-pointer"] = len(_LITERAL_PTR.findall(code))

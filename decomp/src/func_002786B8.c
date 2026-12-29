@@ -1,4 +1,5 @@
-int func_002786B8(void)
+#include "../include/function_names.h"
+int DummyAnimation_v6(void)
 {
     return 0;
 }

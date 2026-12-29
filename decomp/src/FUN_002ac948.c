@@ -1,2 +1,3 @@
-extern void FUN_0026cbb0();
-void FUN_002ac948(void) { FUN_0026cbb0(); }
+#include "../include/function_names.h"
+extern void Breakable_v24(void *);
+void HydrogenGenerator_v24(void *self) { Breakable_v24(self); }

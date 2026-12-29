@@ -1,3 +1,4 @@
-void func_0023F098(void)
+#include "../include/function_names.h"
+void SpellNthDegree_v5(void)
 {
 }

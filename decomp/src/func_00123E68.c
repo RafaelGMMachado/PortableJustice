@@ -1,3 +1,4 @@
-void func_00123E68(void)
+#include "../include/function_names.h"
+void EffectMarsLamp_v3(void)
 {
 }

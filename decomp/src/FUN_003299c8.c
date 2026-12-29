@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { char pad[160]; } Sub;
@@ -30,15 +31,15 @@ typedef struct {
 
 extern char D_003C7CA8[];
 
-extern void FUN_00327ac8(Obj *, s32, s32);
-extern void FUN_0033b7d0(Sub *, s32);
+extern void FCharacter_construct(Obj *, s32, s32);
+extern void FShape_construct(Sub *, s32);
 
-Obj *FUN_003299c8(Obj *self, u16 id)
+Obj *FMorph_construct(Obj *self, u16 id)
 {
-    FUN_00327ac8(self, 1, id);
+    FCharacter_construct(self, 1, id);
     self->vtbl = D_003C7CA8;
-    FUN_0033b7d0(&self->a, 0);
-    FUN_0033b7d0(&self->b, 0);
+    FShape_construct(&self->a, 0);
+    FShape_construct(&self->b, 0);
     self->f50 = 0;
     self->f60 = 0xFF000000;
     self->f58 = 0xFF000000;

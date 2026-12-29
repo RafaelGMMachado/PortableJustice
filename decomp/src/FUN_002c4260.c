@@ -1,5 +1,6 @@
 /* Construtor derivado: chama a base com o dono, grava a vtable e guarda em +0x2DC o dono
  * convertido por dynamic_cast (NULL se o dono for nulo ou de outro tipo). */
+#include "../include/function_names.h"
 struct VT0 {
     short off;
     short pad;
@@ -12,10 +13,10 @@ typedef struct Obj002c4260 {
     void *target;
 } Obj002c4260;
 
-extern void FUN_002bd7b8(Obj002c4260 *self, char *owner);
-extern void *FUN_00346850(void *, void *, int, void *, void *, void *);
-extern void FUN_0039a990(void);
-extern void FUN_003887f0(void);
+extern void StandardBehavior_construct(Obj002c4260 *self, char *owner);
+extern void *lib_dynamic_cast(void *, void *, int, void *, void *, void *);
+extern void boss_BigBrainiac_type(void);
+extern void GameObject_type(void);
 extern char D_003C3DA0[];
 
 static inline void *dcast(char *p)
@@ -25,12 +26,12 @@ static inline void *dcast(char *p)
     if (!p)
         return 0;
     vt = *(struct VT0 **)p;
-    return FUN_00346850(vt->ti, (void *)FUN_0039a990, 1, p + vt->off, (void *)FUN_003887f0, p);
+    return lib_dynamic_cast(vt->ti, (void *)boss_BigBrainiac_type, 1, p + vt->off, (void *)GameObject_type, p);
 }
 
-Obj002c4260 *FUN_002c4260(Obj002c4260 *self, char *owner)
+Obj002c4260 *boss_BigBrainiacBehavior_construct(Obj002c4260 *self, char *owner)
 {
-    FUN_002bd7b8(self, owner);
+    StandardBehavior_construct(self, owner);
     self->vtable = D_003C3DA0;
     self->target = dcast(owner);
     return self;

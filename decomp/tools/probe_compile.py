@@ -281,36 +281,62 @@ def _noreorder_at(lines, i):
     return False
 
 
+def _wide_dli(parts: list[str]) -> bool:
+    """`dli` de constante que não cabe em 32 bits com sinal: o montador a expande em pelo menos 2 palavras."""
+    if parts[0] != "dli":
+        return False
+    try:
+        value = int(parts[-1].rsplit(",", 1)[-1], 0)
+    except ValueError:
+        return False
+    if value >= 1 << 63:
+        value -= 1 << 64
+    return not -0x80000000 <= value <= 0x7FFFFFFF
+
+
+_ENTRY_JUMP = re.compile(r"^\s+b\s+(\$[\w.$]+)")
+
+
 def pad_short_loops(text: str, minimum: int = SHORT_LOOP_MIN) -> str:
     """Ajustes no assembly do cc1 antes do ps2eeas, comuns a todos os caminhos de compilação: alvo da
     `sqrtf` (retarget_sqrtf), nops antes de div.s/sqrt.s (pad_fdiv_block_start) e laços curtos. Laço =
-    rótulo seguido, sem outro rótulo no meio, de um desvio de volta para ele. Se o laço tem menos de
+    rótulo seguido, sem outro rótulo no meio, de um desvio de volta para ele. Exceção: o rótulo do meio que é a
+    entrada do laço (alvo de um `b`, depois de alguma instrução) não o interrompe, se o laço não tem `jal`.
+    Se o laço tem menos de
     `minimum` instruções (contando o desvio e o delay slot), insere nops antes do desvio."""
     if _SONY_MARK.search(text):
         return text  # as emulações são do cc1/ps2eeas do SN; o as da Sony monta o assembly como está
     lines = pad_fdiv_block_start(retarget_sqrtf(text)).splitlines()
     out = list(lines)
     inserts = []  # (índice antes do qual inserir, quantidade)
+    entries = {m.group(1) for m in map(_ENTRY_JUMP.match, lines) if m}
     for i, line in enumerate(lines):
         m = _LABEL.match(line)
         if not m:
             continue
-        label, count = m.group(1), 0
+        label, count, crossed, call = m.group(1), 0, False, False
         for j in range(i + 1, min(len(lines), i + 40)):
             ln = lines[j].split("#")[0]
-            if _LABEL.match(ln):
+            inner = _LABEL.match(ln)
+            if inner:
+                if count and inner.group(1) in entries:
+                    crossed = True
+                    continue
                 break
             if not _INSN.match(ln) or ln.strip().startswith("."):
                 continue
             count += 1
             parts = ln.split()
+            call = call or parts[0] in ("jal", "jalr")
+            if _wide_dli(parts):
+                count += 1  # limite inferior: a expansão pode ter mais, e o laço já não é curto
             # Desvio em modo reorder logo na cabeça do laço: não há instrução para puxar, o montador põe um nop.
             if count == 1 and parts[0].startswith("b") and parts[0] != "break" \
                     and parts[-1].split(",")[-1] != label and not _noreorder_at(lines, j):
                 count += 1
             if parts[0].startswith("b") and parts[-1].split(",")[-1] == label:
                 total = count + 1  # + delay slot
-                if total < minimum:
+                if total < minimum and not (crossed and call):
                     k = j
                     while k > i + 1 and lines[k - 1].strip().startswith(".set"):
                         k -= 1  # antes do bloco .set noreorder do desvio

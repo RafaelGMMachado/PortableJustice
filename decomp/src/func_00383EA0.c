@@ -1,3 +1,4 @@
-void func_00383EA0(void)
+#include "../include/function_names.h"
+void EffectRegenerate_v1(void)
 {
 }

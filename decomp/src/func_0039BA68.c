@@ -1,3 +1,4 @@
-void func_0039BA68(void)
+#include "../include/function_names.h"
+void TheKeyStateAttack_Attack_v3(void)
 {
 }

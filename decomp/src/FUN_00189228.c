@@ -1,5 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
-s32 FUN_00189228(void *arg0)
+s32 GameObject_v9(void *arg0)
 {
   s64 new_var2;
   u8 value;

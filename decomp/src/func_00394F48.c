@@ -1,4 +1,5 @@
-char *func_00394F48(char *o)
+#include "../include/function_names.h"
+char *Creature_v39(char *o)
 {
     return o + 0x268;
 }

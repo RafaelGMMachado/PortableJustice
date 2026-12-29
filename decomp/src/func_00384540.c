@@ -1,3 +1,4 @@
-void func_00384540(void)
+#include "../include/function_names.h"
+void EffectSpawnGlassDebris_v1(void)
 {
 }

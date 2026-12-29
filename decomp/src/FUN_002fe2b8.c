@@ -1,5 +1,7 @@
 /* FUN_002fe2b8: construtor de classe derivada (base FUN_00188550). */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 asm(".extern D_003F9CDC, 4");
 
@@ -64,18 +66,18 @@ typedef struct {
 typedef s32 (*PFGet)(void *self);
 typedef void (*PFSet)(void *self, u8 v);
 
-extern void FUN_00188550(Obj *self, void *owner, V3 *pos, s32 a3);
-extern void FUN_003941f0(Member58 *m);
-extern void FUN_002bf378(Member78 *m);
-extern void FUN_0025a200(Handle *h, void *p);
+extern void GameObject_construct_00188550(Obj *self, void *owner, V3 *pos, s32 a3);
+extern void ICreature_construct_003941f0(Member58 *m);
+extern void StandardModel_construct_002bf378(Member78 *m);
+extern void handle_set(Handle *h, void *p);
 extern void FUN_00181ce8(Obj *self);
-extern s32 FUN_00378d18(char *table, s32 key);
+extern s32 lib_strcasecmp(char *table, s32 key);
 extern void FUN_002564f0(Obj *self, s32 key);
 extern void FUN_00257b98(Obj *self, s32 key);
 extern void FUN_002579d8(Obj *self, s32 key);
-extern s64 FUN_00188fc8(Obj *self);
+extern s64 actor_get_flags(Obj *self);
 extern s32 FUN_00188fd0(Obj *self, volatile u64 flags);
-extern void *FUN_00176f38(char *a, char *b, s32 c);
+extern void *lump_get_entry(char *a, char *b, s32 c);
 extern s32 FUN_001a43f8(void *res, Obj *self, f32 t);
 extern VEntry D_003C55E0[];
 extern VEntry D_003BC860[];
@@ -99,7 +101,7 @@ static inline void fieldA8_init(FieldA8 *f, V3 *v) {
 }
 
 static inline void member58_init(Member58 *m) {
-    FUN_003941f0(m);
+    ICreature_construct_003941f0(m);
     m->vtbl = D_003BC860;
     m->f4 = 8.0f;
     m->f8 = 0;
@@ -111,16 +113,16 @@ static inline void member58_init(Member58 *m) {
 
 static inline void handle_init(Handle *h, void *p) {
     h->p = 0;
-    FUN_0025a200(h, p);
+    handle_set(h, p);
 }
 
-Obj *FUN_002fe2b8(Obj *self, void *owner, V3 pos, s32 unused, s32 kind) {
+Obj *boss_TheKeyPortal_construct(Obj *self, void *owner, BYREF_PARAM(V3, pos), s32 unused, s32 kind) { BYREF_LOCAL(V3, pos)
     Member78 *m = &self->m78;
 
-    FUN_00188550(self, owner, &pos, kind);
+    GameObject_construct_00188550(self, owner, &pos, kind);
     self->vtbl = D_003C55E0;
     member58_init(&self->m58);
-    FUN_002bf378(m);
+    StandardModel_construct_002bf378(m);
     fieldA8_init(&self->fA8, &self->vD8);
     self->fE4 = 0;
     self->fE8 = 0;
@@ -134,12 +136,12 @@ Obj *FUN_002fe2b8(Obj *self, void *owner, V3 pos, s32 unused, s32 kind) {
     self->f108 = -1;
     self->f10C = 0;
     FUN_00181ce8(self);
-    if (FUN_00378d18(D_003F9CE0, self->f2C) != 0) {
+    if (lib_strcasecmp(D_003F9CE0, self->f2C) != 0) {
         FUN_002564f0(self, self->f2C);
         FUN_00257b98(self, self->f2C);
         FUN_002579d8(self, self->f2C);
     }
-    FUN_00188fd0(self, FUN_00188fc8(self) | (((u64)0x8000 << 21) | 0x3200));
+    FUN_00188fd0(self, actor_get_flags(self) | (((u64)0x8000 << 21) | 0x3200));
     {
         VEntry *set = &m->vtbl[15];
         char *that = (char *)m + set->d;
@@ -147,6 +149,6 @@ Obj *FUN_002fe2b8(Obj *self, void *owner, V3 pos, s32 unused, s32 kind) {
 
         ((PFSet)set->f)(that, ((PFGet)get->f)((char *)m + get->d) | 1);
     }
-    FUN_001a43f8(FUN_00176f38(D_003E96E8, D_003F9CDC, 1), self, 1.0f);
+    FUN_001a43f8(lump_get_entry(D_003E96E8, D_003F9CDC, 1), self, 1.0f);
     return self;
 }

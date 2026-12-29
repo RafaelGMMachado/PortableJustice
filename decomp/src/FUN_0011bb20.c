@@ -1,5 +1,6 @@
 /* Construtor derivado de FUN_0011b358: solta de 15 a 24 particulas (tipo 0xA) em volta do dono, toca
  * o efeito e o som e se destroi (hipotese). Molde da irma FUN_0011c298. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V2 { f32 x, y; } V2;
@@ -41,19 +42,19 @@ extern char D_003F7208[];
 extern char D_003CAB28[];
 extern u32 D_003F7278;
 
-extern void FUN_0011b358(Obj *, void *);
-extern void FUN_0011c1f8(Obj *, s32);
+extern void Effect_construct(Obj *, void *);
+extern void EffectBurstIceChunks_destroy(Obj *, s32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern void FUN_001509a0(u32, V3 *, V3 *);
-extern void FUN_00157da0(void *, void *, V3 *, s32, s32, s32, f32, f32);
-extern void FUN_00174b78(H *);
-extern void *FUN_00176f38(char *, char *, s32);
+extern void FUN_00157da0(void *, void *, V3 *, s32, f32, f32, s32, s32);
+extern void list_free_all(H *);
+extern void *lump_get_entry(char *, char *, s32);
 extern s32 FUN_00180d48(void *);
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern void FUN_001a4640(void *, V3 *, f32);
-extern void FUN_0025a200(H *, void *);
-extern void *FUN_0025a298(H *);
+extern void handle_set(H *, void *);
+extern void *handle_target(H *);
 
 static inline s32 imin(s32 a, s32 b)
 {
@@ -83,7 +84,7 @@ static inline void hinit(H *h)
 
 static inline void *hget(H *h)
 {
-    return FUN_0025a298(h);
+    return handle_target(h);
 }
 
 static inline void v2_set(V2 *r, f32 x, f32 y)
@@ -149,7 +150,7 @@ static inline void box_random(V2 *r, Box *b)
     v2_set(r, a.x + d.x, a.y + d.y);
 }
 
-Obj *FUN_0011bb20(Obj *self, void *actor, s32 kind)
+Obj *EffectBurstIceChunks_construct(Obj *self, void *actor, s32 kind)
 {
     HLocal h;
     V3 pos;
@@ -162,17 +163,17 @@ Obj *FUN_0011bb20(Obj *self, void *actor, s32 kind)
     s32 i;
     s32 n;
 
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->vt = D_003B54F8;
-    max = FUN_00180d48(VCALL(PFP, VCALL(PFP, FUN_0025a298(&self->h), 0x138), 0x10));
+    max = FUN_00180d48(VCALL(PFP, VCALL(PFP, handle_target(&self->h), 0x138), 0x10));
     num = imin(kind, max);
     hinit(&h.h);
-    FUN_0025a200(&h.h, FUN_0025a298(&self->h));
+    handle_set(&h.h, handle_target(&self->h));
     n = (u16) (rnd() % (u32) 10) + 15;
     for (i = 0; i < n; i++) {
         pos = *(V3 *) VCALL(PFP, hget(&h.h), 0x8);
         pos.z += (f32) ((Ent *) hget(&h.h))->height * 0.5f * rndf();
-        if (!(FUN_00188fc8(hget(&h.h)) & 0x2000)) {
+        if (!(actor_get_flags(hget(&h.h)) & 0x2000)) {
             pos.x += jitter(rndf(), VCALL(PFF, hget(&h.h), 0x28), VCALL(PFF, hget(&h.h), 0x28));
             pos.y += jitter(rndf(), VCALL(PFF, hget(&h.h), 0x28), VCALL(PFF, hget(&h.h), 0x28));
         } else {
@@ -197,21 +198,21 @@ Obj *FUN_0011bb20(Obj *self, void *actor, s32 kind)
         void *anim;
         void *model;
 
-        anim = VCALL(PFP, VCALL(PFP, FUN_0025a298(&self->h), 0x138), 0x10);
-        model = VCALL(PFP, VCALL(PFP, VCALL(PFP, FUN_0025a298(&self->h), 0x120), 0x40), 0x58);
-        pos = *(V3 *) VCALL(PFP, FUN_0025a298(&self->h), 0x8);
-        FUN_00157da0(anim, model, &pos, VCALL(PFI, FUN_0025a298(&self->h), 0x18), 0, num, 1.0f, 0.0f);
+        anim = VCALL(PFP, VCALL(PFP, handle_target(&self->h), 0x138), 0x10);
+        model = VCALL(PFP, VCALL(PFP, VCALL(PFP, handle_target(&self->h), 0x120), 0x40), 0x58);
+        pos = *(V3 *) VCALL(PFP, handle_target(&self->h), 0x8);
+        FUN_00157da0(anim, model, &pos, VCALL(PFI, handle_target(&self->h), 0x18), 1.0f, 0.0f, 0, num);
     }
     {
         void *snd;
 
-        snd = FUN_00176f38(D_003F7208, D_003CAB28, 1);
+        snd = lump_get_entry(D_003F7208, D_003CAB28, 1);
         pos = *(V3 *) VCALL(PFP, hget(&h.h), 0x8);
         FUN_001a4640(snd, &pos, 1.0f);
     }
     if (self != 0) {
-        FUN_0011c1f8(self, 3);
+        EffectBurstIceChunks_destroy(self, 3);
     }
-    FUN_00174b78(&h.h);
+    list_free_all(&h.h);
     return self;
 }

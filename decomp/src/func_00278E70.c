@@ -1,4 +1,5 @@
-int func_00278E70(void)
+#include "../include/function_names.h"
+int DummyCreature_v7(void)
 {
     return 0;
 }

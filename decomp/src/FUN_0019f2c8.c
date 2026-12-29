@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -29,7 +30,7 @@ void FUN_001ca388(struct Owner *, struct Obj *);
 void FUN_001d2718(void *, struct Obj *);
 s16 FUN_0019e4e8(s32, s32);
 void FUN_0019f428(struct Obj *, s32);
-void FUN_00380ec0(s32, void *, s32, s32);
+void debug_print(s32, void *, s32, s32);
 
 static inline u32 rnd(void)
 {
@@ -37,7 +38,7 @@ static inline u32 rnd(void)
     return D_003F727C.seed >> 16;
 }
 
-struct Obj *FUN_0019f2c8(struct Obj *this, s32 a1, struct Owner *owner, s32 a3, s32 reg)
+struct Obj *Spell_construct(struct Obj *this, s32 a1, struct Owner *owner, s32 a3, s32 reg)
 {
     this->x0 = 0;
     this->vt = D_003B71C0;
@@ -56,6 +57,6 @@ struct Obj *FUN_0019f2c8(struct Obj *this, s32 a1, struct Owner *owner, s32 a3, 
         this->owner->h21C = FUN_0019e4e8(this->xC, a1);
         FUN_0019f428(this, 1);
     }
-    FUN_00380ec0(0x40, D_003D2F68, this->xC, D_003F736C.t);
+    debug_print(0x40, D_003D2F68, this->xC, D_003F736C.t);
     return this;
 }

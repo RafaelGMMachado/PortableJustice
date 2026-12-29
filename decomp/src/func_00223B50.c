@@ -1,3 +1,4 @@
-void func_00223B50(void)
+#include "../include/function_names.h"
+void SpellPolymorph_v5(void)
 {
 }

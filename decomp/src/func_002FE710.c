@@ -1,3 +1,4 @@
-void func_002FE710(void)
+#include "../include/function_names.h"
+void boss_TheKeyPortal_v26(void)
 {
 }

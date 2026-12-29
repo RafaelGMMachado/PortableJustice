@@ -1,3 +1,4 @@
-void func_001FB448(void)
+#include "../include/function_names.h"
+void SpellColdBreath_v5(void)
 {
 }

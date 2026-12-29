@@ -1,6 +1,6 @@
-extern void FUN_00108510(void);
+extern void FUN_00108510(void *, int);
 
-void FUN_00394da8(void)
+void FUN_00394da8(void *self, int flags)
 {
-    FUN_00108510();
+    FUN_00108510(self, flags);
 }

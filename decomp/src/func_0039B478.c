@@ -1,4 +1,5 @@
-char *func_0039B478(char *o)
+#include "../include/function_names.h"
+char *boss_TheKeyGrenade_v39(char *o)
 {
     return o + 0x78;
 }

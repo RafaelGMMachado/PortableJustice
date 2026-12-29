@@ -1,3 +1,4 @@
-void func_00283ED8(void)
+#include "../include/function_names.h"
+void AcidVomitEffect_v5(void)
 {
 }

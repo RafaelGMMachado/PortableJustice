@@ -1,3 +1,4 @@
-void func_00384488(void)
+#include "../include/function_names.h"
+void EffectQueenBee_v1(void)
 {
 }

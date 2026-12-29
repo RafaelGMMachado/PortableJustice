@@ -1,5 +1,7 @@
 /* FUN_002b3830: construtor derivado de FUN_00188550 (Vec3 por valor): componente em +0x78, le parametros e recursos. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct { f32 x, y, z; } Vec3;
 
@@ -39,11 +41,11 @@ extern char D_003E5B40[];
 extern char D_003F9908[];
 extern s32 D_003F736C;
 
-extern void FUN_00188550(Obj *self, void *owner, Vec3 *pos, void *env);
-extern void *FUN_002bf378(Comp *c); /* retorno ignorado, mas muda o escalonamento */
+extern void GameObject_construct_00188550(Obj *self, void *owner, Vec3 *pos, void *env);
+extern void *StandardModel_construct_002bf378(Comp *c); /* retorno ignorado, mas muda o escalonamento */
 extern f32 FUN_00185458(void *env, char *name, s32 i);
-extern void *FUN_00176f38(char *group, char *name, s32 warn);
-extern s64 FUN_00188fc8(Obj *self);
+extern void *lump_get_entry(char *group, char *name, s32 warn);
+extern s64 actor_get_flags(Obj *self);
 extern void FUN_00188fd0(Obj *self, s64 flags);
 extern void FUN_00181ce8(Obj *self);
 
@@ -53,28 +55,28 @@ static inline void comp_set(Comp *c, s32 k, void *value)
     ((SetFn)e->f)((char *)c + e->d, value);
 }
 
-Obj *FUN_002b3830(Obj *self, void *owner, Vec3 pos, void *env)
-{
+Obj *StasisField_construct(Obj *self, void *owner, BYREF_PARAM(Vec3, pos), void *env)
+{ BYREF_LOCAL(Vec3, pos)
     char *group;
     void *a;
     void *b;
 
-    FUN_00188550(self, owner, &pos, env);
+    GameObject_construct_00188550(self, owner, &pos, env);
     self->vtbl = D_003C07A8;
     self->f58 = 0.0f;
     self->f5C = 1;
     self->f6C = 0;
-    FUN_002bf378(&self->comp);
+    StandardModel_construct_002bf378(&self->comp);
     self->f60 = FUN_00185458(env, D_003F99C0, 0) * 12.0f;
     self->f58 = FUN_00185458(env, D_003E5B00, 0);
     group = D_003E5B10;
-    a = FUN_00176f38(group, D_003E5B20, 1);
-    b = FUN_00176f38(group, D_003E5B30, 1);
+    a = lump_get_entry(group, D_003E5B20, 1);
+    b = lump_get_entry(group, D_003E5B30, 1);
     self->f70 = -1;
-    self->f6C = FUN_00176f38(D_003F9908, D_003E5B40, 1);
+    self->f6C = lump_get_entry(D_003F9908, D_003E5B40, 1);
     comp_set(&self->comp, 3, a);
     comp_set(&self->comp, 5, b);
-    FUN_00188fd0(self, FUN_00188fc8(self) | (s64)0x2000004200);
+    FUN_00188fd0(self, actor_get_flags(self) | (s64)0x2000004200);
     FUN_00181ce8(self);
     self->f64 = D_003F736C;
     self->f68 = 0x96;

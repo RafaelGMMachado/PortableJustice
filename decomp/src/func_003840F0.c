@@ -1,3 +1,4 @@
-void func_003840F0(void)
+#include "../include/function_names.h"
+void EffectRecycleActor_v3(void)
 {
 }

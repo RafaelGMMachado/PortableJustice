@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct Obj331158;
@@ -17,16 +18,16 @@ typedef struct Obj331158 {
     Obj33ce60 *unkBC;
 } Obj331158;
 
-extern void *FUN_00327ac8(Obj33ce60 *, s32, s32);
+extern void *FCharacter_construct(Obj33ce60 *, s32, s32);
 extern void FUN_00329640(void *);
 extern void *FUN_0017c778(s32);
 extern Obj331158 *FUN_00331158(void *, s32);
 extern char D_003C7EB8[];
 
-Obj33ce60 *FUN_0033ce60(Obj33ce60 *self, u16 a, u16 b) {
+Obj33ce60 *FSprite_construct_0033ce60(Obj33ce60 *self, u16 a, u16 b) {
     Obj331158 *p;
 
-    FUN_00327ac8(self, 3, a);
+    FCharacter_construct(self, 3, a);
     self->vtable = D_003C7EB8;
     FUN_00329640(self->unk34);
     p = FUN_00331158(FUN_0017c778(200), b);

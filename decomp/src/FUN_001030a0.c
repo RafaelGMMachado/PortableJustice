@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern void FUN_001a15f8(int);
 
-int FUN_001030a0(void)
+int script_endMusic(void)
 {
     FUN_001a15f8(2);
     return 0;

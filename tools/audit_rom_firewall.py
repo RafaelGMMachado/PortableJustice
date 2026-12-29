@@ -63,6 +63,25 @@ def git(root: Path, *args: str) -> bytes:
     return result.stdout
 
 
+def read_blobs(root: Path, object_ids: list[str]) -> dict[str, bytes]:
+    """All the blobs with a single git process; one that cannot be read is left out."""
+    wanted = list(dict.fromkeys(object_ids))
+    result = subprocess.run(["git", "cat-file", "--batch"], cwd=root, input="".join(f"{i}\n" for i in wanted).encode(),
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode("utf-8", errors="replace").strip() or "git cat-file failed")
+    blobs, at, data = {}, 0, result.stdout
+    for object_id in wanted:
+        end = data.index(b"\n", at)
+        header, at = data[at:end].split(), end + 1
+        if len(header) == 3:
+            size = int(header[2])
+            if header[1] == b"blob":
+                blobs[object_id] = data[at:at + size]
+            at += size + 1
+    return blobs
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT,
@@ -76,7 +95,8 @@ def main() -> int:
     try:
         policy = json.loads(policy_path.read_text(encoding="utf-8-sig"))
         entries = git(root, "ls-files", "--stage", "-z").split(b"\0")
-    except (OSError, json.JSONDecodeError, RuntimeError) as exc:
+        blobs = read_blobs(root, [entry.split()[1].decode("ascii") for entry in entries if entry])
+    except (OSError, json.JSONDecodeError, RuntimeError, ValueError, IndexError) as exc:
         print(f"ROM firewall: cannot inspect repository: {exc}", file=sys.stderr)
         return 2
 
@@ -115,11 +135,13 @@ def main() -> int:
             bad.append(f"{path}: generated game assembly (tools/setup.py creates it; do not commit)")
             continue
 
+        if policy.get("own_images", {}).get(normalized) == object_id:  # drawn for this project; any other content is rejected
+            continue
+
         if policy.get("require_utf8_text_blobs", True):
             try:
-                blob = git(root, "cat-file", "blob", object_id)
-                text = blob.decode("utf-8-sig")
-            except (UnicodeDecodeError, RuntimeError):
+                text = blobs[object_id].decode("utf-8-sig")
+            except (UnicodeDecodeError, KeyError):
                 bad.append(f"{path}: blob is not UTF-8 text")
                 continue
             if any(ord(char) < 32 and char not in "\t\n\r\f" for char in text):

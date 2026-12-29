@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -39,7 +40,7 @@ typedef V3 *(*GetPosFn)(void *);
 #define VENT(o, off) ((VEntry *)((char *)(o)->vt + (off)))
 #define GETPOS(o) (((GetPosFn)VENT(o, 8)->f)((char *)(o) + VENT(o, 8)->d))
 
-Obj *FUN_002a7178(Obj *self, Owner *owner)
+Obj *PlasmaForceFieldEffect_construct(Obj *self, Owner *owner)
 {
     self->owner = owner;
     self->vt = D_003C2068;

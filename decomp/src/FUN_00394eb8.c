@@ -1,11 +1,12 @@
 /* Hypothesis: virtual call (vtable at +0) on the object from FUN_00279030.
    One temporary holds the vtable and then the method (map rule reuse-temp). */
+#include "../include/function_names.h"
 extern char D_006C7400[];
-extern char *FUN_00279030(void *);
+extern char *DummyActor_v36(void *);
 
-void FUN_00394eb8(void)
+void CreatureBehavior_v13(void)
 {
-    char *o = FUN_00279030(D_006C7400);
+    char *o = DummyActor_v36(D_006C7400);
     int t = *(int *)o;
     int delta = *(short *)(t + 0x68);
     t = *(int *)(t + 0x6C);

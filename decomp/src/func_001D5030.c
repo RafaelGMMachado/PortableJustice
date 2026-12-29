@@ -1,4 +1,5 @@
-int func_001D5030(void)
+#include "../include/function_names.h"
+int PlayerStateFlying_v5(void)
 {
     return 1;
 }

@@ -1,3 +1,4 @@
-void func_0039AA90(void)
+#include "../include/function_names.h"
+void EffectFireResistance_v3(void)
 {
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -28,23 +29,29 @@ union FloatBits { f32 f; u32 u; };
 extern char D_003BE6A8[];
 struct Rng { u32 seed; };
 extern struct Rng D_003F7278;
-extern void FUN_00188550(Proj *, void *, V3 *, s32);
-extern void FUN_0025a200(void **, void *);
-extern void FUN_002b6ba8(struct Mover *);
-extern void FUN_002bf378(struct Sub *);
-extern void FUN_002bf958(void *);
-extern s64 FUN_00188fc8(void *);
+extern void GameObject_construct_00188550(Proj *, void *, V3 *, s32);
+extern void handle_set(void **, void *);
+extern void StandardExternalForce_construct_002b6ba8(struct Mover *);
+extern void StandardModel_construct_002bf378(struct Sub *);
+extern void StandardEffects_construct_002bf958(void *);
+extern s64 actor_get_flags(void *);
 extern void FUN_00188fd0(Proj *, s64);
 extern void *FUN_00294700(void);
 extern struct Weapon *FUN_002947c8(void *, Proj *, s32);
-extern u32 FUN_003459c0(f32);
-extern void FUN_002b7a70(struct Mover *, Proj *, V3 *);
-extern void FUN_002b7b08(struct Mover *, f32);
-extern V3 FUN_002b7a50(struct Mover *);
+extern u32 lib_fixunssfsi(f32);
+extern void StandardExternalForce_v6(struct Mover *, Proj *, V3 *);
+extern void StandardExternalForce_v10(struct Mover *, f32);
+#ifdef __mips__
+extern V3 StandardExternalForce_v5(struct Mover *);
+#define MOVER_VEL(v, m) ((v) = FUN_002b7a50(m), &(v))
+#else /* o retorno de struct do EE é o ponteiro de saída como 1º argumento */
+extern V3 *StandardExternalForce_v5(V3 *, struct Mover *);
+#define MOVER_VEL(v, m) FUN_002b7a50(&(v), m)
+#endif
 extern void FUN_00181ce8(Proj *);
 extern void FUN_00187bd8(Proj *, void *);
-extern void FUN_00188ea8(Proj *, s16);
-extern void FUN_00188f00(Proj *, f32);
+extern void GameObject_v4(Proj *, s16);
+extern void GameObject_v6(Proj *, f32);
 
 static inline f32 randf(void)
 {
@@ -64,13 +71,13 @@ static inline f32 invsqrt(f32 x)
     union FloatBits in, out;
 
     in.f = x;
-    out.u = FUN_003459c0((f32)in.u * -0.5f + 1597358720.0f);
+    out.u = lib_fixunssfsi((f32)in.u * -0.5f + 1597358720.0f);
     return out.f;
 }
 
 /* Projectile constructor (returns `self`): places it at `pos`, adds a random
    spread to `aim`, normalises it and gives it the weapon speed. Names are hypotheses. */
-Proj *FUN_0027c0a8(Proj *self, void *owner, V3 *pos, s16 team, V3 *aim,
+Proj *ActorProjectile_construct_0027c0a8(Proj *self, void *owner, V3 *pos, s16 team, V3 *aim,
                    void *arg5, void *arg6, s32 weaponId, void *parent)
 {
     V3 start = *pos;
@@ -81,18 +88,18 @@ Proj *FUN_0027c0a8(Proj *self, void *owner, V3 *pos, s16 team, V3 *aim,
     struct Mover *mover = &self->mover;
     struct Sub *sub = &self->sub;
 
-    FUN_00188550(self, parent, &start, 0);
+    GameObject_construct_00188550(self, parent, &start, 0);
     self->owner = 0;
     self->vt = D_003BE6A8;
-    FUN_0025a200(&self->owner, owner);
-    FUN_002b6ba8(mover);
-    FUN_002bf378(sub);
-    FUN_002bf958(self->padA8);
+    handle_set(&self->owner, owner);
+    StandardExternalForce_construct_002b6ba8(mover);
+    StandardModel_construct_002bf378(sub);
+    StandardEffects_construct_002bf958(self->padA8);
     self->fB6 = 0;
     self->fC0 = 0;
     self->fC8 = 0;
     self->fB8 = 1.0f;
-    FUN_00188fd0(self, FUN_00188fc8(self) | (FUN_00188fc8(owner) & ((u64)0xF000 << 21)) | 0x44000200);
+    FUN_00188fd0(self, actor_get_flags(self) | (actor_get_flags(owner) & ((u64)0xF000 << 21)) | 0x44000200);
     self->sub.vt[3].fn((char *)sub + self->sub.vt[3].delta, arg5);
     self->sub.vt[5].fn((char *)sub + self->sub.vt[5].delta, arg6);
     self->weapon = FUN_002947c8(FUN_00294700(), self, weaponId);
@@ -114,17 +121,17 @@ Proj *FUN_0027c0a8(Proj *self, void *owner, V3 *pos, s16 team, V3 *aim,
         vel.y = dir.y * speed;
         vel.z = dir.z * speed;
     }
-    FUN_002b7a70(mover, self, &vel);
-    FUN_002b7b08(mover, 0.0f);
+    StandardExternalForce_v6(mover, self, &vel);
+    StandardExternalForce_v10(mover, 0.0f);
     {
         struct Weapon *w = self->weapon;
         struct VEnt *e = &w->vt[2];
-        e->fn((char *)w + e->delta, pos, (vel = FUN_002b7a50(mover), &vel), &self->fB6);
+        e->fn((char *)w + e->delta, pos, MOVER_VEL(vel, mover), &self->fB6);
     }
     FUN_00181ce8(self);
     FUN_00187bd8(self, self->sub.vt[2].fn((char *)sub + self->sub.vt[2].delta));
-    FUN_00188ea8(self, team);
-    FUN_00188f00(self, 6.0f);
+    GameObject_v4(self, team);
+    GameObject_v6(self, 6.0f);
     self->life = 300;
     return self;
 }

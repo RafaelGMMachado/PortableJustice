@@ -1,4 +1,5 @@
-int func_00278418(void)
+#include "../include/function_names.h"
+int DummyExternalForce_v2(void)
 {
     return 0;
 }

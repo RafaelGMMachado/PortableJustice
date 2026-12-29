@@ -1,4 +1,5 @@
-int func_001036D0(void)
+#include "../include/function_names.h"
+int script_newWorldParameter(void)
 {
     return 0;
 }

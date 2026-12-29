@@ -1,4 +1,5 @@
-int func_0039FCD0(void)
+#include "../include/function_names.h"
+int FCharacter_v20(void)
 {
     return 0;
 }

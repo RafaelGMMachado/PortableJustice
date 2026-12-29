@@ -1,16 +1,17 @@
 /* g++ 2.95 deleting destructor shape (hypothesis). */
+#include "../include/function_names.h"
 extern char D_003B28E0[];
-extern void FUN_0011b3b8(void *, int);
+extern void Effect_destroy(void *, int);
 extern void FUN_0017b3b0(void *);
-extern void FUN_00174b78(void *);
-extern void FUN_0019d090(void *, int);
+extern void list_free_all(void *);
+extern void ScriptFunction_destroy(void *, int);
 
-void FUN_00139730(char *self, int flags)
+void EffectScriptMsgHurt_destroy(char *self, int flags)
 {
     *(char **)(self + 8) = D_003B28E0;
-    FUN_00174b78(self + 0x18);
-    FUN_0019d090(self + 0xC, 2);
-    FUN_0011b3b8(self, 0);
+    list_free_all(self + 0x18);
+    ScriptFunction_destroy(self + 0xC, 2);
+    Effect_destroy(self, 0);
     if (flags & 1)
         FUN_0017b3b0(self);
 }

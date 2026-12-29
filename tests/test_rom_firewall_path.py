@@ -63,6 +63,24 @@ class RomFirewallPlantedFixtures(unittest.TestCase):
         lines = "".join(f"    /* {i:X} {0x100000 + 4 * i:08X} 00000000 */  nop\n" for i in range(40))
         self.assert_rejected(self.plant("docs/listing.md", lines), "game disassembly")
 
+    def test_only_the_very_images_of_the_project(self):
+        name = "port/achievements/icons/story.png"
+        image = (ROOT / name).read_bytes()
+        for path, data, code in ((name, image, 0), (name, image + b"\0", 1), ("port/achievements/icons/other.png", image, 1)):
+            with self.subTest(path=path, size=len(data)):
+                file = self.repo / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(data)
+                subprocess.run(["git", "add", "--force", "--", path], cwd=self.repo, check=True, capture_output=True)
+                proc = audit("--root", str(self.repo), "--policy", str(POLICY))
+                self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
+                subprocess.run(["git", "rm", "--quiet", "--cached", "--force", "--", path], cwd=self.repo, check=True, capture_output=True)
+
+    def test_a_problem_after_many_files(self):
+        for i in range(20):
+            self.plant(f"ok{i}.md", f"texto {i}\n" * i)
+        self.assert_rejected(self.plant("z.md", "caminho: E:" + "\\Tools\\x\n"), "z.md: line 1")
+
     def test_machine_paths(self):
         paths = ["E:" + "\\Tools\\x", "D:" + "/Emulation/roms", "C:" + "\\Users\\someone\\x", "E:" + "\\\\Tools",
                  "C:" + "/Users/someone", "/mnt/" + "e/Tools"]

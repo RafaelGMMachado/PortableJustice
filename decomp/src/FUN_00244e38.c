@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -79,16 +80,16 @@ extern char D_003F8970[];
 extern char D_003E0360[];
 extern char D_003E0370[];
 
-extern void FUN_0019f2c8(struct Self *, s32, struct Owner *, s32, s32);
-extern void *FUN_00176f38(char *, char *, s32);
-extern void FUN_001f4ba0(struct Owner *, char *, char *, s32, f32, s32, void **);
+extern void Spell_construct(struct Self *, s32, struct Owner *, s32, s32);
+extern void *lump_get_entry(char *, char *, s32);
+extern void FUN_001f4ba0(struct Owner *, char *, char *, s32, s32, void **, f32);
 extern s32 FUN_001085f8(void *);
-extern void *FUN_00374bec(void *, s32, s32);
+extern void *lib_memset(void *, s32, s32);
 extern char *FUN_001c0498(s32);
-extern char *FUN_00374ca4(char *, char *);
-extern void FUN_0015e4c0(void);
-extern void FUN_001a74d8(struct Key *, char *);
-extern s32 FUN_001cdbb8(s16 *, char *);
+extern char *lib_strcat(char *, char *);
+extern void gads_manager_create(void);
+extern void string_key_make(struct Key *, char *);
+extern signed char FUN_001cdbb8(s16 *, char *);
 extern s32 FUN_00108660(void *, s32, f32);
 extern f32 FUN_001ac028(u8, u8, char *, char *, char *);
 extern void FUN_00244da8(struct Self *);
@@ -113,7 +114,7 @@ static inline s32 get_character(struct Self *self)
 static inline struct Db *get_db(void)
 {
     if (D_003F7540 == 0)
-        FUN_0015e4c0();
+        gads_manager_create();
     return D_003F7540;
 }
 
@@ -124,9 +125,9 @@ static inline char *read_string(char *name, char *field, char *table)
     void *obj = (char *)db + e->delta;
     struct Key k[3];
 
-    FUN_001a74d8(&k[0], name);
-    FUN_001a74d8(&k[1], field);
-    FUN_001a74d8(&k[2], table);
+    string_key_make(&k[0], name);
+    string_key_make(&k[1], field);
+    string_key_make(&k[2], table);
     return ((StringFn)e->fn)(obj, &k[0], &k[1], &k[2]);
 }
 
@@ -146,7 +147,7 @@ static inline f32 power_value(struct Power *info, char *stat, char *table)
     return FUN_001ac028(0, info->character, info->name, stat, table);
 }
 
-struct Self *FUN_00244e38(struct Self *self, s32 a1, s32 a2, s32 a3, struct Owner *owner, s32 a5)
+struct Self *SpellBCMartial_construct(struct Self *self, s32 a1, s32 a2, s32 a3, struct Owner *owner, s32 a5)
 {
     struct Anim *p;
     s32 n;
@@ -156,7 +157,7 @@ struct Self *FUN_00244e38(struct Self *self, s32 a1, s32 a2, s32 a3, struct Owne
     /* the position temporary reuses the stack slot of the first lookup keys */
     union { struct Key keys[3]; struct V3 pos; } u;
 
-    FUN_0019f2c8(self, a3, owner, a5, 1);
+    Spell_construct(self, a3, owner, a5, 1);
     self->end = 0;
     self->voice = 0;
     self->vt = D_003BB7F8;
@@ -172,25 +173,25 @@ struct Self *FUN_00244e38(struct Self *self, s32 a1, s32 a2, s32 a3, struct Owne
     {
         char *anim = D_003A9EA0[get_character(self) - 1];
 
-        FUN_001f4ba0(owner, anim, anim, 1, 0.02f, 0x806, &self->anim);
+        FUN_001f4ba0(owner, anim, anim, 1, 0x806, &self->anim, 0.02f);
     }
     self->end = D_003F736C.t + FUN_001085f8(self->anim);
     {
         char *name = D_003A9EA0[get_character(self) - 1];
 
-        FUN_00374bec(buf, 0, 0x10);
+        lib_memset(buf, 0, 0x10);
         *(u16 *)buf = D_003F90A8[0];
         buf[2] = ((u8 *)D_003F90A8)[2];
-        FUN_00374ca4(buf, FUN_001c0498(D_006C2D60[owner->slot].character));
+        lib_strcat(buf, FUN_001c0498(D_006C2D60[owner->slot].character));
         {
             s32 found;
             struct Db *db = get_db();
             struct VEnt *e = &db->vt[15];
             void *obj = (char *)db + e->delta;
 
-            FUN_001a74d8(&u.keys[0], buf);
-            FUN_001a74d8(&u.keys[1], name);
-            FUN_001a74d8(&u.keys[2], D_003E0360);
+            string_key_make(&u.keys[0], buf);
+            string_key_make(&u.keys[1], name);
+            string_key_make(&u.keys[2], D_003E0360);
             found = ((FindFn)e->fn)(obj, &u.keys[0], &u.keys[1], &u.keys[2]);
             if (found) {
                 self->count = FUN_001cdbb8(times, read_string(buf, name, D_003E0360));
@@ -215,7 +216,7 @@ struct Self *FUN_00244e38(struct Self *self, s32 a1, s32 a2, s32 a3, struct Owne
     FUN_00244da8(self);
     FUN_00245898(self);
     {
-        void *s = FUN_00176f38(*self->owner->model, D_003E0370, 1);
+        void *s = lump_get_entry(*self->owner->model, D_003E0370, 1);
         struct VEnt *e = &self->owner->vt[1];
 
         u.pos = *((PosFn)e->fn)((char *)self->owner + e->delta);

@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct O { char p[0x1C]; float v; };
 
-float func_003942B8(struct O *o)
+float StandardCreature_v11(struct O *o)
 {
     return o->v;
 }

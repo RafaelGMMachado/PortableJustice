@@ -1,3 +1,4 @@
-void func_00219CB0(void)
+#include "../include/function_names.h"
+void SpellThrowTiara_v5(void)
 {
 }

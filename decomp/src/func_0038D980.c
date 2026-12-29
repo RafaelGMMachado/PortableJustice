@@ -1,3 +1,4 @@
-void func_0038D980(void)
+#include "../include/function_names.h"
+void PlayerStateHitReact_v2(void)
 {
 }

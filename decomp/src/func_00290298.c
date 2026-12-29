@@ -1,3 +1,4 @@
-void func_00290298(void)
+#include "../include/function_names.h"
+void BatarangEffect_v2(void)
 {
 }

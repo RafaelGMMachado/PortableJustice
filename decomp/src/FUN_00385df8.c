@@ -1,4 +1,5 @@
 /* Construtor: vetor de ponteiros com `capacity` posições. Nomes são hipóteses. */
+#include "../include/function_names.h"
 typedef unsigned short u16;
 typedef int s32;
 
@@ -15,7 +16,7 @@ extern const char D_003B60D8[];
 extern const char D_003CD8E8[];
 extern void *FUN_0017b478(s32 size, const char *tag);
 
-FUN_00385df8_Self *FUN_00385df8(FUN_00385df8_Self *self, s32 capacity)
+FUN_00385df8_Self *DArray_SharedString_construct(FUN_00385df8_Self *self, s32 capacity)
 {
     self->count = 0;
     self->unkC = 0;

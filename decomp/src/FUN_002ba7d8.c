@@ -1,8 +1,9 @@
-extern void FUN_0025a200(void *);
+#include "../include/function_names.h"
+extern void handle_set(void *, char *);
 struct O { char pad[0x14]; int w14; char b18; };
-void FUN_002ba7d8(struct O *o)
+void StandardTarget_v5(struct O *o, char *s)
 {
-    FUN_0025a200((char *)o + 4);
+    handle_set((char *)o + 4, s);
     o->b18 = 0;
     o->w14 = 0;
 }

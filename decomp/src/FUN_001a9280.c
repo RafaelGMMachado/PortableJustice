@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -26,7 +27,7 @@ struct FUN_001a9280_Object
 
 extern s32 D_0069DFE0;
 
-void FUN_001a9280(
+void StringManagerImpl_v3(
     void **arg0,
     s32 arg1,
     s32 arg2

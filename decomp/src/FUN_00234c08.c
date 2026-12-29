@@ -1,5 +1,6 @@
 /* FUN_00234c08: construtor derivado de FUN_0019f2c8 (vtable D_003BADE0). Inicia o bloco em +0x40
    (FUN_001f7ac8), a animacao pelo modo, o gatilho e o som; devolve self. */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
@@ -59,12 +60,12 @@ extern char *D_003F8EA8;
 extern char *D_003F8EB0;
 extern char *D_003F8EB4;
 
-extern void FUN_0019f2c8(Self *, s32, Obj *, s32, s32);
+extern void Spell_construct(Self *, s32, Obj *, s32, s32);
 extern f32 FUN_001ac028(u8, u8, char *, char *, char *);
 extern void FUN_001f7ac8(Bloco *, Obj *, void *, char *, char *, s32, s32, s32);
 extern s32 FUN_001f4ba0(Obj *, char *, char *, s32, s32, void **, f32);
 extern s32 FUN_00108660(void *, s32, f32);
-extern void *FUN_00176f38(void *, char *, s32);
+extern void *lump_get_entry(void *, char *, s32);
 extern s32 FUN_001a43f8(void *, Obj *, f32);
 
 /* o personagem forcado por D_003F7F60 (1..5) vence o do objeto */
@@ -96,9 +97,9 @@ static inline void bloco_init(Bloco *b, Self *self, Obj *o)
                  (s32)power_value(&self->def->info, D_003D8E40, D_003A9DE8[(u8)get_character(self)]), 0x1555);
 }
 
-Self *FUN_00234c08(Self *self, s32 a1, s32 a2, s32 a3, Obj *obj, s32 a5)
+Self *SpellBowShot_construct(Self *self, s32 a1, s32 a2, s32 a3, Obj *obj, s32 a5)
 {
-    FUN_0019f2c8(self, a3, obj, a5, 1);
+    Spell_construct(self, a3, obj, a5, 1);
     self->f30 = 0;
     self->f34 = 0;
     self->vt = D_003BADE0;
@@ -110,6 +111,6 @@ Self *FUN_00234c08(Self *self, s32 a1, s32 a2, s32 a3, Obj *obj, s32 a5)
     self->f38 = FUN_00108660(self->f180, 3, 0.12f);
     self->b.f0C = 1.5f;
     self->f18 = 1;
-    FUN_001a43f8(FUN_00176f38(*self->obj->mgr, D_003F8EA8, 1), self->obj, 1.0f);
+    FUN_001a43f8(lump_get_entry(*self->obj->mgr, D_003F8EA8, 1), self->obj, 1.0f);
     return self;
 }

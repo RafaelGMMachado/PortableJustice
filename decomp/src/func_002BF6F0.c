@@ -1,1 +1,2 @@
-char *func_002BF6F0(char *p) { return p + 4; }
+#include "../include/function_names.h"
+char *StandardScripting_v2(char *p) { return p + 4; }

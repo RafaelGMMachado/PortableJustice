@@ -1,3 +1,4 @@
-void func_0020DD28(void)
+#include "../include/function_names.h"
+void SpellTakeDown_v5(void)
 {
 }

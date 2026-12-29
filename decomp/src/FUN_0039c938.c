@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,14 +8,14 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-void FUN_00398978(void);
-s32 FUN_00345c10(void *, char *, char *);
+void Zappo_type(void);
+s32 __si_type_info_construct(void *, char *, char *);
 
 extern char D_003EA848[];
 extern char D_006EC930[];
 extern char D_006EC450[];
 
-void *FUN_0039c938(void)
+void *boss_WMLeaderFusionGenerator_type(void)
 {
     char *new_var2;
     char *new_var;
@@ -23,11 +24,11 @@ void *FUN_0039c938(void)
 
     if (*(int *)D_006EC930 == 0)
     {
-        FUN_00398978();
+        Zappo_type();
 
         new_var = D_003EA848;
 
-        FUN_00345c10(
+        __si_type_info_construct(
             new_var2,
             new_var,
             D_006EC450

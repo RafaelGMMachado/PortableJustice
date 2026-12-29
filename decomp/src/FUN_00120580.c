@@ -1,4 +1,5 @@
 /* FUN_00120580: irma de FUN_0011f938, sem o contador; extensao em +0x0C e objeto em +0x48 (-Os -G8). */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -22,10 +23,10 @@ struct Self {
 #define VENT(o, off) ((struct VE *)(*(char **)(o) + (off)))
 #define VCALL(T, o, off) ({ char *o_ = (char *)(o); struct VE *e_ = VENT(o_, off); ((T)e_->f)(o_ + e_->d); })
 
-extern void *FUN_0025a298(void *);
-extern s64 FUN_00188fc8(void *);
-extern s32 FUN_001072f8(void *, V3 *, f32, void *, s32);
-extern void FUN_0018b7e0(void *, V3 *, V3 *, f32);
+extern void *handle_target(void *);
+extern s64 actor_get_flags(void *);
+extern s32 anim_advance(void *, f32, V3 *, void *, s32);
+extern void particle_add(void *, V3 *, V3 *, f32);
 
 extern u32 D_003F7278;
 extern char D_004D4448[];
@@ -79,23 +80,23 @@ static inline void v3add(V3 *v, V3 *w)
     v->z += w->z;
 }
 
-s32 FUN_00120580(struct Self *self)
+s32 EffectFunctionallyStunned_v2(struct Self *self)
 {
     V3 pos;
     V3 sum;
     V3 t1, t2, t3, t4;
 
-    if (FUN_00188fc8(FUN_0025a298(&self->h)) & 0x800000) {
+    if (actor_get_flags(handle_target(&self->h)) & 0x800000) {
         if (self) {
             struct VE *e = (struct VE *)(self->vt + 0xA8);
             ((PFVI)e->f)((char *)self + e->d, 3);
         }
         return 0;
     }
-    FUN_001072f8(&self->x48, 0, 1.0f, 0, 0);
+    anim_advance(&self->x48, 1.0f, 0, 0, 0);
     if (rnd() % 100 < 30) {
-        pos = *(V3 *)VCALL(PFP, FUN_0025a298(&self->h), 0x8);
-        if (VCALL(PFI, VCALL(PFP, FUN_0025a298(&self->h), 0x130), 0x50)) {
+        pos = *(V3 *)VCALL(PFP, handle_target(&self->h), 0x8);
+        if (VCALL(PFI, VCALL(PFP, handle_target(&self->h), 0x130), 0x50)) {
             v3scale(&t1, &self->ext, 0.5f);
             randvec(&t4);
             t3 = t4;
@@ -113,9 +114,9 @@ s32 FUN_00120580(struct Self *self)
             u32 k = rnd() & 1;
 
             if (k == 0) {
-                FUN_0018b7e0(D_004D4448, &pos, &D_004D5838, 0.0f);
+                particle_add(D_004D4448, &pos, &D_004D5838, 0.0f);
             } else if (k == 1) {
-                FUN_0018b7e0(D_004D44A0, &pos, &D_004D5838, 0.0f);
+                particle_add(D_004D44A0, &pos, &D_004D5838, 0.0f);
             }
         }
     }

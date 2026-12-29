@@ -9,6 +9,7 @@
  *    alocador global (prioridade floor_log2(refs)*refs/vida) pôr vz em $f10 e vy em $f11 como no
  *    original. Sem ele ficam 7 diferenças (vy/vz trocados). O vz ainda não tem valor ali; o asm é vazio.
  */
+#include "../include/function_names.h"
 asm(".extern D_003F7E9C, 4");
 asm(".extern D_003F7EA0, 4");
 asm(".extern D_003F7EA4, 4");
@@ -74,7 +75,11 @@ void FUN_00191e88(Emitter *e);
 static inline f32 fmin_s(f32 a, f32 b)
 {
     f32 r;
+#ifdef __mips__
     asm("min.s %0,%1,%2" : "=f"(r) : "f"(a), "f"(b));
+#else
+    r = b < a ? b : a;
+#endif
     return r;
 }
 
@@ -88,7 +93,7 @@ static inline const s32 *smin(const s32 *a, const s32 *b) { return *b < *a ? b :
 static inline const s32 *smax(const s32 *a, const s32 *b) { return *a < *b ? b : a; }
 static inline u16 clamp16(s32 v, s32 hi, s32 lo) { return *smax(smin(&v, &hi), &lo); }
 
-void FUN_0018b7e0(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age)
+void particle_add(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age)
 {
     Vec3 world;
     Vec3 v;

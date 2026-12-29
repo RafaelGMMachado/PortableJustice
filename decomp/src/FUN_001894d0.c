@@ -2,7 +2,7 @@ struct VEnt { short delta; short index; void *(*fn)(); };
 struct VEntI { short delta; short index; int (*fn)(); };
 struct VEntF { short delta; short index; float (*fn)(); };
 typedef struct V3 { int x; int y; int z; } V3;
-extern void FUN_0017e2c0(void *, V3 *, int, void *, unsigned, float, V3 *, int);
+extern void FUN_0017e2c0(void *, V3 *, int, void *, unsigned, V3 *, int, float);
 
 V3 FUN_001894d0(void *arg0, unsigned arg1) {
     void **temp_v0_2;
@@ -39,6 +39,6 @@ V3 FUN_001894d0(void *arg0, unsigned arg1) {
     temp_v1_5 = *(void **)temp_v0_5;
     s1 = ((struct VEnt *)temp_v1_5)[11].fn((char *)temp_v0_5 + ((struct VEnt *)temp_v1_5)[11].delta);
     temp_v1 = (*(void * *)((char *)arg0 + 0x0));
-    FUN_0017e2c0(s4, &loc, s2, s1, arg1, ((struct VEntF *)temp_v1)[15].fn((char *)arg0 + ((struct VEnt *)temp_v1)[15].delta), &r, 0);
+    FUN_0017e2c0(s4, &loc, s2, s1, arg1, &r, 0, ((struct VEntF *)temp_v1)[15].fn((char *)arg0 + ((struct VEnt *)temp_v1)[15].delta));
     return r;
 }

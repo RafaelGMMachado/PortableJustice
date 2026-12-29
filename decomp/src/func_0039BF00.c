@@ -1,3 +1,4 @@
-void func_0039BF00(void)
+#include "../include/function_names.h"
+void GuardianState_v4(void)
 {
 }

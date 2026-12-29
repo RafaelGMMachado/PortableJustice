@@ -1,4 +1,5 @@
-char *func_00399C38(char *o)
+#include "../include/function_names.h"
+char *GLDome_v41(char *o)
 {
     return o + 0x60;
 }

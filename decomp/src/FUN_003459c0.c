@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef enum {
@@ -31,7 +32,7 @@ static __inline__ s32 iszero_(fp_number_type *x) {
     return x->cls == CLASS_ZERO;
 }
 
-u32 FUN_003459c0(f32 arg_a) {
+u32 lib_fixunssfsi(f32 arg_a) {
     fp_number_type a;
     FloatBits au;
 

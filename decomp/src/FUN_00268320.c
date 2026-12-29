@@ -1,5 +1,7 @@
 /* Construtor derivado de FUN_00188550: componentes em +0x58/+0x298/+0x2C8/+0x308/+0x328. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct { f32 x, y, z; } Vec3;
 
@@ -26,42 +28,42 @@ extern char D_003BC860[];
 extern char D_003F9438[];
 extern char D_003F9440[];
 
-extern void FUN_00188550(Obj *self, s32 a, Vec3 *pos);
-extern void FUN_00267c48(void *m, Obj *owner);
-extern void FUN_002bf378(void *m);
-extern void FUN_002bf538(void *m);
-extern void FUN_003941f0(Sub *m);
-extern void FUN_002bf958(void *m);
-extern s64 FUN_00188fc8(void *o);
+extern void GameObject_construct_00188550(Obj *self, s32 a, Vec3 *pos, s32 i30);
+extern void ImmobileBehavior_construct(void *m, Obj *owner);
+extern void StandardModel_construct_002bf378(void *m);
+extern void StandardScripting_construct(void *m);
+extern void ICreature_construct_003941f0(Sub *m);
+extern void StandardEffects_construct_002bf958(void *m);
+extern s64 actor_get_flags(void *o);
 extern void FUN_00188fd0(void *o, s64 flags);
-extern void FUN_00188f60(void *o, s32 v);
+extern void GameObject_v20(void *o, s32 v);
 extern void FUN_00258288(void *o);
 extern void FUN_00181df0(void *o);
-extern s32 FUN_00378eb8(char *a, char *b);
+extern s32 lib_strstr(char *a, char *b);
 
-Obj *FUN_00268320(Obj *self, s32 a, Vec3 pos)
-{
+Obj *TileActor_construct(Obj *self, s32 a, BYREF_PARAM(Vec3, pos), s32 i30)
+{ BYREF_LOCAL(Vec3, pos)
     Sub *sub = &self->sub;
 
-    FUN_00188550(self, a, &pos);
+    GameObject_construct_00188550(self, a, &pos, i30);
     self->vt = D_003BC288;
-    FUN_00267c48((char *)self + 0x58, self);
-    FUN_002bf378((char *)self + 0x298);
-    FUN_002bf538((char *)self + 0x2C8);
-    FUN_003941f0(sub);
+    ImmobileBehavior_construct((char *)self + 0x58, self);
+    StandardModel_construct_002bf378((char *)self + 0x298);
+    StandardScripting_construct((char *)self + 0x2C8);
+    ICreature_construct_003941f0(sub);
     self->sub.vt = D_003BC860;
     sub->f4 = 8.0f;
     sub->f8 = 0;
     sub->f10 = 0;
     sub->f18 = 0;
     sub->f1C = 0;
-    FUN_002bf958((char *)self + 0x328);
-    FUN_00188fd0(self, FUN_00188fc8(self) | 0x1000);
-    FUN_00188f60(self, 2);
+    StandardEffects_construct_002bf958((char *)self + 0x328);
+    FUN_00188fd0(self, actor_get_flags(self) | 0x1000);
+    GameObject_v20(self, 2);
     FUN_00258288(self);
     FUN_00181df0(self);
-    if (FUN_00378eb8(self->name, D_003F9438) || FUN_00378eb8(self->name, D_003F9440)) {
-        FUN_00188fd0(self, FUN_00188fc8(self) | 0x2000);
+    if (lib_strstr(self->name, D_003F9438) || lib_strstr(self->name, D_003F9440)) {
+        FUN_00188fd0(self, actor_get_flags(self) | 0x2000);
     }
     return self;
 }

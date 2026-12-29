@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 struct Args
 {
   int a0;
@@ -13,8 +14,8 @@ extern char D_003F7F39;
 extern char D_00575A18[];
 extern int FUN_001020a8(void);
 extern void FUN_00164e10(int);
-extern void FUN_003750c0(void *, int);
-int FUN_00102170(void *state, struct Args *args)
+extern void lib_strcpy(void *, int);
+int script_simpleNewWorld(void *state, struct Args *args)
 {
     char buf[0x110];
     unsigned int new_var4;
@@ -28,7 +29,7 @@ int FUN_00102170(void *state, struct Args *args)
 
     if (new_var2 || (!FUN_001020a8())) {
         FUN_00164e10(new_var4);
-        FUN_003750c0(D_00575A18, FUN_0019d248(buf));
+        lib_strcpy(D_00575A18, FUN_0019d248(buf));
     }
 
     return 0;

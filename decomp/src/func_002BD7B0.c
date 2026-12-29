@@ -1,2 +1,3 @@
+#include "../include/function_names.h"
 struct O { char pad[62]; short f; };
-void func_002BD7B0(struct O *o, int v) { o->f = 0; }
+void StandardBehaviorThread_v11(struct O *o, int v) { o->f = 0; }

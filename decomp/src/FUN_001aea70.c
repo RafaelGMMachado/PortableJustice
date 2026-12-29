@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct VT {
   char pad[0x18];
   short delta;
@@ -9,7 +10,7 @@ typedef struct Obj {
 } Obj;
 extern char * volatile D_003F81D0;
 extern char D_003A6608[];
-extern void FUN_001aa2a0(void);
+extern void string_manager_create(void);
 char *FUN_001aea70(int a)
 {
   char *r;
@@ -19,7 +20,7 @@ char *FUN_001aea70(int a)
   o = r;
   if (!o)
   {
-    FUN_001aa2a0();
+    string_manager_create();
   }
   o = D_003F81D0;
   new_var = ((Obj *) o)->vt;

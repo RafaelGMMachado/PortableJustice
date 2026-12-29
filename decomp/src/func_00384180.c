@@ -1,3 +1,4 @@
-void func_00384180(void)
+#include "../include/function_names.h"
+void EffectGlanternLift_v5(void)
 {
 }

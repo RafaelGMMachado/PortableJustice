@@ -1,4 +1,5 @@
-int func_00278F40(void)
+#include "../include/function_names.h"
+int DummyEffects_v3(void)
 {
     return 0;
 }

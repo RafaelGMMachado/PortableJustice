@@ -1,3 +1,4 @@
-void func_00384020(void)
+#include "../include/function_names.h"
+void EffectGlanternBlock_v5(void)
 {
 }

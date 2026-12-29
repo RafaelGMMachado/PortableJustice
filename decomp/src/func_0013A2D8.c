@@ -1,3 +1,4 @@
-void func_0013A2D8(void)
+#include "../include/function_names.h"
+void EffectSonicAttack_v1(void)
 {
 }

@@ -1,13 +1,17 @@
+#include "../include/function_names.h"
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 extern unsigned long D_003B40C8[];
-extern void FUN_0011b358(char *);
-extern void FUN_0025a200(char *, int);
-char *FUN_0012e0f0(char *self, float x, int a)
+extern void Effect_construct(char *, char *);
+extern void handle_set(char *, char *);
+char *EffectAffectDamage_construct(char *self, float x, char *actor)
 {
  do { } while (0);
-  FUN_0011b358(self);
+  Effect_construct(self, actor);
   *((int *) (self + 0xC)) = 0;
-  *((char **) (self + 8)) = D_003B40C8;
-  FUN_0025a200(self + 0xC, a);
+  *((char **) (self + 8)) = (char *)D_003B40C8;
+  handle_set(self + 0xC, actor);
   *((float *) (self + 0x10)) = x;
   return self;
 }

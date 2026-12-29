@@ -1,5 +1,9 @@
+#include "../include/function_names.h"
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 struct O { char pad[8]; long q8; int w10, w14, w18, w1c, w20; char b24; char pad2[3]; int w28; float f2c; };
-void func_002BF408(struct O *o)
+void StandardModel_v1(struct O *o)
 {
     o->q8 = 0;
     o->w10 = 0;

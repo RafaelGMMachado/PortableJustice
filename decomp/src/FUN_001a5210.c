@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct Ent__FUN_001a5210
@@ -11,23 +12,23 @@ struct Ent__FUN_001a5210
 };
 extern struct Ent__FUN_001a5210 D_00696A10[];
 extern char D_003D37B0[];
-void FUN_00380ec0(s32, void *);
-void FUN_001a1e68(s32);
+void debug_print(s32, void *);
+void stream_stop(s32);
 void FUN_001a4038(s32);
-void FUN_00174b78(void *);
-void FUN_001a5210(void)
+void list_free_all(void *);
+void sound_clear_game(void)
 {
   s32 i;
-  FUN_00380ec0(8, D_003D37B0);
-  FUN_001a1e68(0);
-  FUN_001a1e68(1);
-  FUN_001a1e68(2);
+  debug_print(8, D_003D37B0);
+  stream_stop(0);
+  stream_stop(1);
+  stream_stop(2);
   i = 0;
   do
   {
     if ((D_00696A10 + i)->f4)
       FUN_001a4038(i | ((D_00696A10 + i)->f38 << 8) | 0x8000);
-    FUN_00174b78((char *)D_00696A10->f28 + i * 0x50);
+    list_free_all((char *)D_00696A10->f28 + i * 0x50);
     i++;
   } while (i < 0x20);
   i = 0;

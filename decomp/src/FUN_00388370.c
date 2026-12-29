@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct Obj { int a, b, c; void *vt; };
 extern char D_003B69F8[];
 
-struct Obj *FUN_00388370(struct Obj *self, struct Obj *src)
+struct Obj *PlayerState_construct_00388370(struct Obj *self, struct Obj *src)
 {
     int t;
     self->vt = D_003B69F8;

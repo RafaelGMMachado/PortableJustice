@@ -1,4 +1,5 @@
 /* Cria um no para `id`, insere na tabela em +0x40 e o devolve. Nomes sao hipoteses. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef short s16;
 typedef unsigned char u8;
@@ -12,7 +13,7 @@ typedef struct { u8 pad00[0x40]; u8 table[4]; } FUN_001aa188_Self;
 
 extern FUN_001aa188_Factory *FUN_0038c868(void);
 extern FUN_001aa188_Node *FUN_001a74c8(void *pool);
-extern void FUN_003860d8(FUN_001aa188_Key *key);
+extern void IHashKey_construct(FUN_001aa188_Key *key);
 extern void FUN_0038b640(void *table, FUN_001aa188_Key *key, FUN_001aa188_Node **node);
 extern const char D_003B74E8[];
 
@@ -26,7 +27,7 @@ FUN_001aa188_Node *FUN_001aa188(FUN_001aa188_Self *self, s32 id)
     node.p = FUN_001a74c8(f->vtbl->slot68.fn((u8 *)f + f->vtbl->slot68.delta));
     node.p->id = id;
     node.p->refs = 1;
-    FUN_003860d8(&key);
+    IHashKey_construct(&key);
     key.id = id;
     key.vtbl = D_003B74E8;
     FUN_0038b640(self->table, &key, &node.p);

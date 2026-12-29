@@ -1,6 +1,7 @@
-extern void FUN_0017c2a8(int, int, int, int);
+#include "../include/function_names.h"
+extern void heap_init_all(int, int, int, int);
 
 void FUN_0017b498(int a, int b, int c)
 {
-    FUN_0017c2a8(a, b, c, 0x400);
+    heap_init_all(a, b, c, 0x400);
 }

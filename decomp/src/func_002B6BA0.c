@@ -1,4 +1,5 @@
-int func_002B6BA0(void)
+#include "../include/function_names.h"
+int StandardSteering_v8(void)
 {
     return 0;
 }

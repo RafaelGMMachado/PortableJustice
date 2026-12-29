@@ -1,3 +1,4 @@
-void func_003839B8(void)
+#include "../include/function_names.h"
+void EffectFunctionallyStunned_v3(void)
 {
 }

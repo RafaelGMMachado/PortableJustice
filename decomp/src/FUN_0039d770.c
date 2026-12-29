@@ -1,4 +1,5 @@
 /* FUN_0039d770 (casou 51/51): construtor de efeito (base FUN_0011b358): dois handles, vetores zerados e raio ao quadrado. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef float f32;
 
@@ -27,13 +28,13 @@ typedef struct {
     V3f v38;       /* 0x38 */
 } Obj;
 
-extern void FUN_0011b358(Obj *self, void *name);
-extern void FUN_0025a200(Handle *h, void *src);
+extern void Effect_construct(Obj *self, void *name);
+extern void handle_set(Handle *h, void *src);
 extern char D_003C6778[];
 
 static inline void handle_init(Handle *h, void *src) {
     h->id = 0;
-    FUN_0025a200(h, src);
+    handle_set(h, src);
 }
 
 static inline void v3i_clear(V3i *v) {
@@ -59,8 +60,8 @@ static inline f32 square_from(V3f *v, f32 r) {
     return t;
 }
 
-Obj *FUN_0039d770(Obj *self, void *first, void *second, f32 radius) {
-    FUN_0011b358(self, second);
+Obj *EffectLaserVision_construct(Obj *self, void *first, void *second, f32 radius) {
+    Effect_construct(self, second);
     self->vtbl = D_003C6778;
     handle_init(&self->h1, first);
     handle_init(&self->h2, second);

@@ -2,6 +2,7 @@
 
 /* So para o alocador do SN gcc 2.95: da a extra uma referencia a mais no laco (nao gera instrucao),
  * para extra ficar em $s3 e flags em $s5 como no original. */
+#include "../include/function_names.h"
 #define JLH_KEEP_REG(v) __asm__("" : : "r"(v))
 
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
@@ -24,10 +25,10 @@ extern char D_00573640[];
 extern char D_00573698[];
 
 char *FUN_00158368(Vec3 *);
-void FUN_0018b7e0(void *, Vec3 *, Vec3 *, f32);
-void FUN_00374bec(void *, s32, s32);
-void FUN_00375cc8(char *, char *, ...);
-void FUN_00380ec0(s32, char *, ...);
+void particle_add(void *, Vec3 *, Vec3 *, f32);
+void lib_memset(void *, s32, s32);
+void lib_sprintf(char *, char *, ...);
+void debug_print(s32, char *, ...);
 void FUN_001a4640(void *, Vec3 *, f32);
 void FUN_001a43f8(void *, void *, f32);
 
@@ -114,7 +115,7 @@ void FUN_001ad6f8(Vec3 *pos, s32 a, s32 b, s32 c, s32 d, u32 flags, f32 power) {
             t.z = p.z;
             v = t;
             add(&p, pos);
-            FUN_0018b7e0(FUN_00158368(&p), &p, &v, 0.0f);
+            particle_add(FUN_00158368(&p), &p, &v, 0.0f);
             JLH_KEEP_REG(extra);
             if (extra) {
                 q = rndVec();
@@ -123,13 +124,13 @@ void FUN_001ad6f8(Vec3 *pos, s32 a, s32 b, s32 c, s32 d, u32 flags, f32 power) {
                 t.z = q.z * 10.0f;
                 add(&p, &t);
                 if ((s32) i & 1)
-                    FUN_0018b7e0(D_00573640, &p, &v, 0.0f);
+                    particle_add(D_00573640, &p, &v, 0.0f);
                 v.x *= 4.0f;
                 v.y *= 4.0f;
                 v.z *= 4.0f;
-                FUN_0018b7e0(D_00573698, &p, &v, 0.0f);
-                FUN_0018b7e0(D_00573698, &p, &v, 0.0f);
-                FUN_0018b7e0(D_00573698, &p, &v, 0.0f);
+                particle_add(D_00573698, &p, &v, 0.0f);
+                particle_add(D_00573698, &p, &v, 0.0f);
+                particle_add(D_00573698, &p, &v, 0.0f);
             }
         }
     }
@@ -142,19 +143,19 @@ void FUN_001ad6f8(Vec3 *pos, s32 a, s32 b, s32 c, s32 d, u32 flags, f32 power) {
         Vec3 tmp;
 
         *(Str5 *)name1 = D_003D5460[0];
-        FUN_00374bec(name1 + 5, 0, 27);
+        lib_memset(name1 + 5, 0, 27);
         r1 = 0;
         *(Str5 *)name2 = D_003D5460[0];
-        FUN_00374bec(name2 + 5, 0, 27);
+        lib_memset(name2 + 5, 0, 27);
         r2 = 0;
 
         if (D_003A6460[a].n[b])
-            FUN_00375cc8(name1, D_003D5468, D_003A6460[a].name, b,
+            lib_sprintf(name1, D_003D5468, D_003A6460[a].name, b,
                          r1 = (s32) (D_003F7280 = D_003F7280 * 0x19660D + 0x3C6EF35F, D_003F7280 >> 16) % D_003A6460[a].n[b]);
         if (D_003A6460[c].n[d])
-            FUN_00375cc8(name2, D_003D5468, D_003A6460[c].name, d,
+            lib_sprintf(name2, D_003D5468, D_003A6460[c].name, d,
                          r2 = (s32) (D_003F7280 = D_003F7280 * 0x19660D + 0x3C6EF35F, D_003F7280 >> 16) % D_003A6460[c].n[d]);
-        FUN_00380ec0(8, D_003D5478, name1, name2);
+        debug_print(8, D_003D5478, name1, name2);
 
         if (D_003A6460[a].n[b]) {
             void *obj = D_003F8360[D_003A6460[a].first[b] + r1];

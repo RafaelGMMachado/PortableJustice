@@ -1,4 +1,5 @@
-int func_00386AB8(void)
+#include "../include/function_names.h"
+int HUDCounterMessage_v5(void)
 {
     return 0;
 }

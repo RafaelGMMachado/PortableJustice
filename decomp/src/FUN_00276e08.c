@@ -1,8 +1,9 @@
-extern int FUN_00277ba8(void);
+#include "../include/function_names.h"
+extern int FUN_00277ba8(void *);
 
-int FUN_00276e08(void)
+int Creature_v55(void *self)
 {
-    int r = FUN_00277ba8();
+    int r = FUN_00277ba8(self);
     int x;
     if (r == 1)
         return 4;

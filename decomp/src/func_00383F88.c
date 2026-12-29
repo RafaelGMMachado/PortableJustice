@@ -1,3 +1,4 @@
-void func_00383F88(void)
+#include "../include/function_names.h"
+void EffectFlashBlock_v5(void)
 {
 }

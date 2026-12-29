@@ -1,4 +1,5 @@
-int func_0038D7B8(void)
+#include "../include/function_names.h"
+int PlayerStateDeath_v5(void)
 {
     return 0;
 }

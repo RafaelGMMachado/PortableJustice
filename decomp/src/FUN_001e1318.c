@@ -1,6 +1,7 @@
-extern void FUN_0025a200(char *);
+#include "../include/function_names.h"
+extern void handle_set(char *, char *);
 
-void FUN_001e1318(char *o)
+void FUN_001e1318(char *o, char *s)
 {
-    FUN_0025a200(o + 0x14C);
+    handle_set(o + 0x14C, s);
 }

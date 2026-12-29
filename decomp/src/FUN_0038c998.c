@@ -1,4 +1,5 @@
 /* Hash do nome sem distinguir maiusculas, em 30 bits. Nomes sao hipoteses. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef signed char s8;
 typedef unsigned char u8;
@@ -12,7 +13,7 @@ static inline s32 low(s32 c)
     return (D_003F5A81[c] & 1) ? c + 0x20 : c;
 }
 
-s32 FUN_0038c998(FUN_0038c998_Key *key)
+s32 AnsiHashKey_v1(FUN_0038c998_Key *key)
 {
     const s8 *p;
     s32 h = 0;

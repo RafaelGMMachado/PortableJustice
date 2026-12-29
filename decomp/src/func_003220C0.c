@@ -1,3 +1,4 @@
-void func_003220C0(void)
+#include "../include/function_names.h"
+void SteamVent_v24(void)
 {
 }

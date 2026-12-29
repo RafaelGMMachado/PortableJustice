@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef unsigned short u16;
 typedef int s32;
 
@@ -17,16 +18,16 @@ typedef struct Obj {
 
 extern const char D_003B66E0[];
 extern const char D_003B1948[];
-extern void FUN_0019d000(Elem *e);
+extern void ScriptFunction_construct_0019d000(Elem *e);
 extern void FUN_00386528(Obj *self);
 
 static inline void elem_init(Elem *e) {
     e->vtbl = D_003B1948;
-    FUN_0019d000(e);
+    ScriptFunction_construct_0019d000(e);
     e->h = 0;
 }
 
-Obj *FUN_00386bd8(Obj *self) {
+Obj *ThreadSystem_LevelScriptFunction_22_construct(Obj *self) {
     Elem *e;
     s32 n;
 

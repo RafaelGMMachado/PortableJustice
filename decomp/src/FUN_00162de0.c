@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -14,7 +15,7 @@ extern int D_003F786C;
 extern int D_003F6ECC;
 extern char D_003F798C;
 
-int FUN_00162de0(void)
+int game_is_paused(void)
 {
     if (D_003F7D52 != 0)
     {

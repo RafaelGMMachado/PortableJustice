@@ -1,5 +1,6 @@
 /* FUN_00214fc0: construtor derivado de FUN_0019f2c8 (vtable D_003B9978).
  * Irmãs: FUN_00211468, FUN_00212aa0. */
+#include "../include/function_names.h"
 asm(".extern D_003F8BE8, 4");
 asm(".extern D_003F8BF4, 4");
 asm(".extern D_003F8C00, 4");
@@ -61,13 +62,13 @@ extern char *D_003F8BE8;
 extern char *D_003F8BF4;
 extern char *D_003F8C00;
 
-extern void FUN_0019f2c8(Obj *, s32, Owner *, u8 *, s32);
+extern void Spell_construct(Obj *, s32, Owner *, u8 *, s32);
 extern void FUN_00196dc0(Body *, s32, f32, f32, f32, f32);
-extern void FUN_0025a200(void **, char *);
+extern void handle_set(void **, char *);
 extern f32 FUN_001ac028(s32, s32, u8 *, char *, char *);
 extern void FUN_00197080(Body *, f32);
 extern void FUN_001975d8(Body *, f32, f32, s32);
-extern void *FUN_00176f38(void *, char *, s32);
+extern void *lump_get_entry(void *, char *, s32);
 extern void FUN_00106938(void *, void *, s32, f32, f32);
 extern s32 FUN_001085f8(void *);
 extern void FUN_001977c8(Body *, f32);
@@ -90,16 +91,16 @@ static inline f32 stat_of(Info *info, char *name, s32 r)
     return FUN_001ac028(0, info->kind, (u8 *)info, name, D_003A9DE8[(u8)level_of(r)]);
 }
 
-Obj *FUN_00214fc0(Obj *self, s32 a1, s32 a2, s32 level, Owner *owner, u8 *power)
+Obj *SpellLassoYank_construct(Obj *self, s32 a1, s32 a2, s32 level, Owner *owner, u8 *power)
 {
-    FUN_0019f2c8(self, level, owner, power, 1);
+    Spell_construct(self, level, owner, power, 1);
     self->vtbl = D_003B9978;
     list_init(&self->list);
     FUN_00196dc0(&self->b0, owner->shape->kind, owner->shape->x, owner->shape->y, owner->shape->z, owner->shape->w);
     FUN_00196dc0(&self->b1, 0x19, 50.0f, 0.0f, 250.0f, 0.0f);
     FUN_00196dc0(&self->b2, owner->shape->kind, owner->shape->x, owner->shape->y, owner->shape->z, owner->shape->w);
     self->handle = 0;
-    FUN_0025a200(&self->handle, 0);
+    handle_set(&self->handle, 0);
     {
         Owner *o = self->owner;
 
@@ -111,7 +112,7 @@ Obj *FUN_00214fc0(Obj *self, s32 a1, s32 a2, s32 level, Owner *owner, u8 *power)
     FUN_001975d8(&self->b0, 12.0f, 524272.0f, 0);
     {
         Owner *o = self->owner;
-        void *snd = FUN_00176f38(*o->bank, !o->f3DC ? D_003F8BE8 : D_003F8BF4, 1);
+        void *snd = lump_get_entry(*o->bank, !o->f3DC ? D_003F8BE8 : D_003F8BF4, 1);
 
         FUN_00106938(self->owner->anim, snd, 0x802, 0.2f, 0.2f);
         self->x34 = 0;
@@ -119,6 +120,6 @@ Obj *FUN_00214fc0(Obj *self, s32 a1, s32 a2, s32 level, Owner *owner, u8 *power)
     }
     self->x30 = 0;
     FUN_001977c8(&self->b1, 1.25f);
-    FUN_001a43f8(FUN_00176f38(*self->owner->bank, D_003F8C00, 1), self->owner, 1.0f);
+    FUN_001a43f8(lump_get_entry(*self->owner->bank, D_003F8C00, 1), self->owner, 1.0f);
     return self;
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
@@ -20,20 +21,20 @@ typedef struct {
 } Hash;
 
 extern char D_003CD8F8[];
-extern u32 FUN_003459c0(f32);
+extern u32 lib_fixunssfsi(f32);
 extern void *FUN_0017b478(u32, Alloc *);
-extern void FUN_0017b458(void *);
+extern void heap_free(void *);
 extern void FUN_0017cb98(Pool *, u32, u32);
-extern Pool *FUN_0017ca68(void *, Alloc *, u32, u32, s32);
+extern Pool *MemPool_construct(void *, Alloc *, u32, u32, s32);
 extern void FUN_0017cc90(Pool *);
 extern void FUN_00385618(Hash *, Node *, s32 *);
-extern void FUN_00380ec0(s32, char *, ...);
+extern void debug_print(s32, char *, ...);
 
 static inline Pool *pool_new(Alloc *a, u32 size, u32 n)
 {
     Pool *p = FUN_0017b478(0x48, a);
     if (p)
-        p = FUN_0017ca68(p, a, size, n, 1);
+        p = MemPool_construct(p, a, size, n, 1);
     return p;
 }
 
@@ -46,7 +47,7 @@ void FUN_00385858(Hash *self, u32 n, s32 keep)
     Node *node;
     Pool *old_pool;
 
-    self->count = FUN_003459c0((f32)n * 0.05f);
+    self->count = lib_fixunssfsi((f32)n * 0.05f);
     self->tbl = FUN_0017b478(self->count * 4, &self->alloc);
     for (i = 0; i < self->count; i++)
         self->tbl[i] = 0;
@@ -56,12 +57,12 @@ void FUN_00385858(Hash *self, u32 n, s32 keep)
         else
             self->pool = pool_new(&self->alloc, 0x1C, n);
         if (old)
-            FUN_0017b458(old);
+            heap_free(old);
     } else {
         old_pool = self->pool;
         self->pool = pool_new(&self->alloc, 0x1C, n);
         if (!self->pool) {
-            FUN_00380ec0(0x800, D_003CD8F8, n, &self->alloc);
+            debug_print(0x800, D_003CD8F8, n, &self->alloc);
             return;
         }
         for (k = 0; k < old_count; k++) {
@@ -71,10 +72,10 @@ void FUN_00385858(Hash *self, u32 n, s32 keep)
             }
         }
         if (old)
-            FUN_0017b458(old);
+            heap_free(old);
         if (old_pool) {
             FUN_0017cc90(old_pool);
-            FUN_0017b458(old_pool);
+            heap_free(old_pool);
         }
     }
 }

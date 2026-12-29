@@ -1,3 +1,4 @@
-void func_002891C8(void)
+#include "../include/function_names.h"
+void RobotFlamethrowerParticleEffect_v2(void)
 {
 }

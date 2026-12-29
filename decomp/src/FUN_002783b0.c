@@ -1,11 +1,12 @@
 /* Hypothesis: constructor: base constructor, then vtable. */
+#include "../include/function_names.h"
 struct O { char *vt; };
 extern char D_003BDEE8[];
-extern struct O *FUN_00395618(struct O *);
+extern struct O *IExternalForce_construct_00395618(struct O *);
 
-struct O *FUN_002783b0(struct O *o)
+struct O *DummyExternalForce_construct(struct O *o)
 {
-    FUN_00395618(o);
+    IExternalForce_construct_00395618(o);
     o->vt = D_003BDEE8;
     return o;
 }

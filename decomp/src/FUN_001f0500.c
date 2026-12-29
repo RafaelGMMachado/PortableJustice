@@ -1,16 +1,17 @@
+#include "../include/function_names.h"
 extern char D_003B8548[];
-extern void FUN_0011b3b8(char *, int);
+extern void Effect_destroy(char *, int);
 extern void FUN_0017b3b0(char *);
-extern void FUN_00174b78(char *);
-extern void FUN_001f60e8(char *, int);
+extern void list_free_all(char *);
+extern void Power_GlowOscillator_destroy(char *, int);
 
-void FUN_001f0500(char *self, int flags)
+void Power_EffectHeal_destroy(char *self, int flags)
 {
     *(char **)(self + 8) = D_003B8548;
-    FUN_00174b78(self + 0xBC);
-    FUN_00174b78(self + 0xB8);
-    FUN_001f60e8(self + 0x74, 2);
-    FUN_0011b3b8(self, 0);
+    list_free_all(self + 0xBC);
+    list_free_all(self + 0xB8);
+    Power_GlowOscillator_destroy(self + 0x74, 2);
+    Effect_destroy(self, 0);
     if (flags & 1)
         FUN_0017b3b0(self);
 }

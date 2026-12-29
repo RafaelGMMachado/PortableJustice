@@ -1,3 +1,4 @@
-void func_00278D60(void)
+#include "../include/function_names.h"
+void DummyModel_v7(void)
 {
 }

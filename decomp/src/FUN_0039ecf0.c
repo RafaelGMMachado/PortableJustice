@@ -1,6 +1,7 @@
-extern void FUN_00112d00(void);
+#include "../include/function_names.h"
+extern void ClothBase_destroy(void *, int);
 
-void FUN_0039ecf0(void)
+void Cloth_PS2_v2(void *o, int flags)
 {
-    FUN_00112d00();
+    ClothBase_destroy(o, flags);
 }

@@ -1,3 +1,4 @@
-void func_0030EA10(void)
+#include "../include/function_names.h"
+void WMLeaderStateIdle_v2(void)
 {
 }

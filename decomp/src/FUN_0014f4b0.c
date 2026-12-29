@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -5,8 +6,8 @@ typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64
    No idioma 0x11 quebra por caractere, nos outros por palavra. Retorna a altura ocupada (hipotese). */
 extern s32 D_003F7380;
 extern void *D_003FAAFC;
-extern s32 FUN_0014d410(void *font, char *str, s32 len);
-extern void FUN_0014dc30(void *self, s32 y, char *str, s32 len);
+extern s32 text_width(void *font, char *str, s32 len);
+extern void text_draw_centered(void *self, s32 y, char *str, s32 len);
 
 s32 FUN_0014f4b0(void *self, s32 y, char *text, s32 width, s32 top, s32 bottom, s32 lineHeight) {
     s32 start;
@@ -35,10 +36,10 @@ s32 FUN_0014f4b0(void *self, s32 y, char *text, s32 width, s32 top, s32 bottom, 
                 next++;
             }
         }
-        w = FUN_0014d410(D_003FAAFC, word, next - word);
+        w = text_width(D_003FAAFC, word, next - word);
         if (used + w >= width) {
             if (top < y && y < bottom) {
-                FUN_0014dc30(self, y, line, word - line);
+                text_draw_centered(self, y, line, word - line);
             }
             line = word;
             used = 0;
@@ -53,7 +54,7 @@ s32 FUN_0014f4b0(void *self, s32 y, char *text, s32 width, s32 top, s32 bottom, 
     }
     if (line < word) {
         if (top < y && y < bottom) {
-            FUN_0014dc30(self, y, line, word - line);
+            text_draw_centered(self, y, line, word - line);
         }
         y += lineHeight;
     }

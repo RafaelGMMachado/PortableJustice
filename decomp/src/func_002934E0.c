@@ -1,3 +1,4 @@
-void func_002934E0(void)
+#include "../include/function_names.h"
+void BullseyeEffect_v4(void)
 {
 }

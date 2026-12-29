@@ -1,3 +1,4 @@
-void func_00383AC8(void)
+#include "../include/function_names.h"
+void EffectHyperCube_v4(void)
 {
 }

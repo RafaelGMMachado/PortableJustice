@@ -1,8 +1,8 @@
 struct VEnt { short delta; short index; void *(*fn)(); };
 struct V3 { float x, y, z; };
-extern void FUN_002ca5a0(void *, struct V3 *);
+extern int FUN_002ca5a0(void *, struct V3 *);
 
-void FUN_002ca338(void *arg0) {
+int FUN_002ca338(void *arg0) {
     void **temp_v0_2;
     void **temp_v0_3;
     void **temp_v0_4;
@@ -20,5 +20,5 @@ void FUN_002ca338(void *arg0) {
     temp_v0_4 = ((struct VEnt *)temp_v1_2)[6].fn((char *)temp_v0_3 + ((struct VEnt *)temp_v1_2)[6].delta);
     temp_v1_3 = *temp_v0_4;
     v = *(struct V3 *)((struct VEnt *)temp_v1_3)[8].fn((char *)temp_v0_4 + ((struct VEnt *)temp_v1_3)[8].delta);
-    FUN_002ca5a0(arg0, &v);
+    return FUN_002ca5a0(arg0, &v);
 }

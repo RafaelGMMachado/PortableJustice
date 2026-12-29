@@ -1,4 +1,5 @@
 /* FUN_0024a9f8: nascimento de particulas do "Coldbreath" (nome na string de debug). Irma da FUN_0024a9f8. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef unsigned int u32;
 typedef float f32;
@@ -27,8 +28,8 @@ extern u32 D_003F7278;
 extern s32 D_003F736C;
 extern char D_003E0818[];
 
-s32 FUN_00345a88(f32);
-void FUN_00380ec0(s32, char *, s32, s32, s32);
+double lib_fptodp(f32);
+void debug_print(s32, char *, s32, double, s32);
 void FUN_0024a3c0(Emitter *, V3 *, V3 *);
 void FUN_0024a870(Emitter *, V3 *, V3 *);
 
@@ -131,7 +132,7 @@ void FUN_0024a9f8(Emitter *self) {
         s32 born; /* variavel propria: atravessa as chamadas do log */
 
         born = total + (s32)(frand(self) * (self->rate * 40.0f));
-        FUN_00380ec0(0x800000, D_003E0818, born, FUN_00345a88(self->rate), D_003F736C);
+        debug_print(0x800000, D_003E0818, born, lib_fptodp(self->rate), D_003F736C);
         for (j = 0; j < born; j++) {
             FUN_0024a3c0(self, &pos, &vel);
             FUN_0024a870(self, &pos, &vel);

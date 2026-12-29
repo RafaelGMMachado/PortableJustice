@@ -1,9 +1,10 @@
+#include "../include/function_names.h"
 typedef struct { int a, b, c; } V3;
 typedef struct { char pad[0x30]; int mode; } Obj;
 extern void FUN_00203ed0();
-extern void FUN_00204118();
+extern void weapon_charged_attack_update();
 
-void FUN_00203860(Obj *o, V3 *p)
+void SpellSuperPunch_v4(Obj *o, V3 *p)
 {
     V3 v = *p;
     
@@ -12,7 +13,7 @@ void FUN_00203860(Obj *o, V3 *p)
         FUN_00203ed0(o);
         break;
     case 1:
-        FUN_00204118(o);
+        weapon_charged_attack_update(o);
         break;
     }
 }

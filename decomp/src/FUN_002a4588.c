@@ -1,2 +1,3 @@
-extern int FUN_0025a298(char *);
-int FUN_002a4588(char *o, int x) { return x == FUN_0025a298(o + 0x118); }
+#include "../include/function_names.h"
+extern int handle_target(char *);
+int SimpleAnimatedObject_v25(char *o, int x) { return x == handle_target(o + 0x118); }

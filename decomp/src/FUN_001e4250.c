@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Target {
@@ -26,7 +27,7 @@ extern void FUN_001e45f8(Obj *);
 extern void FUN_001e4628(Obj *);
 extern void *FUN_001e4780(Obj *);
 extern void FUN_001ce040(char *, void *, s32);
-extern void FUN_001cdd70(char *);
+extern void PlayerStateAttack_v1(char *);
 
 static inline f32 frand(void)
 {
@@ -34,7 +35,7 @@ static inline f32 frand(void)
     return (f32)(s32)(D_003F7278.seed >> 16) * (1.0f / 65536.0f);
 }
 
-void FUN_001e4250(Obj *self)
+void PlayerBotStateAttack_v1(Obj *self)
 {
     char *hud;
 
@@ -55,5 +56,5 @@ void FUN_001e4250(Obj *self)
     self->target->unk168 -= self->bits.mid;
     hud = self->actor + 0x4E8;
     FUN_001ce040(hud, FUN_001e4780(self), 0);
-    FUN_001cdd70(self->actor + 0x4E8);
+    PlayerStateAttack_v1(self->actor + 0x4E8);
 }

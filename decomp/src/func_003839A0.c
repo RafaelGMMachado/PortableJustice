@@ -1,3 +1,4 @@
-void func_003839A0(void)
+#include "../include/function_names.h"
+void EffectCharmed_v4(void)
 {
 }

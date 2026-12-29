@@ -1,3 +1,4 @@
-void func_00247E20(void)
+#include "../include/function_names.h"
+void SpellBCFlyingCharge_v5(void)
 {
 }

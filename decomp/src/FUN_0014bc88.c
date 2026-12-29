@@ -1,5 +1,7 @@
 /* FUN_0014bc88: cria um rastro/marca a partir de uma posição e um ângulo e, se pedido, registra
    o nó criado numa tabela de 16 vagas (hipótese). */
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef signed char s8;
 typedef short s16;
 typedef int s32;
@@ -20,7 +22,7 @@ typedef struct {
 extern Slot D_00561910[16];
 extern f32 FUN_00142c98(s32 angle);
 extern f32 FUN_00142d50(s32 angle);
-extern char *FUN_0014b9a0(V3 *pos, V3 *a, V3 *b, s32 arg);
+extern char *floor_sprite_add(V3 *pos, V3 *a, V3 *b, s32 arg);
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) {
     v->x = x;
@@ -37,15 +39,15 @@ static inline s32 findSlot(void) {
     return i;
 }
 
-void FUN_0014bc88(V3 pos, s16 angle, s32 arg, s32 on, s32 height, f32 scale)
-{
+void floor_sprite_add_rotated(BYREF_PARAM(V3, pos), s16 angle, s32 arg, s32 on, s32 height, f32 scale)
+{ BYREF_LOCAL(V3, pos)
     V3 a;
     V3 b;
     char *node;
 
     v3_set(&a, FUN_00142c98(angle) * scale, FUN_00142d50(angle) * scale, (f32)height * scale);
     v3_set(&b, -FUN_00142d50(angle) * scale, FUN_00142c98(angle) * scale, (f32)height * scale);
-    node = FUN_0014b9a0(&pos, &a, &b, arg);
+    node = floor_sprite_add(&pos, &a, &b, arg);
     if (node != 0 && on != 0) {
         s32 i = findSlot();
 

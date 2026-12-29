@@ -1,10 +1,11 @@
 /* Script command: build a 0x110-byte context from the argument and forward it. */
+#include "../include/function_names.h"
 struct Arg { int a0; int a4; int a8; };
 extern void FUN_0019d198(void *, void *, int);
 extern int FUN_0019d240(void *);
 extern void FUN_0019d6b0(int);
 
-int FUN_001021e8(void *ctx, struct Arg *arg)
+int script_postAction(void *ctx, struct Arg *arg)
 {
     char buf[0x110];
 

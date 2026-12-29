@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern char D_003C36A8[];
-extern void FUN_00395558(char *);
-extern void FUN_0025a200(char *, int);
+extern void ISlave_construct(char *);
+extern void handle_set(char *, int);
 
-char *FUN_002b7b20(char *o)
+char *StandardSlave_construct(char *o)
 {
-    FUN_00395558(o);
+    ISlave_construct(o);
     *(int *)(o + 4) = 0;
     *(char **)o = D_003C36A8;
-    FUN_0025a200(o + 4, 0);
+    handle_set(o + 4, 0);
     *(char *)(o + 0x10) = 1;
     *(int *)(o + 8) = 0;
     *(int *)(o + 0xC) = 0;

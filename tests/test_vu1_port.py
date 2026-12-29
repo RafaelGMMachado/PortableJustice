@@ -138,6 +138,11 @@ class DecoderTests(unittest.TestCase):
     def test_nops_and_fields(self):
         self.assertEqual(isa.decode_upper(UNOP).name, "NOP")
         self.assertEqual(isa.decode_lower(LNOP).name, "NOP")
+        move = isa.decode_lower(0x81E4133C)  # microprograma do jogo: MOVE.xyzw vf4, vf2
+        self.assertEqual((move.name, move.dest, move.ft, move.fs), ("MOVE", 15, 4, 2))
+        turn = isa.decode_lower(0x803EEB3D)  # microprograma do jogo: MR32.w vf30, vf29
+        self.assertEqual((turn.name, turn.dest, turn.ft, turn.fs), ("MR32", 1, 30, 29))
+        self.assertEqual(isa.decode_lower(0x80DD733E).name, "?")
         u = isa.decode_upper(upper(0x28, 8, 3, 2, 1))
         self.assertEqual((u.name, u.dest, u.ft, u.fs, u.fd), ("ADD", 8, 3, 2, 1))
         self.assertEqual(isa.decode_upper(upper(0x02)).name, "ADDz")
@@ -169,7 +174,8 @@ class FloatTests(unittest.TestCase):
 class InterpreterTests(unittest.TestCase):
     def test_immediate_add_store_and_interlock(self):
         pairs = [
-            (f2b(1.5), upper(0x22, 15, 0, 0, 1) | 0x80000000),  # ADDi vf1 = vf0 + I (I = 1.5)
+            (f2b(1.5), UNOP | 0x80000000),                       # I = 1.5
+            (f2b(7.0), upper(0x22, 15, 0, 0, 1) | 0x80000000),  # ADDi vf1 = vf0 + I: ainda 1.5
             (sq(1), UNOP),                                         # SQ logo apos: o interlock espera o FMAC
             (LNOP, UNOP | E),
             (LNOP, UNOP),

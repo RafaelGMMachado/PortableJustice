@@ -1,1 +1,2 @@
-char *func_002B8768(void *o) { return (char *)o + 4; }
+#include "../include/function_names.h"
+char *StandardMaster_v3(void *o) { return (char *)o + 4; }

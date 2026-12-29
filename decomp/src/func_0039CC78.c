@@ -1,0 +1,16 @@
+/* g++ 2.95 deleting destructor shape (hypothesis). */
+#include "../include/function_names.h"
+extern char D_003C6198[];
+extern void Effect_destroy(void *, int);
+extern void FUN_0017b3b0(void *);
+extern void list_free_all(void *);
+
+void boss_EffectPersistantLightningBolt_destroy(char *self, int flags)
+{
+    *(char **)(self + 8) = D_003C6198;
+    list_free_all(self + 0x1C);
+    list_free_all((void *)((char *)self + 0x18));
+    Effect_destroy(self, 0);
+    if (flags & 1)
+        FUN_0017b3b0(self);
+}

@@ -47,7 +47,14 @@ extern void FUN_00327c50(Params *p);
 extern void FUN_00327dd0(Params *dst, Params *src);
 extern void FUN_00329640(Xform *x);
 extern void FUN_0033b300(Owner *o, Xform *x);
+#ifdef __mips__
 extern void FUN_003296c0(Xform *out, Xform *a, Xform *b);
+#else
+/* no PC vale o retorno por valor da definição */
+typedef struct { float m[6]; } Matrix23;
+extern Matrix23 FUN_003296c0(const void *, const void *);
+#define FUN_003296c0(out, a, b) (*(Matrix23 *)(out) = FUN_003296c0(a, b))
+#endif
 extern void FUN_003297d0(Xform *dst, Xform *src);
 extern void FUN_00328aa0(Obj *self, Xform *x, Params *p);
 

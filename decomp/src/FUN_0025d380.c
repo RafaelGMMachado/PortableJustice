@@ -1,6 +1,7 @@
 /* FUN_0025d380: comando de script. Monta o nome (args[2] sem extensão + sufixo D_003F9228),
  * cria o valor a partir de args[3], entrega-o ao objeto do handle e registra erro se vier vazio.
  * Irmãs: FUN_0025d380, FUN_0025d570. */
+#include "../include/function_names.h"
 asm(".extern D_003F9228, 4");
 #include "../include/common.h"
 
@@ -53,12 +54,12 @@ extern Owner *FUN_00393d48(Handle *);
 extern void FUN_0019d198(Str *, void *, s32);
 extern char *FUN_0019d248(Str *);
 extern void FUN_0019d250(Str *, char *);
-extern char *FUN_00374dd4(char *, s32);
+extern char *lib_strchr(char *, s32);
 extern void *FUN_0019d8e0(void);
 extern VObj *FUN_0019db60(void *, char *);
-extern void FUN_0019d028(Val *, Ret *);
-extern void FUN_0019d090(void *, s32);
-extern void FUN_00380ec0(s32, char *, ...);
+extern void ScriptFunction_construct_0019d028(Val *, Ret *);
+extern void ScriptFunction_destroy(void *, s32);
+extern void debug_print(s32, char *, ...);
 
 #define VTHIS(o, n) ((void *)((char *)(o) + (o)->vt[n].delta))
 
@@ -69,7 +70,7 @@ static inline void str_set(Str *s, void *ctx, s32 v)
 
 static inline void str_cut(Str *s)
 {
-    char *dot = FUN_00374dd4(s->buf, '.');
+    char *dot = lib_strchr(s->buf, '.');
 
     if (dot != 0) {
         *dot = 0;
@@ -83,7 +84,7 @@ static inline void str_cat(Str *s, char *x)
 
 static inline void val_init(Val *v, Ret *r)
 {
-    FUN_0019d028(v, r);
+    ScriptFunction_construct_0019d028(v, r);
     v->xC = 0;
     v->vt = D_003B57D8;
     v->x12 = 0;
@@ -120,7 +121,7 @@ s32 FUN_0025d380(void *ctx, u32 *args)
         self = (char *)o + e->delta;
         e->fn(pr, self, FUN_0019d248(&anim));
         val_init(&val, &ret);
-        FUN_0019d090(&ret, 2);
+        ScriptFunction_destroy(&ret, 2);
         {
             VObj *a = (VObj *)FUN_00393d48(&h);
             VObj *b;
@@ -138,10 +139,10 @@ s32 FUN_0025d380(void *ctx, u32 *args)
             char *fmt = D_003E1BB8;
             char *cls = FUN_00393d48(&h)->name;
 
-            FUN_00380ec0(4, fmt, cls, FUN_0019d248(&name), FUN_0019d248(&anim));
+            debug_print(4, fmt, cls, FUN_0019d248(&name), FUN_0019d248(&anim));
         }
         val.vt = D_003B57D8;
-        FUN_0019d090(&val, 2);
+        ScriptFunction_destroy(&val, 2);
     }
     return 0;
 }

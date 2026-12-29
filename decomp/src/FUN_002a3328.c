@@ -1,5 +1,7 @@
 /* FUN_002a3328: construtor derivado de FUN_00188550 (posicao por valor) com componente em +0x58; ajusta flags e a altura z. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct {
     f32 x, y, z;
@@ -29,26 +31,26 @@ typedef struct {
 typedef u8 (*GetFn)(void *);
 typedef void (*SetFn)(void *, u8);
 
-extern Obj *FUN_00188550(Obj *self, void *name, V3 pos, s32 a3);
-extern void FUN_002bf378(Comp *c);
+extern Obj *GameObject_construct_00188550(Obj *self, void *name, BYREF(V3) pos, s32 a3);
+extern void StandardModel_construct_002bf378(Comp *c);
 extern void FUN_00258288(Obj *self);
 extern void FUN_00181ce8(Obj *self);
-extern s64 FUN_00188fc8(Obj *self);
+extern s64 actor_get_flags(Obj *self);
 extern void FUN_00188fd0(Obj *self, s64 flags);
-extern f32 FUN_001b5610(s32 world, f32 radius, V3 *pos);
+extern f32 FUN_001b5610(s32 world, V3 *pos, f32 radius);
 extern char D_003C2B30[];
 extern char D_003C26B0[];
 extern s32 D_003F7368;
 extern s32 D_003FAA60;
 
 static inline void base_ctor(Obj *self, Comp *c, void *name, V3 pos, s32 a3) {
-    FUN_00188550(self, name, pos, a3);
+    GameObject_construct_00188550(self, name, BYREF_ARG(pos), a3);
     self->vtbl = D_003C2B30;
-    FUN_002bf378(c);
+    StandardModel_construct_002bf378(c);
     FUN_00258288(self);
 }
 
-Obj *FUN_002a3328(Obj *self, void *name, V3 pos, s32 a3) {
+Obj *JLH_Collectible_construct(Obj *self, void *name, BYREF_PARAM(V3, pos), s32 a3) { BYREF_LOCAL(V3, pos)
     VE *e;
     char *t;
     f32 h;
@@ -65,8 +67,8 @@ Obj *FUN_002a3328(Obj *self, void *name, V3 pos, s32 a3) {
     e = &c->vtbl[15];
     t = (char *)c + e->d;
     ((SetFn)e->f)(t, ((GetFn)c->vtbl[14].f)((char *)c + c->vtbl[14].d) | 1);
-    FUN_00188fd0(self, FUN_00188fc8(self) | ((s64)0x8000 << 22));
-    h = FUN_001b5610(D_003F7368, 6.0f, &pos);
+    FUN_00188fd0(self, actor_get_flags(self) | ((s64)0x8000 << 22));
+    h = FUN_001b5610(D_003F7368, &pos, 6.0f);
     if (D_003FAA60 & 0x400) {
         self->home.z = pos.z + 24.0f;
     } else if (__builtin_fabsf(h - pos.z) > 240.0f) {

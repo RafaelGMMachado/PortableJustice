@@ -1,3 +1,7 @@
-extern long FUN_00188fc8(int);
+#include "../include/function_names.h"
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
+extern long actor_get_flags(int);
 extern int D_006C2DCC[];
-int FUN_002f3370(void) { return (FUN_00188fc8(D_006C2DCC[0]) & 0x800000) == 0; }
+int FUN_002f3370(void) { return (actor_get_flags(D_006C2DCC[0]) & 0x800000) == 0; }

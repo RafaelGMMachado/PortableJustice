@@ -1,10 +1,11 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 extern char D_003C3088[];
-extern void FUN_003955e8(char *);
+extern void IModel_construct_003955e8(char *);
 
-char *FUN_002bf378(char *o)
+char *StandardModel_construct_002bf378(char *o)
 {
-    FUN_003955e8(o);
+    IModel_construct_003955e8(o);
     *(char **)o = D_003C3088;
     *(float *)(o + 0x2C) = 1.0f;
     *(s64 *)(o + 8) = 0;

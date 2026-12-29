@@ -1,10 +1,11 @@
 /* Hypothesis: calls only when a field is zero. */
+#include "../include/function_names.h"
 struct O { char p[0x3DC]; int f3DC; };
-extern int FUN_0019e5a8(void);
+extern int Skill_v3(void *, void *, int);
 
-int FUN_0023ef30(void *a, struct O *b)
+int SkillNthDegree_v3(void *a, struct O *b, int level)
 {
     if (b->f3DC)
         return 0;
-    return FUN_0019e5a8();
+    return Skill_v3(a, b, level);
 }

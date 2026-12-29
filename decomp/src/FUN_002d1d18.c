@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -76,21 +78,25 @@ extern char D_003E7310[], D_003E7328[];
 extern char D_006CB8E8[], D_006CB940[];
 
 extern void FUN_002cae10(Boss *, char *);
-extern void FUN_0017e2c0(void *, V3, s32, void *, s32, V3 *, V3 *, f32);
+extern void FUN_0017e2c0(void *, BYREF(V3), s32, void *, s32, V3 *, V3 *, f32);
 extern FxMgr *FUN_00296300(void);
 extern void *FUN_0017c778(s32);
-extern void FUN_0025a200(void *, void *);
-extern void *FUN_0025a298(void *);
+extern void handle_set(void *, void *);
+extern void *handle_target(void *);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
+#ifdef __mips__
 extern s32 FUN_0018eb40(V3, V3, f32, s32, s32, u32, f32);
-extern void FUN_0018b7e0(void *, V3 *, V3 *, f32);
-extern s64 FUN_00188fc8(void *);
+#else
+extern s32 FUN_0018eb40(BYREF(V3), BYREF(V3), s32, s32, u32, f32, f32);
+#endif
+extern void particle_add(void *, V3 *, V3 *, f32);
+extern s64 actor_get_flags(void *);
 extern void FUN_00188fd0(void *, u64);
 extern f32 FUN_00188c88(void *);
 extern void FUN_00188d68(V3 *, void *);
-extern void *FUN_001846f0(char *, V3, s16, s32);
-extern s32 FUN_003459c0(f32);
+extern void *FUN_001846f0(char *, BYREF(V3), s16, s32);
+extern s32 lib_fixunssfsi(f32);
 extern void FUN_002d1ca8();
 
 static inline void v3_zero(V3 *v)
@@ -138,7 +144,7 @@ static inline void v3_norm(V3 *out, V3 *v)
 {
     f32 sum = v->x * v->x + v->y * v->y + v->z * v->z;
     u32 bits = *(u32 *)&sum;
-    s32 k = FUN_003459c0((f32)bits * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi((f32)bits * -0.5f + 1.5973587e9f);
     f32 s = *(f32 *)&k;
 
     v3_scale(v, s);
@@ -153,22 +159,26 @@ static inline Bolt *newBolt(V3 *a, V3 *b, s32 life, s32 kind, f32 size, V3 *ta, 
     v3_zero(&t->a);
     v3_zero(&t->b);
     t->h = 0;
-    FUN_0025a200(&t->h, 0);
+    handle_set(&t->h, 0);
     t->a = *a;
     t->b = *b;
     asm("" : "+m"(t->b)); /* só ordem: deixa o store de life por último, no delay slot do jal */
     t->life = life;
-    FUN_0025a200(&t->h, 0);
+    handle_set(&t->h, 0);
     h = t->h;
     *ta = *a;
     *tb = *b;
     asm(""); /* só registradores: estes dois asm vazios alongam a vida de `m` no global-alloc (s4, não s2) */
     asm("");
     if (h) {
-        v3_add(ta, POS(FUN_0025a298(&t->h)));
-        v3_add(tb, POS(FUN_0025a298(&t->h)));
+        v3_add(ta, POS(handle_target(&t->h)));
+        v3_add(tb, POS(handle_target(&t->h)));
     }
+#ifdef __mips__
     t->id = FUN_0018eb40(*ta, *tb2, size, kind, 8, 0xC87864FF, 0.5f);
+#else
+    t->id = FUN_0018eb40(BYREF_ARG(*ta), BYREF_ARG(*tb2), kind, 8, 0xC87864FF, size, 0.5f);
+#endif
     return t;
 }
 
@@ -227,12 +237,12 @@ typedef union Frame {
     pos = *POS(self); \
     yaw_ = VCALL(PFI, self, 0x18); \
     k_ = VCALL(PFP, VCALL(PFP, VCALL(PFP, self, 0x120), 0x40), 0x58); \
-    FUN_0017e2c0(m_, pos, yaw_, k_, bone, out, 0, VCALL(PFF, self, 0x78)); })
+    FUN_0017e2c0(m_, BYREF_ARG(pos), yaw_, k_, bone, out, 0, VCALL(PFF, self, 0x78)); })
 
 /* Cria o projétil `n` na mão do chefe. */
 #define SHOOT(n, pos) { \
     void **h = &self->shot[n]; \
-    FUN_0025a200(h, FUN_001846f0(D_003E7328, pos, VCALL(PFI, self, 0x18) + 0x4000, 0)); \
+    FUN_0025a200(h, FUN_001846f0(D_003E7328, BYREF_ARG(pos), VCALL(PFI, self, 0x18) + 0x4000, 0)); \
     VCALL1(PFVF, VCALL(PFP, FUN_0025a298(h), 0x148), 0x40, 25.0f); \
     VCALL1(PFVF, VCALL(PFP, FUN_0025a298(h), 0x148), 0x50, VCALL(PFF, VCALL(PFP, FUN_0025a298(h), 0x148), 0x48)); \
     VCALL1(PFVF, FUN_0025a298(h), 0x30, 10.0f); \
@@ -298,11 +308,11 @@ void FUN_002d1d18(Boss *self, s32 t, s32 end)
             FUN_00188d68(&u.two.w.v, self);
             v3_mul(&u.two.s.v, &u.two.w.v, 13.0f);
             if (!self->f554) {
-                FUN_0018b7e0(D_006CB8E8, &u.two.a.v, &u.two.r.v, 0.0f);
-                FUN_0018b7e0(D_006CB940, &u.two.a.v, &u.two.s.v, 0.0f);
+                particle_add(D_006CB8E8, &u.two.a.v, &u.two.r.v, 0.0f);
+                particle_add(D_006CB940, &u.two.a.v, &u.two.s.v, 0.0f);
             }
-            FUN_0018b7e0(D_006CB8E8, &u.two.b.v, &u.two.r.v, 0.0f);
-            FUN_0018b7e0(D_006CB940, &u.two.b.v, &u.two.s.v, 0.0f);
+            particle_add(D_006CB8E8, &u.two.b.v, &u.two.r.v, 0.0f);
+            particle_add(D_006CB940, &u.two.b.v, &u.two.s.v, 0.0f);
         }
     } else if (t == self->f5D8) {
         v3_zero(&u.two.a.v);

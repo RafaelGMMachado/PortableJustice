@@ -1,6 +1,7 @@
-extern void FUN_0017cb00(void);
+#include "../include/function_names.h"
+extern void MemPool_destroy(void *, int);
 
-void FUN_00386dd0(void)
+void ScratchPadMemPool_v1(void *o, int flags)
 {
-    FUN_0017cb00();
+    MemPool_destroy(o, flags);
 }

@@ -1,4 +1,5 @@
-int func_00273FC8(void)
+#include "../include/function_names.h"
+int CreatureBehavior_v6(void)
 {
     return 0;
 }

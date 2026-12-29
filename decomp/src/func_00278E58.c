@@ -1,3 +1,4 @@
-void func_00278E58(void)
+#include "../include/function_names.h"
+void DummyCreature_v4(void)
 {
 }

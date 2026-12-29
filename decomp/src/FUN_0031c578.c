@@ -1,7 +1,8 @@
 /* Hypothesis: wrapper. */
-extern void FUN_00319a38(void);
+#include "../include/function_names.h"
+extern int FUN_00319a38(void);
 
-void FUN_0031c578(void)
+int menu_movie_is_playing(void)
 {
-    FUN_00319a38();
+    return FUN_00319a38();
 }

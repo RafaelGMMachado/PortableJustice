@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
-extern void *FUN_0025a298(void *);
+extern void *handle_target(void *);
 extern void *D_006CA758[];
 asm(".extern D_003F98E0, 4");
 extern s32 D_003F98E0;
@@ -15,7 +16,7 @@ s32 FUN_002a0cb0(s32 i)
         if (!*h)
             q = 0;
         else
-            q = FUN_0025a298(h);
+            q = handle_target(h);
         if (q)
             return 1;
     }

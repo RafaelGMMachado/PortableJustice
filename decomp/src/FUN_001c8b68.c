@@ -1,8 +1,15 @@
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 struct Vec { int a, b, c; };
 struct V2 { short delta; short idx; unsigned long (*fn)(void *); };
 struct Sub { struct V2 *vt; };
 struct O { int vt; char pad[0x54]; struct Sub sub; char pad2[0x30C]; int x368; };
+#ifdef __mips__
 extern void FUN_001631a0(int, struct Vec *, long, int);
+#else
+extern void FUN_001631a0(int, struct Vec *, int);
+#endif
 
 void FUN_001c8b68(struct O *o)
 {
@@ -23,5 +30,9 @@ void FUN_001c8b68(struct O *o)
     v = *r;
     f = s->vt[7].fn((char *)s + s->vt[7].delta);
 
+#ifdef __mips__
     FUN_001631a0(o->x368, &v, (f >> 35) & 1, 1);
+#else
+    FUN_001631a0(o->x368, &v, (f >> 35) & 1);
+#endif
 }

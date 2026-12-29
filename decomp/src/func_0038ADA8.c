@@ -1,3 +1,4 @@
-void func_0038ADA8(void)
+#include "../include/function_names.h"
+void Spell_v5(void)
 {
 }

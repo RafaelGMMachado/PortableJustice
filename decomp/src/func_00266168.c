@@ -1,3 +1,4 @@
-void func_00266168(void)
+#include "../include/function_names.h"
+void CritterSteering_v6(void)
 {
 }

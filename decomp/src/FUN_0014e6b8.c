@@ -1,7 +1,8 @@
 /* Plain forwarding wrapper. */
-extern int FUN_0014e6d8();
+#include "../include/function_names.h"
+extern void text_draw(int, int, void *, int);
 
-int FUN_0014e6b8(void *a)
+void FUN_0014e6b8(int a, int b, void *c, int d)
 {
-    return FUN_0014e6d8(a);
+    text_draw(a, b, c, d);
 }

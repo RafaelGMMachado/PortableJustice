@@ -1,3 +1,4 @@
-void func_002FB6B8(void)
+#include "../include/function_names.h"
+void TheKeyStateDeath_v3(void)
 {
 }

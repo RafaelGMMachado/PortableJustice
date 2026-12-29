@@ -1,3 +1,4 @@
-void func_00384208(void)
+#include "../include/function_names.h"
+void EffectTakeLittlePlayerDamage_v1(void)
 {
 }

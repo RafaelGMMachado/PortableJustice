@@ -1,5 +1,6 @@
 /* Returns an int constant. */
-int func_00278940(void)
+#include "../include/function_names.h"
+int DummyTarget_v17(void)
 {
     return 2;
 }

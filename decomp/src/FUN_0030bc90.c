@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct { f32 x, y, z; } V3;
 
@@ -41,19 +43,19 @@ extern char D_003EA6A8[];
 extern char D_003EA6B8[];
 extern Obj *D_003F9D80;
 
-void FUN_002a8dd8(Obj *self, void *owner, V3 pos, s32 arg);
-void FUN_003941f0(Sub *self);
-char *FUN_002bf378(char *self);
-char *FUN_002bf958(char *self);
+void Zappo_construct(Obj *self, void *owner, BYREF(V3) pos, s32 arg);
+void ICreature_construct_003941f0(Sub *self);
+char *StandardModel_construct_002bf378(char *self);
+char *StandardEffects_construct_002bf958(char *self);
 char *FUN_001a5ad0(char *self, char *a, char *b);
-s64 FUN_00188fc8(Obj *self);
+s64 actor_get_flags(Obj *self);
 void FUN_00188fd0(Obj *self, s64 flags);
 void FUN_00183178(Obj *self);
-void FUN_00188f60(Obj *self, u16 v);
+void GameObject_v20(Obj *self, u16 v);
 
 static inline void sub_ctor(Sub *s)
 {
-    FUN_003941f0(s);
+    ICreature_construct_003941f0(s);
     s->vt = D_003BC860;
     s->f1C = 0;
     s->f8 = 0;
@@ -62,13 +64,13 @@ static inline void sub_ctor(Sub *s)
     s->f4 = 8.0f;
 }
 
-Obj *FUN_0030bc90(Obj *self, void *owner, V3 pos, s32 unused, s32 arg)
-{
-    FUN_002a8dd8(self, owner, pos, arg);
+Obj *boss_WMLeaderFusionGenerator_construct(Obj *self, void *owner, BYREF_PARAM(V3, pos), s32 unused, s32 arg)
+{ BYREF_LOCAL(V3, pos)
+    Zappo_construct(self, owner, BYREF_ARG(pos), arg);
     self->vt = D_003C6250;
     sub_ctor(&self->sub);
-    FUN_002bf378(self->xB8);
-    FUN_002bf958(self->xE8);
+    StandardModel_construct_002bf378(self->xB8);
+    StandardEffects_construct_002bf958(self->xE8);
     self->f128 = -1;
     self->f108 = 0;
     self->f124 = 0;
@@ -77,8 +79,8 @@ Obj *FUN_0030bc90(Obj *self, void *owner, V3 pos, s32 unused, s32 arg)
     self->f170 = -1;
     D_003F9D80 = self;
     self->f110 = 0;
-    FUN_00188fd0(self, FUN_00188fc8(self) & ~(s64)0x1800000000);
+    FUN_00188fd0(self, actor_get_flags(self) & ~(s64)0x1800000000);
     FUN_00183178(self);
-    FUN_00188f60(self, 2);
+    GameObject_v20(self, 2);
     return self;
 }

@@ -1,3 +1,4 @@
-void func_0023D4A8(void)
+#include "../include/function_names.h"
+void SpellWhirlpool_v5(void)
 {
 }

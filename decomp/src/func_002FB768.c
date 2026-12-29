@@ -1,3 +1,4 @@
-void func_002FB768(void)
+#include "../include/function_names.h"
+void TheKeyStateEvade_v2(void)
 {
 }

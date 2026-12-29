@@ -1,4 +1,5 @@
 /* Converte em ponteiros os deslocamentos da tabela de um recurso carregado. Nomes são hipóteses. */
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef int s32;
@@ -14,7 +15,7 @@ struct FUN_0017d680_Res {
     s32 table[1];    /* 0x68 */
 };
 
-extern void FUN_00380ec0(s32 type, const char *message, ...);
+extern void debug_print(s32 type, const char *message, ...);
 extern const char D_003D1A48[];
 
 s32 FUN_0017d680(const char *name, struct FUN_0017d680_Res *res)
@@ -25,7 +26,7 @@ s32 FUN_0017d680(const char *name, struct FUN_0017d680_Res *res)
     s32 *p;
 
     if (res->magic != 0x68)
-        FUN_00380ec0(2, D_003D1A48, name);
+        debug_print(2, D_003D1A48, name);
     f = res->frames; /* lido antes do if, como no original */
     if (res->sides <= 0)
         res->sides = 1;

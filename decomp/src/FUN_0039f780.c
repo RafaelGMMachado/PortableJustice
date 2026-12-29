@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern char D_006C7400[];
-extern void FUN_00279070(void *);
+extern void DummyActor_v39(void *);
 
-void FUN_0039f780(void)
+void charDirectional_LightD_v39(void)
 {
-    FUN_00279070(D_006C7400);
+    DummyActor_v39(D_006C7400);
 }

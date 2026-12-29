@@ -1,3 +1,4 @@
-void func_002B6B98(void)
+#include "../include/function_names.h"
+void StandardSteering_v7(void)
 {
 }

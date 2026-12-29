@@ -1,3 +1,4 @@
-void func_00319DC8(void)
+#include "../include/function_names.h"
+void Cloth_PS2_v5(void)
 {
 }

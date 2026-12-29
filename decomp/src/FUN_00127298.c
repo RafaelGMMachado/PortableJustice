@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VE {
@@ -27,9 +28,9 @@ typedef struct {
     /* 0x08 */ char *vtbl;
 } Item;
 
-extern void *FUN_00382228(void);
+extern void *EffectHyperCube_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_00127388(void *, VObj *);
+extern Item *EffectHyperCube_construct(void *, VObj *);
 
 static inline VObj *get_owner(VObj *self)
 {
@@ -52,11 +53,11 @@ s32 FUN_00127298(VObj *self)
     VQ *e = (VQ *)(o->vtbl + 0x20);
     char *thisp = (char *)o + e->d;
 
-    if (!e->call(thisp, FUN_00382228())) {
+    if (!e->call(thisp, EffectHyperCube_type())) {
         VObj *p;
         VQ *q;
 
-        item = FUN_00127388(FUN_0017b380(224), self);
+        item = EffectHyperCube_construct(FUN_0017b380(224), self);
         p = get_owner(self);
         q = (VQ *)(p->vtbl + 0x10);
         if (q->call((char *)p + q->d, item)) {

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Pool1a9de8 {
@@ -33,11 +34,11 @@ extern char D_003D4718[];
 extern char D_003D4730[];
 extern char D_003F8088[];
 
-extern void *FUN_001aa2e0(Obj1a9de8 *);
-extern void *FUN_0038bda8(void *, s32, const char *);
-extern void *FUN_0038c160(void *, s32, const char *);
-extern void *FUN_0038c518(void *, s32, const char *);
-extern void FUN_0017ca68(void *, const char *, s32, s32, s32);
+extern void *StringManager_construct(Obj1a9de8 *);
+extern void *HashTable_AnsiHashKey_SharedString_construct(void *, s32, const char *);
+extern void *HashTable_UnicodeHashKey_SharedString_construct(void *, s32, const char *);
+extern void *HashTable_LongHashKey_SharedString_construct(void *, s32, const char *);
+extern void MemPool_construct(void *, const char *, s32, s32, s32);
 
 static inline void pool_init(Pool1a9de8 *p) {
     p->unk0 = D_003F8088;
@@ -45,15 +46,15 @@ static inline void pool_init(Pool1a9de8 *p) {
     p->unk508 = 0;
 }
 
-Obj1a9de8 *FUN_001a9de8(Obj1a9de8 *self) {
+Obj1a9de8 *StringManagerImpl_construct(Obj1a9de8 *self) {
     s32 i;
 
-    FUN_001aa2e0(self);
+    StringManager_construct(self);
     self->vtable = D_003B73C8;
-    FUN_0038bda8(self->unk4, 0xAF0, D_003D46E8);
-    FUN_0038c160(self->unk40, 0x2EE, D_003D4700);
-    FUN_0038c518(self->unk7C, 0x6E, D_003D4718);
-    FUN_0017ca68(self->unkB8, D_003D4730, 8, 100, 1);
+    HashTable_AnsiHashKey_SharedString_construct(self->unk4, 0xAF0, D_003D46E8);
+    HashTable_UnicodeHashKey_SharedString_construct(self->unk40, 0x2EE, D_003D4700);
+    HashTable_LongHashKey_SharedString_construct(self->unk7C, 0x6E, D_003D4718);
+    MemPool_construct(self->unkB8, D_003D4730, 8, 100, 1);
     pool_init(&self->unk100);
     self->unkF0C = 1;
     for (i = 0; i < 4; i++) {

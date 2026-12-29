@@ -1,9 +1,10 @@
+#include "../include/function_names.h"
 typedef struct V { short d; short i; void *(*f)(); } V;
 typedef struct O { V *vt; } O;
 typedef struct P { char pad[8]; V *vt; } P;
 extern void *FUN_0017b380(int);
-extern P *FUN_00139d30(void *, O *);
-extern void *FUN_003831c0(void);
+extern P *EffectHoney_construct(void *, O *);
+extern void *EffectHoney_type(void);
 
 int FUN_00139c40(O *o)
 {
@@ -15,8 +16,8 @@ int FUN_00139c40(O *o)
     p = o->vt[42].f((char *)o + o->vt[42].d);
     e = p->vt + 4;
     a = (char *)p + e->d;
-    if (e->f(a, FUN_003831c0()) == 0) {
-        s3 = FUN_00139d30(FUN_0017b380(12), o);
+    if (e->f(a, EffectHoney_type()) == 0) {
+        s3 = EffectHoney_construct(FUN_0017b380(12), o);
         q = o->vt[42].f((char *)o + o->vt[42].d);
         if (q->vt[2].f((char *)q + q->vt[2].d, s3) != 0) {
             return 1;

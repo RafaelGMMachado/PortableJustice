@@ -1,8 +1,9 @@
+#include "../include/function_names.h"
 struct VEnt { short delta; short index; void *(*fn)(); };
 struct VEntI { short delta; short index; int (*fn)(); };
 struct VEntF { short delta; short index; float (*fn)(); };
 typedef struct V3 { int x; int y; int z; } V3;
-extern void *FUN_0025a298(void *p);
+extern void *handle_target(void *p);
 extern void FUN_001430c8(void *a, V3 *b, int c, float d);
 
 void FUN_00259510(void *arg0, void *arg1) {
@@ -32,7 +33,7 @@ void FUN_00259510(void *arg0, void *arg1) {
             ((struct VEntI *)temp_v1_2)[9].fn((char *)temp_v0_4 + ((struct VEnt *)temp_v1_2)[9].delta) != 0)) {
         temp_v0_6 = ((struct VEnt *)*(void **)arg0)[38].fn((char *)arg0 + ((struct VEnt *)*(void **)arg0)[38].delta);
         temp_v1_3 = *temp_v0_6;
-        temp_v0_7 = FUN_0025a298(((struct VEnt *)temp_v1_3)[6].fn((char *)temp_v0_6 + ((struct VEnt *)temp_v1_3)[6].delta));
+        temp_v0_7 = handle_target(((struct VEnt *)temp_v1_3)[6].fn((char *)temp_v0_6 + ((struct VEnt *)temp_v1_3)[6].delta));
         temp_v1_4 = *temp_v0_7;
         temp_v0_8 = ((struct VEnt *)temp_v1_4)[37].fn((char *)temp_v0_7 + ((struct VEnt *)temp_v1_4)[37].delta);
         temp_v1_5 = *temp_v0_8;

@@ -23,6 +23,8 @@ constexpr int kMicroInstructions = 2048;
 constexpr int kDataQwords = 1024;
 constexpr int kDataBytes = kDataQwords * 16;
 constexpr int kFmacLatency = 4;
+constexpr int kLoadLatency = 4;  // VF escrito pelo inferior
+constexpr int kAccLatency = 1;
 constexpr int kLowerLatency = 1;
 constexpr uint32_t kMaxFloatFmac = 0x7FFFFFFFu;
 constexpr uint32_t kMaxFloatDiv = 0x7F7FFFFFu;
@@ -197,7 +199,8 @@ private:
     void enqueue(int latency, Pending p);
     void commit();
     void advanceTo(int64_t cycle);
-    uint32_t* readVf(int reg);
+    uint32_t* readVf(int reg, uint32_t dest);  // espera os campos de `dest` (x = 8)
+    void trackVf(const Pending& p);
     uint32_t* readAcc();
     void readFlags(uint32_t& mac, uint32_t& status, uint32_t& clip);
     uint32_t readQ();
@@ -209,6 +212,7 @@ private:
     bool fail(const char* kind, const std::string& message);
 
     bool step(int pc, Step& out);  // false = erro (error_ preenchido)
+    void issueLower(const Lower& low);  // esperas e leituras de VF do inferior, antes do superior
     bool execUpper(const Upper& up, int pc);
     void fmac(const Upper& up);
     void opmul(const Upper& up, bool subtract);
@@ -231,12 +235,14 @@ private:
     std::vector<Pending> pending_;
     std::vector<Pending> ready_;  // area de trabalho de commit()
     uint64_t seq_ = 0;
-    int64_t vfDue_[32] = {};
+    int64_t vfDue_[32][4] = {};
+    int upperTarget_ = 0;  // VF escrito pelo superior do par
     int64_t accDue_ = 0, flagDue_ = 0, qDue_ = 0;
     Hazards hazards_;
     std::vector<Xgkick> xgkicks_;
     std::vector<uint8_t> written_;  // por palavra de 32 bits da memoria
     int pc_ = 0;
+    uint32_t lowerFs_[4] = {}, lowerFt_[4] = {};  // VF que o inferior do par le (issueLower)
     int64_t lastViCycle_ = -1;
     int lastViReg_ = -1;
     std::string error_;

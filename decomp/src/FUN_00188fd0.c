@@ -7,7 +7,7 @@ typedef struct Obj
   char pad[80];
   u64 f50;
 } Obj;
-void FUN_00181ce8();
+void FUN_00181ce8(Obj *o);
 void FUN_00181d58(Obj *a0);
 void FUN_00181df0(Obj *a0);
 void FUN_00181e88(Obj *a0);
@@ -23,7 +23,7 @@ void FUN_00188fd0(Obj *o, u64 flags)
   {
     if ((flags & 0x10) && (!(old & 0x10)))
     {
-      FUN_00181ce8();
+      FUN_00181ce8(o);
       flags &= ~0xF0; flags |= 0x10;
     }
     else

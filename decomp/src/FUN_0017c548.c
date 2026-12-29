@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003F7CB0, 4");
 #include "../include/common.h"
 
@@ -39,7 +40,7 @@ extern void FUN_0017cc70(Heap *, void *); /* devolve o bloco */
 extern void FUN_0017b880(Heap *, u8 *);
 
 /* free global: gancho externo, senão o heap de bloco fixo dono do ponteiro, senão o heap geral. */
-void FUN_0017c548(u8 *ptr)
+void heap_release(u8 *ptr)
 {
     char pad[16]; /* sem uso: o original reserva 16 bytes a mais no quadro */
     s32 i;

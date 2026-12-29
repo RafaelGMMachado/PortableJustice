@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern char D_003F7CD0[];
-extern void FUN_0017c390(int, void *, int);
+extern char *heap_alloc(int, void *, int);
 
-void FUN_0017c7a0(int a)
+char *FUN_0017c7a0(int a)
 {
-    FUN_0017c390(a, D_003F7CD0, 0);
+    return heap_alloc(a, D_003F7CD0, 0);
 }

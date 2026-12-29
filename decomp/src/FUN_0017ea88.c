@@ -13,7 +13,11 @@ extern s32 D_003F7D48;
 static inline f32 fmax_s(f32 a, f32 b)
 {
     f32 r;
+#ifdef __mips__
     asm("max.s %0,%1,%2" : "=f"(r) : "f"(a), "f"(b));
+#else
+    r = a < b ? b : a;
+#endif
     return r;
 }
 

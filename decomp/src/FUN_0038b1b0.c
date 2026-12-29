@@ -1,4 +1,5 @@
 /* Libera e loga (elemento de 24 bytes). Nomes são hipóteses. */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -10,7 +11,7 @@ struct Obj {
     s32 height;   /* 0x2C */
 };
 
-extern void FUN_00380ec0(s32, const char *, ...);
+extern void debug_print(s32, const char *, ...);
 extern void FUN_0017d000(s32);
 extern const char D_003D4830[];
 
@@ -18,5 +19,5 @@ void FUN_0038b1b0(struct Obj *self) {
     if (self->handle) {
         FUN_0017d000(self->handle);
     }
-    FUN_00380ec0(2, D_003D4830, self, self->width, self->height, 24, self->width * 24, self->height * 24);
+    debug_print(2, D_003D4830, self, self->width, self->height, 24, self->width * 24, self->height * 24);
 }

@@ -1,6 +1,6 @@
-extern void FUN_00345b78(void);
+extern void FUN_00345b78(void *, int);
 
-void FUN_00346de8(void)
+void FUN_00346de8(void *o, int f)
 {
-    FUN_00345b78();
+    FUN_00345b78(o, f);
 }

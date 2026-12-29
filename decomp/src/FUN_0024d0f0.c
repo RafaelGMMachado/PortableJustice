@@ -1,6 +1,8 @@
 /* FUN_0024d0f0: atualizacao por quadro do projetil: persegue o alvo, solta o rastro e, no fim da vida,
  * toca a animacao ou explode. Nomes sao hipoteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -53,9 +55,9 @@ extern char D_003E0BE0[], D_003E0C10[], D_003E0C20[], D_003E0C60[], D_003E0FD0[]
 
 extern f32 FUN_001ac028(s32, s32, Info *, char *, s32);
 extern s32 FUN_001f4ba0(void *, char *, char *, s32, s32, s32, f32);
-extern void *FUN_0025a298(H *);
-extern s64 FUN_00345a88(f32);
-extern void FUN_00380ec0(s32, char *, ...);
+extern void *handle_target(H *);
+extern double lib_fptodp(f32);
+extern void debug_print(s32, char *, ...);
 extern void FUN_0024c4b8(Proj *, s32);
 extern void FUN_0024c960(Proj *);
 extern void FUN_0024ca18(Proj *);
@@ -87,14 +89,14 @@ static inline f32 power(Proj *self, char *name)
     return FUN_001ac028(0, i->kind, i, name, D_003A9DE8[(u8)level_of(self->level)]);
 }
 
-void FUN_0024d0f0(Proj *self, V3 pos)
-{
+void SpellSGFlyingStrike_v4(Proj *self, BYREF_PARAM(V3, pos))
+{ BYREF_LOCAL(V3, pos)
     if (D_003F736C < self->t50) {
         if (h_valid(&self->target)) {
             void *o = self->o;
             VE *e = VENT(o, 0x180);
             char *p = (char *)o + e->d;
-            V3 t = *o_pos(FUN_0025a298(&self->target));
+            V3 t = *o_pos(handle_target(&self->target));
 
             ((PFPos)e->f)(p, 0, &t);
         }
@@ -130,10 +132,10 @@ void FUN_0024d0f0(Proj *self, V3 pos)
                 s32 early = D_003F736C < self->t4C + 0xB4;
 
                 if (!early || limit < self->f58) {
-                    FUN_00380ec0(0x40, D_003E0BE0, !early ? D_003F90F8 : D_003E0C10);
-                    FUN_00380ec0(0x40, D_003E0C20, FUN_00345a88(self->f58),
-                                 FUN_00345a88(power(self, D_003F8978)), 8.0, FUN_00345a88(limit));
-                    FUN_00380ec0(0x40, D_003E0C60, D_003F736C, self->t4C, 0xB4, self->t4C + 0xB4);
+                    debug_print(0x40, D_003E0BE0, !early ? D_003F90F8 : D_003E0C10);
+                    debug_print(0x40, D_003E0C20, lib_fptodp(self->f58),
+                                 lib_fptodp(power(self, D_003F8978)), 8.0, lib_fptodp(limit));
+                    debug_print(0x40, D_003E0C60, D_003F736C, self->t4C, 0xB4, self->t4C + 0xB4);
                     FUN_0024df98(self);
                 }
             }

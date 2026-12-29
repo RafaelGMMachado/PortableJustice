@@ -1,4 +1,5 @@
-int func_00103820(void)
+#include "../include/function_names.h"
+int script_setContainerProps(void)
 {
     return 0;
 }

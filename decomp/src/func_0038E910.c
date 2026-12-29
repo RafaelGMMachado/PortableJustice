@@ -1,3 +1,4 @@
-void func_0038E910(void)
+#include "../include/function_names.h"
+void Power_EffectGLHammer_v4(void)
 {
 }

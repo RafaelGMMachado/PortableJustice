@@ -1,6 +1,7 @@
 /* FUN_002970f0: toca um efeito em pos e solta três levas de partículas (-Os -G8). Irmã da FUN_00282690, sem
  * self: a escala vem por parâmetro, e as quantidades e velocidades mudam.
  * 0 diferenças na bancada; falta o build. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef unsigned int u32;
 typedef float f32;
@@ -14,9 +15,9 @@ typedef struct {
 typedef struct Emitter Emitter;
 
 extern float sqrtf(float);
-void *FUN_00176f38(char *, char *, s32);
+void *lump_get_entry(char *, char *, s32);
 void FUN_001a4640(void *, Vec3 *, f32);
-void FUN_0018b7e0(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age);
+void particle_add(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age);
 
 typedef struct { u32 s; } Seed;
 extern Seed D_003F7278;
@@ -106,7 +107,7 @@ void FUN_002970f0(Vec3 *pos, f32 scale)
     Vec3 a, b, c, d, e, f, g, h, i3;
     void *snd;
 
-    snd = FUN_00176f38(D_003F9878, D_003E49C8, 1);
+    snd = lump_get_entry(D_003F9878, D_003E49C8, 1);
     a = *pos;
     FUN_001a4640(snd, &a, 1.0f);
     a.x = 0; a.y = 0; a.z = 0;
@@ -123,7 +124,7 @@ void FUN_002970f0(Vec3 *pos, f32 scale)
             VScale(&c, &b, scale * 10.0f);
             VAdd(&a, pos);
             age = Rand1f() * 0.19f;
-            FUN_0018b7e0(&D_006C8188, &a, &c, age);
+            particle_add(&D_006C8188, &a, &c, age);
         }
     }
 
@@ -146,7 +147,7 @@ void FUN_002970f0(Vec3 *pos, f32 scale)
             VScale(&d, &e, scale * 3.0f);
             b = d;
             if (b.z < 0.0f) b.z = -b.z;
-            FUN_0018b7e0(&D_00573640, &a, &b, 0.0f);
+            particle_add(&D_00573640, &a, &b, 0.0f);
         }
     }
 
@@ -167,7 +168,7 @@ void FUN_002970f0(Vec3 *pos, f32 scale)
             VScale(&d, &e, Rand2f() * 10.0f + 20.0f);
             b = d;
             if (b.z < 0.0f) b.z = -b.z;
-            FUN_0018b7e0(&D_006C81E0, &a, &b, 0.0f);
+            particle_add(&D_006C81E0, &a, &b, 0.0f);
         }
     }
 }

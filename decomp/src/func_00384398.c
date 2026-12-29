@@ -1,3 +1,4 @@
-void func_00384398(void)
+#include "../include/function_names.h"
+void EffectScale_v4(void)
 {
 }

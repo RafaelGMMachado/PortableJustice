@@ -1,14 +1,15 @@
+#include "../include/function_names.h"
 struct Tbl { int slot[32]; char data[0x2100 - 0x80]; int tail; };
 extern char D_003D2B50[];
 extern char D_003F7F40[];
-extern void FUN_00380ec0(int a, char *b);
+extern void debug_print(int a, char *b);
 extern void FUN_0019c7b8(void *p, int a, char *b);
 
 void FUN_0019d928(struct Tbl *t)
 {
     int i = 0;
     int *s;
-    FUN_00380ec0(4, D_003D2B50);
+    debug_print(4, D_003D2B50);
     s = t->slot;
     do {
         *s = 0;

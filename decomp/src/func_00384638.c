@@ -1,3 +1,4 @@
-void func_00384638(void)
+#include "../include/function_names.h"
+void EffectLoopedSound_v4(void)
 {
 }

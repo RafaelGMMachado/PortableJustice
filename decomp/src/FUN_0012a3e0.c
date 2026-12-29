@@ -1,4 +1,5 @@
 /* Fábrica: se a lista do ator ainda não tem o item, cria um (FUN_0012a510, 4 floats) e o adiciona. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry {
@@ -21,9 +22,9 @@ typedef struct Item {
     VEntry *vt;
 } Item;
 
-extern void *FUN_00382458(void);
+extern void *EffectMiniFusionBall_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_0012a510(void *, Actor *, f32, f32, f32, f32);
+extern Item *EffectMiniFusionBall_construct(void *, f32, f32, f32, f32, Actor *);
 
 typedef List *(*GetListFn)(void *);
 typedef s32 (*FindFn)(void *, void *);
@@ -49,10 +50,10 @@ s32 FUN_0012a3e0(Actor *self, f32 a, f32 b, f32 c, f32 d)
         VEntry *e = VENT(l, 0x20);
         char *o = (char *)l + e->d;
 
-        r = ((FindFn)e->f)(o, FUN_00382458());
+        r = ((FindFn)e->f)(o, EffectMiniFusionBall_type());
     }
     if (!r) {
-        p = FUN_0012a510(FUN_0017b380(0x1C), self, a, b, c, d);
+        p = EffectMiniFusionBall_construct(FUN_0017b380(0x1C), a, b, c, d, self);
         if (List_add(GETLIST(self), p))
             return 1;
     }

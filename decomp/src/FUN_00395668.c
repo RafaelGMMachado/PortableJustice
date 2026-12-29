@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct U { int a, b, c; };
 
-void FUN_00395668(int unused, struct U *p)
+void DummyMaster_v14(int unused, struct U *p)
 {
     struct U l = *p;
 }

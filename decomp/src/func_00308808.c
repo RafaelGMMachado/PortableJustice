@@ -1,3 +1,4 @@
-void func_00308808(void)
+#include "../include/function_names.h"
+void GuardianMoveState_v2(void)
 {
 }

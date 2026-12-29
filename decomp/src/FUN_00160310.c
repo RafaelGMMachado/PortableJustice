@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -35,7 +36,7 @@ static inline V3 *vcall(Actor *o, s32 n)
     return o->vt[n].f((u8 *)o + o->vt[n].d);
 }
 
-void FUN_00160310(void)
+void task_gameSetObjectVis(void)
 {
     s32 i;
 

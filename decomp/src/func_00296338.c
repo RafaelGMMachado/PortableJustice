@@ -1,3 +1,4 @@
-void func_00296338(void)
+#include "../include/function_names.h"
+void dirty_ParticleEffectQueue_v24(void)
 {
 }

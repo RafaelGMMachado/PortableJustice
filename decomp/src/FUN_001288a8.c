@@ -1,5 +1,6 @@
 /* Fabrica: cria um item (0x48 bytes) para o ator e o adiciona a lista dele; se a adicao
  * falhar, destroi o item. */
+#include "../include/function_names.h"
 typedef struct VEntry {
     short d;
     short pad;
@@ -20,7 +21,7 @@ typedef struct Actor {
 } Actor;
 
 extern void *FUN_0017b380(int);
-extern Item *FUN_00128940(void *, Actor *);
+extern Item *EffectSupermanStuckInKrypto_construct(void *, Actor *);
 
 typedef List *(*GetListFn)(void *);
 typedef int (*AddFn)(void *, Item *);
@@ -42,7 +43,7 @@ int FUN_001288a8(Actor *self)
 {
     Item *p;
 
-    p = FUN_00128940(FUN_0017b380(0x48), self);
+    p = EffectSupermanStuckInKrypto_construct(FUN_0017b380(0x48), self);
     if (ListAdd(GetList(self), p)) {
         return 1;
     }

@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct O { char p[0x2A]; unsigned short a; unsigned short b; };
 
-void func_00383F28(struct O *o)
+void EffectPlayerRegenerate_v35(struct O *o)
 {
     o->b = o->a;
 }

@@ -1,4 +1,5 @@
 /* FUN_00203ed0 (irmã: FUN_00203ed0): atualização de um estado de arma: avança o tempo de carga, dispara o som quando a animação de preparo se repete e, no fim, toca o clipe seguinte. Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* entrada da vtable do g++ 2.95 */
@@ -65,15 +66,23 @@ extern char *D_003F8B14;
 extern char *D_003F8B20;
 extern char *D_003F8B24;
 
-extern void *FUN_00176f38(char *, char *, s32);
+extern void *lump_get_entry(char *, char *, s32);
 extern s32 FUN_001a43f8(void *, Owner *, f32);
 extern void FUN_001a36b8(s32);
 extern void FUN_001a4038(s32);
 extern void FUN_002038c0(Charge *, f32);
+#ifdef __mips__
 extern void FUN_001f4d80(Owner *, f32, s32, f32, s32, f32, s64, s32);
+#else
+extern void FUN_001f4d80(Owner *, s32, s32, int, s32, f32, f32, f32);
+#endif
 extern s32 FUN_0019f428(Charge *, s32);
 extern s32 FUN_001d2628(void *);
+#ifdef __mips__
 extern s32 FUN_001f4ba0(Owner *, f32, char *, char *, s32, s32, void **);
+#else
+extern s32 FUN_001f4ba0(Owner *, char *, char *, s32, s32, void **, f32);
+#endif
 extern s32 FUN_00108660(void *, s32, f32);
 
 static inline VE *v_entry(void *o, s32 off)
@@ -132,15 +141,23 @@ void FUN_00203ed0(Charge *self)
     frac = fmin_s(4.0f, anim_frac(m_58(m_40(o_120(self->o)))));
     if (self->snd == -1 && frac > 0.96666664f) {
         if (++self->count >= 3) {
-            self->snd = FUN_001a43f8(FUN_00176f38(*self->o->bank, D_003F8B20, 1), self->o, 1.0f);
+            self->snd = FUN_001a43f8(lump_get_entry(*self->o->bank, D_003F8B20, 1), self->o, 1.0f);
             FUN_001a36b8(self->snd);
         }
     }
     FUN_002038c0(self, frac);
+#ifdef __mips__
     FUN_001f4d80(self->o, 0.0f, self->o->f3DC, 48.0f, 1, 0.0f, (s64)-1, 0);
+#else
+    FUN_001f4d80(self->o, self->o->f3DC, 1, (s64)-1, 0, 0.0f, 48.0f, 0.0f);
+#endif
     if (!FUN_0019f428(self, 0) || FUN_001d2628(self->o->f6F8)) {
         clip = 0;
+#ifdef __mips__
         FUN_001f4ba0(self->o, 0.1f, D_003F8B14, D_003F8B0C, 0, 0x806, &clip);
+#else
+        FUN_001f4ba0(self->o, D_003F8B14, D_003F8B0C, 0, 0x806, &clip, 0.1f);
+#endif
         self->slots = clip;
         self->anim = FUN_00108660(self->slots, 3, 0.1f);
         if (self->snd == -1)
@@ -148,7 +165,7 @@ void FUN_00203ed0(Charge *self)
         self->snd2 = -1;
         FUN_001a4038(self->snd);
         self->snd = -1;
-        FUN_001a43f8(FUN_00176f38(*self->o->bank, D_003F8B24, 1), self->o, 1.0f);
+        FUN_001a43f8(lump_get_entry(*self->o->bank, D_003F8B24, 1), self->o, 1.0f);
         self->done = 1;
     }
 }

@@ -1,3 +1,4 @@
-void func_00383830(void)
+#include "../include/function_names.h"
+void Effect_v5(void)
 {
 }

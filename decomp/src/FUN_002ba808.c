@@ -1,1 +1,2 @@
-char *FUN_002ba808(void *o) { return (char *)o + 4; }
+#include "../include/function_names.h"
+char *StandardTarget_v6(void *o) { return (char *)o + 4; }

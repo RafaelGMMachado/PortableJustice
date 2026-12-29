@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -28,9 +29,9 @@ extern char D_003E9470[];
 extern char D_003E9480[];
 extern char D_003F9CA8[];
 
-extern void FUN_0039b200(Obj *);
-extern void *FUN_00374bec(void *, s32, s32);
-extern void *FUN_00176f38(char *, char *, s32);
+extern void TheKeyState_construct(Obj *);
+extern void *lib_memset(void *, s32, s32);
+extern void *lump_get_entry(char *, char *, s32);
 
 static inline void list_init(List *l)
 {
@@ -39,12 +40,12 @@ static inline void list_init(List *l)
     l->p2 = 0;
 }
 
-Obj *FUN_002fcbe8(Obj *self)
+Obj *TheKeyStateMakePortal_construct(Obj *self)
 {
     List *p;
     s32 n;
 
-    FUN_0039b200(self);
+    TheKeyState_construct(self);
     self->f08 = 0;
     self->vtbl = D_003C5570;
     self->f0C = 0;
@@ -62,9 +63,9 @@ Obj *FUN_002fcbe8(Obj *self)
         n--;
     } while (n != -1);
     list_init(&self->list);
-    FUN_00374bec(self->table, 0, sizeof(self->table));
+    lib_memset(self->table, 0, sizeof(self->table));
     self->f88 = 0;
-    self->f20 = FUN_00176f38(D_003F9CA8, D_003E9470, 1);
-    self->f24 = FUN_00176f38(D_003F9CA8, D_003E9480, 1);
+    self->f20 = lump_get_entry(D_003F9CA8, D_003E9470, 1);
+    self->f24 = lump_get_entry(D_003F9CA8, D_003E9480, 1);
     return self;
 }

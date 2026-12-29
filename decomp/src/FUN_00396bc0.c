@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -12,7 +13,7 @@ extern s32 D_003BF768[];
 void FUN_0017c7e8(void *);
 void FUN_0017c7e8(void *);
 
-void FUN_00396bc0(void *arg0, s32 arg1)
+void ParademonProjectileEffect_v1(void *arg0, s32 arg1)
 {
     *(void **)((u8 *)arg0 + 0x10) = D_003BF768;
 

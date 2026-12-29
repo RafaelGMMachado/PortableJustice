@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 struct B
 {
   int a;
@@ -10,7 +11,7 @@ struct O
   struct B *b;
 };
 extern void FUN_003297d0(char *, int);
-void FUN_0033bf60(struct O *o, int a, int b)
+void FShape_v15(struct O *o, int a, int b)
 {
   struct B *p = o->b;
   int new_var;

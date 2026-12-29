@@ -1,4 +1,5 @@
-int func_0026A5A8(void)
+#include "../include/function_names.h"
+int Barrier_v28(void)
 {
     return 0;
 }

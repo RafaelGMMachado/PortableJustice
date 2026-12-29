@@ -1,7 +1,8 @@
 /* Plain forwarding wrapper. */
+#include "../include/function_names.h"
 extern int FUN_0013bfb0();
 
-int FUN_0013bf68(void *a)
+int EffectDarkseid_v7(void *a)
 {
     return FUN_0013bfb0(a);
 }

@@ -1,14 +1,15 @@
 /* g++ 2.95 constructor shape (hypothesis). */
+#include "../include/function_names.h"
 extern char D_003B3478[];
-extern void FUN_0011b358(char *);
-extern void FUN_0025a200(void *, int);
+extern void Effect_construct(char *, char *);
+extern void handle_set(void *, int);
 
-char *FUN_00134f08(char *self, int a1, int kind, int ref)
+char *EffectBrainiacSpiderMines_construct(char *self, char *actor, int kind, int ref)
 {
-    FUN_0011b358(self);
+    Effect_construct(self, actor);
     *(char **)(self + 8) = D_003B3478;
     *(char *)(self + 0xC) = kind;
     *(int *)(self + 0x10) = 0;
-    FUN_0025a200(self + 0x10, ref);
+    handle_set(self + 0x10, ref);
     return self;
 }

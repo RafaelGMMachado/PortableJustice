@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern void FUN_00179788(void);
 
-int FUN_00100bd8(void)
+int script_revealMap(void)
 {
     FUN_00179788();
     return 0;

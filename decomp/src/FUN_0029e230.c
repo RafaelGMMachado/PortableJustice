@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct V3__FUN_0029e230
@@ -20,15 +21,20 @@ struct Obj__FUN_0029e230
   u8 f245;
 };
 extern char D_003BFA88[];
-void FUN_0029bf68(struct Obj__FUN_0029e230 *, struct V3__FUN_0029e230 *);
+void Prop_construct_0029bf68(struct Obj__FUN_0029e230 *, struct V3__FUN_0029e230 *, char *, char *, char *, u64, s32);
+#ifdef __mips__
+typedef s64 Color;
+#else /* quem chama declara int no PC */
+typedef s32 Color;
+#endif
 void FUN_00397e50(void *);
-s64 FUN_00188fc8(struct Obj__FUN_0029e230 *);
+s64 actor_get_flags(struct Obj__FUN_0029e230 *);
 s32 FUN_00188fd0(struct Obj__FUN_0029e230 *, volatile u64);
 void FUN_0029e7b0(struct Obj__FUN_0029e230 *, s32);
-struct Obj__FUN_0029e230 *FUN_0029e230(struct Obj__FUN_0029e230 *o, struct V3__FUN_0029e230 *v, f32 ang, s32 u3, s32 u4, s32 u5, s32 u6, s32 last)
+struct Obj__FUN_0029e230 *PhProp_construct_0029e230(struct Obj__FUN_0029e230 *o, struct V3__FUN_0029e230 *v, f32 ang, char *file, char *anim1, char *anim2, Color color, s32 last)
 {
   struct V3__FUN_0029e230 t = *v;
-  FUN_0029bf68(o, &t);
+  Prop_construct_0029bf68(o, &t, file, anim1, anim2, color, last);
   o->vt = D_003BFA88;
   FUN_00397e50((char *)o + 0x190);
   o->f234 = ang;
@@ -37,7 +43,7 @@ struct Obj__FUN_0029e230 *FUN_0029e230(struct Obj__FUN_0029e230 *o, struct V3__F
   o->f240 = 0;
   o->f244 = 0;
   o->f245 = 0xf0;
-  FUN_00188fd0(o, FUN_00188fc8(o) | ((u64)0x8010 << 22));
+  FUN_00188fd0(o, actor_get_flags(o) | ((u64)0x8010 << 22));
   o->f22c = 0;
   FUN_0029e7b0(o, last);
   return o;

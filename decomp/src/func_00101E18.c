@@ -1,4 +1,5 @@
-int func_00101E18(void)
+#include "../include/function_names.h"
+int script_changeSwoop(void)
 {
     return 0;
 }

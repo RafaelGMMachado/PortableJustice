@@ -1,7 +1,8 @@
 /* Hypothesis: tail wrapper. */
-extern int FUN_0019e5a8(void);
+#include "../include/function_names.h"
+extern int Skill_v3(void *, void *, int);
 
-int FUN_00212a80(void)
+int SkillLassoSpin_v3(void *self, void *actor, int level)
 {
-    return FUN_0019e5a8();
+    return Skill_v3(self, actor, level);
 }

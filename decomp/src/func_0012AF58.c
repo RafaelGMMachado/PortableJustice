@@ -1,3 +1,4 @@
-void func_0012AF58(void)
+#include "../include/function_names.h"
+void EffectMiniFusionBall_v3(void)
 {
 }

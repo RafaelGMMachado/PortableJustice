@@ -1,8 +1,16 @@
+#include "../include/function_names.h"
 struct O { char p[0x180]; int v; };
-extern void FUN_003750c0(char *);
+#ifdef __mips__
+extern void lib_strcpy(char *);
 
-void FUN_001e3648(struct O *o)
+void StandardPlayerBot_v11(struct O *o)
+#else /* o nome sobra em $a1 */
+extern void lib_strcpy(char *, const char *);
+#define FUN_003750c0(to) FUN_003750c0(to, name)
+
+void StandardPlayerBot_v11(struct O *o, const char *name)
+#endif
 {
     o->v = 3;
-    FUN_003750c0((char *)o + 0x184);
+    lib_strcpy((char *)o + 0x184);
 }

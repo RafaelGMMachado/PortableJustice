@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_float.h"
 
 asm(".extern D_003FA118, 4");
 asm(".extern D_003FA11C, 4");
@@ -69,7 +71,7 @@ extern char D_003ED178[];
 extern char D_003ED190[];
 extern char D_003ED1A8[];
 
-extern void FUN_00380ec0(s32, const char *, ...);
+extern void debug_print(s32, const char *, ...);
 extern void FUN_0032aa70(Obj32ead8 *, Rect32ead8 *);
 extern s64 FUN_003448b8(f32);
 extern void FUN_0032aea8(Obj32ead8 *);
@@ -97,10 +99,10 @@ s32 FUN_0032ead8(Obj32ead8 *self, const char *name, u8 *data) {
     D_003FA128 = 0;
     D_003FA130 = 0;
     D_003FA138 = 0;
-    FUN_00380ec0(0x40000, D_003ED0E8, name);
+    debug_print(0x40000, D_003ED0E8, name);
     self->base = data;
     if (data == 0) {
-        FUN_00380ec0(0x40000, D_003ED110, name);
+        debug_print(0x40000, D_003ED110, name);
         return 0;
     }
     self->size = 0;
@@ -112,7 +114,7 @@ s32 FUN_0032ead8(Obj32ead8 *self, const char *name, u8 *data) {
     }
     if (ok) {
         self->size = (u64) h.size[0] | ((u64) h.size[1] << 8) | ((u64) h.size[2] << 16) | ((u64) h.size[3] << 24);
-        FUN_00380ec0(0x40000, D_003ED128, (s32) self->size);
+        debug_print(0x40000, D_003ED128, (s32) self->size);
         if ((u64) self->size <= 20) {
             ok = 0;
         }
@@ -126,16 +128,16 @@ s32 FUN_0032ead8(Obj32ead8 *self, const char *name, u8 *data) {
             self->unk1C = r;
             w = FUN_003448b8(r.x1 - r.x0);
             hgt = FUN_003448b8(r.y1 - r.y0);
-            FUN_00380ec0(0x40000, D_003ED140, (s32) w, (s32) hgt);
+            debug_print(0x40000, D_003ED140, (s32) w, (s32) hgt);
             FUN_0032aea8(self);
             p = take2(self);
             self->unk14 = p[1];
-            FUN_00380ec0(0x40000, D_003ED160, self->unk14);
-            self->unk1A = (s32) (1.0f / self->unk14 * 1000.0f);
-            FUN_00380ec0(0x40000, D_003ED178, self->unk1A);
+            debug_print(0x40000, D_003ED160, self->unk14);
+            self->unk1A = EE_INT(EE_DIV(1.0f, self->unk14) * 1000.0f);
+            debug_print(0x40000, D_003ED178, self->unk1A);
             p = take2(self);
             self->unk16 = p[0] | (p[1] << 8);
-            FUN_00380ec0(0x40000, D_003ED190, self->unk16);
+            debug_print(0x40000, D_003ED190, self->unk16);
             self->unk8 = FUN_00331158(FUN_0017c778(200), self->unk16);
             self->unk8->unk7C = self->unk1A;
             self->unk8->unk8C = self;
@@ -148,7 +150,7 @@ s32 FUN_0032ead8(Obj32ead8 *self, const char *name, u8 *data) {
             FUN_0032e748(self);
         }
     }
-    FUN_00380ec0(0x40000, D_003ED1A8);
+    debug_print(0x40000, D_003ED1A8);
     self->pos = 0;
     self->size = 0;
     self->unk40 = 0;

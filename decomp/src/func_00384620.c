@@ -1,3 +1,4 @@
-void func_00384620(void)
+#include "../include/function_names.h"
+void EffectImmunities_v4(void)
 {
 }

@@ -1,3 +1,4 @@
-void func_003086D0(void)
+#include "../include/function_names.h"
+void GuardianIdleState_v2(void)
 {
 }

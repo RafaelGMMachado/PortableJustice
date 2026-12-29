@@ -1,3 +1,4 @@
-void func_003838C8(void)
+#include "../include/function_names.h"
+void EffectOnFire_v4(void)
 {
 }

@@ -1,3 +1,4 @@
-void func_00383E88(void)
+#include "../include/function_names.h"
+void EffectAffectDamage_v1(void)
 {
 }

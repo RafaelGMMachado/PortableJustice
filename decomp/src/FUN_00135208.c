@@ -1,11 +1,12 @@
+#include "../include/function_names.h"
 struct P { char p0[0x34]; int f34; int f38; int f3c; };
 struct Q { char p0[0x830]; struct P *p; };
 struct S { char p0[0xc]; int flags; };
-extern struct Q *FUN_0025a298(void *a);
+extern struct Q *handle_target(void *a);
 
 void FUN_00135208(struct S *s)
 {
-    struct P *p = FUN_0025a298((char *)s + 4)->p;
+    struct P *p = handle_target((char *)s + 4)->p;
     if (s->flags & 0x10) {
         p->f38 = 0;
         p->f34 = 1;

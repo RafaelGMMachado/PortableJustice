@@ -1,3 +1,4 @@
-void func_00384418(void)
+#include "../include/function_names.h"
+void LoogieStuckOnYouEffect_v3(void)
 {
 }

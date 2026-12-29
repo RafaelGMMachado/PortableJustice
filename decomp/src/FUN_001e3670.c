@@ -1,7 +1,8 @@
-extern void FUN_0025a200(char *);
+#include "../include/function_names.h"
+extern void handle_set(char *, char *);
 
-void FUN_001e3670(char *o, int x)
+void StandardPlayerBot_v12(char *o, char *x)
 {
     if (x)
-        FUN_0025a200(o + 0x1EC);
+        handle_set(o + 0x1EC, x);
 }

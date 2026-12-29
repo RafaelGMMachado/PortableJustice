@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct O { char p[0x1C]; short h; };
 
-void func_00383EC8(struct O *o, int v)
+void EffectRegenerate_v25(struct O *o, int v)
 {
     o->h = v;
 }

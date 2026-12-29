@@ -1,4 +1,5 @@
-int func_00278B90(void)
+#include "../include/function_names.h"
+int DummyBehavior_v6(void)
 {
     return 0;
 }

@@ -1,5 +1,6 @@
 /* Returns a float constant. */
-float func_00278E80(void)
+#include "../include/function_names.h"
+float DummyCreature_v9(void)
 {
     return 0.0f;
 }

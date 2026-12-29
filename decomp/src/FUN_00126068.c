@@ -1,4 +1,5 @@
 /* FUN_00126068 (casou 51/51): cria um objeto (new de 96 bytes) e o entrega ao recipiente de self; se for recusado, apaga. */
+#include "../include/function_names.h"
 typedef short s16;
 typedef int s32;
 typedef float f32;
@@ -42,10 +43,18 @@ typedef s32 (*AddFn)(void *, Obj *);
 typedef void (*DtorFn)(void *, s32);
 
 extern void *FUN_0017b380(s32 size);
-extern Obj *FUN_00126138(void *mem, Self *owner, s32 a, s32 b, f32 f, s32 c);
+#ifdef __mips__
+extern Obj *EffectDropIceChunk_construct(void *mem, Self *owner, s32 a, s32 b, f32 f, s32 c);
+#else
+extern Obj *EffectDropIceChunk_construct(void *mem, Self *owner, s32 a, s32 b, s32 c, f32 f);
+#endif
 
 s32 FUN_00126068(Self *self, s32 a, s32 b, s32 c, f32 f) {
-    Obj *obj = FUN_00126138(FUN_0017b380(0x60), self, a, b, f, c);
+#ifdef __mips__
+    Obj *obj = EffectDropIceChunk_construct(FUN_0017b380(0x60), self, a, b, f, c);
+#else
+    Obj *obj = EffectDropIceChunk_construct(FUN_0017b380(0x60), self, a, b, c, f);
+#endif
     VEntry *e = &self->vtbl->getList;
     List *list = ((GetListFn)e->pfn)((char *)self + e->delta);
     VEntry *e2 = &list->vtbl->add;

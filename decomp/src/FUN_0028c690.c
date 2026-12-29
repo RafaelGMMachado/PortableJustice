@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
@@ -27,11 +28,11 @@ extern char D_003E4658[];
 extern char D_003E4668[];
 extern char D_003E4678[];
 extern char D_003E4688[];
-extern void FUN_00395ac0(void);
-extern void FUN_003887f0(void);
-void *FUN_00176f38(char *name, char *sub, s32 warn);
-void FUN_0027e0d8(Widget *self, Poly *owner, s32 baseArg);
-extern void *FUN_00346850(void *, void *, s32, void *, void *, void *);
+extern void ActorProjectile_type(void);
+extern void GameObject_type(void);
+void *lump_get_entry(char *name, char *sub, s32 warn);
+void ProjectileEffect_construct(Widget *self, Poly *owner, s32 baseArg);
+extern void *lib_dynamic_cast(void *, void *, s32, void *, void *, void *);
 
 static inline void HandleInit(Handle *h)
 {
@@ -71,30 +72,30 @@ static inline void SetBody(Obj *o, void *s)
 
 static inline Panel *ToPanel(Poly *p)
 {
-    return p ? (Panel *)FUN_00346850(p->vt->ti, (void *)FUN_00395ac0, 1, (char *)p + p->vt->off, (void *)FUN_003887f0, p) : 0;
+    return p ? (Panel *)lib_dynamic_cast(p->vt->ti, (void *)ActorProjectile_type, 1, (char *)p + p->vt->off, (void *)GameObject_type, p) : 0;
 }
 
-Widget *FUN_0028c690(Widget *self, Poly *owner, s32 baseArg)
+Widget *IceShardBlastEffect_construct(Widget *self, Poly *owner, s32 baseArg)
 {
     char *title;
     char *body;
     u16 k;
 
-    FUN_0027e0d8(self, owner, baseArg);
+    ProjectileEffect_construct(self, owner, baseArg);
     self->vt = D_003BEFE8;
     self->f14 = 0;
     HandleInit(&self->h18);
     HandleInit(&self->h24);
     k = RandN(3);
     if (k == 0) {
-        title = FUN_00176f38(D_003E4628, D_003E4638, 1);
-        body = FUN_00176f38(D_003E4628, D_003E4648, 1);
+        title = lump_get_entry(D_003E4628, D_003E4638, 1);
+        body = lump_get_entry(D_003E4628, D_003E4648, 1);
     } else if (k == 1) {
-        title = FUN_00176f38(D_003E4628, D_003E4658, 1);
-        body = FUN_00176f38(D_003E4628, D_003E4668, 1);
+        title = lump_get_entry(D_003E4628, D_003E4658, 1);
+        body = lump_get_entry(D_003E4628, D_003E4668, 1);
     } else {
-        title = FUN_00176f38(D_003E4628, D_003E4678, 1);
-        body = FUN_00176f38(D_003E4628, D_003E4688, 1);
+        title = lump_get_entry(D_003E4628, D_003E4678, 1);
+        body = lump_get_entry(D_003E4628, D_003E4688, 1);
     }
     SetTitle(GetObj(self->mgr), title);
     SetBody(GetObj(self->mgr), body);

@@ -1,3 +1,4 @@
-void func_00384468(void)
+#include "../include/function_names.h"
+void EffectPortalSpawned_v3(void)
 {
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -25,7 +26,7 @@ typedef struct Obj {
 } Obj;
 
 extern char D_003B2B08[];
-extern void FUN_0011b358(Obj *, Actor *);
+extern void Effect_construct(Obj *, Actor *);
 
 typedef V3 *(*GetPosFn)(void *);
 typedef f32 (*GetHeightFn)(void *);
@@ -39,9 +40,9 @@ static inline void V3_zero(V3 *v)
     v->z = 0.0f;
 }
 
-Obj *FUN_001234a8(Obj *self, Actor *actor, s32 kind)
+Obj *EffectMarsLamp_construct(Obj *self, Actor *actor, s32 kind)
 {
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->fC = kind;
     self->vt = D_003B2B08;
     V3_zero(&self->pos);

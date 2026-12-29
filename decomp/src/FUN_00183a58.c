@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { f32 x, y, z; } V3;
@@ -38,9 +39,9 @@ asm(".extern D_003F7D88, 8");
 
 void FUN_00182188(void);
 s32 FUN_0017b3d8(void);
-s64 FUN_00188fc8(Obj *);
-void FUN_00380ec0(s32, const char *, s32);
-s32 FUN_00162de0(void);
+s64 actor_get_flags(Obj *);
+void debug_print(s32, const char *, s32);
+s32 game_is_paused(void);
 void FUN_00174ce0(Iter *, Node **, u64);
 void FUN_00174dc8(Iter *);
 void FUN_00174d78(Iter *, s32);
@@ -62,14 +63,14 @@ static inline void update_list(Iter *it, Node **list)
     FUN_00174ce0(p, list, D_003F7D88);
     for (n = it->cur; n; n = it->cur) {
         Obj *o = n->obj;
-        FUN_00188fc8(o);
+        actor_get_flags(o);
         o->vt->upd.fn((char *)o + o->vt->upd.delta);
         FUN_00174dc8(p);
     }
     FUN_00174d78(it, 2);
 }
 
-void FUN_00183a58(void)
+void task_runObjects(void)
 {
     s32 i, t, x, y;
     Node *n;
@@ -92,9 +93,9 @@ void FUN_00183a58(void)
             for (n = D_005DCA70[y][x]; n; n = n->next) {
                 Obj *o = n->obj;
                 V3 pos = *o->vt->pos.fn((char *)o + o->vt->pos.delta);
-                if (FUN_00188fc8(o) & 0x01000000) {
+                if (actor_get_flags(o) & 0x01000000) {
                     if (D_003F7D52 != 0 || dist2(&pos, &D_006BC900) > 230400.0f) {
-                        FUN_00380ec0(1, D_003D1C28, o->name);
+                        debug_print(1, D_003D1C28, o->name);
                         if (o)
                             o->vt->del.fn((char *)o + o->vt->del.delta, 3);
                         break;
@@ -103,7 +104,7 @@ void FUN_00183a58(void)
             }
         }
     }
-    if (FUN_00162de0() == 0) {
+    if (game_is_paused() == 0) {
         Iter a;
         Iter b;
         Iter c;

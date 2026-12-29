@@ -1,4 +1,5 @@
-char *func_00399EA0(char *a)
+#include "../include/function_names.h"
+char *SecretObjectShhhhh_v42(char *a)
 {
     return a + 0x58;
 }

@@ -1,4 +1,5 @@
-int func_001D2188(int a, int b)
+#include "../include/function_names.h"
+int PlayerStateBlocking_v5(int a, int b)
 {
     return b != 0xF;
 }

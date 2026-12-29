@@ -1,4 +1,5 @@
 /* Inicializador estatico do g++ (gerar_estatico.py): __static_initialization_and_destruction_0. */
+#include "../include/function_names.h"
 asm(".extern D_003FBF90, 4");
 asm(".extern D_003FBF94, 4");
 asm(".extern D_003FBF98, 4");
@@ -23,7 +24,7 @@ extern struct O D_006D1820;
 
 extern int FUN_0017c720(int *);
 extern void FUN_0017c738(int *, int);
-extern void FUN_00174b78(int **);
+extern void list_free_all(int **);
 extern struct O *FUN_0018b780(struct O *o, int a, int b, int c, int d, int e, int f, int g, float x, float y, float z, int h, int i, int j, int k, int l);
 
 void FUN_00322818(int init, int priority)
@@ -43,7 +44,7 @@ void FUN_00322818(int init, int priority)
             FUN_0018b780(&D_006D17C8, 220, 20, 0, 150, 220, 20, 0, 15.0f, 15.0f, 0.0f, 150, 2, 1, 8, 0);
             FUN_0018b780(&D_006D1820, 255, 255, 255, 255, 255, 255, 255, 30.0f, 0.0f, 0.0f, 255, 0, 1, 8, 0);
         } else {
-            FUN_00174b78(&D_003FBFA8);
+            list_free_all(&D_003FBFA8);
             FUN_0017c738(&D_003FBF90, 2);
         }
     }

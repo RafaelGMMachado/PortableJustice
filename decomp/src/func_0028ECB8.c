@@ -1,3 +1,4 @@
-void func_0028ECB8(void)
+#include "../include/function_names.h"
+void FireArrowEffect_v2(void)
 {
 }

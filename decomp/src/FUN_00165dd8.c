@@ -1,10 +1,12 @@
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef struct { float x, y, z; } V3;
 
 extern void *FUN_0017b380(int size);
-extern void FUN_00279340(void *self, V3 *pos, int value, int big);
+extern void ExperienceProp_construct(void *self, V3 *pos, int value, int big);
 
-void FUN_00165dd8(V3 pos, int amount)
-{
+void FUN_00165dd8(BYREF_PARAM(V3, pos), int amount)
+{ BYREF_LOCAL(V3, pos)
     int big = 0;
     int i;
 
@@ -14,9 +16,9 @@ void FUN_00165dd8(V3 pos, int amount)
         big++;
     }
     for (i = 0; i < amount; i++) {
-        FUN_00279340(FUN_0017b380(0xD0), &pos, 13, 0);
+        ExperienceProp_construct(FUN_0017b380(0xD0), &pos, 13, 0);
     }
     for (i = 0; i < big; i++) {
-        FUN_00279340(FUN_0017b380(0xD0), &pos, 65, 1);
+        ExperienceProp_construct(FUN_0017b380(0xD0), &pos, 65, 1);
     }
 }

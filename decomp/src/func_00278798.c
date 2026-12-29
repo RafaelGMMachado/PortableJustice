@@ -1,3 +1,4 @@
-void func_00278798(void)
+#include "../include/function_names.h"
+void DummyActivityMetrics_v6(void)
 {
 }

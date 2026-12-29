@@ -1,3 +1,4 @@
-void func_00303EF8(void)
+#include "../include/function_names.h"
+void TheKeyStateAttack_SpinAttack_v4(void)
 {
 }

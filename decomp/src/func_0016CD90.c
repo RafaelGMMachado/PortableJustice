@@ -1,4 +1,5 @@
-int func_0016CD90(char *o, int i)
+#include "../include/function_names.h"
+int HUDPauseMessage_v20(char *o, int i)
 {
     if (i < 0 || i >= *(int *)(o + 0xDE4))
         return 0;

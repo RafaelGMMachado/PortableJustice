@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct O { int a; int b; int c; };
 
-struct O *func_00395650(struct O *o)
+struct O *DummyMaster_v13(struct O *o)
 {
     o->a = 0;
     o->b = 0;

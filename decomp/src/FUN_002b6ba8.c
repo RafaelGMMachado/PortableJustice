@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -15,11 +16,11 @@ struct Mover
 };
 extern char D_003C3710[];
 extern f32 D_003F737C;
-void FUN_00395618(void *);
-struct Mover *FUN_002b6ba8(struct Mover *o)
+void IExternalForce_construct_00395618(void *);
+struct Mover *StandardExternalForce_construct_002b6ba8(struct Mover *o)
 {
   s32 *words;
-  FUN_00395618(o);
+  IExternalForce_construct_00395618(o);
   o->w[0] = 0;
   o->vt = D_003C3710;
   words = o->w;

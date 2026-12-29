@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern float D_003F737C;
 
-void FUN_001d8b28(int *p)
+void PlayerStateKnockBack_v2(int *p)
 {
     int r;
     {

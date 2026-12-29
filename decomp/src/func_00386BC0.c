@@ -1,4 +1,5 @@
-int func_00386BC0(void)
+#include "../include/function_names.h"
+int HUDTimerMessage_v4(void)
 {
     return 0;
 }

@@ -1,3 +1,4 @@
-void func_00396F00(void)
+#include "../include/function_names.h"
+void StickyLougieDebris_v5(void)
 {
 }

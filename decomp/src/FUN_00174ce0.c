@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
-extern s64 FUN_00188fc8(int);
+extern s64 actor_get_flags(int);
 
 struct Node { struct Node *next; struct Node *prev; int x8; int xC; };
 struct Iter { struct Node *head; struct Node *cur; int x8; int xC; s64 mask; };
@@ -13,7 +14,7 @@ struct Iter *FUN_00174ce0(struct Iter *it, struct Node **list, s64 mask)
     n = *list;
     while (n != 0) {
         int k = n->xC;
-        if (k != 0 && (FUN_00188fc8(k) & it->mask) == 0)
+        if (k != 0 && (actor_get_flags(k) & it->mask) == 0)
             break;
         n = n->next;
     }

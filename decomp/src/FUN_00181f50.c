@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003F7D91, 1");
 #include "../include/common.h"
 
@@ -10,7 +11,7 @@ struct VE { s16 d; s16 i; void *f; };
 
 typedef void *(*PFP)(void *);
 
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern void FUN_00181ce8(void *);
 extern void FUN_00181df0(void *);
 
@@ -45,9 +46,9 @@ s32 FUN_00181f50(void *self, s32 r)
     }
 
     if (res) {
-        if (!(FUN_00188fc8(self) & 0x10))
+        if (!(actor_get_flags(self) & 0x10))
             FUN_00181ce8(self);
-    } else if (FUN_00188fc8(self) & 0x10) {
+    } else if (actor_get_flags(self) & 0x10) {
         FUN_00181df0(self);
     }
     return res;

@@ -1,4 +1,5 @@
 /* Lê do fluxo um grupo (id, posição, orientação) e acrescenta as suas entradas até o fim. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { f32 x, y, z, w; } Vec4;
@@ -25,7 +26,7 @@ typedef struct {
 
 extern void FUN_0032aea8(Obj *self);
 extern void *FUN_0017c778(s32 size);
-extern Group *FUN_0033d388(void *mem, s32 id);
+extern Group *FText_construct(void *mem, s32 id);
 extern void FUN_003282c8(Obj *self, Group *g);
 extern void FUN_0032aa70(Obj *self, Vec4 *out);
 extern void FUN_00329640(Xform *x);
@@ -59,7 +60,7 @@ void FUN_0032ce70(Obj *self, s32 arg)
 
     FUN_0032aea8(self);
     id = rd16(self);
-    g = FUN_0033d388(FUN_0017c778(0x60), id);
+    g = FText_construct(FUN_0017c778(0x60), id);
     FUN_003282c8(self, g);
     self->group = g;
     FUN_0032aa70(self, &v);

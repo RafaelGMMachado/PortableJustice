@@ -1,6 +1,7 @@
-extern void FUN_001b6ee0(int);
+#include "../include/function_names.h"
+extern void route_update(int);
 
-void FUN_00117188(void)
+void task_plotroute(void)
 {
-    FUN_001b6ee0(0);
+    route_update(0);
 }

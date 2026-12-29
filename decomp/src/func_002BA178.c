@@ -1,2 +1,3 @@
+#include "../include/function_names.h"
 struct O { char pad[8]; short f; };
-void func_002BA178(struct O *o, int v) { o->f = v; }
+void StandardActivityMetrics_v8(struct O *o, int v) { o->f = v; }

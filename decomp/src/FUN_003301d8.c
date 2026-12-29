@@ -1,5 +1,6 @@
 /* FUN_003301d8: encerra a tela/partida atual e aplica a transição (hipótese).
    arg -2 = sem seguir para a próxima fase. */
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef int s32;
@@ -41,13 +42,13 @@ extern char D_003ED798[];
 extern char D_003ED7B0[];
 extern char D_003ED7D8[];
 
-extern void FUN_00380ec0(s32, const char *, ...);
-extern void FUN_0019a260(s32);
+extern void debug_print(s32, const char *, ...);
+extern void save_checkpoint(s32);
 extern void FUN_0032f6c0(s32);
 extern void FUN_0032fb00(s32);
 extern void FUN_0019bf68(s32);
-extern void FUN_0017c618(void);
-extern struct Entry *FUN_00175c30(void *, s32, s32);
+extern void heap_shutdown_all(void);
+extern struct Entry *lump_find_entry(void *, s32, s32);
 extern s32 FUN_001a43f8(void *, void *, f32);
 extern void FUN_0015f4d0(s32);
 extern void FUN_0019ba58(void);
@@ -57,13 +58,13 @@ void FUN_003301d8(s32 next)
 {
     if (D_003FA198 > 0) {
         D_003FA198 = 0;
-        FUN_00380ec0(0x40000, D_003ED798, D_003FA224);
+        debug_print(0x40000, D_003ED798, D_003FA224);
         if (D_003FA224 == -1) {
-            FUN_00380ec0(0x40000, D_003ED7B0);
-            FUN_0019a260(0);
+            debug_print(0x40000, D_003ED7B0);
+            save_checkpoint(0);
         } else {
-            FUN_00380ec0(0x40000, D_003ED7D8);
-            FUN_0019a260(1);
+            debug_print(0x40000, D_003ED7D8);
+            save_checkpoint(1);
         }
         D_003FA210 = 0;
     }
@@ -78,9 +79,9 @@ void FUN_003301d8(s32 next)
     if (D_003FA1A8 != 0) {
         FUN_0019bf68(0);
     }
-    FUN_0017c618();
+    heap_shutdown_all();
     if (next != -2) {
-        FUN_001a43f8(FUN_00175c30(D_003F6EFC, D_003FA1D8, 1)->obj, 0, 1.0f);
+        FUN_001a43f8(lump_find_entry(D_003F6EFC, D_003FA1D8, 1)->obj, 0, 1.0f);
         FUN_0015f4d0(next);
         if (D_003FA210 != 0) {
             D_003FA210 = 0;

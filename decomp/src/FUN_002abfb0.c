@@ -1,2 +1,3 @@
-extern void FUN_002c1480();
-void FUN_002abfb0(void) { FUN_002c1480(); }
+#include "../include/function_names.h"
+extern void Swingable_v23(void *);
+void TorcheLamp_v23(void *self) { Swingable_v23(self); }

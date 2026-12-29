@@ -1,5 +1,7 @@
 /* FUN_002df468: construtor de classe derivada (base FUN_002c0190). */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct {
     f32 x, y, z;
@@ -50,13 +52,13 @@ typedef struct {
     char s9E4[0x44];        /* 0x9E4 */
 } Obj;
 
-extern void FUN_002c0190(Obj *self, void *owner, V3 pos, s16 kind);
+extern void ScriptActor_construct(Obj *self, void *owner, BYREF(V3) pos, s16 kind, void *env);
 extern char *FUN_001a5ad0(char *self, char *a, char *b);
 extern void FUN_00181ce8(Obj *self);
-extern void FUN_00189290(Obj *self, f32 t);
+extern void GameObject_v16(Obj *self, f32 t);
 extern void *FUN_0017c778(s32 size);
 extern void *FUN_002e11a8(void *mem);
-extern s64 FUN_00188fc8(Obj *self);
+extern s64 actor_get_flags(Obj *self);
 extern s32 FUN_00188fd0(Obj *self, volatile u64 flags);
 extern s32 FUN_0013bc30(Obj *self, s32 a, s32 b, s32 c);
 extern char D_003C41C0[];
@@ -70,8 +72,8 @@ static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-Obj *FUN_002df468(Obj *self, void *owner, V3 pos, s16 kind) {
-    FUN_002c0190(self, owner, pos, kind);
+Obj *boss_Darkseid_construct(Obj *self, void *owner, BYREF_PARAM(V3, pos), s16 kind, void *env) { BYREF_LOCAL(V3, pos)
+    ScriptActor_construct(self, owner, BYREF_ARG(pos), kind, env);
     self->vtbl = D_003C41C0;
     self->f488 = 0;
     self->f48C = 0;
@@ -107,10 +109,10 @@ Obj *FUN_002df468(Obj *self, void *owner, V3 pos, s16 kind) {
     FUN_001a5ad0(self->s9A0, D_003E7910, D_003E7C58);
     FUN_001a5ad0(self->s9E4, D_003E7910, D_003E7C70);
     FUN_00181ce8(self);
-    FUN_00189290(self, 1.0f);
+    GameObject_v16(self, 1.0f);
     self->f50C = FUN_002e11a8(FUN_0017c778(0x6C));
-    FUN_00188fd0(self, FUN_00188fc8(self) | 0x1000);
+    FUN_00188fd0(self, actor_get_flags(self) | 0x1000);
     FUN_0013bc30(self, 1, 0, 1);
-    FUN_00188fd0(self, FUN_00188fc8(self) | 0x200000);
+    FUN_00188fd0(self, actor_get_flags(self) | 0x200000);
     return self;
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 struct O {
     char pad0[0xDC];
     unsigned char n;
@@ -7,7 +8,7 @@ struct O {
     int busy;
 };
 
-void func_0019CA30(struct O *o, int v)
+void ScriptFile_v2(struct O *o, int v)
 {
     if (o->busy == 0 && o->n < 4) {
         int i;

@@ -1,3 +1,4 @@
-void func_0039B328(void)
+#include "../include/function_names.h"
+void TheKeyState_v4(void)
 {
 }

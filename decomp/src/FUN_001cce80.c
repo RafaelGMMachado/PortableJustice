@@ -1,7 +1,8 @@
-extern int FUN_001cce68(int);
-extern void FUN_00189e88(int);
+#include "../include/function_names.h"
+extern signed char player_pad_index(int);
+extern void *pad_input(int);
 
-void FUN_001cce80(int i)
+void *player_pad_input(int i)
 {
-    FUN_00189e88(FUN_001cce68(i));
+    return pad_input(player_pad_index(i));
 }

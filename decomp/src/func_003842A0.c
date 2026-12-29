@@ -1,3 +1,4 @@
-void func_003842A0(void)
+#include "../include/function_names.h"
+void EffectWhirlpool_v1(void)
 {
 }

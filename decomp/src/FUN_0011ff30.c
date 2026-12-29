@@ -1,4 +1,5 @@
 /* Construtor derivado de FUN_0011b358: efeito com 1 slot de animacao (hipotese). */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3__FUN_0011ff30 {
@@ -56,11 +57,11 @@ extern char D_003CAB98[];
 extern char D_003CABA8[];
 extern V3__FUN_0011ff30 D_004D5838;
 
-extern void FUN_0011b358(Obj__FUN_0011ff30 *, VObj__FUN_0011ff30 *);
-extern void FUN_002bf378(void *);
-extern void *FUN_00176f38(char *, char *, s32);
-extern void FUN_002bf440(void *, void *);
-extern void FUN_002bf488(void *, void *);
+extern void Effect_construct(Obj__FUN_0011ff30 *, VObj__FUN_0011ff30 *);
+extern void StandardModel_construct_002bf378(void *);
+extern void *lump_get_entry(char *, char *, s32);
+extern void StandardModel_v3(void *, void *);
+extern void StandardModel_v5(void *, void *);
 extern void FUN_00106570(Anim__FUN_0011ff30 *);
 
 #define VENT(o, off) ((VEntry__FUN_0011ff30 *)((char *)(o)->vt + (off)))
@@ -96,14 +97,14 @@ static inline s32 Obj_id(VObj__FUN_0011ff30 *o)
     return ((IdFn__FUN_0011ff30)VENT(o, 0x20)->f)((char *)o + VENT(o, 0x20)->d);
 }
 
-Obj__FUN_0011ff30 *FUN_0011ff30(Obj__FUN_0011ff30 *self, VObj__FUN_0011ff30 *actor)
+Obj__FUN_0011ff30 *EffectFunctionallyStunned_construct(Obj__FUN_0011ff30 *self, VObj__FUN_0011ff30 *actor)
 {
     VObj__FUN_0011ff30 *l;
 
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->vt = D_003B50A8;
     v3_zero(&self->pos);
-    FUN_002bf378(self->sub);
+    StandardModel_construct_002bf378(self->sub);
     Anim_init(&self->anim);
     l = GET(actor, 0x130);
     {
@@ -113,13 +114,13 @@ Obj__FUN_0011ff30 *FUN_0011ff30(Obj__FUN_0011ff30 *self, VObj__FUN_0011ff30 *act
         ((SetFn__FUN_0011ff30)e->f)(o, Obj_id(GET(actor, 0x130)) | 1);
     }
     self->pos = D_004D5838;
-    FUN_002bf440(self->sub, FUN_00176f38(D_003CAB78, D_003CAB88, 1));
-    FUN_002bf488(self->sub, FUN_00176f38(D_003CAB78, D_003CAB98, 1));
+    StandardModel_v3(self->sub, lump_get_entry(D_003CAB78, D_003CAB88, 1));
+    StandardModel_v5(self->sub, lump_get_entry(D_003CAB78, D_003CAB98, 1));
     FUN_00106570(&self->anim);
     self->anim.slot[0].f1C = 1;
     self->anim.slot[0].f8 = 1.0f;
     self->anim.slot[0].f10 = 1.0f;
-    self->anim.slot[0].res = FUN_00176f38(D_003CAB78, D_003CABA8, 1);
+    self->anim.slot[0].res = lump_get_entry(D_003CAB78, D_003CABA8, 1);
     self->anim.f4 = 1;
     return self;
 }

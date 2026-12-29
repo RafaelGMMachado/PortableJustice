@@ -14,7 +14,7 @@ typedef struct {
 extern Jogador D_006C2D60[];
 extern s32 FUN_0019f950(s32 i);
 
-void FUN_001cd088(s32 a, s32 b)
+s32 FUN_001cd088(s32 a, s32 b)
 {
-    FUN_0019f950(D_006C2D60[a].vaga[b].obj);
+    return FUN_0019f950(D_006C2D60[a].vaga[b].obj);
 }

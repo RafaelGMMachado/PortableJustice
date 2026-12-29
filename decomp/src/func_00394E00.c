@@ -1,1 +1,2 @@
-char *func_00394E00(char *p) { return p + 4; }
+#include "../include/function_names.h"
+char *CreatureBehavior_v8(char *p) { return p + 4; }

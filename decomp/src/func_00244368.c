@@ -1,3 +1,4 @@
-void func_00244368(void)
+#include "../include/function_names.h"
+void SpellRapidFire_v5(void)
 {
 }

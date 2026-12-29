@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,7 +8,7 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 s32 FUN_001a4038(s32);
-void FUN_002b2fa0(void *arg0, s32 arg1)
+void CaveFireTrap_v34(void *arg0, s32 arg1)
 {
   if (arg1 != 0)
   {

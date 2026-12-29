@@ -1,6 +1,7 @@
-extern void FUN_0039d6b8(void);
+#include "../include/function_names.h"
+extern void WMLeaderStateAttack_Attack_destroy(char *, int);
 
-void FUN_0039d3f0(void)
+void WMLeaderStateAttack_EyeBeamAttack_v1(char *self, int flags)
 {
-    FUN_0039d6b8();
+    WMLeaderStateAttack_Attack_destroy(self, flags);
 }

@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import function_names  # noqa: E402
 spec = importlib.util.spec_from_file_location("find_twins", ROOT / "decomp/tools/find_twins.py")
 twins = importlib.util.module_from_spec(spec)
 assert spec and spec.loader
@@ -101,7 +103,7 @@ def main() -> int:
         except ValueError as exc:
             raise SystemExit(f"{dest_name}: {exc}")
         dest_source = f"{dest_name}.c"
-        content = substitute(source_path.read_text(encoding="utf-8"), mapping)
+        content = substitute(function_names.plain(source_path.read_text(encoding="utf-8")), mapping)
         plans.append((dest_name, dest_member, dest_source, content, mapping))
 
     for name, member, _source, _content, mapping in plans:

@@ -1,3 +1,4 @@
-void func_00278688(void)
+#include "../include/function_names.h"
+void DummyAnimation_v1(void)
 {
 }

@@ -1,4 +1,5 @@
 
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -10,17 +11,17 @@ typedef double f64;
 
 extern char D_003C2F80[];
 
-s32 FUN_002bf9f8(void);
-void FUN_00174b78(void *a0);
+void StandardEffects_v12(char *self);
+void list_free_all(void *a0);
 void FUN_0017c7e8(void *a0);
 
-void FUN_002bf9a0(char *self, s32 flags)
+void StandardEffects_destroy(char *self, s32 flags)
 {
     *(char **)self = D_003C2F80;
 
-    FUN_002bf9f8();
+    StandardEffects_v12(self);
 
-    FUN_00174b78(self + 4);
+    list_free_all(self + 4);
 
     if (flags & 1)
     {

@@ -1,6 +1,7 @@
-extern void FUN_00376d38(void);
+#include "../include/function_names.h"
+extern void lib_free(void);
 
 void FUN_003480b0(void)
 {
-    FUN_00376d38();
+    lib_free();
 }

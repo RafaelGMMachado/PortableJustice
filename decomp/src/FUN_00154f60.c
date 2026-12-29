@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct S { char pad[0xA0]; short a; short b; };
 extern void FUN_00182110(struct S *);
 
-void FUN_00154f60(struct S *s)
+void FlyingText_v23(struct S *s)
 {
     if (s->b < 0x1F)
         s->a -= 3;

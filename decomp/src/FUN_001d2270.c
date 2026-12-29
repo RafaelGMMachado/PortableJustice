@@ -1,4 +1,5 @@
-extern int FUN_00382ef0(void);
+#include "../include/function_names.h"
+extern int EffectFootShuffle_type(void);
 extern void FUN_00137490(int);
 
 void FUN_001d2270(int *p)
@@ -11,7 +12,7 @@ void FUN_001d2270(int *p)
     r = ((int (*)())t)(o + delta);
     e = *(int *)r + 0x20;
     r += *(short *)e;
-    x = FUN_00382ef0();
+    x = EffectFootShuffle_type();
     x = (*(int (**)(int, int))(e + 4))(r, x);
     if (x)
         FUN_00137490(x);

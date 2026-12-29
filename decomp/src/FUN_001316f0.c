@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct VEntry {
     short d;
     short pad;
@@ -28,7 +29,7 @@ typedef struct Item {
 extern char D_003B3A38[];
 extern struct { int v; } D_003F736C;
 /* O construtor base ignora o segundo argumento; passá-lo é o que ordena o prólogo como no original. */
-extern void FUN_0011b358(void *, Actor *);
+extern void Effect_construct(void *, Actor *);
 
 typedef Obj *(*GetFn)(void *);
 typedef void (*SetFn)(void *, int);
@@ -45,9 +46,9 @@ static inline void SetMode(Obj *o, int mode)
     ((SetFn)VENT(o, 0x48)->f)((char *)o + VENT(o, 0x48)->d, mode);
 }
 
-Item *FUN_001316f0(Item *self, Actor *actor)
+Item *EffectBatmanBlock_construct(Item *self, Actor *actor)
 {
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->vt = D_003B3A38;
     self->flags = (self->flags | 1) & 0xF1;
     SetMode(GetAnim(actor), 2);

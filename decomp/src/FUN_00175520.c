@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* No arquivo, deslocamento a partir do início do pacote; depois de relocado, ponteiro. */
@@ -30,10 +31,10 @@ extern const char D_003F7BA8[];
 extern void FUN_0017b438(const char *, s32);
 extern s32 FUN_00175228(const char *, const char *);
 extern void FUN_00350a48(const char *, ...);
-extern void FUN_00374a44(void *, const void *, s32);
+extern void lib_memcpy(void *, const void *, s32);
 extern s32 FUN_001752c0(const char *, void *, s32);
-extern char *FUN_00378e68(const char *, s32);
-extern s32 FUN_00374f74(const char *, const char *);
+extern char *lib_strrchr(const char *, s32);
+extern s32 lib_strcmp(const char *, const char *);
 extern void FUN_00106648(void *);
 
 static inline char *reloc(char *p, const char *base) {
@@ -77,7 +78,7 @@ s32 FUN_00175520(Pack175520 *pack) {
                     }
                 }
                 entries[i].data.ptr -= freed;
-                FUN_00374a44(entries[i].data.ptr, last, entries[i].size);
+                lib_memcpy(entries[i].data.ptr, last, entries[i].size);
             }
             same = 0;
             for (j = 0; j < i; j++) {
@@ -112,9 +113,9 @@ s32 FUN_00175520(Pack175520 *pack) {
     }
     for (i = 0; i < n; i++) {
         Entry175520 *e = &entries[i];
-        char *ext = FUN_00378e68(e->name.ptr, '.');
+        char *ext = lib_strrchr(e->name.ptr, '.');
 
-        if (ext != 0 && FUN_00374f74(ext + 1, D_003F7B30) == 0) {
+        if (ext != 0 && lib_strcmp(ext + 1, D_003F7B30) == 0) {
             FUN_00106648(e->data.ptr);
         }
     }

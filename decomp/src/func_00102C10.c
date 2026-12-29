@@ -1,4 +1,5 @@
-int func_00102C10(void)
+#include "../include/function_names.h"
+int script_removeAllItems(void)
 {
     return 0;
 }

@@ -1,7 +1,8 @@
 /* Count getter. */
+#include "../include/function_names.h"
 struct O { int a; int n; };
 
-int func_0038AC68(struct O *o)
+int ScriptFileHelper_v12(struct O *o)
 {
     return o->n;
 }

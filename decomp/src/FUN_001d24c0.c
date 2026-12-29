@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern char D_003D7E40[];
-extern void FUN_00380ec0(int, char *);
-extern void FUN_00174b78(char *);
+extern void debug_print(int, char *);
+extern void list_free_all(char *);
 extern int FUN_001d2720(char *);
 
-void FUN_001d24c0(char **p)
+void PlayerStateCasting_v2(char **p)
 {
     int o;
-    FUN_00380ec0(0x800000, D_003D7E40);
-    FUN_00174b78(*p + 0x1B4);
+    debug_print(0x800000, D_003D7E40);
+    list_free_all(*p + 0x1B4);
     o = FUN_001d2720(*p + 0x6F8);
     if (o) {
         int t = *(int *)(o + 0x2C);

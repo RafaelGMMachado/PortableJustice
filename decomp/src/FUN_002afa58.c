@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct { f32 x, y, z; } Vec3;
 
@@ -20,22 +22,22 @@ typedef struct {
 
 extern char D_003C0ED8[];
 
-extern void FUN_002c0018(Obj *, s32, Vec3 *, s32);
-extern void FUN_00188ea8(Obj *, s32);
+extern void ModelEffectActor_construct(Obj *, s32, Vec3 *, s32);
+extern void GameObject_v4(Obj *, s32);
 extern void FUN_00181ce8(Obj *);
-extern s64 FUN_00188fc8(Obj *);
+extern s64 actor_get_flags(Obj *);
 extern void FUN_00188fd0(Obj *, s64);
 
-Obj *FUN_002afa58(Obj *self, s32 a1, s16 a2, Vec3 pos, s32 t0)
-{
-    FUN_002c0018(self, a1, &pos, t0);
+Obj *LaserTrap_construct(Obj *self, s32 a1, s16 a2, BYREF_PARAM(Vec3, pos), s32 t0)
+{ BYREF_LOCAL(Vec3, pos)
+    ModelEffectActor_construct(self, a1, &pos, t0);
     self->vtbl = D_003C0ED8;
     self->f98 = 1;
     self->fA0 = 0;
     self->f9C = -1;
-    FUN_00188ea8(self, a2);
+    GameObject_v4(self, a2);
     FUN_00181ce8(self);
-    FUN_00188fd0(self, FUN_00188fc8(self) | ((s64)0x8000 << 22 | 0x2000));
+    FUN_00188fd0(self, actor_get_flags(self) | ((s64)0x8000 << 22 | 0x2000));
     self->f0C = 200.0f;
     self->f18 = 12.0f;
     self->f1C = 96.0f;

@@ -1,3 +1,4 @@
-void FUN_00266480(void)
+#include "../include/function_names.h"
+void NoScriptAction_v3(void)
 {
 }

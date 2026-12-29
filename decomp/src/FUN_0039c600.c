@@ -1,6 +1,7 @@
-extern void FUN_002c04b8(void);
+#include "../include/function_names.h"
+extern void ScriptActor_v24(void *);
 
-void FUN_0039c600(void)
+void boss_WMLeaderCritter_v24(void *o)
 {
-    FUN_002c04b8();
+    ScriptActor_v24(o);
 }

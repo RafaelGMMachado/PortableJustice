@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct O { char p[0x1C]; int v; };
 
-void FUN_002bf4f0(struct O *o, int v)
+void StandardModel_v11(struct O *o, int v)
 {
     o->v = v;
 }

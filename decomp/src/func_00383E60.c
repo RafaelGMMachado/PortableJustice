@@ -1,3 +1,4 @@
-void func_00383E60(void)
+#include "../include/function_names.h"
+void EffectPickupBoost_v3(void)
 {
 }

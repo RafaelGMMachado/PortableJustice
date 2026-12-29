@@ -1,4 +1,5 @@
 
+#include "../include/function_names.h"
 struct S
 {
   char pad[0x6C];
@@ -7,7 +8,7 @@ struct S
 };
 extern int D_003F85F8;
 extern struct S D_006C2D60[];
-int func_001036D8(void)
+int script_playersLoaded(void)
 {
   int i = 0;
   int n = D_003F85F8;

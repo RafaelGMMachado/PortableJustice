@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -49,7 +50,7 @@ extern s32 FUN_00325ce8(
 );
 
 /* Exibição de mensagens de erro. */
-extern void FUN_00380ec0(s32 type, char *message, ...);
+extern void debug_print(s32 type, char *message, ...);
 
 /* Finalização do processamento. */
 extern void FUN_0019cd88(void *arg0);
@@ -61,7 +62,7 @@ extern char D_003D29B8[];
 
 extern struct FUN_0019cc70_ErrorEntry D_003A5A20[];
 
-s32 FUN_0019cc70(
+s32 ScriptFile_v5(
     struct FUN_0019cc70_Context *arg0,
     s32 arg1
 )
@@ -75,7 +76,7 @@ s32 FUN_0019cc70(
      */
     if (arg0->busy100 != 0)
     {
-        FUN_00380ec0(4, D_003D2930);
+        debug_print(4, D_003D2930);
         return 0;
     }
 
@@ -126,7 +127,7 @@ s32 FUN_0019cc70(
             {
                 if (errorCode < 0xD)
                 {
-                    FUN_00380ec0(
+                    debug_print(
                         4,
                         D_003D2980,
                         D_003A5A20[errorCode].unk4
@@ -134,7 +135,7 @@ s32 FUN_0019cc70(
                 }
                 else
                 {
-                    FUN_00380ec0(
+                    debug_print(
                         4,
                         D_003D29B8,
                         errorCode

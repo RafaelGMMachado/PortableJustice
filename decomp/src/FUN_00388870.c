@@ -1,5 +1,6 @@
 /* Returns the address of a member at +0x38. */
-char *FUN_00388870(char *o)
+#include "../include/function_names.h"
+char *GameObject_v1(char *o)
 {
     return o + 0x38;
 }

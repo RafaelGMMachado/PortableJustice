@@ -1,15 +1,16 @@
+#include "../include/function_names.h"
 asm(".extern D_003FC130, 8");
 extern char D_006EA390[];
 extern char D_003D01B0[];
 extern char D_003FC130[8];
-extern void FUN_00386cf8(void);
-extern void FUN_00345c10(void *, char *, void *);
+extern void ThreadSystem_LevelScriptFunction_22_type(void);
+extern void __si_type_info_construct(void *, char *, void *);
 
-void *FUN_00386d38(void)
+void *LevelScriptThreads_type(void)
 {
     if (*(int *)D_006EA390 == 0) {
-        FUN_00386cf8();
-        FUN_00345c10(D_006EA390, D_003D01B0, D_003FC130);
+        ThreadSystem_LevelScriptFunction_22_type();
+        __si_type_info_construct(D_006EA390, D_003D01B0, D_003FC130);
     }
     return D_006EA390;
 }

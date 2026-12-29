@@ -33,10 +33,24 @@ RUMBLE_ON, RUMBLES, FREE_HOOKS = 0x003F7DF8, 0x005ECA50, 0x003FAEEC
 # (cabeças, quantidade), na ordem de kLists em objects_tool.cpp
 LISTS = ((0x003FAF40, 1), (0x005CE840, 15), (0x005CE880, 60), (0x005CE970, GRID * GRID), (0x005DCA70, GRID * GRID),
          (0x003FAF50, 1), (0x003FAF58, 1))
-POSITION, DESTROY, UPDATE, PAINT, MODEL = 1, 21, 23, 24, 39  # métodos de um objeto
+POSITION, REACH, DESTROY, UPDATE, PAINT, MODEL = 1, 5, 21, 23, 24, 39  # métodos de um objeto
 KEY, COLOUR = 2, 10  # métodos do modelo
 # Objetos, nós e código falsos, numa área sem uso da RAM.
+OBJECT_STEP = 0x400  # entre os objetos falsos
 CODE, OBJECTS, NODES, FAKE_SHAKE, HOOKS = 0x01FE0000, 0x01000000, 0x01400000, 0x01FD0000, 0x01FD0100
+def reaches(ram, case, addresses):
+    """O raio (bits do float) de cada objeto da grade e de cada jogador de um savestate, pelo método original dele."""
+    machine = ee_interp.Machine(bytearray(ram))
+    listed = {n for (table, _), members in case.lists.items() if table in (3, 4) for n in members} | {p[0] for p in case.players}
+    out = []
+    for number, address in enumerate(addresses, 1):
+        if number in listed:
+            entry = machine.word(address) + 8 * REACH
+            machine.call(machine.word(entry + 4), address + struct.unpack_from("<h", ram, entry)[0], gp=GP)
+        out.append(machine.f0 if number in listed else 0)
+    return out
+
+
 ANOTHER_STACK = 0x01FF0000
 
 
@@ -134,31 +148,40 @@ class Original:
         return ee_interp.signed(self.machine.ram[address], 8)
 
     def run(self, frames):
-        machine, lines = self.machine, []
-        word, ram = machine.word, machine.ram
-        signed = lambda a: ee_interp.signed(word(a), 32)
+        lines = []
         for _ in range(frames):
             self.events = ["eventos"]
-            machine.call(VISIBILITY, gp=GP)
+            self.machine.call(VISIBILITY, gp=GP)
             self.events.append("|")
-            machine.call(RUN, gp=GP)
+            self.machine.call(RUN, gp=GP)
             self.events.append("|")
-            machine.call(DRAW, gp=GP)
-            machine.set_word(FRAME, word(FRAME) + 1)
-            lines.append(" ".join(self.events))
-            count = ram[POSITION_COUNT]
-            fields = [ram[VISIBLE], count, signed(FREE_BLOCKS), self.signed_byte(LAYER), signed(LATE_COUNT)]
-            fields += [",".join(str(word(POSITIONS + 12 * i + 4 * j)) for j in range(3)) for i in range(count)]
-            lines.append(" ".join(map(str, ["estado", *fields])))
-            lines.append(" ".join(["fila", *(
-                f"{ram[QUEUE_ORDER + i]}:{word(entry)},{self.ids[word(entry + 4)]},{self.signed_byte(entry + 8)}"
-                for i, entry in ((i, QUEUE + 12 * i) for i in range(ram[QUEUE_COUNT])))]))
-            fields, shake = ["tremor", str(word(CAMERA_SHAKE))], word(SHAKE)
-            if shake:
-                fields.append(f"{word(shake + 12)},{word(shake + 16)},{signed(shake + 20)}")
-            fields += [f"{signed(r + 0x2C)},{word(r + 0x30)},{word(r + 0x34)}"
-                       for r in range(RUMBLES, RUMBLES + 4 * 0x38, 0x38)]
-            lines.append(" ".join(fields))
+            self.machine.call(DRAW, gp=GP)
+            self.machine.set_word(FRAME, self.machine.word(FRAME) + 1)
+            lines += self.state()
+        return lines + self.lists()
+
+    def state(self):
+        """O que aconteceu no quadro e como ficaram as globais, como em print_objects."""
+        word, ram = self.machine.word, self.machine.ram
+        signed = lambda a: ee_interp.signed(word(a), 32)
+        lines = [" ".join(self.events)]
+        count = ram[POSITION_COUNT]
+        fields = [ram[VISIBLE], count, signed(FREE_BLOCKS), self.signed_byte(LAYER), signed(LATE_COUNT)]
+        fields += [",".join(str(word(POSITIONS + 12 * i + 4 * j)) for j in range(3)) for i in range(count)]
+        lines.append(" ".join(map(str, ["estado", *fields])))
+        lines.append(" ".join(["fila", *(
+            f"{ram[QUEUE_ORDER + i]}:{word(entry)},{self.ids[word(entry + 4)]},{self.signed_byte(entry + 8)}"
+            for i, entry in ((i, QUEUE + 12 * i) for i in range(ram[QUEUE_COUNT])))]))
+        fields, shake = ["tremor", str(word(CAMERA_SHAKE))], word(SHAKE)
+        if shake:
+            fields.append(f"{word(shake + 12)},{word(shake + 16)},{signed(shake + 20)}")
+        fields += [f"{signed(r + 0x2C)},{word(r + 0x30)},{word(r + 0x34)}"
+                   for r in range(RUMBLES, RUMBLES + 4 * 0x38, 0x38)]
+        lines.append(" ".join(fields))
+        return lines
+
+    def lists(self):
+        word, lines = self.machine.word, []
         for table, (heads, count) in enumerate(LISTS):
             for index in range(count):
                 link, fields = heads + 4 * index, []
@@ -250,11 +273,11 @@ def fake_original(elf, case):
     ram = bytearray(elf)
     put = lambda a, *values: struct.pack_into(f"<{len(values)}I", ram, a, *(v & 0xFFFFFFFF for v in values))
     table, model_table = CODE + 0x1000, CODE + 0x2000
-    for slot in (POSITION, DESTROY, UPDATE, PAINT, MODEL):
+    for slot in (POSITION, REACH, DESTROY, UPDATE, PAINT, MODEL):
         put(table + 8 * slot + 4, CODE + 0x10 * slot)
     for slot in (KEY, COLOUR):
         put(model_table + 8 * slot + 4, CODE + 0x400 + 0x10 * slot)
-    addresses = [OBJECTS + 0x100 * i for i in range(len(case.objects))]
+    addresses = [OBJECTS + OBJECT_STEP * i for i in range(len(case.objects))]
     for address, (x, y, z, flags, radius, height, key, colour, _) in zip(addresses, case.objects):
         put(address, table)
         ram[address + 0x10], ram[address + 0x11] = radius, height
@@ -296,6 +319,7 @@ def fake_original(elf, case):
     original = Original(ram, case, addresses, nodes)
     hooks, word = original.machine.hooks, original.machine.word
     hooks[CODE + 0x10 * POSITION] = lambda this, *_: this + 0x60
+    hooks[CODE + 0x10 * REACH] = lambda this, *_: original.machine.fregs.__setitem__(0, word(this + 0x90))
     hooks[CODE + 0x10 * MODEL] = lambda this, *_: this + 0x80
     hooks[CODE + 0x400 + 0x10 * KEY] = lambda model, *_: word(model - 0x10)
     hooks[CODE + 0x400 + 0x10 * COLOUR] = lambda model, *_: word(model - 0x0C)
@@ -360,7 +384,10 @@ def saved_case(ram):
     case.pads, case.rumble_on = list(ram[PADS:PADS + 4]), signed(RUMBLE_ON)
     case.rumbles = [[word(r + 4), *words(r + 0x2C, 3)] for r in range(RUMBLES, RUMBLES + 4 * 0x38, 0x38)]
     case.camera_shake = word(CAMERA_SHAKE)
-    assert word(SHAKE) == 0, "tremor em andamento: descrever no caso"
+    if word(SHAKE):  # o tremor em andamento vai para fora do heap, que o port não tem
+        case.shake = words(word(SHAKE), 8)
+        struct.pack_into("<8I", ram, FAKE_SHAKE, *case.shake)
+        struct.pack_into("<I", ram, SHAKE, FAKE_SHAKE)
     return case, addresses, nodes
 
 

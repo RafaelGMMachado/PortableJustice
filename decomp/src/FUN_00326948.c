@@ -1,4 +1,5 @@
-struct O { int a; short b; char p1[2]; int c; int d; int e; int f; long g; short h; short i; char j; char k; int l; int m; };
+typedef int s64 __attribute__((mode(DI))); /* long: no PC teria 32 bits */
+struct O { int a; short b; char p1[2]; int c; int d; int e; int f; s64 g; short h; short i; char j; char k; int l; int m; };
 
 struct O *FUN_00326948(struct O *o)
 {

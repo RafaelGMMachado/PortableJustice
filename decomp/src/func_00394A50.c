@@ -1,4 +1,5 @@
-char *func_00394A50(char *o)
+#include "../include/function_names.h"
+char *Breakable_v39(char *o)
 {
     return o + 0x60;
 }

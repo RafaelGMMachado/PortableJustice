@@ -2,6 +2,7 @@
 import contextlib
 import io
 import os
+import random
 import struct
 import sys
 import tempfile
@@ -20,6 +21,7 @@ VRAM = 4 << 20
 CT32, CT24, CT16, T8, T4 = 0, 1, 2, 0x13, 0x14
 
 PRIM, RGBAQ, UV, XYZ2, TEX0, XYOFFSET, SCISSOR, ALPHA, DIMX, DTHE = 0, 1, 3, 5, 6, 0x18, 0x40, 0x42, 0x44, 0x45
+SCANMSK = 0x22
 TEXA, COLCLAMP, TEST, FRAME, ZBUF, BITBLTBUF, TRXPOS, TRXREG, TRXDIR = 0x3B, 0x46, 0x47, 0x4C, 0x4E, 0x50, 0x51, 0x52, 0x53
 SPRITE, TRIANGLE, LINE, LINE_STRIP = 6, 3, 1, 2
 GOURAUD, TEXTURED, FOG, BLEND, AA1, UVMODE = 1 << 3, 1 << 4, 1 << 5, 1 << 6, 1 << 7, 1 << 8
@@ -149,6 +151,8 @@ def word32(x, y, bp=0, bw=1):
 
 @unittest.skipUnless(build_port.compiler(), "sem compilador (zig) no PATH")
 class ReplayTest(unittest.TestCase):
+    scale = ()
+
     @classmethod
     def setUpClass(cls):
         cls.exe = build_port.build()
@@ -158,7 +162,7 @@ class ReplayTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "t.gs").write_bytes(data)
-            report = gs_replay.replay(self.exe, tmp / "t.gs", tmp / "out.ppm", ["--vram", tmp / "vram", *extra])
+            report = gs_replay.replay(self.exe, tmp / "t.gs", tmp / "out.ppm", ["--vram", tmp / "vram", *self.scale, *extra])
             width, height, rgb = gs_image.read_ppm(tmp / "out.ppm")
             pixels = {(x, y): tuple(rgb[(y * width + x) * 3:(y * width + x) * 3 + 3])
                       for y in range(height) for x in range(width)}
@@ -501,6 +505,196 @@ class ReplayTest(unittest.TestCase):
             "primitiva que lê como textura o que ela mesma desenha (vê a imagem anterior a ela)": 1})
         self.assertEqual([pixels[x, 4][0] for x in range(4, 12)], list(range(1, 9)))
 
+    def strips(self, seed, regs, prepare, whole=True, flat=False, inside=False):
+        """A dump of random triangle strips as the VU1 programs send them, or the same registers one at a time."""
+        rng = random.Random(seed)
+        draw = b""
+        for _ in range(12):
+            vertices = []
+            for i in range(rng.choice((2, 3, 5, 24))):
+                x, y = (rng.randrange(32 * 16, 60 * 16), rng.randrange(28 * 16)) if inside else (rng.randrange(-300, 1400), rng.randrange(-300, 900))
+                z = 0x123456 if flat else rng.choice((0, 5, 0xFFFFFF, rng.randrange(1 << 24)))
+                vertices.append(((rng.randrange(1 << 9), rng.randrange(1 << 9)), [rng.randrange(256) for _ in range(4)], x + 1024, y + 1024, z, rng.random() < .25))
+            draw += ad((PRIM, 4 | GOURAUD | TEXTURED | UVMODE))
+            if whole:
+                draw += tag(len(vertices), 0, regs)
+            for (u, v), color, x, y, z, adc in vertices:
+                if whole:
+                    # The bits that the GS does not look at are not zero.
+                    quads = {UV: quad(u | 0xABCDC000 | v << 32), RGBAQ: quad(color[0] | 0x5500 | color[1] << 32, color[2] | color[3] << 32),
+                             4: quad(x | 0x70000 | y << 32, z << 4 | 7 | adc << 47), 15: quad(1, 2)}
+                    draw += b"".join(quads[r] for r in regs)
+                else:
+                    r, g, b, a = color
+                    draw += ad((UV, u | v << 16), (RGBAQ, rgba(r, g, b, a)), (0xC if adc else 4, x | y << 16 | z << 32))
+            # What comes after goes on from the last two vertices.
+            draw += ad((UV, uv(3, 5)), (RGBAQ, rgba(9, 200, 30)), (4, (40 * 16 + 1024) | (20 * 16 + 1024) << 16 | 77 << 32))
+        texels = upload(TEXTURE, 1, CT32, 64, 32, rng.randbytes(64 * 32 * 4))
+        return self.run_dump(dump(texels, prepare + ad((XYOFFSET, 1024 | 1024 << 32)) + draw))
+
+    def test_a_whole_strip_is_the_same_as_its_vertices_one_by_one(self):
+        depth = ZBASE // 32 | 1 << 24
+        texture = ad((TEX0, tex0(TEXTURE, 1, CT32, 6, 5, tfx=0)), (CLAMP, CLAMPED))
+        inner = ad((SCISSOR, 5 | 50 << 16 | 3 << 32 | 27 << 48))
+        itself = ad((TEX0, tex0(0, 1, CT32, 6, 5, tfx=0)), (CLAMP, CLAMPED))
+        first = sprite(0, 0, 32, 32, rgba(90, 140, 200))
+        cases = [([UV, RGBAQ, 4], setup(test=Z_GEQUAL, zbuf=depth) + texture, {}), ([UV, RGBAQ, 15, 4], setup(test=Z_GEQUAL, zbuf=depth) + inner + texture, {}),
+                 ([15, UV, RGBAQ, 4], setup(test=Z_GEQUAL, zbuf=depth) + inner + texture, {"flat": True}),
+                 ([UV, 15, RGBAQ, 4], setup(test=Z_GEQUAL, zbuf=depth) + first + itself, {"inside": True}),
+                 ([UV, RGBAQ, 4], setup(test=Z_GEQUAL, zbuf=depth) + first + itself, {})]  # reads what it draws: goes vertex by vertex
+        for seed, (regs, prepare, how) in enumerate(cases):
+            with self.subTest(regs=regs, **how):
+                report, got, vram = self.strips(seed, regs, prepare, **how)
+                other, want, memory = self.strips(seed, regs, prepare, whole=False, **how)
+                whole = report.pop("faixas_em_bloco")
+                self.assertTrue(0 < whole < 6 if seed == 4 else whole > 6, whole)
+                self.assertEqual(other.pop("faixas_em_bloco"), 0)
+                self.assertGreater(len(set(want.values())), 100)
+                self.assertEqual({k: (report[k], other[k]) for k in report if report[k] != other[k] and k != "bytes"}, {})
+                self.assertTrue(got == want, [(p, got[p], want[p]) for p in want if got[p] != want[p]][:5])
+                self.assertTrue(vram == memory)
+
+    def test_a_texture_in_another_format_of_what_was_drawn(self):
+        """The texels of a target in another format come straight from it: same picture as when they are in local memory."""
+        rng = random.Random(4)
+        colors = [rgba(rng.randrange(256), rng.randrange(256), rng.randrange(256), rng.randrange(256)) for _ in range(128)]
+        palette = rng.randbytes(1024)
+        for frame, psm, late, mended in ((CT32, T8, 0, 1), (CT32, T4, 0, 1), (CT32, CT16, 0, 1), (CT32, CT24, 1, 1), (CT32, T8, 1, 1), (CT16, T8, 0, 1), (CT16, T4, 1, 1),
+                                         (CT16, CT32, 0, 0)):
+            with self.subTest(frame=frame, texture=psm, late=late):
+                pages = frame << 24 | 1 << 16
+                noise = b"".join(sprite(i % 16, i // 16, i % 16 + 1, i // 16 + 1, color) for i, color in enumerate(colors))
+                over = upload(0, 1, frame, 8, 8, rng.randbytes(256 if frame == CT32 else 128)) if late else b""
+                clut = upload(CLUT, 1, CT32, 16, 16, palette)
+                use = setup(TEXTURE // 32 | 1 << 16) + ad((TEXA, 0x30 | 1 << 15 | 0x70 << 32), (TEX0, tex0(0, 1, psm, 6, 5, cbp=CLUT)), (CLAMP, CLAMPED)) \
+                    + textured_sprite(0, 0, 32, 16)
+                show = setup() + ad((TEX0, tex0(TEXTURE, 1, CT32, 6, 5))) + textured_sprite(0, 0, WIDTH, HEIGHT)
+                draw = setup(frame=pages) + noise + over
+                straight, got, vram = self.run_dump(dump(clut, draw, use, show))
+                # The VSync brings the drawn page back to local memory first.
+                settled, want, other = self.run_dump(dump(clut, draw, None, use, show))
+                self.assertEqual(straight["texturas_emendadas"], mended)
+                self.assertEqual(settled["texturas_emendadas"], 0)
+                self.assertGreater(len(set(want.values())), 12)
+                self.assertEqual(got, want)
+                self.assertEqual(vram, other)
+
+    def test_surfaces_start_from_memory_and_take_what_is_uploaded_later(self):
+        color = lambda x, y, k: (x * 3 + k, y * 7, 50 + k)
+        texels = lambda width, height, k: b"".join(struct.pack("<4B", *color(x, y, k), 0x80) for y in range(height) for x in range(width))
+        draw = setup() + sprite(20, 10, 24, 12, rgba(1, 2, 3)) + sprite(0, 0, 1, 1, rgba(1, 2, 3))
+        want = {(x, y): color(x, y, 0) for x in range(WIDTH) for y in range(HEIGHT)}
+        want |= {(x, y): (1, 2, 3) for x in range(20, 24) for y in range(10, 12)} | {(0, 0): (1, 2, 3)}
+        report, pixels, _ = self.run_dump(dump(upload(0, 1, CT32, WIDTH, HEIGHT, texels(WIDTH, HEIGHT, 0)), draw))
+        self.assertClean(report)
+        self.assertEqual(pixels, want)
+        report, pixels, _ = self.run_dump(dump(upload(0, 1, CT32, WIDTH, HEIGHT, texels(WIDTH, HEIGHT, 0)), draw, upload(0, 1, CT32, 16, 8, texels(16, 8, 9)),
+                                               sprite(40, 8, 44, 10, rgba(4, 5, 6))))
+        self.assertClean(report)
+        want |= {(x, y): color(x, y, 9) for x in range(16) for y in range(8)} | {(x, y): (4, 5, 6) for x in range(40, 44) for y in range(8, 10)}
+        self.assertEqual(pixels, want)
+
+    def test_a_draw_that_ends_where_the_depth_begins(self):
+        """The last line of a sprite is the one before its bottom edge: a fade of the whole picture leaves the depth, next in memory, where it is."""
+        scissor = ad((SCISSOR, (WIDTH - 1) << 16 | 99 << 48))
+        near = setup(test=Z_GEQUAL, zbuf=2) + scissor + b"".join(sprite(8 * i, 0, 8 * i + 8, 64, rgba(9 * i, 7, 5), z=i + 1) for i in range(8))
+        fade = ad((ALPHA, 0 | 1 << 2 | 0 << 4 | 1 << 6), (TEST, Z_ALWAYS), (ZBUF, 2 | 1 << 32))
+        for bottom, reads in ((64, 2), (64 + 1 / 16, 3)):  # the color and the depth, at the end; one more line drives the picture out before
+            with self.subTest(bottom=bottom):
+                draw = near + fade + sprite(0, 0, 64, bottom, rgba(0, 0, 0, 0x40), flags=BLEND)
+                straight, got, vram = self.run_dump(dump(draw))
+                _, want, memory = self.run_dump(dump(near, None, setup() + scissor + fade + sprite(0, 0, 64, bottom, rgba(0, 0, 0, 0x40), flags=BLEND)))
+                self.assertEqual(straight["copias_para_a_memoria"], reads)
+                self.assertEqual(len(set(want.values())), 8)
+                self.assertEqual(got, want)
+                self.assertTrue(vram == memory)
+
+    def cleared(self, page, psm, color, lines, how=""):
+        """A target that starts with two sprites, side by side, over all that it has."""
+        blend = BLEND if how == "blend" else 0
+        return ad((FRAME, page | 1 << 16 | psm << 24 | (0xFF << 32 if how == "mask" else 0)), (SCISSOR, (62 if how == "scissor" else 63) << 16 | (lines - 1) << 48), (XYOFFSET, 0),
+                  (ZBUF, 1 << 32), (COLCLAMP, 1), (ALPHA, 0 | 1 << 2 | 0 << 4 | 1 << 6), (TEST, Z_ALWAYS | (1 | (3 if how == "color" else 1) << 12 if how in ("never", "color") else 0))) \
+            + sprite(0, 1 if how == "top" else 0, 32, lines, color, flags=blend) + sprite(33 if how == "gap" else 32, 0, 64, lines, color, flags=blend)
+
+    def test_targets_that_take_the_place_of_each_other(self):
+        """One that is cleared as a whole does not bring back what was there, and what is left of the other one is not lost."""
+        target = lambda page, k: self.cleared(page, CT32, rgba(k, 2 * k, 3, k), 64, "never") + sprite(k, 5, k + 9, 60, rgba(200, k, 9))
+        report, _, vram = self.run_dump(dump(b"".join(target(8 + k % 2, k + 1) for k in range(12))))
+        _, _, memory = self.run_dump(dump(*(x for k in range(12) for x in (target(8 + k % 2, k + 1), None))))
+        self.assertEqual(report["copias_para_a_memoria"], 2)  # at the end
+        self.assertTrue(vram == memory)
+
+        # Only the upper half of a tall one is drawn again, with another one over the lower half.
+        steps = [self.cleared(8, CT32, rgba(1, 2, 3), 128), self.cleared(10, CT32, rgba(40, 50, 60), 64),
+                 ad((FRAME, 8 | 1 << 16), (SCISSOR, 63 << 16 | 63 << 48)) + sprite(3, 3, 9, 9, rgba(7, 8, 9)), ad((FRAME, 10 | 1 << 16)) + sprite(5, 5, 9, 9, rgba(70, 80, 90))]
+        _, _, vram = self.run_dump(dump(*steps))
+        _, _, memory = self.run_dump(dump(*(x for step in steps for x in (step, None))))
+        self.assertTrue(vram == memory)
+
+        rng = random.Random(8)
+        color = lambda: rgba(*(rng.randrange(256) for _ in range(4)))
+        saved = 0
+        for case in range(16):
+            steps = [upload(8 * 32, 1, CT32, 64, 192, rng.randbytes(64 * 192 * 4))]
+            for _ in range(24):
+                page, psm, lines, kind = 8 + rng.randrange(4), rng.choice((CT32, CT32, CT16)), rng.choice((32, 64, 128)), rng.randrange(10)
+                if kind < 5:
+                    step = self.cleared(page, psm, color(), lines, rng.choice(("", "", "never", "never", "color", "blend", "mask", "scissor", "gap", "top")))
+                elif kind < 7:
+                    step = ad((FRAME, page | 1 << 16 | psm << 24), (SCISSOR, 63 << 16 | (lines - 1) << 48), (XYOFFSET, 0), (TEST, Z_ALWAYS), (ZBUF, 1 << 32), (COLCLAMP, 1))
+                elif kind < 9:
+                    width, height = rng.choice(((8, 8), (64, 32), (24, 40)))
+                    step = upload(page * 32 + rng.choice((0, 0, 8)), 1, psm, width, height, rng.randbytes(width * height * (4 if psm == CT32 else 2)))
+                else:
+                    step = setup(TEXTURE // 32 | 1 << 16) + ad((TEX0, tex0(page * 32, 1, psm, 6, 5)), (CLAMP, CLAMPED)) + textured_sprite(0, 0, 32, 16)
+                if kind < 7:
+                    for _ in range(rng.randrange(3)):
+                        x, y = rng.randrange(56), rng.randrange(lines - 8)
+                        step += sprite(x, y, x + rng.randrange(1, 9), y + rng.randrange(1, 9), color())
+                steps.append(step)
+            with self.subTest(case=case):
+                straight, _, vram = self.run_dump(dump(*steps))
+                settled, _, memory = self.run_dump(dump(*(x for step in steps for x in (step, None))))
+                saved += settled["copias_para_a_memoria"] - straight["copias_para_a_memoria"]
+                wrong = [i for i in range(0, VRAM, 256) if vram[i:i + 256] != memory[i:i + 256]]
+                self.assertEqual([f"{i // 256:X}" for i in wrong[:8]], [])
+        self.assertGreater(saved, 40)
+
+    def test_copy_to_another_surface_and_texture_from_its_second_page(self):
+        stripes = b"".join(sprite(x, 0, x + 1, 8, rgba(x + 1, 0, 0)) for x in range(16))
+        copy = ad((BITBLTBUF, 0 | 1 << 16 | CT32 << 24 | TEXTURE << 32 | 2 << 48 | CT32 << 56), (TRXPOS, 4 | 72 << 32 | 3 << 48), (TRXREG, 8 | 8 << 32), (TRXDIR, 2))
+        # The copy is at 72, 3 of a surface two pages wide: 8, 3 of its second page.
+        use = ad((TEX0, tex0(TEXTURE + 32, 2, CT32, 6, 5)), (CLAMP, CLAMPED), (PRIM, SPRITE | TEXTURED | UVMODE), (RGBAQ, rgba(128, 128, 128)),
+                 (UV, uv(8, 3)), (XYZ2, xyz(30, 20)), (UV, uv(16, 7)), (XYZ2, xyz(38, 24)))
+        report, pixels, _ = self.run_dump(dump(setup() + stripes + copy + use))
+        self.assertClean(report)
+        self.assertEqual((report["copias_locais"], report["texturas_de_alvo"]), (1, 1))
+        self.assertEqual({p: v for p, v in pixels.items() if p[1] >= 8 and v != (0, 0, 0)}, {(30 + x, 20 + y): (5 + x, 0, 0) for x in range(8) for y in range(4)})
+
+    def test_antialiased_line_spreads_over_the_two_nearest_pixels(self):
+        add = (ALPHA, 0 | 2 << 2 | 0 << 4 | 1 << 6)  # source * alpha + destination
+        cases = {"no meio": ([(4, 5), (12, 5)], {(x, 5): 128 for x in range(4, 12)}),
+                 "um quarto abaixo": ([(4, 5.25), (12, 5.25)], {(x, y): 96 if y == 5 else 32 for x in range(4, 12) for y in (5, 6)}),
+                 "vertical": ([(7.5, 3), (7.5, 9)], {(x, y): 64 for x in (7, 8) for y in range(3, 9)}),
+                 "inclinada": ([(0, 2), (8, 6)], {(x, 2 + x // 2 + k): 64 if x % 2 else 128 for x in range(8) for k in range(1 + x % 2)})}
+        for name, (points, want) in cases.items():
+            with self.subTest(name):
+                report, pixels, _ = self.run_dump(dump(setup() + ad(add) + line(points, rgba(200, 100, 40), AA1 | BLEND)))
+                self.assertClean(report)
+                self.assertEqual({p: v for p, v in pixels.items() if v != (0, 0, 0)}, {p: tuple(c * a >> 7 for c in (200, 100, 40)) for p, a in want.items()})
+        # Another alpha is kept, and the depth of the line is not written.
+        near = setup(test=Z_GEQUAL, zbuf=ZBASE // 32 | 2 << 24) + ad(add) + line([(4, 5.5, 9), (12, 5.5, 9)], rgba(200, 100, 40, 0x20), AA1 | BLEND) + sprite(4, 5, 12, 6, rgba(1, 2, 3), z=1)
+        report, pixels, _ = self.run_dump(dump(near))
+        self.assertClean(report)
+        self.assertEqual((pixels[6, 5], pixels[6, 6]), ((1, 2, 3), (50, 25, 10)))
+
+    def test_scanmsk_skips_the_even_or_the_odd_lines(self):
+        for mask, lines in ((0, {0, 1}), (2, {1}), (3, {0})):
+            with self.subTest(mask=mask):
+                report, pixels, _ = self.run_dump(dump(setup() + ad((SCANMSK, mask)) + sprite(4, 3, 12, 9, rgba(9, 8, 7)) + ad((SCANMSK, 0)) + sprite(20, 3, 24, 9, rgba(9, 8, 7))))
+                self.assertClean(report)
+                self.assertEqual(lit(pixels), {(x, y) for y in range(3, 9) for x in range(4, 24) if x >= 20 or (x < 12 and y % 2 in lines)})
+
     # -- which frame is compared --
 
     def two_buffers(self):
@@ -568,6 +762,117 @@ class ReplayTest(unittest.TestCase):
     def test_unknown_state_version_is_refused(self):
         with self.assertRaisesRegex(gs_replay.ReplayError, "versão 8"):
             self.run_dump(dump(setup(), version=8))
+
+
+class LargeReplayTest(ReplayTest):
+    """With more pixels than the console: the first of each cell is the pixel of the console, so memory ends up the same."""
+    scale = ("--scale", "4")
+
+    def large(self, data):
+        """All the pixels of the picture: {(x, y): (r, g, b)}, 4 for one of the console in each direction."""
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_dump(data, "--large", Path(tmp) / "large", f"0,1,{WIDTH},{HEIGHT}")
+            raw = (Path(tmp) / "large").read_bytes()
+        self.assertEqual(len(raw), WIDTH * HEIGHT * 64)
+        return {(i % (4 * WIDTH), i // (4 * WIDTH)): tuple(raw[4 * i:4 * i + 3]) for i in range(len(raw) // 4)}
+
+    def test_edges_are_finer_than_a_pixel_of_the_console(self):
+        pixels = self.large(dump(setup() + sprite(4.25, 3.5, 6.5, 5, rgba(9, 9, 9))))
+        self.assertEqual(lit(pixels), {(x, y) for x in range(17, 26) for y in range(14, 20)})
+
+    def test_dither_is_as_fine_as_the_pixels(self):
+        matrix = sum((1 if (x + y) % 2 else 0) << (4 * (4 * y + x)) for y in range(4) for x in range(4))  # 7 + 1 reaches the next 5-bit step
+        draw = setup(frame=TEXTURE // 32 | 1 << 16 | CT16 << 24) + ad((DIMX, matrix), (DTHE, 1)) + sprite(0, 0, 8, 8, rgba(7, 7, 7)) \
+            + ad((DTHE, 0), (FRAME, 1 << 16), (TEX0, tex0(TEXTURE, 1, CT16, 3, 3, tcc=0))) + textured_sprite(0, 0, 8, 8)
+        self.assertEqual(lit(self.large(dump(draw))), {(x, y) for x in range(32) for y in range(32) if (x // 4 + x % 4 + y // 4 + y % 4) % 2})
+
+    def test_a_surface_as_texture_keeps_its_pixels_and_its_border(self):
+        # A step a quarter of a pixel from the edge, copied from the top left to the right; past the clamp there is only the last column.
+        draw = setup() + sprite(0, 0, 8, 8, rgba(10, 0, 0)) + sprite(7.75, 0, 8, 8, rgba(200, 0, 0)) + ad((TEX0, tex0(0, 1, CT32, 6, 5)), (CLAMP, 2 | 2 << 2 | 7 << 14 | 7 << 34)) \
+            + textured_sprite(16, 0, 12, 8)
+        pixels = self.large(dump(draw))
+        self.assertEqual([pixels[x, 9][0] for x in range(64, 112)], [10] * 31 + [200] * 17)
+
+
+class CardTest(ReplayTest):
+    """The same on the video card, where the driver does not wait between draws (Overlap, in d3d11_backend.cpp)."""
+    scale = ("--scale", "4", "--hardware")
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "t.gs").write_bytes(dump(setup()))
+            try:
+                gs_replay.replay(cls.exe, Path(tmp) / "t.gs", Path(tmp) / "out.ppm", list(cls.scale))
+            except Exception as error:
+                raise unittest.SkipTest(f"sem placa de vídeo que sirva: {error}")
+
+
+class WindowTest(unittest.TestCase):
+    """What a window shows: the picture resized to 4:3 and sharpened."""
+    scale = ()
+    run_dump = ReplayTest.run_dump
+
+    @classmethod
+    def setUpClass(cls):
+        cls.exe = build_port.build()
+
+    def window(self, data, width, height, sharpness=0, scale=1, hud=1, page=0):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_dump(data, "--scale", str(scale), "--large", Path(tmp) / "w", f"{32 * page},1,{WIDTH},{HEIGHT}", "--window", f"{width}x{height},{sharpness}", "--hud", str(hud))
+            raw = (Path(tmp) / "w").read_bytes()
+        self.assertEqual(len(raw), width * height * 4)
+        return [[tuple(raw[4 * (y * width + x):][:3]) for x in range(width)] for y in range(height)]
+
+    def test_narrow_hud(self):
+        # In a picture wider than 4:3 the HUD is narrower, around the center: what comes flat by path 2 at its depths, except the whole width.
+        back, color = (0, 0, 0), (200, 100, 50)
+        strip = ad((PRIM, 4), (RGBAQ, rgba(*color)), *((XYZ2, xyz(x, y, 10)) for x in (8, 24) for y in (0, HEIGHT)))
+        page = setup(frame=1 | 1 << 16) + sprite(0, 0, WIDTH, HEIGHT, rgba(*back)) + sprite(8, 0, 24, HEIGHT, rgba(*color), 10)
+        for name, draw, path, expected in (("z 10", sprite(8, 0, 24, HEIGHT, rgba(*color), 10), 2, (14, 26)), ("z 0", sprite(8, 0, 24, HEIGHT, rgba(*color), 0), 2, (14, 26)),
+                                           ("last z", sprite(40, 0, 56, HEIGHT, rgba(*color), 0xFFFFFFFF), 2, (38, 50)), ("strip", strip, 2, (14, 26)),
+                                           ("menu shape", sprite(8, 0, 24, HEIGHT, rgba(*color), 400), 2, (14, 26)),
+                                           ("world", sprite(8, 0, 24, HEIGHT, rgba(*color), 11), 2, (8, 24)), ("path 3", sprite(8, 0, 24, HEIGHT, rgba(*color), 10), 3, (8, 24)),
+                                           ("whole width", sprite(0, 0, WIDTH, HEIGHT, rgba(*color), 10), 2, (0, WIDTH)), ("other page", page, 2, (8, 24))):
+            with self.subTest(name):
+                row = self.window(dump(setup() + sprite(0, 0, WIDTH, HEIGHT, rgba(*back)) + draw, path=path), WIDTH, 48, hud=0.75, page=name == "other page")[24]
+                self.assertEqual(row, [color if expected[0] <= x < expected[1] else back for x in range(WIDTH)])
+
+    def test_flat_color_and_bars(self):
+        full = dump(setup() + sprite(0, 0, WIDTH, HEIGHT, rgba(90, 160, 30)))
+        for width, height, left, top in ((128, 96, 0, 0), (160, 96, 16, 0), (128, 120, 0, 12), (40, 30, 0, 0)):
+            for sharpness in (0, 1):
+                with self.subTest(size=(width, height), sharpness=sharpness):
+                    rows = self.window(full, width, height, sharpness, 4 if width == 40 else 1)
+                    wrong = [(x, y, rows[y][x]) for y in range(height) for x in range(width)
+                             if rows[y][x] != ((90, 160, 30) if left <= x < width - left and top <= y < height - top else (0, 0, 0))]
+                    self.assertEqual(wrong[:4], [])
+
+    def test_same_width_keeps_the_columns(self):
+        stripes = setup() + b"".join(sprite(x, 0, x + 1, HEIGHT, rgba(x * 4, 255 - x * 3, x * 37 % 256)) for x in range(WIDTH))
+        for row in self.window(dump(stripes), WIDTH, 48):
+            self.assertEqual(row, [(x * 4, 255 - x * 3, x * 37 % 256) for x in range(WIDTH)])
+
+    def test_smaller_window_counts_every_pixel(self):
+        # Columns one pixel wide in an enlarged picture: skipping pixels would leave black or white ones.
+        lines = setup() + sprite(0, 0, WIDTH, HEIGHT, rgba(0, 0, 0)) + b"".join(sprite(x + 0.25 * k, 0, x + 0.25 * k + 0.25, HEIGHT, rgba(200, 200, 200)) for x in range(WIDTH) for k in (0, 2))
+        rows = self.window(dump(lines), 80, 60, scale=4)
+        for row in rows:
+            for value in row[4:-4]:
+                self.assertTrue(all(85 <= v <= 115 for v in value), value)
+
+    def test_sharpening_stays_between_the_neighbors(self):
+        steps = dump(setup() + b"".join(sprite(x, 0, x + 1, HEIGHT, rgba(*[60 if x < 30 else 100 if x == 30 else 180] * 3)) for x in range(WIDTH)))
+        soft, half, sharp = (self.window(steps, WIDTH, 48, s)[20] for s in (0, 0.5, 1))
+        self.assertEqual([soft[x][0] for x in (28, 29, 30, 31, 32)], [60, 60, 100, 180, 180])
+        self.assertLess(sharp[29][0], 60)
+        self.assertLess(sharp[30][0], 100)
+        self.assertGreater(sharp[31][0], 180)
+        self.assertEqual((sharp[10], sharp[50]), (soft[10], soft[50]))
+        for x, order in ((29, -1), (30, -1), (31, 1)):
+            self.assertLess(order * soft[x][0], order * half[x][0])
+            self.assertLess(order * half[x][0], order * sharp[x][0])
 
 
 class CompareTest(unittest.TestCase):

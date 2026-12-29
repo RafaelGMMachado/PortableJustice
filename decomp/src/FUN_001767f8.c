@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 extern char D_003F7BC0;
 extern char D_003F7BC1;
 extern char D_003F7BD8;
@@ -6,8 +7,8 @@ extern void FUN_00148cc0(int);
 extern void FUN_00176878(int);
 extern void FUN_00147710(void);
 extern void FUN_00148cc8(void);
-extern void FUN_00380ec0(int, char *);
-extern void FUN_0034cce8(void);
+extern void debug_print(int, char *);
+extern void sceCdStPause(void);
 asm(".extern D_003F7BC0, 1");
 asm(".extern D_003F7BC1, 1");
 asm(".extern D_003F7BD8, 1");
@@ -24,8 +25,8 @@ again:
     }
     FUN_00148cc8();
     if (D_003F7BC1) {
-        FUN_00380ec0(2, D_003D0468);
-        FUN_0034cce8();
+        debug_print(2, D_003D0468);
+        sceCdStPause();
         D_003F7BC1 = 0;
         D_003F7BD8 = 1;
     }

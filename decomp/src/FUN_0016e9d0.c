@@ -1,9 +1,10 @@
+#include "../include/function_names.h"
 extern char D_003B6348[];
-extern void FUN_0016b700(char *);
+extern void HUDMessage_construct(char *);
 
-char *FUN_0016e9d0(char *self)
+char *HUDTipMessage_construct(char *self)
 {
-    FUN_0016b700(self);
+    HUDMessage_construct(self);
     *(char **)(self + 0x64C) = D_003B6348;
     *(int *)(self + 0x534) = 2;
     *(int *)(self + 0x6AC) = 0;

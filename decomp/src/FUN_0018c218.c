@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 asm(".extern D_003F7E94, 4");
 
@@ -17,7 +19,7 @@ extern u32 D_003F7E94;
 extern Ent D_005EDD00[];
 extern char D_003D1E88[];
 extern char D_003D1EC8[];
-extern void FUN_00380ec0(s32, ...);
+extern void debug_print(s32, ...);
 extern f32 FUN_0031c688(void);
 
 static inline const s32 *imin(const s32 *a, const s32 *b)
@@ -30,14 +32,14 @@ static inline const s32 *imax(const s32 *a, const s32 *b)
     return *a < *b ? b : a;
 }
 
-void FUN_0018c218(V3 v, f32 f10, f32 scale, s32 b14, s32 b15, s32 b16, s32 x, s32 i18, s16 h1C, s32 h1E)
-{
+void face_sprite_add(BYREF_PARAM(V3, v), f32 f10, f32 scale, s32 b14, s32 b15, s32 b16, s32 x, s32 i18, s16 h1C, s32 h1E)
+{ BYREF_LOCAL(V3, v)
     Ent *e;
     s32 hi;
     s32 lo;
 
     if (D_003F7E94 >= 256) {
-        FUN_00380ec0(2, D_003D1E88, D_003D1EC8, 0x789);
+        debug_print(2, D_003D1E88, D_003D1EC8, 0x789);
         return;
     }
     e = &D_005EDD00[D_003F7E94++];

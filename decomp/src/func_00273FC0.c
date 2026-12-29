@@ -1,3 +1,4 @@
-void func_00273FC0(void)
+#include "../include/function_names.h"
+void CreatureBehavior_v5(void)
 {
 }

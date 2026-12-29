@@ -1,9 +1,12 @@
 """Tabelas do lote 20261207-144320-002-fase8-001cd518 (não lê o ELF de referência)."""
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from function_names import plain  # noqa: E402
 BATCH = "20261207-144320-002-fase8-001cd518"
 MATCHED = """FUN_001cd518 func_001D10E8 FUN_001d1d10 FUN_001d2270 FUN_001d2370 FUN_001d24c0 FUN_001d2728
 FUN_001d54b0 FUN_001d6640 FUN_001d8b28 FUN_001d95e0 FUN_001ddad0 FUN_001df698 FUN_001e1338 FUN_001e3418
@@ -26,7 +29,7 @@ class Batch001cd518Tables(unittest.TestCase):
         for name in MATCHED:
             with self.subTest(name=name):
                 self.assertEqual(names.count(name), 1)
-                source = (ROOT / "decomp/src" / (name + ".c")).read_text(encoding="utf-8")
+                source = plain((ROOT / "decomp/src" / (name + ".c")).read_text(encoding="utf-8"))
                 for statement in re.findall(r'\basm\s*\(\s*"([^"]*)"', source):
                     self.assertRegex(statement, r"^\.(extern|set)\b")
                 self.assertNotIn("__asm__", source)
@@ -37,7 +40,7 @@ class Batch001cd518Tables(unittest.TestCase):
         rows = [row for row in table("decomp/src/functions.tsv") if row[0] == name]
         self.assertEqual(rows, [[name, "0x001ee850", "0x001ee89c", name + ".c"]])
         self.assertNotIn(name, [row[0] for row in table("docs/matching/skipped.tsv")])
-        source = (ROOT / "decomp/src" / (name + ".c")).read_text(encoding="utf-8")
+        source = plain((ROOT / "decomp/src" / (name + ".c")).read_text(encoding="utf-8"))
         self.assertNotRegex(source, r"\basm\b|__asm__|#include")
 
     def test_skipped_rows_have_reason(self):

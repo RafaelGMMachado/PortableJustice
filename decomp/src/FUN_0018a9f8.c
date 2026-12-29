@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern char D_006BC800[];
-extern void FUN_00190418(void *);
+extern void particles_draw(void *);
 
-void FUN_0018a9f8(void)
+void task_drawParticles(void)
 {
-    FUN_00190418(D_006BC800);
+    particles_draw(D_006BC800);
 }

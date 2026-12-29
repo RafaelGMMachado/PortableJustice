@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003FAD52, 2");
 asm(".extern D_003FB018, 4");
 
@@ -6,9 +7,9 @@ extern int D_003FB018;
 extern short D_003FAD52;
 extern char D_003D2400[];
 extern void FUN_0019b7f0(int);
-extern unsigned int FUN_0031c4c0(int, int, int);
-extern void FUN_0019b298(void);
-extern void FUN_00148240(void *, int, void *, int);
+extern unsigned int card_command(int, int, int);
+extern void task_SilentSave(void);
+extern void task_add(void *, int, void *, int);
 void FUN_0019a118(void)
 {
   int new_var;
@@ -16,7 +17,7 @@ void FUN_0019a118(void)
   D_003FB018 = 0;
   FUN_0019b7f0(0);
   D_003FAD52 = 0x78;
-  FUN_0031c4c0(0x16, 0, 0);
+  card_command(0x16, 0, 0);
   new_var = 0x37;
-  FUN_00148240(FUN_0019b298, new_var, D_003D2400, 2);
+  task_add(task_SilentSave, new_var, D_003D2400, 2);
 }

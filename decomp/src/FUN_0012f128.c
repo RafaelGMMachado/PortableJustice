@@ -1,4 +1,5 @@
 /* Construtor: base FUN_0011b358, liga/limpa bits de +0xC e resolve 5 handles. */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -16,21 +17,21 @@ typedef struct {
     /* 0x14 */ void *items[5];
 } Obj12F128;
 
-void FUN_0011b358(Obj12F128 *self, Actor12F128 *actor);  /* extern */
-void *FUN_00176f38(void *mgr, s32 id, s32 arg2);         /* extern */
+void Effect_construct(Obj12F128 *self, Actor12F128 *actor);  /* extern */
+void *lump_get_entry(void *mgr, s32 id, s32 arg2);         /* extern */
 extern s32 D_003A5490[];
 extern s32 D_003B3D18[];
 
-Obj12F128 *FUN_0012f128(Obj12F128 *self, Actor12F128 *actor) {
+Obj12F128 *EffectFlashBlock_construct(Obj12F128 *self, Actor12F128 *actor) {
     s32 i;
 
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->vtbl = D_003B3D18;
     self->unk10 = 0;
     self->flags |= 1;
     self->flags &= 0xF1;
     for (i = 0; i < 5; i++) {
-        self->items[i] = FUN_00176f38(*actor->unk260, D_003A5490[i], 1);
+        self->items[i] = lump_get_entry(*actor->unk260, D_003A5490[i], 1);
     }
     return self;
 }

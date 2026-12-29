@@ -1,4 +1,5 @@
-int func_00101E10(void)
+#include "../include/function_names.h"
+int script_startDialog(void)
 {
     return 0;
 }

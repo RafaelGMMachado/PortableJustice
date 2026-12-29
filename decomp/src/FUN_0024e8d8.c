@@ -1,3 +1,5 @@
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -121,14 +123,14 @@ extern char *D_003F9108, *D_003F9110;
 extern char D_006C7090[], D_006C7140[], D_006C72A0[];
 extern char D_003BBB90[];
 
-extern void FUN_0019f2c8(Beam *, s32, Owner *, s32, s32);
-extern void FUN_0025a200(void **, void *);
-extern void *FUN_00374bec(void *, s32, s32);
+extern void Spell_construct(Beam *, s32, Owner *, s32, s32);
+extern void handle_set(void **, void *);
+extern void *lib_memset(void *, s32, s32);
 extern void FUN_00383760(Anim *, V3 *, V3 *);
 extern void FUN_0018b530(char *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern Res *FUN_00176f38(char *, char *, s32);
+extern Res *lump_get_entry(char *, char *, s32);
 extern void FUN_00106a88(f32, void *, Res *, s32);
-extern void FUN_0017e2c0(void *, V3, s32, void *, s32, V3 *, V3 *, f32);
+extern void FUN_0017e2c0(void *, BYREF(V3), s32, void *, s32, V3 *, V3 *, f32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern void FUN_00173128(Node *);
@@ -136,7 +138,7 @@ extern void FUN_00173128(Node *);
 static inline void h_init(void **h)
 {
     *h = 0;
-    FUN_0025a200(h, 0);
+    handle_set(h, 0);
 }
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z)
@@ -195,7 +197,7 @@ static inline void node_reset(Node *n)
     FUN_00173128(n);
 }
 
-Beam *FUN_0024e8d8(Beam *self, s32 a1, s32 a2, s32 a3, Owner *owner, s32 a5)
+Beam *SpellSGHeatVision_construct(Beam *self, s32 a1, s32 a2, s32 a3, Owner *owner, s32 a5)
 {
     Anim *p;
     V3 v1;
@@ -205,14 +207,14 @@ Beam *FUN_0024e8d8(Beam *self, s32 a1, s32 a2, s32 a3, Owner *owner, s32 a5)
     f32 rayY;
     f32 dirZ;
 
-    FUN_0019f2c8(self, a3, owner, a5, 1);
+    Spell_construct(self, a3, owner, a5, 1);
     self->vt = D_003BBB90;
     self->end = D_003F736C.t;
     h_init(&self->voice);
     p = &self->anim;
     p->a = 0;
     p->b = 0;
-    FUN_00374bec(p->m, 0, 0x30);
+    lib_memset(p->m, 0, 0x30);
     v1.x = 0.0f;
     v1.y = 0.0f;
     v1.z = 0.0f;
@@ -236,16 +238,16 @@ Beam *FUN_0024e8d8(Beam *self, s32 a1, s32 a2, s32 a3, Owner *owner, s32 a5)
         Res *r;
 
         if (self->owner->f3DC)
-            r = FUN_00176f38(self->owner->names[0], D_003F9110, 1);
+            r = lump_get_entry(self->owner->names[0], D_003F9110, 1);
         else
-            r = FUN_00176f38(self->owner->names[0], D_003F9108, 1);
+            r = lump_get_entry(self->owner->names[0], D_003F9108, 1);
         FUN_00106a88(0.2f, self->owner->pool, r, 0x806);
     }
     {
         void *m = m_10(o_138(self->owner));
 
         t = *o_pos(self->owner);
-        FUN_0017e2c0(m, t, o_yaw(self->owner), self->owner->pool, 9, &self->a, 0, 1.0f);
+        FUN_0017e2c0(m, BYREF_ARG(t), o_yaw(self->owner), self->owner->pool, 9, &self->a, 0, 1.0f);
     }
     self->zAC = self->a.z;
     self->z = self->a.z;

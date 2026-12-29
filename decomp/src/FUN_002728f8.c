@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Obj {
@@ -14,9 +15,9 @@ typedef struct Obj {
 } Obj;
 
 extern void *FUN_00184158(s32);
-extern void FUN_0025a200(char *, void *);
+extern void handle_set(char *, void *);
 extern void FUN_00181f50(Obj *, s32);
-extern s64 FUN_00188fc8(Obj *);
+extern s64 actor_get_flags(Obj *);
 extern void FUN_00273820(Obj *, s32);
 extern void FUN_00273698(Obj *, s32);
 extern void FUN_00272ed8(Obj *);
@@ -29,14 +30,14 @@ static inline void *Obj_find(Obj *self)
     return 0;
 }
 
-void FUN_002728f8(Obj *self)
+void ButtonPressMiniGame_v23(Obj *self)
 {
     void *t;
 
     if (self->f9C != 0) {
         t = Obj_find(self);
         if (t != 0)
-            FUN_0025a200(self->fBC, t);
+            handle_set(self->fBC, t);
         self->f9C = 0;
     }
     if (self->f8C != 0) {
@@ -45,7 +46,7 @@ void FUN_002728f8(Obj *self)
     }
     if (self->flags & 0x400) {
         FUN_00181f50(self, 600);
-        if (FUN_00188fc8(self) & 0x10) {
+        if (actor_get_flags(self) & 0x10) {
             if ((self->flags & 1) != (s64)0) {
                 if (!(self->flags & 0x3C)) {
                     FUN_00273820(self, 1);

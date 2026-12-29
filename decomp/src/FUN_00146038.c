@@ -1,8 +1,9 @@
+#include "../include/function_names.h"
 extern int D_003FAAB0;
 extern char D_003CB9C8[];
 extern int FUN_00145fa8(int);
 extern int FUN_003538b8(int, int, int);
-extern int FUN_00378eb8(int, char *);
+extern int lib_strstr(int, char *);
 
 void FUN_00146038(int a, int b, int c)
 {
@@ -10,7 +11,7 @@ void FUN_00146038(int a, int b, int c)
     if (D_003FAAB0 >= 0) {
         D_003FAAB0 = FUN_003538b8(h, b, c);
         if (D_003FAAB0 < 0) {
-            if (FUN_00378eb8(a, D_003CB9C8))
+            if (lib_strstr(a, D_003CB9C8))
                 D_003FAAB0 = 0;
         }
     }

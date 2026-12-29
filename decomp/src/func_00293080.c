@@ -1,3 +1,4 @@
-void func_00293080(void)
+#include "../include/function_names.h"
+void RapidFireEffect_v3(void)
 {
 }

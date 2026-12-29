@@ -1,4 +1,5 @@
 /* g++ 2.95 constructor shape (hypothesis). */
+#include "../include/function_names.h"
 typedef unsigned char u8;
 typedef int s32;
 typedef unsigned int u32;
@@ -27,17 +28,17 @@ struct Self {
 };
 
 extern char D_003B2DE8[];
-extern void FUN_0011b358(struct Self *);
-extern struct Target *FUN_0025a298(void *);
+extern void Effect_construct(struct Self *, char *);
+extern struct Target *handle_target(void *);
 
-struct Self *FUN_00137390(struct Self *self, s32 a1, s32 a, s32 b, f32 x)
+struct Self *EffectFootShuffle_construct(struct Self *self, char *actor, s32 a, s32 b, f32 x)
 {
-    FUN_0011b358(self);
+    Effect_construct(self, actor);
     self->vtbl = D_003B2DE8;
     self->fC = a;
     self->f10 = x;
     self->f14.byte = (self->f14.byte | 1) & 0xF9;
-    FUN_0025a298(&self->handle)->f3E8 = 1;
+    handle_target(&self->handle)->f3E8 = 1;
     self->f14.w.b2 = (b != 0);
     return self;
 }

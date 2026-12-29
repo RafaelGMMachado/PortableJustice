@@ -1,3 +1,4 @@
-void func_002A7170(void)
+#include "../include/function_names.h"
+void ElectricalFieldEffect_v3(void)
 {
 }

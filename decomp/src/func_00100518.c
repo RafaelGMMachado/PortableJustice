@@ -1,3 +1,4 @@
-void func_00100518(void)
+#include "../include/function_names.h"
+void Blocker_v24(void)
 {
 }

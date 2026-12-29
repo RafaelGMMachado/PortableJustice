@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Liga/atualiza o componente de 0x6C bytes (classe de FUN_00381eb8) no ator (hipótese). */
@@ -33,14 +34,14 @@ typedef struct Alvo Alvo;
 
 extern char D_003CAB40[];
 extern char D_003CAB50[];
-extern char FUN_00381d38[];
-extern s64 FUN_00188fc8(void *);
-extern s32 FUN_00378d18(char *, char *);
-extern void *FUN_00381eb8(void);
+extern char Effect_type[];
+extern s64 actor_get_flags(void *);
+extern s32 lib_strcasecmp(char *, char *);
+extern void *EffectFrozen_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_0011cb50(void *, Actor *, f32, s32, s32);
+extern Item *EffectFrozen_construct(void *, Actor *, f32, s32, s32);
 extern void FUN_0011d880(Alvo *, s32);
-extern Alvo *FUN_00346850(void *from, void *to, s32 pub, char *addr, void *sub, void *p);
+extern Alvo *lib_dynamic_cast(void *from, void *to, s32 pub, char *addr, void *sub, void *p);
 
 typedef List *(*GetListFn)(void *);
 typedef Item *(*FindFn)(void *, void *);
@@ -61,7 +62,7 @@ static inline Item *find_item(Actor *self)
     VEntry *e = VENT(l, 0x20);
     char *o = (char *)l + e->d;
 
-    return ((FindFn)e->f)(o, FUN_00381eb8());
+    return ((FindFn)e->f)(o, EffectFrozen_type());
 }
 
 static inline Alvo *dcast(Item *p)
@@ -71,20 +72,20 @@ static inline Alvo *dcast(Item *p)
     if (!p)
         return 0;
     vt = (VT0 *)p->vt;
-    return FUN_00346850(vt->ti, FUN_00381eb8, 1, (char *)p + vt->off, FUN_00381d38, p);
+    return lib_dynamic_cast(vt->ti, EffectFrozen_type, 1, (char *)p + vt->off, Effect_type, p);
 }
 
 s32 FUN_0011c960(Actor *self, s32 a, s32 b, f32 f)
 {
     Item *p;
 
-    if (FUN_00188fc8(self) & ((s64)0x8000 << 23))
+    if (actor_get_flags(self) & ((s64)0x8000 << 23))
         return 0;
-    if (!FUN_00378d18(self->f2C, D_003CAB40) || !FUN_00378d18(self->f2C, D_003CAB50))
+    if (!lib_strcasecmp(self->f2C, D_003CAB40) || !lib_strcasecmp(self->f2C, D_003CAB50))
         a = 0x3C;
     p = 0;
     if (!find_item(self)) {
-        p = FUN_0011cb50(FUN_0017b380(0x6C), self, f, a, b);
+        p = EffectFrozen_construct(FUN_0017b380(0x6C), self, f, a, b);
         if (List_add(GETLIST(self), p))
             return 1;
     } else {

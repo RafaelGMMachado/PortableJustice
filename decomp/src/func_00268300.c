@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,7 +8,7 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-void *func_00268300(void *arg0)
+void *ImmobileBehavior_v9(void *arg0)
 {
     s8 condition;
 

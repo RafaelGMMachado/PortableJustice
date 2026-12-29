@@ -1,3 +1,4 @@
-void func_0028B2A8(void)
+#include "../include/function_names.h"
+void NormalArrowEffect_v2(void)
 {
 }

@@ -1,4 +1,5 @@
 /* Construtor derivado: base FUN_00327ac8 (tipo 4), membro em +0x40 com construtor próprio. */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -16,13 +17,13 @@ typedef struct {
     /* 0x5C */ u32 color;
 } Obj33D388;
 
-void FUN_00327ac8(Obj33D388 *self, s32 type, u16 arg2);   /* extern */
+void FCharacter_construct(Obj33D388 *self, s32 type, u16 arg2);   /* extern */
 void FUN_00329640(Member33D388 *m);                       /* extern */
 void FUN_00329670(Member33D388 *m);                       /* extern */
 extern s32 D_003C7FC0[];
 
-Obj33D388 *FUN_0033d388(Obj33D388 *self, u16 arg1) {
-    FUN_00327ac8(self, 4, arg1);
+Obj33D388 *FText_construct(Obj33D388 *self, u16 arg1) {
+    FCharacter_construct(self, 4, arg1);
     self->vtbl = D_003C7FC0;
     FUN_00329640(&self->m);
     self->unk58 = 0;

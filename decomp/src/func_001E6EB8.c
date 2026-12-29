@@ -1,3 +1,4 @@
-void func_001E6EB8(void)
+#include "../include/function_names.h"
+void Power_BuffSpeedBurst_v3(void)
 {
 }

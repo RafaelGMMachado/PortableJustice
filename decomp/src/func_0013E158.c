@@ -1,3 +1,4 @@
-void func_0013E158(void)
+#include "../include/function_names.h"
+void EffectZatannaLift_v1(void)
 {
 }

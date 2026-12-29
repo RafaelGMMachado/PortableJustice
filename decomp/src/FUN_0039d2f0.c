@@ -1,15 +1,16 @@
+#include "../include/function_names.h"
 asm(".extern D_003FC288, 8");
 extern char D_006EC9C0[];
 extern char D_003EAB48[];
 extern char D_003FC288[8];
-extern void FUN_0039d120(void);
-extern void FUN_00345c10(void *, char *, void *);
+extern void WMLeaderStateAttack_Attack_type(void);
+extern void __si_type_info_construct(void *, char *, void *);
 
-void *FUN_0039d2f0(void)
+void *WMLeaderStateAttack_LeapAttack_type(void)
 {
     if (*(int *)D_006EC9C0 == 0) {
-        FUN_0039d120();
-        FUN_00345c10(D_006EC9C0, D_003EAB48, D_003FC288);
+        WMLeaderStateAttack_Attack_type();
+        __si_type_info_construct(D_006EC9C0, D_003EAB48, D_003FC288);
     }
     return D_006EC9C0;
 }

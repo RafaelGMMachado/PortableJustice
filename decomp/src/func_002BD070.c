@@ -1,7 +1,8 @@
 /* Count getter. */
+#include "../include/function_names.h"
 struct O { int a; int n; };
 
-int func_002BD070(struct O *o)
+int AnimationOnlyAction_v15(struct O *o)
 {
     return o->n;
 }

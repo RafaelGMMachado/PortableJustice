@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -29,8 +30,8 @@ extern char D_003B57F0[];
 struct Tbl *FUN_0019d8e0(void);
 void *FUN_00380ef8(void *);
 void *FUN_0019db60(struct Tbl *, void *);
-void FUN_0019d028(struct Derived *, struct Base *);
-void FUN_0019d090(void *, s32);
+void ScriptFunction_construct_0019d028(struct Derived *, struct Base *);
+void ScriptFunction_destroy(void *, s32);
 
 void FUN_002cae10(void *self, char *name)
 {
@@ -48,12 +49,12 @@ void FUN_002cae10(void *self, char *name)
         VE *e_ = VENT(o_, 8);
         ((void (*)(struct Base *, char *, char *))e_->f)(tp, o_ + e_->d, name);
     }
-    FUN_0019d028(&x, tp);
+    ScriptFunction_construct_0019d028(&x, tp);
     x.vt = D_003B57F0;
     x.x12 = 0;
     x.x14 = 0;
     x.x16 = k;
-    FUN_0019d090(tp, 2);
+    ScriptFunction_destroy(tp, 2);
     {
         char *o_ = (char *)VCALL(VCALL(self, 0x120), 0x38);
         VE *e_ = VENT(o_, 0x30);
@@ -65,5 +66,5 @@ void FUN_002cae10(void *self, char *name)
         ((void (*)(char *, struct Derived *))e_->f)(o_ + e_->d, &x);
     }
     x.vt = D_003B57F0;
-    FUN_0019d090(&x, 2);
+    ScriptFunction_destroy(&x, 2);
 }

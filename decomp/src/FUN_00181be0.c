@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -21,11 +22,11 @@ extern State D_004D5B00;
 extern s8 D_003D1BF8[];
 extern s8 D_003D1C08[];
 extern void FUN_00182200(void);
-extern void FUN_00148240(void (*)(void), s32, s8 *, s32);
-extern void FUN_00174b78(Handle *);
+extern void task_add(void (*)(void), s32, s8 *, s32);
+extern void list_free_all(Handle *);
 extern void FUN_00183dd8(void);
-extern void FUN_00183a58(void);
-extern void func_001831D8(void);
+extern void task_runObjects(void);
+extern void task_drawObjects(void);
 
 static inline void state_init(State *s) {
     s->f0 = 0;
@@ -44,9 +45,9 @@ void FUN_00181be0(void) {
 
     state_init(&D_004D5B00);
     FUN_00182200();
-    FUN_00148240(FUN_00183a58, 10, D_003D1BF8, 0);
-    FUN_00148240(func_001831D8, 21, D_003D1C08, 1);
+    task_add(task_runObjects, 10, D_003D1BF8, 0);
+    task_add(task_drawObjects, 21, D_003D1C08, 1);
     h.obj = 0;
-    FUN_00174b78(&h);
+    list_free_all(&h);
     FUN_00183dd8();
 }

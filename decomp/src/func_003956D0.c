@@ -1,3 +1,4 @@
-void func_003956D0(void)
+#include "../include/function_names.h"
+void DummyEffects_v12(void)
 {
 }

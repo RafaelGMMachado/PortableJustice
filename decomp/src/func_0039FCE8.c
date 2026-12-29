@@ -1,4 +1,5 @@
-int func_0039FCE8(void)
+#include "../include/function_names.h"
+int FCharacter_v23(void)
 {
     return 0;
 }

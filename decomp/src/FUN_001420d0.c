@@ -25,7 +25,7 @@ struct FUN_00142038_Object
   f32 unk38;
   s32 unk3C;
 };
-void FUN_001420d0(f32 arg1, f32 arg3, f32 arg_f14, f32 arg_f15, f32 arg_f16, f32 arg_f17, f32 arg_f18, struct FUN_00142038_Object *arg0)
+void FUN_001420d0(struct FUN_00142038_Object *arg0, f32 arg1, f32 arg3, f32 arg_f14, f32 arg_f15, f32 arg_f16, f32 arg_f17, f32 arg_f18)
 {
   f32 temp_f15;
   f32 temp_f2;

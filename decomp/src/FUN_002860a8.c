@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -32,7 +33,7 @@ typedef struct Obj {
     s32 f54;            /* 0x54 */
 } Obj;
 
-extern void FUN_0027e0d8(Obj *);
+extern void ProjectileEffect_construct(Obj *, s32, s32);
 extern s8 D_003BF368[];
 
 static inline void members_ctor(MemberA *m, MemberB *n) {
@@ -45,8 +46,8 @@ static inline void members_ctor(MemberA *m, MemberB *n) {
     m->d = 0;
 }
 
-Obj *FUN_002860a8(Obj *self) {
-    FUN_0027e0d8(self);
+Obj *BrainiacLightningBallEffect_construct(Obj *self, s32 a1, s32 a2) {
+    ProjectileEffect_construct(self, a1, a2);
     self->vt = D_003BF368;
     members_ctor(&self->m18, &self->m48);
     self->f54 = 0;

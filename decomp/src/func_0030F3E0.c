@@ -1,3 +1,4 @@
-void func_0030F3E0(void)
+#include "../include/function_names.h"
+void WMLeaderStateRetreat_v2(void)
 {
 }

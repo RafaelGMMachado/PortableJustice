@@ -1,9 +1,10 @@
+#include "../include/function_names.h"
 extern char D_003D2A40[];
 extern int FUN_0019c6d8(void *);
-extern void FUN_00380ec0(int, void *, int);
+extern void debug_print(int, void *, int);
 
-void FUN_0019cef8(void *a, int b)
+void ScriptDummy_v3(void *a, int b)
 {
     if (FUN_0019c6d8(a))
-        FUN_00380ec0(4, D_003D2A40, b);
+        debug_print(4, D_003D2A40, b);
 }

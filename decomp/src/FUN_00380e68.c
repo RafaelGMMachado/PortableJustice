@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,8 +8,8 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-void FUN_00397c58(void);
-s32 FUN_00346788(void *, char *, char *);
+void Prop_type(void);
+s32 __array_type_info_construct(void *, char *, char *);
 
 extern char D_003F6DE0[];
 extern char D_006E9CA8[];
@@ -23,11 +24,11 @@ void *FUN_00380e68(void)
 
     if (*(int *)D_006E9CA8 == 0)
     {
-        FUN_00397c58();
+        Prop_type();
 
         new_var = D_003F6DE0;
 
-        FUN_00346788(
+        __array_type_info_construct(
             new_var2,
             new_var,
             D_006E9CC8

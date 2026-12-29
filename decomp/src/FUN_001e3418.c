@@ -1,8 +1,10 @@
-extern unsigned long FUN_00188fc8(int);
+#include "../include/function_names.h"
+#include "../include/common.h"
+extern u64 actor_get_flags(int);
 extern void FUN_001e1318(int, int);
 
-void FUN_001e3418(int o, int a)
+void StandardPlayerBot_v14(int o, int a)
 {
-    if (a == 0 || !(FUN_00188fc8(a) & 0xAC00800300UL))
+    if (a == 0 || !(actor_get_flags(a) & ((u64)0xAC00800300)))
         FUN_001e1318(o, a);
 }

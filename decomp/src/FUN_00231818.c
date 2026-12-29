@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
@@ -11,7 +12,7 @@ struct Self {
     s16 s40;
 };
 
-extern s32 FUN_003459c0(f32);
+extern s32 lib_fixunssfsi(f32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 
@@ -39,7 +40,7 @@ void FUN_00231818(struct Self *arg0)
     bits = *(u32 *)&sum;
     var = (f32) bits;
     arg = var * -0.5f + 1.5973587e9f;
-    k = FUN_003459c0(arg);
+    k = lib_fixunssfsi(arg);
     scale = *(f32 *)&k;
     s1->x = s1->x * scale;
     s1->y = s1->y * scale;

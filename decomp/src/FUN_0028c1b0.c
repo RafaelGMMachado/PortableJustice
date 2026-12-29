@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct V3 {
     float x, y, z;
 } V3;
@@ -25,8 +26,8 @@ typedef struct Obj {
 } Obj;
 
 extern char D_003BF068[];
-extern void FUN_0027e0d8(Obj *);
-extern void FUN_00374bec(void *, int, int);
+extern void ProjectileEffect_construct(Obj *, int, int);
+extern void lib_memset(void *, int, int);
 extern void FUN_00383760(Node *, V3 *, V3 *);
 
 static inline void NodeInit(Node *n)
@@ -42,16 +43,16 @@ static inline void V3Set(V3 *v, float x, float y, float z)
     v->z = z;
 }
 
-Obj *FUN_0028c1b0(Obj *self)
+Obj *MindControlEffect_construct(Obj *self, int a1, int a2)
 {
     V3 pos;
     V3 up;
 
-    FUN_0027e0d8(self);
+    ProjectileEffect_construct(self, a1, a2);
     self->vt = D_003BF068;
     self->f14 = 0;
     NodeInit(&self->node);
-    FUN_00374bec(self->data, 0, 0x30);
+    lib_memset(self->data, 0, 0x30);
     V3Set(&pos, 0.0f, 0.0f, 0.0f);
     V3Set(&up, 0.0f, 1.0f, 0.0f);
     FUN_00383760(&self->node, &pos, &up);

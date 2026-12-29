@@ -1,5 +1,6 @@
 /* FUN_002394f0: metodo de atualizacao do golpe. Encerra pelo relogio e, se marcado, dispara um
    projetil por ponto do bloco em +0x40 (posicao e direcao de FUN_001f8018). */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef int s64 __attribute__((mode(DI))); typedef float f32;
 
@@ -79,11 +80,11 @@ extern char D_003D8EA0[];
 
 extern void FUN_001f8018(void *, s32, V3 *, V3 *);
 extern void *FUN_0017b380(s32);
-extern Proj *FUN_0027c0a8(void *, void *, V3 *, s32, V3 *, void *, void *, s32, char *);
+extern Proj *ActorProjectile_construct_0027c0a8(void *, void *, V3 *, s32, V3 *, void *, void *, s32, char *);
 extern f32 FUN_0019f790(Self *);
 extern f32 FUN_0019f848(Self *);
 extern void FUN_0027d468(Proj *, f32);
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern void FUN_00188fd0(void *, s64);
 extern f32 FUN_001ac028(u8, u8, char *, char *, char *);
 
@@ -153,7 +154,7 @@ void FUN_002394f0(Self *self)
 
             FUN_001f8018(&self->b, i, &pos, &dir);
             dir.z = self->b.dirz;
-            shot = FUN_0027c0a8(FUN_0017b380(0xD0), self->obj, &pos, -1, &dir, self->f178,
+            shot = ActorProjectile_construct_0027c0a8(FUN_0017b380(0xD0), self->obj, &pos, -1, &dir, self->f178,
                                 self->f17C, 0x30, D_003DF440);
             {
                 Parte *q = proj_parte(shot);
@@ -168,7 +169,7 @@ void FUN_002394f0(Self *self)
             }
             shot->weapon->params->speed = 800.0f;
             FUN_0027d468(shot, FUN_0019f790(self));
-            FUN_00188fd0(shot, FUN_00188fc8(shot) | ((s64)0x8000 << 20));
+            FUN_00188fd0(shot, actor_get_flags(shot) | ((s64)0x8000 << 20));
             if (randf(self) < power_value(&self->def->info, D_003F89A8, D_003A9DE8[(u8)get_character(self)]))
                 shot->weapon->f08 |= 0x100;
             {

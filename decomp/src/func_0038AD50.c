@@ -1,4 +1,5 @@
-int func_0038AD50(void)
+#include "../include/function_names.h"
+int Skill_v7(void)
 {
     return 0;
 }

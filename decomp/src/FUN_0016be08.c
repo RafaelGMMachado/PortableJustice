@@ -1,10 +1,11 @@
+#include "../include/function_names.h"
 typedef struct Handle {
     void *p;
 } Handle;
 
 extern char D_003B6580[];
-extern void FUN_0016b700(void *);
-extern void FUN_0025a200(Handle *, void *);
+extern void HUDMessage_construct(void *);
+extern void handle_set(Handle *, void *);
 extern void FUN_0016b870(void *, int, int, int);
 
 typedef struct Obj {
@@ -29,7 +30,7 @@ typedef struct Obj {
 static inline void HandleInit(Handle *h, void *src)
 {
     h->p = 0;
-    FUN_0025a200(h, src);
+    handle_set(h, src);
 }
 
 static inline unsigned int Color(int r, int g, int b, float a)
@@ -37,9 +38,9 @@ static inline unsigned int Color(int r, int g, int b, float a)
     return r | (g << 8) | (b << 16) | ((int)a << 24);
 }
 
-Obj *FUN_0016be08(Obj *self)
+Obj *HUDCounterMessage_construct(Obj *self)
 {
-    FUN_0016b700(self);
+    HUDMessage_construct(self);
     self->vt = D_003B6580;
     self->f650 = 0;
     self->f758 = 0;

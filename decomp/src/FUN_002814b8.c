@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
 typedef struct { f32 x, y, z; } V3;
 typedef struct { s32 group; u16 unk4; u16 pad6; s32 count; s32 unkC; s32 cost; s32 pad14[3]; f32 gravity; } Emitter;
 
-s32 FUN_003459c0(f32);
+s32 lib_fixunssfsi(f32);
 f32 FUN_00142c98(s32);
 f32 FUN_00142d50(s32);
-void FUN_0018b7e0(Emitter *, V3 *, V3 *, f32);
+void particle_add(Emitter *, V3 *, V3 *, f32);
 
 extern u32 D_003F7278;
 extern Emitter D_006C8398;
@@ -46,7 +47,7 @@ static inline void vrand(V3 *v) {
 static inline f32 rsqrtf(f32 sum) {
     u32 bits = *(u32 *) &sum;
     f32 var = (f32) bits;
-    s32 k = FUN_003459c0(var * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi(var * -0.5f + 1.5973587e9f);
     return *(f32 *) &k;
 }
 
@@ -60,7 +61,7 @@ static inline void v3_normalize(V3 *v) {
     vscale(v, rsqrtf(vdot(v, v)));
 }
 
-void FUN_002814b8(void *self, V3 *pos, V3 *dir) {
+void FHeadMouthEffect_v5(void *self, V3 *pos, V3 *dir) {
     V3 v00;
     V3 v10;
     V3 v20;
@@ -78,7 +79,7 @@ void FUN_002814b8(void *self, V3 *pos, V3 *dir) {
         vscale(p, rsqrtf(vdot(&v20, &v20)));
         v10 = *p;
         vmul(&v00, &v10, 20.0f);
-        FUN_0018b7e0(&D_006C8398, pos, &v00, 0.0f);
+        particle_add(&D_006C8398, pos, &v00, 0.0f);
     }
     vset(&v00, 0.0f, 0.0f, 0.0f);
     v10 = *dir;
@@ -97,7 +98,7 @@ void FUN_002814b8(void *self, V3 *pos, V3 *dir) {
         vmul(&v60, &v70, 4.0f);
         vset(&v50, pos->x + v60.x, pos->y + v60.y, pos->z + v60.z);
         v00 = v50;
-        FUN_0018b7e0(&D_006C8398, &v00, &v30, 0.0f);
-        FUN_0018b7e0(&D_006C8398, &v00, &v40, 0.0f);
+        particle_add(&D_006C8398, &v00, &v30, 0.0f);
+        particle_add(&D_006C8398, &v00, &v40, 0.0f);
     }
 }

@@ -1,4 +1,5 @@
 /* Método de 3 estados (+0x4B0): aviso, início do fluxo e leitura de um registro de dois u16. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -20,8 +21,8 @@ extern char D_006D5650[];
 extern char D_003ECFB0[];
 extern char D_003ECFD0[];
 
-extern void FUN_00375cc8(char *out, char *fmt, ...);
-extern void FUN_0032dc08(Obj *self, s32 a, s32 b, s32 c, s32 d);
+extern void lib_sprintf(char *out, char *fmt, ...);
+extern void FUN_0032dc08(Obj *self, s64 n, s32 stereo, s32 is16, void *out);
 extern void FUN_0032aea8(Obj *self);
 extern void FUN_0032da58(Obj *self, s32 v);
 
@@ -37,7 +38,7 @@ void FUN_0032e3c8(Obj *self)
 {
     switch (self->state) {
     case 0:
-        FUN_00375cc8(D_006D5650, D_003ECFB0);
+        lib_sprintf(D_006D5650, D_003ECFB0);
         break;
     case 1:
         self->f4A8 = 0;
@@ -49,7 +50,7 @@ void FUN_0032e3c8(Obj *self)
 
         FUN_0032aea8(self);
         id = rd16(self);
-        FUN_00375cc8(D_006D5650, D_003ECFD0, id, rd16(self));
+        lib_sprintf(D_006D5650, D_003ECFD0, id, rd16(self));
         FUN_0032da58(self, id);
         break;
     }

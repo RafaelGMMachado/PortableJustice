@@ -99,7 +99,11 @@ extern char D_006C72F8[];
 
 extern s32 FUN_00108860(void *, void *, s32, s32);
 extern s32 FUN_00108660(void *, s32, f32);
+#ifdef __mips__
 extern void FUN_001c9ed0(void *, s32, s64, s32, f32, f32, f32);
+#else
+extern void FUN_001c9ed0(void *, s32, int, s32, f32, f32, f32);
+#endif
 extern f32 FUN_0019f790(void *);
 extern f32 FUN_001ac028(s32, s32, Info *, void *, s32);
 extern void FUN_001c83f8(void *, void *, u32, s32, f32, f32);

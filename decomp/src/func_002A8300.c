@@ -1,3 +1,4 @@
-void func_002A8300(void)
+#include "../include/function_names.h"
+void PlanerForceField_v30(void)
 {
 }

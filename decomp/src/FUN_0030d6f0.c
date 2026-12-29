@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct VT { char p[0x18]; short d; short pad; void (*fn)(char *, int); };
 
-void FUN_0030d6f0(char *o)
+void WMLeaderStateAttack_v4(char *o)
 {
     unsigned int idx = *(unsigned int *)(o + 0xB4);
     if (idx < 6) {

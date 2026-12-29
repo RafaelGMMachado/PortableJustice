@@ -1,3 +1,6 @@
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 asm(".extern D_003F7D88, 8");
 asm(".extern D_003F7DA8, 8");
 extern long D_003F7D88, D_003F7DA8;

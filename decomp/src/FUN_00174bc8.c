@@ -13,7 +13,7 @@ void *FUN_00174bc8(s32 arg0, s32 arg1, s32 arg2) {
     FUN_00174928(arg1, temp_s1);
     (*(s32 *)((char *)temp_s0 + 0xC)) = arg2;
     (*(s32 *)((char *)temp_s1 + 0xC)) = 0;
-    (*(s32 *)((char *)temp_s0 + 0x8)) = temp_s1;
-    (*(s32 *)((char *)temp_s1 + 0x8)) = temp_s0;
+    (*(void **)((char *)temp_s0 + 0x8)) = temp_s1;
+    (*(void **)((char *)temp_s1 + 0x8)) = temp_s0;
     return temp_s0;
 }

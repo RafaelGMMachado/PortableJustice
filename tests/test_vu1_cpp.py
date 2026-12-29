@@ -112,9 +112,80 @@ class ToolCase(unittest.TestCase):
         return cpp
 
 
+def special(index, column, dest=0, ft=0, fs=0):
+    return 0x80000000 | (dest << 21) | (ft << 16) | (fs << 11) | (index << 6) | 0x3C | column
+
+
 class SyntheticTests(ToolCase):
+    ROWS = [(0.0, 0.0, 0.0, 1.0), (1.0, 2.0, 3.0, 4.0), (5.0, 6.0, 7.0, 8.0)] + [(9.0, 9.0, 9.0, 9.0)] * 29
+
+    def run_pairs(self, name, pairs, stored):
+        """Roda os pares e devolve os registradores `stored`, em float (a partir de vf1, vf2 e do resto em 9)."""
+        tail = [(sq(reg, 0, i), UNOP) for i, reg in enumerate(stored)] + [(LNOP, UNOP | E), (LNOP, UNOP)]
+        vf = [tuple(f2b(x) for x in row) for row in self.ROWS]
+        res = self.both(name, blank_micro(list(pairs) + tail), [0], vf=vf)[0]
+        self.assertEqual((res["finished"], res["error"]), (1, ""))
+        return [struct.unpack_from("<4f", res["mem"], 16 * i) for i in range(len(stored))]
+
+    def test_move_and_mr32(self):
+        pairs = [(special(0x0C, 0, 15, 3, 1), UNOP), (special(0x0C, 0, 4, 4, 1), UNOP),   # MOVE.xyzw, MOVE.y
+                 (special(0x0C, 1, 15, 5, 1), UNOP), (special(0x0C, 1, 3, 6, 1), UNOP),   # MR32.xyzw, MR32.zw
+                 (special(0x0C, 1, 15, 1, 1), UNOP)]                                      # MR32 sobre si mesmo
+        self.assertEqual(self.run_pairs("move", pairs, [3, 4, 5, 6, 1]), [
+            (1, 2, 3, 4), (9, 2, 9, 9), (2, 3, 4, 1), (9, 9, 4, 1), (2, 3, 4, 1)])
+
+    def test_lower_reads_what_was_there_before_its_pair(self):
+        add = upper(0x28, 15, 2, 1, 1)  # ADD.xyzw vf1, vf1, vf2
+        new, old = (6, 8, 10, 12), (1, 2, 3, 4)
+        self.assertEqual(self.run_pairs("pair_sq", [(sq(1, 0, 8), add), ((0 << 25) | (15 << 21) | (3 << 16) | 8, UNOP)],
+                                        [1, 3]), [new, old])
+        self.assertEqual(self.run_pairs("pair_move", [(special(0x0C, 0, 15, 3, 1), add)], [1, 3]), [new, old])
+        self.assertEqual(self.run_pairs("pair_mr32", [(special(0x0C, 1, 15, 3, 1), add)], [1, 3]), [new, (2, 3, 4, 1)])
+        # DIV Q = vf1.y / vf1.x com a soma no mesmo par: usa 2/1, nao 8/6
+        div = special(0x0E, 0, (0 << 2) | 1, 1, 1)
+        self.assertEqual(self.run_pairs("pair_div", [(div, add), (special(0x0E, 3), UNOP), (LNOP, upper(0x20, 15, 0, 0, 3))],
+                                        [1, 3]), [new, (2, 2, 2, 3)])
+        # o par inteiro espera uma soma ainda pendente e le o resultado dela
+        self.assertEqual(self.run_pairs("pair_wait", [(LNOP, add), (special(0x0C, 0, 15, 3, 1), add)], [1, 3]),
+                         [(11, 14, 17, 20), new])
+
+    def test_upper_waits_for_q_with_its_pair(self):
+        by_q = upper(0x1C, 15, 0, 1, 3)  # MULq.xyzw vf3, vf1, Q
+        first = special(0x0E, 0, (0 << 2) | 1, 1, 1)   # Q = vf1.y / vf1.x = 2
+        second = special(0x0E, 0, (0 << 2) | 3, 1, 1)  # Q = vf1.w / vf1.x = 4
+        for name, lower in (("q_waitq", special(0x0E, 3)), ("q_div", second)):
+            self.assertEqual(self.run_pairs(name, [(first, UNOP), (lower, by_q)], [3]), [(2, 4, 6, 8)], name)
+        self.assertEqual(self.run_pairs("q_second", [(first, UNOP), (second, by_q), (special(0x0E, 3), upper(0x1C, 15, 0, 1, 4))],
+                                        [3, 4]), [(2, 4, 6, 8), (4, 8, 12, 16)])
+
+    def test_flags_are_read_on_an_exact_cycle(self):
+        """O jogo lê o sinal de "soma igual a 255" cinco pares depois, com MULA e MADD no meio: nada ali pode esperar."""
+        sub, mula, madd = upper(0x2C, 15, 1, 1, 0), upper(0x3E, 15, 2, 1, 10), upper(0x29, 15, 1, 2, 5)
+        fsand = (0x16 << 25) | (3 << 16) | 1
+        pairs = [(LNOP, sub), (LNOP, UNOP), (LNOP, mula), (LNOP, madd), (LNOP, UNOP), (fsand, UNOP), (LNOP, UNOP | E), (LNOP, UNOP)]
+        vf = [tuple(f2b(x) for x in row) for row in self.ROWS]
+        res = self.both("flags", blank_micro(pairs), [0], vf=vf)[0]
+        self.assertEqual((res["finished"], res["hazards"]["stall"], res["vi"][3]), (1, 0, 1))
+
+    def test_only_the_pending_fields_wait(self):
+        add = upper(0x28, 8, 2, 1, 1)  # ADD.x vf1, vf1, vf2
+        for field, stall in ((0, 3), (3, 0)):
+            pairs = [(LNOP, add), (special(0x0F, 0, field, 4, 1), UNOP), (LNOP, UNOP | E), (LNOP, UNOP)]  # MTIR
+            res = self.both(f"field{field}", blank_micro(pairs), [0], vf=[tuple(f2b(x) for x in row) for row in self.ROWS])[0]
+            self.assertEqual(res["hazards"]["stall"], stall, field)
+
+    def test_upper_wins_when_both_write_the_same_register(self):
+        add = upper(0x28, 15, 2, 1, 3)
+        self.assertEqual(self.run_pairs("both_write", [(special(0x0C, 0, 15, 3, 1), add)], [3]), [(6, 8, 10, 12)])
+
+    def test_unknown_lower_is_refused(self):
+        for column in (2, 3):
+            res = self.both(f"unknown_lower{column}", blank_micro([(special(0x0C, column, 15, 3, 1), UNOP)]), [0])[0]
+            self.assertIn("inferior desconhecido", res["error"])
+
     def test_immediate_add_store_and_interlock(self):
-        pairs = [(f2b(1.5), upper(0x22, 15, 0, 0, 1) | 0x80000000),  # ADDi vf1 = vf0 + I (I = 1.5)
+        pairs = [(f2b(1.5), UNOP | 0x80000000),                       # I = 1.5
+                 (f2b(7.0), upper(0x22, 15, 0, 0, 1) | 0x80000000),  # ADDi vf1 = vf0 + I: ainda 1.5, o 7 vale no par seguinte
                  (sq(1), UNOP),                                         # SQ logo depois: o interlock espera o FMAC
                  (LNOP, UNOP | E), (LNOP, UNOP)]
         res = self.both("addi", blank_micro(pairs), [0])[0]

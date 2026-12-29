@@ -1,4 +1,5 @@
-int func_002BCFC8(void)
+#include "../include/function_names.h"
+int AnimationOnlyAction_v8(void)
 {
     return 1;
 }

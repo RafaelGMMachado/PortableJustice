@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct { f32 x, y, z; } Vec3;
 
@@ -34,11 +36,11 @@ extern char D_003E3778[];
 extern char D_003E3788[];
 extern char D_003E3798[];
 
-extern void FUN_0026f910(Obj *, s32, Vec3 *, s16);
-extern void FUN_002bf378(Text *);
-extern void FUN_002bf440(Text *, void *);
-extern void FUN_002bf488(Text *, void *);
-extern void *FUN_00176f38(char *group, char *name, s32 warn);
+extern void BreakableCar_construct(Obj *, s32, Vec3 *, s16, s32);
+extern void StandardModel_construct_002bf378(Text *);
+extern void StandardModel_v3(Text *, void *);
+extern void StandardModel_v5(Text *, void *);
+extern void *lump_get_entry(char *group, char *name, s32 warn);
 
 static inline void trio_init(Trio *t)
 {
@@ -47,21 +49,21 @@ static inline void trio_init(Trio *t)
     t->c = 0;
 }
 
-Obj *FUN_00271c70(Obj *self, s32 a, Vec3 pos, s16 kind)
-{
-    FUN_0026f910(self, a, &pos, kind);
+Obj *PoliceCar_construct(Obj *self, s32 a, BYREF_PARAM(Vec3, pos), s16 kind, s32 x)
+{ BYREF_LOCAL(Vec3, pos)
+    BreakableCar_construct(self, a, &pos, kind, x);
     self->vtbl = D_003BCF48;
-    FUN_002bf378(&self->t0);
-    FUN_002bf378(&self->t1);
-    FUN_002bf378(&self->t2);
+    StandardModel_construct_002bf378(&self->t0);
+    StandardModel_construct_002bf378(&self->t1);
+    StandardModel_construct_002bf378(&self->t2);
     trio_init(&self->trio0);
     trio_init(&self->trio1);
-    FUN_002bf440(&self->t0, FUN_00176f38(D_003E3738, D_003E3748, 1));
-    FUN_002bf488(&self->t0, FUN_00176f38(D_003E3738, D_003E3758, 1));
-    FUN_002bf440(&self->t1, FUN_00176f38(D_003E3738, D_003E3768, 1));
-    FUN_002bf488(&self->t1, FUN_00176f38(D_003E3738, D_003E3778, 1));
-    FUN_002bf440(&self->t2, FUN_00176f38(D_003E3738, D_003E3788, 1));
-    FUN_002bf488(&self->t2, FUN_00176f38(D_003E3738, D_003E3798, 1));
+    StandardModel_v3(&self->t0, lump_get_entry(D_003E3738, D_003E3748, 1));
+    StandardModel_v5(&self->t0, lump_get_entry(D_003E3738, D_003E3758, 1));
+    StandardModel_v3(&self->t1, lump_get_entry(D_003E3738, D_003E3768, 1));
+    StandardModel_v5(&self->t1, lump_get_entry(D_003E3738, D_003E3778, 1));
+    StandardModel_v3(&self->t2, lump_get_entry(D_003E3738, D_003E3788, 1));
+    StandardModel_v5(&self->t2, lump_get_entry(D_003E3738, D_003E3798, 1));
     self->f2B8 = 0x32;
     self->f2BC = 0x19;
     self->f2C0 = 0;

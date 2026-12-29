@@ -1,5 +1,6 @@
 /* Field getter at +0x0. */
-int func_0038AC60(char *o)
+#include "../include/function_names.h"
+int ScriptFileHelper_v11(char *o)
 {
     return *(int *)(o + 0x0);
 }

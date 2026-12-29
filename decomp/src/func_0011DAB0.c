@@ -1,8 +1,9 @@
+#include "../include/function_names.h"
 struct Vec { float x; float y; int z; };
 struct Obj { char pad[0x10]; int flags; struct Vec v; };
 struct Src { char pad[0x14]; float x; float y; };
 
-void func_0011DAB0(int unused, struct Obj *o)
+void EffectFrozen_v3(int unused, struct Obj *o)
 {
     struct Vec v;
     v.x = *(float *)((char *)o + 0x14);

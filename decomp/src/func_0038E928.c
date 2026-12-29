@@ -1,4 +1,5 @@
-int func_0038E928(void)
+#include "../include/function_names.h"
+int Power_EffectHeal_v22(void)
 {
     return 1;
 }

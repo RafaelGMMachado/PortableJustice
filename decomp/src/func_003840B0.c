@@ -1,3 +1,4 @@
-void func_003840B0(void)
+#include "../include/function_names.h"
+void EffectGlanternFly_v4(void)
 {
 }

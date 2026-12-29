@@ -1,6 +1,7 @@
-extern void FUN_0017b458(int);
+#include "../include/function_names.h"
+extern void heap_free(int);
 
-void FUN_0017cb78(int a, int b)
+void MemPool_v3(int a, int b)
 {
-    FUN_0017b458(b);
+    heap_free(b);
 }

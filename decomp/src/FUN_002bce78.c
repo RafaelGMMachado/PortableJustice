@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -34,7 +35,7 @@ struct FUN_002bce78_Object
     FUN_002bce78_Method method;
 };
 
-void FUN_002bce78(
+void StandardAction_v13(
     struct FUN_002bce78_Context *arg0,
     s32 arg1,
     s32 arg2

@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern void *FUN_0017b380(int);
-extern void *FUN_0021e478(void *, int, int, int, int, int);
+extern void *SpellShapeShift_construct(void *, int, int, int, int, int);
 
-void *FUN_0021e400(int a, int b, int c, int d, short e)
+void *SkillShapeShift_v5(int a, int b, int c, int d, short e)
 {
-    return FUN_0021e478(FUN_0017b380(0x38), e, d, b, c, a);
+    return SpellShapeShift_construct(FUN_0017b380(0x38), e, d, b, c, a);
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -11,7 +12,7 @@ asm(".extern D_003FA1B4, 4");
 extern s32 D_003FA164;
 extern s32 D_003FA1B4;
 
-void FUN_0032fc70(void) {
+void task_flashPlayerDraw(void) {
     if (D_003FA164 != 0) {
         if (D_003FA1B4 != 0) {
             FUN_00118980(D_004C2200);

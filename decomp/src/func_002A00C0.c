@@ -1,4 +1,5 @@
-int func_002A00C0(void)
+#include "../include/function_names.h"
+int PhProp_v32(void)
 {
     return 1;
 }

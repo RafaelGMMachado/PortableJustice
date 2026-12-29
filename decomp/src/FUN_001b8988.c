@@ -1,6 +1,7 @@
 /* Atualiza as superficies de agua: desliga as que passaram de 200 tiques sem
    uso, pinga de vez em quando uma gota aleatoria na grade de alturas, simula
    (FUN_00100000) e depois costura as bordas com as superficies vizinhas. */
+#include "../include/function_names.h"
 typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
@@ -53,8 +54,8 @@ extern s32 D_003FB178;
 extern s32 D_003F736C;
 extern struct { u32 seed; } D_003F7278;
 
-extern s32 FUN_00162de0(void);
-extern void FUN_00100000(void *, void *, void *);
+extern s32 game_is_paused(void);
+extern void water_grid_step(void *, void *, void *);
 
 static inline u32 rnd(u32 n)
 {
@@ -157,7 +158,7 @@ static inline void row_h(s32 j, Obj *nb)
 
 static inline void simulate(Water *w)
 {
-    FUN_00100000(w->a, w->h[1], (*w->obj)->data);
+    water_grid_step(w->a, w->h[1], (*w->obj)->data);
 }
 
 static inline Obj *entry(struct Table *t, s32 k)
@@ -172,7 +173,7 @@ void FUN_001b8988(void)
     s32 i;
     s32 j;
 
-    if (FUN_00162de0() != 0) {
+    if (game_is_paused() != 0) {
         return;
     }
 

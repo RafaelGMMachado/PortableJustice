@@ -1,3 +1,4 @@
-void func_001FDC40(void)
+#include "../include/function_names.h"
+void SpellFlyingStrike_v5(void)
 {
 }

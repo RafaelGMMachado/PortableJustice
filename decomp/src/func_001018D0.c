@@ -1,4 +1,5 @@
-int func_001018D0(void)
+#include "../include/function_names.h"
+int script_addHelpMessage(void)
 {
     return 0;
 }

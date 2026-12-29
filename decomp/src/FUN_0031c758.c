@@ -1,7 +1,8 @@
-extern void FUN_00349738(void);
+#include "../include/function_names.h"
+extern void sceScfGetLanguage(void);
 
 int FUN_0031c758(void)
 {
-    FUN_00349738();
+    sceScfGetLanguage();
     return 9;
 }

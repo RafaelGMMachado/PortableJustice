@@ -1,7 +1,8 @@
 /* Clears three words and returns the object. */
+#include "../include/function_names.h"
 struct Obj { int a, b, c; };
 
-struct Obj *func_002786C8(struct Obj *o)
+struct Obj *DummyAnimation_v8(struct Obj *o)
 {
     o->a = 0;
     o->b = 0;

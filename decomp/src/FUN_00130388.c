@@ -1,4 +1,5 @@
 /* FUN_00130388: se o personagem é o herói 3 no estado 15, cria o objeto e o entrega à lista; senão recusa. */
+#include "../include/function_names.h"
 typedef short s16;
 typedef int s32;
 
@@ -51,7 +52,7 @@ typedef void (*DtorFn)(void *, s32);
 
 extern Player D_006C2D60[];
 extern void *FUN_0017b380(s32 size);
-extern Obj *FUN_0012f820(void *mem, Self *owner);
+extern Obj *EffectWWomanBlock_construct(void *mem, Self *owner);
 
 s32 FUN_00130388(Self *self) {
     Obj *obj = 0;
@@ -61,7 +62,7 @@ s32 FUN_00130388(Self *self) {
         List *list;
         VEntry *e2;
 
-        obj = FUN_0012f820(FUN_0017b380(0x24), self);
+        obj = EffectWWomanBlock_construct(FUN_0017b380(0x24), self);
         e = &self->vtbl->getList;
         list = ((GetListFn)e->pfn)((char *)self + e->delta);
         e2 = &list->vtbl->add;

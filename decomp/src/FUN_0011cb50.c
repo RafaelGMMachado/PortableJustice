@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Construtor do componente de 0x6C bytes (base FUN_0011b358): guarda duas cópias da cor do dono (hipótese). */
@@ -38,8 +39,8 @@ typedef struct Obj {
 } Obj;
 
 extern char D_003B5388[];
-extern void FUN_0011b358(Obj *, VObj *);
-extern VObj *FUN_0025a298(Handle *);
+extern void Effect_construct(Obj *, VObj *);
+extern VObj *handle_target(Handle *);
 
 typedef VObj *(*GetObjFn)(void *);
 typedef u32 (*GetU32Fn)(void *);
@@ -85,19 +86,19 @@ static inline void set_cor(Obj *o, u32 v)
     }
 }
 
-Obj *FUN_0011cb50(Obj *self, VObj *actor, f32 f, s32 a, s32 b)
+Obj *EffectFrozen_construct(Obj *self, VObj *actor, f32 f, s32 a, s32 b)
 {
     Handle *h = &self->h4;
 
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->f2C = a;
     self->f34 = a;
     self->f30 = 0;
     self->vt = D_003B5388;
     self->f5A = (self->f5A | 1) & ~6;
-    set_cor(self, vu32(vobj(FUN_0025a298(h), 0x138), 0x50));
+    set_cor(self, vu32(vobj(handle_target(h), 0x138), 0x50));
     self->f58 = vs32(actor, 0x18);
-    if (vs32(vobj(FUN_0025a298(h), 0x130), 0x20) & 1)
+    if (vs32(vobj(handle_target(h), 0x130), 0x20) & 1)
         self->f5C = 1;
     else
         self->f5C = 0;

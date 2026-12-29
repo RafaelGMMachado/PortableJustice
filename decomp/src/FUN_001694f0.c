@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 asm(".extern D_003FAD60, 4");
@@ -21,7 +22,7 @@ extern void FUN_00171170(s32);
 extern void FUN_00169dd8(void);
 extern void FUN_001691a8(s32, s32);
 
-void FUN_001694f0(void) {
+void task_HUD_Draw(void) {
     s32 i;
 
     if (D_003F6ED0 == 0 && D_003F72B4 == 0 && FUN_0019a250() == 0) {

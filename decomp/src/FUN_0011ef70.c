@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 struct VEntry
 {
   short delta;
@@ -15,11 +16,11 @@ struct Self
   char pad2[0x24];
   int value;
 };
-extern struct Obj *FUN_0025a298(void *);
-void FUN_0011ef70(struct Self *self)
+extern struct Obj *handle_target(void *);
+void EffectCharmed_v1(struct Self *self)
 {
   struct VEntry *new_var;
-  struct Obj *o = FUN_0025a298(&self->ref);
+  struct Obj *o = handle_target(&self->ref);
   new_var = o->vt;
   {
     struct Obj *p = o->vt[39].fn(((char *) o) + new_var[39].delta);

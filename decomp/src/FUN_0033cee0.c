@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Construtor de um objeto visual a partir de um descritor (hipotese). */
@@ -29,7 +30,7 @@ struct Obj__FUN_0033cee0 {
     char p34[4];
 };
 extern char D_003C7EB8[];
-extern void FUN_00327ac8(struct Obj__FUN_0033cee0 *self, s32 type, u16 id);
+extern void FCharacter_construct(struct Obj__FUN_0033cee0 *self, s32 type, u16 id);
 extern void FUN_00329640(void *m);
 extern void *FUN_0017c778(s32 size);
 extern struct Sub__FUN_0033cee0 *FUN_00331158(void *mem, u16 id);
@@ -37,9 +38,9 @@ extern void FUN_00331390(struct Sub__FUN_0033cee0 *sub, struct Def30__FUN_0033ce
 extern void FUN_00331328(struct Sub__FUN_0033cee0 *sub, s32 v);
 extern void FUN_00327af8(struct Obj__FUN_0033cee0 *self, f32 a, f32 b, f32 c, f32 d);
 
-struct Obj__FUN_0033cee0 *FUN_0033cee0(struct Obj__FUN_0033cee0 *self, struct Desc__FUN_0033cee0 *desc, s32 extra)
+struct Obj__FUN_0033cee0 *FSprite_construct_0033cee0(struct Obj__FUN_0033cee0 *self, struct Desc__FUN_0033cee0 *desc, s32 extra)
 {
-    FUN_00327ac8(self, 3, desc->h4);
+    FCharacter_construct(self, 3, desc->h4);
     self->vt = D_003C7EB8;
     FUN_00329640(self->p34);
     self->sub = FUN_00331158(FUN_0017c778(0xC8), desc->f30->h54);

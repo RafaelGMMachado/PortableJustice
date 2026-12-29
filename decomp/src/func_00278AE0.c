@@ -1,4 +1,5 @@
-int func_00278AE0(void)
+#include "../include/function_names.h"
+int DummyBehaviorThread_v8(void)
 {
     return 0;
 }

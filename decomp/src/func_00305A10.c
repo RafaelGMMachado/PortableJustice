@@ -1,4 +1,5 @@
-int func_00305A10(void)
+#include "../include/function_names.h"
+int boss_Guardian_v25(void)
 {
     return 0;
 }

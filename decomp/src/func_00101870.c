@@ -1,4 +1,5 @@
-int func_00101870(void)
+#include "../include/function_names.h"
+int script_printVal(void)
 {
     return 0;
 }

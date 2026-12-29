@@ -1,8 +1,9 @@
+#include "../include/function_names.h"
 struct P { char p[0x1B4]; int f; };
 struct O { struct P *p; };
-extern void FUN_00174b78(void *);
+extern void list_free_all(void *);
 
-void FUN_001d6b00(struct O *o)
+void PlayerStateJumping_v2(struct O *o)
 {
-    FUN_00174b78((char *)o->p + 0x1B4);
+    list_free_all((char *)o->p + 0x1B4);
 }

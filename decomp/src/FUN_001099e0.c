@@ -1,4 +1,5 @@
 /* FUN_001099e0: atualizacao por estado (flags globais habilitam, depois despacha pelo estado). */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -20,11 +21,11 @@ extern s32 D_003F7874;
 extern char D_003C99B8[];
 extern char D_003C99D8[];
 
-extern s32 FUN_00162de0(void);
+extern s32 game_is_paused(void);
 extern s32 FUN_001c96c0(void);
 extern s32 FUN_0014fd40(void);
-extern void FUN_00380ec0(s32 level, const char *msg, ...);
-extern void FUN_0010a8f8(Obj *self);
+extern void debug_print(s32 level, const char *msg, ...);
+extern void camera_debug_control(Obj *self);
 extern void FUN_0010b060(Obj *self);
 extern void FUN_0010b608(Obj *self);
 extern void FUN_0010d208(Obj *self);
@@ -41,7 +42,7 @@ void FUN_001099e0(Obj *self) {
         return;
     }
     D_003F78C9 = 0;
-    if (FUN_00162de0() != 0 || D_003F7368 == 0 || D_003F7870 != 0 || D_003F6ECC != 0 || D_003F78C8 != 0 ||
+    if (game_is_paused() != 0 || D_003F7368 == 0 || D_003F7870 != 0 || D_003F6ECC != 0 || D_003F78C8 != 0 ||
         D_003F7874 != 0 || FUN_001c96c0() != 0 || FUN_0014fd40() != 0) {
         self->f5C = 0;
     } else {
@@ -50,17 +51,17 @@ void FUN_001099e0(Obj *self) {
     state = self->state;
     if (state == 1 || self->f48 != 0) {
         if (self->f48 == 1) {
-            FUN_00380ec0(2, D_003C99B8);
+            debug_print(2, D_003C99B8);
         }
         FUN_0010b060(self);
         if (self->f48 == 1 && self->state != self->f48) {
-            FUN_00380ec0(2, D_003C99D8);
+            debug_print(2, D_003C99D8);
             self->f48 = 2;
         }
     } else if (state == 7) {
         FUN_0010b608(self);
     } else if (state >= 8 && state <= 10) {
-        FUN_0010a8f8(self);
+        camera_debug_control(self);
     } else if (state == 2) {
         FUN_0010d208(self);
     } else if (state == 3) {

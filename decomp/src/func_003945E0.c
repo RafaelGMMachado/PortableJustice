@@ -1,3 +1,4 @@
-void func_003945E0(void)
+#include "../include/function_names.h"
+void BehaviorlessTileActor_v34(void)
 {
 }

@@ -1,4 +1,5 @@
-int func_00278600(void)
+#include "../include/function_names.h"
+int DummyMaster_v9(void)
 {
     return 0;
 }

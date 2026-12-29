@@ -1,3 +1,4 @@
-void func_0039FC90(void)
+#include "../include/function_names.h"
+void FCharacter_v11(void)
 {
 }

@@ -1,4 +1,5 @@
 /* FUN_001e6168: cria um objeto (new de 64 bytes) e o entrega ao recipiente de self; se for recusado, apaga. */
+#include "../include/function_names.h"
 typedef short s16;
 typedef unsigned short u16;
 typedef int s32;
@@ -43,10 +44,18 @@ typedef s32 (*AddFn)(void *, Obj *);
 typedef void (*DtorFn)(void *, s32);
 
 extern void *FUN_0017b380(s32 size);
-extern Obj *FUN_001e6280(void *mem, Self *owner, s32 a, f32 x, s32 b, s32 c, s32 d, u16 e, u16 f, s32 g);
+#ifdef __mips__
+extern Obj *Power_EffectShockWave_construct(void *mem, Self *owner, s32 a, f32 x, s32 b, s32 c, s32 d, u16 e, u16 f, s32 g);
+#else
+extern Obj *Power_EffectShockWave_construct(void *mem, Self *owner, s32 a, s32 b, s32 c, s32 d, u16 e, u16 f, f32 x, s32 g);
+#endif
 
 s32 FUN_001e6168(Self *self, s32 a, s32 b, s32 c, s32 d, u16 e16, u16 f16, s32 g, f32 x) {
-    Obj *obj = FUN_001e6280(FUN_0017b380(0x40), self, a, x, b, c, d, e16, f16, g);
+#ifdef __mips__
+    Obj *obj = Power_EffectShockWave_construct(FUN_0017b380(0x40), self, a, x, b, c, d, e16, f16, g);
+#else
+    Obj *obj = Power_EffectShockWave_construct(FUN_0017b380(0x40), self, a, b, c, d, e16, f16, x, g);
+#endif
     VEntry *e = &self->vtbl->getList;
     List *list = ((GetListFn)e->pfn)((char *)self + e->delta);
     VEntry *e2 = &list->vtbl->add;

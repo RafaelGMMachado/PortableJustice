@@ -1,7 +1,8 @@
 /* Getter: the %gp_rel load sits in the jr delay slot (gp-delay-slot). */
+#include "../include/function_names.h"
 extern int D_003F786C;
 
-int func_00102F18(void)
+int script_gamePaused(void)
 {
     return D_003F786C;
 }

@@ -1,6 +1,7 @@
-extern void *FUN_0017c390(int, char *, int);
+#include "../include/function_names.h"
+extern void *heap_alloc(int, char *, int);
 
 void *FUN_0017b478(int a, char *b)
 {
-    return FUN_0017c390(a, b, 0);
+    return heap_alloc(a, b, 0);
 }

@@ -1,3 +1,4 @@
-void func_003873D8(void)
+#include "../include/function_names.h"
+void Player_v57(void)
 {
 }

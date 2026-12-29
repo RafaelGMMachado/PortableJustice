@@ -1,3 +1,4 @@
-void func_0030E680(void)
+#include "../include/function_names.h"
+void WMLeaderStateDeath_v2(void)
 {
 }

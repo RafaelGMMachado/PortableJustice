@@ -1,5 +1,6 @@
+#include "../include/function_names.h"
 extern char D_003F7BC0;
-extern void FUN_00176630(int, int, char *, int, int);
+extern void disc_read_start(int, int, char *, int, int);
 extern void FUN_00148cc0(int);
 extern void FUN_00176878(int);
 extern void FUN_00147710(void);
@@ -10,7 +11,7 @@ void FUN_00176720(int a, int b, int c, int d)
 {
     char buf[0x10];
 
-    FUN_00176630(a, b, buf, c, d);
+    disc_read_start(a, b, buf, c, d);
     FUN_00148cc0(0xFFFFFF);
     while (D_003F7BC0) {
         FUN_00176878(0);

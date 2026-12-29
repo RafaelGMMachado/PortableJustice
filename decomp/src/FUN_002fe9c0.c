@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -14,7 +15,7 @@ extern void FUN_002ff0b0(Obj *);
 extern void FUN_002ff798(Obj *);
 extern void FUN_002ffa00(Obj *);
 extern void FUN_00300210(Obj *);
-extern void *FUN_00176f38(void *, void *, s32);
+extern void *lump_get_entry(void *, void *, s32);
 extern void *FUN_001a43f8(void *, void *, f32);
 extern void FUN_001a36b8(void *);
 
@@ -53,7 +54,7 @@ void FUN_002fe9c0(Obj *self) {
         break;
     }
     if (self->pending != 0 && name != 0) {
-        fx = FUN_001a43f8(FUN_00176f38(D_003E96E8, name, 1), self, 1.0f);
+        fx = FUN_001a43f8(lump_get_entry(D_003E96E8, name, 1), self, 1.0f);
         self->fx = fx;
         FUN_001a36b8(fx);
         self->pending = 0;

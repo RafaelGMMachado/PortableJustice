@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef unsigned int u64 __attribute__((mode(DI)));
 typedef struct O {
     char *vt;
@@ -28,12 +29,12 @@ typedef struct O {
 } O;
 extern char D_003B6EB0[];
 extern char D_003F7DE8[];
-extern void FUN_00388848(O *);
+extern void IBody_construct_00388848(O *);
 
-O *FUN_00188710(O *o)
+O *GameObject_construct_00188710(O *o)
 {
     int *sub;
-    FUN_00388848(o);
+    IBody_construct_00388848(o);
     o->vt = D_003B6EB0;
     sub = &o->i38;
     o->c10 = 0x19;

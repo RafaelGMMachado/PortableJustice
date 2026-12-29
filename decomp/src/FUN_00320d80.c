@@ -1,5 +1,7 @@
 /* FUN_00320d80: construtor derivado de FUN_00188550: le parametros por nome, prepara mascaras e liga flags. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct { f32 x, y, z; } V3;
 
@@ -28,23 +30,23 @@ extern char D_003F9FA8[];
 extern char D_003FA088[];
 extern s32 D_003FBFA8; /* cabeca de lista; escalar: muda o escalonamento */
 
-extern void FUN_00188550(Obj *self, void *owner, V3 *pos, s32 a);
+extern void GameObject_construct_00188550(Obj *self, void *owner, V3 *pos, s32 a);
 extern s32 FUN_00188b10(Obj *self, char *name, s32 i);
 extern char *FUN_001889d8(Obj *self, char *name, s32 i);
-extern void FUN_003750c0(char *dst, char *src);
+extern void lib_strcpy(char *dst, char *src);
 extern s32 FUN_00184158(char *name);
-extern void FUN_00374bec(void *p, s32 v, s32 n);
-extern void FUN_00176ec0(char *name);
+extern void lib_memset(void *p, s32 v, s32 n);
+extern void lump_get(char *name);
 extern void FUN_00174bc8(char *list, char *node, Obj *self);
-extern s64 FUN_00188fc8(Obj *self);
+extern s64 actor_get_flags(Obj *self);
 extern void FUN_00188fd0(Obj *self, s64 flags);
 extern void FUN_00181ce8(Obj *self);
 
-Obj *FUN_00320d80(Obj *self, V3 pos, s32 a)
-{
+Obj *Teleporter_construct(Obj *self, BYREF_PARAM(V3, pos), s32 a)
+{ BYREF_LOCAL(V3, pos)
     s64 bits;
 
-    FUN_00188550(self, 0, &pos, a);
+    GameObject_construct_00188550(self, 0, &pos, a);
     self->vt = D_003C6F80;
     self->f7C = 1;
     self->f80 = 1;
@@ -52,7 +54,7 @@ Obj *FUN_00320d80(Obj *self, V3 pos, s32 a)
     self->f88 = 32.0f;
     self->f8C = 48.0f;
     self->f78 = FUN_00188b10(self, D_003EC730, 0) != 0;
-    FUN_003750c0(self->name, FUN_001889d8(self, D_003F9F58, 0));
+    lib_strcpy(self->name, FUN_001889d8(self, D_003F9F58, 0));
     self->fA0 = FUN_001889d8(self, D_003F9FA8, 0);
     if (self->fA0 == 0) {
         self->fA0 = D_003EC740;
@@ -62,12 +64,12 @@ Obj *FUN_00320d80(Obj *self, V3 pos, s32 a)
     }
     bits = self->f78 ? 0x200000 : 0;
     self->f8C *= self->f8C;
-    FUN_00374bec(self->f98, 0, 8);
-    FUN_00374bec(self->f90, -1, 8);
-    FUN_00176ec0(D_003EC758);
+    lib_memset(self->f98, 0, 8);
+    lib_memset(self->f90, -1, 8);
+    lump_get(D_003EC758);
     FUN_00174bc8((char *)&D_003FBFA8, self->f20, self);
     {
-        s64 f = FUN_00188fc8(self);
+        s64 f = actor_get_flags(self);
         bits |= 0x200;
         FUN_00188fd0(self, f | bits);
     }

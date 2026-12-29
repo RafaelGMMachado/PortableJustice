@@ -1,4 +1,5 @@
-int func_00188990(void)
+#include "../include/function_names.h"
+int GameObject_v27(void)
 {
     return 0;
 }

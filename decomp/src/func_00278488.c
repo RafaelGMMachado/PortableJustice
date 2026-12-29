@@ -1,3 +1,4 @@
-void func_00278488(void)
+#include "../include/function_names.h"
+void DummyExternalForce_v10(void)
 {
 }

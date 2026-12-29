@@ -1,14 +1,15 @@
+#include "../include/function_names.h"
 extern char D_006EC7A0[];
 extern char D_003E9408[];
 extern char D_003FC250;
-void FUN_0039b2e8(void);
-void FUN_00345c10(void *, char *, void *);
+void TheKeyState_type(void);
+void __si_type_info_construct(void *, char *, void *);
 
-void *FUN_0039b4c8(void)
+void *TheKeyStateIdle_type(void)
 {
     if (*(int *)D_006EC7A0 == 0) {
-        FUN_0039b2e8();
-        FUN_00345c10(D_006EC7A0, D_003E9408, &D_003FC250);
+        TheKeyState_type();
+        __si_type_info_construct(D_006EC7A0, D_003E9408, &D_003FC250);
     }
     return D_006EC7A0;
 }

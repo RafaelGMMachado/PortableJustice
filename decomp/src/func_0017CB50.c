@@ -1,6 +1,14 @@
+#include "../include/function_names.h"
+#ifdef __mips__
 extern void FUN_0017b478(int, char *);
-
-void func_0017CB50(char *o, int x)
+#define RETURN  /* o endereço de FUN_0017b478 fica no registrador de retorno */
+void
+#else
+extern void *FUN_0017b478(int, char *);
+#define RETURN return
+void *
+#endif
+MemPool_v2(char *o, int x)
 {
-    FUN_0017b478(x, o + 0x24);
+    RETURN FUN_0017b478(x, o + 0x24);
 }

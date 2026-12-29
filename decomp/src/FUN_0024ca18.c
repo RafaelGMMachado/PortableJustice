@@ -1,5 +1,6 @@
 /* FUN_0024ca18 (irmã de FUN_001fdc48): rastro do projétil: solta partículas para trás ao longo do caminho andado e, às vezes, uma
  * nuvem em volta do dono. Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -34,10 +35,10 @@ static inline V3 *o_pos(void *o) { VE *e = VENT(o, 0x8); return ((PFP)e->f)((cha
 extern s32 D_003F736C;
 extern char D_006C6E80[];
 
-extern s32 FUN_003459c0(f32);
+extern s32 lib_fixunssfsi(f32);
 extern float sqrtf(float);
 extern char *FUN_00158368(V3 *);
-extern void FUN_0018b7e0(char *, V3 *, V3 *, f32);
+extern void particle_add(char *, V3 *, V3 *, f32);
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
 static inline void v3_scale(V3 *v, f32 s) { v->x *= s; v->y *= s; v->z *= s; }
@@ -50,7 +51,7 @@ static inline void v3_neg(V3 *r, V3 *a) { v3_set(r, -a->x, -a->y, -a->z); }
 static inline f32 invsqrt(f32 x)
 {
     u32 bits = *(u32 *)&x;
-    s32 k = FUN_003459c0((f32)bits * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi((f32)bits * -0.5f + 1.5973587e9f);
 
     return *(f32 *)&k;
 }
@@ -126,7 +127,7 @@ void FUN_0024ca18(Trail *self)
         v3_mul(&t40, &back, 0.25f);
         v3_add(&pos, &t40);
         run += len * 0.25f;
-        FUN_0018b7e0(D_006C6E80, &pos, &spd, 0.0f);
+        particle_add(D_006C6E80, &pos, &spd, 0.0f);
     } while (run < lim);
 
     if (self->o->f3DC)
@@ -148,7 +149,7 @@ void FUN_0024ca18(Trail *self)
                 pos = t40;
                 v3_mul(&t40, &vel, 5.0f);
                 spd = t40;
-                FUN_0018b7e0(FUN_00158368(&pos), &pos, &spd, 0.0f);
+                particle_add(FUN_00158368(&pos), &pos, &spd, 0.0f);
             }
         }
     }

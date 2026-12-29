@@ -1,3 +1,4 @@
-void func_002AD368(void)
+#include "../include/function_names.h"
+void QueenBeeFloor_v23(void)
 {
 }

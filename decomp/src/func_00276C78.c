@@ -1,3 +1,4 @@
-void func_00276C78(void)
+#include "../include/function_names.h"
+void Creature_v33(void)
 {
 }

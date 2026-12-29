@@ -1,2 +1,3 @@
+#include "../include/function_names.h"
 struct O { char pad[280]; int f; };
-int func_002BA008(struct O *o) { return o->f; }
+int StandardAnimation_v10(struct O *o) { return o->f; }

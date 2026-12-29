@@ -1,6 +1,8 @@
 /* FUN_0029ead0: desenho de um objeto com matriz própria (+0x104 = transposta de +0x1D4 e translação de
  * +0x1A0) e transparência pelo contador de +0x180 (hipótese). Mesmo trecho de cor da FUN_0011f5a0. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Mat34 { f32 m[12]; } Mat34;
@@ -32,10 +34,10 @@ extern u8 FUN_0029d100(void *);
 extern void FUN_0017e9c8(s32);
 extern void FUN_002576d8(void *, s32, s32, s32, s32);
 extern void FUN_00172608(C4 *);
-extern s32 FUN_00180560(void *, void *, s32, V3, Mat34 *, void *, s32, s32, s32);
+extern s32 gs_send_registers(void *, void *, s32, BYREF(V3), Mat34 *, void *, s32, s32, s32);
 extern void FUN_00172898(void);
 extern void FUN_0017ea50(void);
-extern void *FUN_00374bec(void *, s32, s32);
+extern void *lib_memset(void *, s32, s32);
 
 /* chamada virtual: T = tipo devolvido, n = índice na vtable */
 #define VC(T, o, n) ({ Obj *_o = (Obj *)(o); ((T (*)(void *))(*(VE **)_o)[n].fn)((char *)_o + (*(VE **)_o)[n].delta); })
@@ -55,7 +57,7 @@ union Flags { struct Self s; struct { char p0[0x130]; u64 f; } k; };
 
 #define ATIVO(s) ((((union Flags *)(s))->k.f & 0x12000000000ULL) == 0x2000000000ULL)
 
-void FUN_0029ead0(struct Self *self)
+void PhProp_v24(struct Self *self)
 {
     Mat34 *m = &self->mtx;
 
@@ -114,7 +116,7 @@ void FUN_0029ead0(struct Self *self)
         s32 frame = VC(s32, VC(Obj *, self, 39), 6);
         V3 pos = self->pos;
 
-        FUN_00180560(a, t, 1, pos, m, 0, frame, 0, 0);
+        gs_send_registers(a, t, 1, BYREF_ARG(pos), m, 0, frame, 0, 0);
     }
     FUN_00172898();
     FUN_002576d8(VC(void *, self, 39), -2, -2, -2, -2);

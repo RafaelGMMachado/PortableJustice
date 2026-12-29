@@ -1,3 +1,4 @@
-void func_0021F1F0(void)
+#include "../include/function_names.h"
+void SpellFireBlast_v5(void)
 {
 }

@@ -1,4 +1,5 @@
-char *func_0039B6F0(char *a)
+#include "../include/function_names.h"
+char *boss_TheKeyPortal_v41(char *a)
 {
     return a + 0x58;
 }

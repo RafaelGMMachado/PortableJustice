@@ -1,4 +1,5 @@
 /* Inicializador estatico do g++: __static_initialization_and_destruction_0 (feito a mao). */
+#include "../include/function_names.h"
 asm(".extern D_003FA888, 4");
 asm(".extern D_003FA890, 4");
 asm(".extern D_003FA898, 4");
@@ -35,7 +36,7 @@ extern void FUN_00100648(), FUN_001006d0(), FUN_00100710(), FUN_00100750(), FUN_
 extern struct O D_003FC960, D_003FC9B8, D_003FCA10;
 extern V3 D_003FCA68, D_003FCA78, D_003FCA88, D_003FCA98, D_003FCAA8;
 extern char D_003FCAB8[0x24];
-extern void *FUN_00374bec(void *, int, int);
+extern void *lib_memset(void *, int, int);
 extern void FUN_0019dca8(struct P *, const char *, void (*)());
 
 void FUN_00104a30(int init, int priority)
@@ -65,7 +66,7 @@ void FUN_00104a30(int init, int priority)
             v3_set(&D_003FCA88, 0.0f, 0.0f, 0.0f);
             v3_set(&D_003FCA98, 0.0f, 0.0f, 0.0f);
             v3_set(&D_003FCAA8, 0.0f, 0.0f, 0.0f);
-            FUN_00374bec(D_003FCAB8, 0, 0x24);
+            lib_memset(D_003FCAB8, 0, 0x24);
         } else {
             FUN_0017c738(&D_003FA888, 2);
         }

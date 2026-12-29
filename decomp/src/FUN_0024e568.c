@@ -1,4 +1,5 @@
 /* Inicializador estatico do g++: __static_initialization_and_destruction_0 (feito a mao). */
+#include "../include/function_names.h"
 asm(".extern D_003FB558, 4");
 asm(".extern D_003FB55C, 4");
 #include "../include/common.h"
@@ -16,14 +17,14 @@ extern struct O *FUN_0018b780(struct O *o, int a, int b, int c, int d, int e, in
 extern struct O D_006C6DD0, D_006C6E28, D_006C6E80, D_006C6ED8, D_006C6F30;
 extern int D_003FB558;
 extern f32 D_003FB55C;
-extern f32 FUN_0036e108(f32, f32);
+extern f32 lib_powf(f32, f32);
 
 void FUN_0024e568(int init, int priority)
 {
     if (priority == 0xFFFF) {
         if (init) {
             FUN_0017c720(&D_003FB558);
-            D_003FB55C = FUN_0036e108(0.93f, 1.0f);
+            D_003FB55C = lib_powf(0.93f, 1.0f);
             FUN_0018b780(&D_006C6DD0, 250, 100, 100, 164, 250, 0, 0, 14.0f, 0.0f, 5.76f, 132, 1, 1, 4, 0);
             FUN_0018b780(&D_006C6E28, 250, 100, 100, 255, 250, 0, 0, 14.0f, 0.0f, 5.76f, 132, 1, 3, 4, 0);
             FUN_0018b780(&D_006C6E80, 250, 120, 120, 200, 250, 0, 0, 150.0f, 15.0f, 0.0f, 0, 1, 1, 9, 0);

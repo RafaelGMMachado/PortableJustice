@@ -1,3 +1,4 @@
-void func_00393E18(void)
+#include "../include/function_names.h"
+void EffectParticleEmitter_v3(void)
 {
 }

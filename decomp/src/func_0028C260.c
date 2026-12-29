@@ -1,3 +1,4 @@
-void func_0028C260(void)
+#include "../include/function_names.h"
+void MindControlEffect_v2(void)
 {
 }

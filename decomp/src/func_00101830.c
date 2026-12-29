@@ -1,4 +1,5 @@
-int func_00101830(void)
+#include "../include/function_names.h"
+int script_entityRideVehicle(void)
 {
     return 0;
 }

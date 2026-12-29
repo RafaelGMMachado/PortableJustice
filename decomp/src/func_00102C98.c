@@ -1,4 +1,5 @@
-int func_00102C98(void)
+#include "../include/function_names.h"
+int script_givePlayerRandom(void)
 {
     return 0;
 }

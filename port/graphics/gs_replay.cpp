@@ -152,6 +152,10 @@ struct Display {
 };
 
 int gForcedBase = -1;  // --base: reads this buffer (in words) instead of the one DISPFB names
+std::string gLargePath;  // --large: all the pixels of a buffer at the end, 32 bits each
+Region gLarge{};
+float gHud = 1;  // --hud: Gs::narrowHud
+int gWindowWidth = 0, gWindowHeight = 0;  // --window: --large gives what a window of this size shows
 bool gWeave = false;   // --weave: weaves the two field buffers (off by default: it worsens 27 of 47 dumps, see GRAPHICS_RESEARCH.md)
 
 // The frame buffer the video output reads, from the privileged registers.
@@ -327,9 +331,9 @@ std::string reportJson(const Report& r, const Display& d, const Frame& initial, 
            json(r.drawn) + ",\n  \"primitivas_descartadas\": " + json(r.discarded) +
            ",\n  \"nao_suportado\": " + json(r.unsupported) + ",\n  \"lotes\": " + std::to_string(r.batches) +
            ",\n  \"uploads\": " + std::to_string(r.transfers) + ",\n  \"texturas_decodificadas\": " +
-           std::to_string(r.texturesDecoded) + ",\n  \"copias_para_a_memoria\": " + std::to_string(r.writebacks) +
+           std::to_string(r.texturesDecoded) + ",\n  \"copias_para_a_memoria\": " + std::to_string(r.writebacks) + ",\n  \"texturas_de_alvo\": " + std::to_string(r.targetTextures) + ",\n  \"texturas_emendadas\": " + std::to_string(r.mendedTextures) +
            ",\n  \"copias_locais\": " + std::to_string(r.localCopies) + ",\n  \"lotes_divididos_por_leitura\": " +
-           std::to_string(r.feedbackSplits) + "\n}\n";
+           std::to_string(r.feedbackSplits) + ",\n  \"faixas_em_bloco\": " + std::to_string(r.strips) + "\n}\n";
 }
 
 struct Playback {
@@ -344,6 +348,7 @@ Playback play(const Dump& dump, Memory& memory, Backend& backend, Report& report
     std::vector<uint8_t> privileged(dump.file.begin() + dump.privileged,
                                     dump.file.begin() + dump.privileged + kPrivilegedSize);
     Gs gs(memory, backend, report);
+    gs.narrowHud(gHud);
     gs.restore(initialRegisters(state), initialVertex(state));
 
     Playback result;
@@ -353,6 +358,9 @@ Playback play(const Dump& dump, Memory& memory, Backend& backend, Report& report
         result.last.display = display(privileged.data(), report);
         result.last.image = compose(memory, result.last.display, width, height, field, report,
                                     otherBase(snapshots, result.last.display.fbp));
+        if (gLargePath.empty()) return;
+        const std::vector<uint32_t> pixels = gWindowWidth ? gs.screenshot(gLarge, gWindowWidth, gWindowHeight) : gs.picture(gLarge);
+        writeFile(gLargePath, "", pixels.data(), pixels.size() * sizeof pixels[0]);
     };
     bool drawnSinceVsync = false;
     for (const Packet& packet : dump.packets) {
@@ -385,11 +393,13 @@ double differing(const Image& a, const Image& b) {
 
 const char* const kUsage =
     "uso: gs_replay <dump.gs> <saida.ppm> [--report arquivo.json] [--size LxA] [--frames prefixo]\n"
-    "                 [--provenance] [--vram arquivo] [--base palavras] [--clear-display] [--weave] [--hardware]\n";
+    "                 [--provenance] [--vram arquivo] [--base palavras] [--clear-display] [--weave] [--hardware] [--scale N] [--large arquivo BP,BW,L,A] [--window LxA[,NITIDEZ]] [--hud LARGURA]\n";
 
 int run(int argc, char** argv) {
     std::string input, output, reportPath, framesPrefix, vramPath;
     int width = 0, height = 0;
+    int scale = 1;
+    float sharpness = 0;
     bool hardware = false, clearDisplay = false, provenance = false;
     for (int i = 1; i < argc; ++i) {
         const std::string argument = argv[i];
@@ -403,6 +413,13 @@ int run(int argc, char** argv) {
         else if (argument == "--base") gForcedBase = std::stoi(value());
         else if (argument == "--weave") gWeave = true;
         else if (argument == "--hardware") hardware = true;
+        else if (argument == "--hud") gHud = std::stof(value());
+        else if (argument == "--window") {
+            if (std::sscanf(value().c_str(), "%dx%d,%f", &gWindowWidth, &gWindowHeight, &sharpness) < 2) throw std::runtime_error("--window espera LARGURAxALTURA[,NITIDEZ]");
+        } else if (argument == "--large") {
+            gLargePath = value();
+            if (std::sscanf(value().c_str(), "%u,%u,%d,%d", &gLarge.bp, &gLarge.bw, &gLarge.x1, &gLarge.y1) != 4) throw std::runtime_error("--large espera ARQUIVO BP,BW,LARGURA,ALTURA");
+        } else if (argument == "--scale") scale = std::atoi(value().c_str());
         else if (argument == "--clear-display") clearDisplay = true;
         else if (argument == "--provenance") provenance = true;
         else if (argument == "--size") {
@@ -460,7 +477,8 @@ int run(int argc, char** argv) {
     initial.image = compose(memory, initial.display, width, height, initial.field, ignored,
                             otherBase(snapshotsOf(dump), initial.display.fbp));
 
-    const auto backend = createD3D11Backend(hardware);
+    const auto backend = createD3D11Backend(hardware, scale);
+    backend->setSharpness(sharpness);
     Playback result = play(dump, memory, *backend, report, width, height);
 
     if (provenance) {

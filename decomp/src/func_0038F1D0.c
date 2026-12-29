@@ -1,4 +1,5 @@
-int func_0038F1D0(int a, int b)
+#include "../include/function_names.h"
+int SkillSuperPunch_v8(int a, int b)
 {
     return b != 0;
 }

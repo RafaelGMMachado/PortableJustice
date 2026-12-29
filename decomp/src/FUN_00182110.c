@@ -1,3 +1,6 @@
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 typedef unsigned long u64;
 struct O { char pad[0x20]; int f20; int f24; char pad2[0x28]; u64 f50; };
 extern struct O D_006C7400;

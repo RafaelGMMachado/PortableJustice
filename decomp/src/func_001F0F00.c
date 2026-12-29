@@ -1,3 +1,4 @@
-void func_001F0F00(void)
+#include "../include/function_names.h"
+void Power_EffectHeal_v3(void)
 {
 }

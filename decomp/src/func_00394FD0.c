@@ -1,4 +1,5 @@
-void func_00394FD0(char *o, float v)
+#include "../include/function_names.h"
+void Creature_v10(char *o, float v)
 {
     *(float *)(o + 0x1E0) = v;
 }

@@ -1,3 +1,4 @@
-void func_00384260(void)
+#include "../include/function_names.h"
+void EffectProjectileSwoosh_v3(void)
 {
 }

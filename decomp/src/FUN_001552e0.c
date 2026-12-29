@@ -1,5 +1,7 @@
 /* Emite `steps` passos de até 120 partículas em volta de `pos`: velocidade inicial aleatória na esfera
  * unitária * speed + vel; a cada passo integra, aplica a gravidade em z e emite. */
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
@@ -11,7 +13,7 @@ typedef struct Emitter Emitter;
 extern struct { u32 s; } D_003F7278;
 
 Spark *FUN_001552b8(Spark *o);
-void FUN_0018b7e0(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age);
+void particle_add(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age);
 
 static inline s32 Rand1(void)
 {
@@ -56,8 +58,8 @@ static inline void VSet(Vec3 *v, f32 x, f32 y, f32 z)
 
 static inline const s32 *imin(const s32 *a, const s32 *b) { return *b < *a ? b : a; }
 
-void FUN_001552e0(Vec3 pos, f32 speed, s32 n, s32 steps, Emitter *e, Vec3 vel)
-{
+void FUN_001552e0(BYREF_PARAM(Vec3, pos), f32 speed, s32 n, s32 steps, Emitter *e, BYREF_PARAM(Vec3, vel))
+{ BYREF_LOCAL(Vec3, pos) BYREF_LOCAL(Vec3, vel)
     Spark p[120];
     Vec3 v;
     s32 max;
@@ -92,7 +94,7 @@ void FUN_001552e0(Vec3 pos, f32 speed, s32 n, s32 steps, Emitter *e, Vec3 vel)
             VSet(&v, 0.0f, 0.0f, 0.0f);
             RandVec1(&v);
             VScale(&v, &v, speed * 1.24f);
-            FUN_0018b7e0(e, &p[i].pos, &v, (f32)j / (f32)steps);
+            particle_add(e, &p[i].pos, &v, (f32)j / (f32)steps);
         }
     }
 }

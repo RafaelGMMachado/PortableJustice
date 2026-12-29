@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 extern char D_003C9A08[];
 extern s32 D_003F6DF8;
@@ -6,8 +7,8 @@ extern s32 D_003F6DFC;
 asm(".extern D_003F6DFC, 4");
 void FUN_0015f4a8(s32);
 void FUN_0015f4d0(s32);
-void FUN_00380ec0(s32, char *, s32);
-s32 FUN_00378d18(void *, s32);
+void debug_print(s32, char *, s32);
+s32 lib_strcasecmp(void *, s32);
 void FUN_00109ca8(char *o, s32 a, s32 b)
 {
   s32 i;
@@ -32,7 +33,7 @@ void FUN_00109ca8(char *o, s32 a, s32 b)
   {
     for (i = 0; i < *(s8 *)(o + 0xD48); i++)
     {
-      if (FUN_00378d18(o + i * 0x28 + 0x1A6, b) == 0)
+      if (lib_strcasecmp(o + i * 0x28 + 0x1A6, b) == 0)
         break;
     }
     *(s8 *)(o + 0xD49) = i;
@@ -41,6 +42,6 @@ void FUN_00109ca8(char *o, s32 a, s32 b)
   {
     D_003F6DFC = 1;
   }
-  FUN_00380ec0(2, D_003C9A08, a);
+  debug_print(2, D_003C9A08, a);
   *(s32 *)(o + 0x34) = a;
 }

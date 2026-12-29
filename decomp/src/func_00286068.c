@@ -1,3 +1,4 @@
-void func_00286068(void)
+#include "../include/function_names.h"
+void ElectricArcEffect_v5(void)
 {
 }

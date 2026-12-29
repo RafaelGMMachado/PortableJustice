@@ -1,4 +1,5 @@
 /* Fabrica: cria o item (FUN_0012caa8, 0x18 bytes) e poe na lista do ator; marca 3 flags. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VE__FUN_0012c990 {
@@ -34,10 +35,10 @@ typedef struct Item__FUN_0012c990 {
     char *vtbl;
 } Item__FUN_0012c990;
 
-extern void *FUN_00382598(void);
+extern void *EffectTeleport_type(void);
 extern void *FUN_0017b380(s32);
-extern Item__FUN_0012c990 *FUN_0012caa8(void *, VObj__FUN_0012c990 *);
-extern s64 FUN_00188fc8(VObj__FUN_0012c990 *);
+extern Item__FUN_0012c990 *EffectTeleport_construct(void *, VObj__FUN_0012c990 *);
+extern s64 actor_get_flags(VObj__FUN_0012c990 *);
 
 static inline VObj__FUN_0012c990 *get_owner(VObj__FUN_0012c990 *self)
 {
@@ -60,15 +61,15 @@ s32 FUN_0012c990(VObj__FUN_0012c990 *self)
     VQ__FUN_0012c990 *e = (VQ__FUN_0012c990 *)(o->vtbl + 0x20);
     char *thisp = (char *)o + e->d;
 
-    if (!e->call(thisp, FUN_00382598())) {
+    if (!e->call(thisp, EffectTeleport_type())) {
         VObj__FUN_0012c990 *p;
         VQ__FUN_0012c990 *q;
 
-        item = FUN_0012caa8(FUN_0017b380(0x18), self);
+        item = EffectTeleport_construct(FUN_0017b380(0x18), self);
         p = get_owner(self);
         q = (VQ__FUN_0012c990 *)(p->vtbl + 0x10);
         if (q->call((char *)p + q->d, item)) {
-            if (FUN_00188fc8(self) & 0x100000) {
+            if (actor_get_flags(self) & 0x100000) {
                 self->f400 = 1;
                 self->f3F0 = 1;
                 self->f3E8 = 1;

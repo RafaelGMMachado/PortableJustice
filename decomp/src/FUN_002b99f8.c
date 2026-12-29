@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct E__FUN_002b99f8
@@ -9,14 +10,14 @@ struct E__FUN_002b99f8
   char pad1e[2];
 };
 extern char D_003C35B0[];
-void FUN_00394d90(char *);
+void IAnimation_construct_00394d90(char *);
 void FUN_00106570(char *);
-char *FUN_002b99f8(char *o)
+char *StandardAnimation_construct(char *o)
 {
   struct E__FUN_002b99f8 *p;
   char *q;
   s32 i;
-  FUN_00394d90(o);
+  IAnimation_construct_00394d90(o);
   *(s32 *)(o + 4) = 0;
   q = o + 4;
   *(char **)o = D_003C35B0;

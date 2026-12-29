@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
-s32 FUN_002d9c98();                                   /* extern */
+s32 FUN_002d9c98(void *);                             /* extern */
 s32 FUN_002da2d0(void *);                             /* extern */
 s32 FUN_002da470(void *);                             /* extern */
 s32 FUN_002da640(void *);                             /* extern */
@@ -18,10 +19,10 @@ s32 FUN_002dd3e8(void *);                             /* extern */
 s32 FUN_002dd4c0(void *);                             /* extern */
 s32 FUN_002dd8a8(void *);                             /* extern */
 
-void FUN_002d99c8(void *arg0) {
+void boss_Darkseid_v23(void *arg0) {
     u32 temp_v1;
 
-    FUN_002d9c98();
+    FUN_002d9c98(arg0);
     temp_v1 = (*(s32 *)((char *)arg0 + 0x488));
     switch (temp_v1) {
     case 0:

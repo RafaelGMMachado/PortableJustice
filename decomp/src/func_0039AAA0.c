@@ -1,4 +1,5 @@
-int func_0039AAA0(void)
+#include "../include/function_names.h"
+int EffectFireResistance_v7(void)
 {
     return 0;
 }

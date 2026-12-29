@@ -1,4 +1,5 @@
-char *func_003944C0(char *o)
+#include "../include/function_names.h"
+char *CritterActor_v41(char *o)
 {
     return o + 0x2A8;
 }

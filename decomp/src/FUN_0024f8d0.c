@@ -1,11 +1,13 @@
 /* FUN_0024f8d0 (irmã de FUN_00200b60): atualização por quadro do raio contínuo (arma de feixe): liga os sons, acha o alvo na linha,
  * cresce ou encolhe o raio, aplica o dano e solta as partículas. Nomes são hipóteses. */
+#include "../include/function_names.h"
 asm(".extern D_003F910C, 4");
 asm(".extern D_003F9114, 4");
 asm(".extern D_003F9118, 4");
 asm(".extern D_003F911C, 4");
 asm(".extern D_003F9120, 4");
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V2 { f32 x, y; } V2;
 typedef struct V3 { f32 x, y, z; } V3;
@@ -104,28 +106,44 @@ extern char *D_003F910C, *D_003F9114, *D_003F9118, *D_003F911C, *D_003F9120;
 extern char D_006C7090[], D_006C7140[], D_006C7198[], D_006C71F0[], D_006C7248[];
 extern char D_003E11A8[], D_003E11C0[];
 
+#ifdef __mips__
 extern void FUN_001f4d80(void *, f32, s32, f32, s32, f32, s64, s32);
-extern Res *FUN_00176f38(char *, char *, s32);
+#else
+extern void FUN_001f4d80(void *, s32, s32, int, s32, f32, f32, f32);
+#endif
+extern Res *lump_get_entry(char *, char *, s32);
 extern void FUN_00106a88(f32, void *, Res *, s32);
 extern void FUN_00137280(void *, s32, s32, f32);
 extern s32 FUN_001a43f8(Res *, void *, f32);
 extern void FUN_001a36b8(s32);
+#ifdef __mips__
 extern void FUN_0017e2c0(void *, V3, s32, void *, s32, V3 *, V3 *, f32);
+#else
+extern void FUN_0017e2c0(void *, BYREF(V3), s32, void *, s32, V3 *, V3 *, f32);
+#endif
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern void FUN_00173298(void *);
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
+#ifdef __mips__
 extern void FUN_00182890(V3, V3, Target **, s32);
-extern s32 FUN_003459c0(f32);
+#else
+extern void FUN_00182890(BYREF(V3), BYREF(V3), Target **, s32);
+#endif
+extern s32 lib_fixunssfsi(f32);
 extern void FUN_00251638(Beam *, void *);
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern s32 FUN_001457f8(Ray2 *, Box2 *, f32 *, s32, s32);
 extern s32 FUN_00145630(Ray2 *, Circle *, f32 *);
 extern s32 FUN_00144548(Circle *, Box2 *, f32);
 extern s32 FUN_00144a68(Circle *, Circle *, s32);
-extern void *FUN_0025a298(void *);
+extern void *handle_target(void *);
+#ifdef __mips__
 extern s32 FUN_00188228(f32, V3 *, V3 *, s32, s32, s32);
+#else
+extern s32 FUN_00188228(V3 *, V3 *, s32, s32, s32, f32);
+#endif
 extern float sqrtf(float);
 extern s32 FUN_00163408(f32, f32, void *, void *, u32, s32, f32 *, s32 *, V3 *);
 extern void FUN_00143180(f32 *, V3 *, V3 *, f32);
@@ -135,18 +153,22 @@ extern void FUN_0018ad50(s32);
 extern void FUN_0018adc8(s32, f32 *);
 extern void FUN_0018ad88(s32);
 extern u8 FUN_001d2628(void *);
-extern void FUN_0018c218(V3, f32, f32, s32, s32, s32, s32, s32, s16, s32);
+#ifdef __mips__
+extern void face_sprite_add(V3, f32, f32, s32, s32, s32, s32, s32, s16, s32);
+#else
+extern void face_sprite_add(BYREF(V3), f32, f32, s32, s32, s32, s32, s32, s16, s32);
+#endif
 extern void FUN_0018b530(char *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern void FUN_0018b7e0(char *, V3 *, V3 *, f32);
+extern void particle_add(char *, V3 *, V3 *, f32);
 extern void FUN_002516a0(Beam *);
 extern s32 FUN_0019f710(Beam *, s32);
-extern void *FUN_00382ef0(void);
+extern void *EffectFootShuffle_type(void);
 extern void FUN_00137490(void *);
 extern s32 FUN_001f4ba0(void *, char *, char *, s32, s32, s32, f32);
 
 static inline void v2_set(V2 *v, f32 x, f32 y) { v->x = x; v->y = y; }
 static inline void v2_ref(V2 *v, f32 *x, f32 *y) { f32 a = *x; f32 b = *y; v->x = a; v->y = b; }
-static inline void *h_get(void **h) { return FUN_0025a298(h); }
+static inline void *h_get(void **h) { return handle_target(h); }
 static inline s32 h_ok(void **h) { return *h != 0; }
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
 static inline void v3_copy(V3 *d, V3 *s) { *d = *s; }
@@ -161,7 +183,7 @@ static inline void v3_mul(V3 *r, V3 *a, f32 s) { v3_set(r, a->x * s, a->y * s, a
 static inline f32 invsqrt(f32 x)
 {
     u32 bits = *(u32 *)&x;
-    s32 k = FUN_003459c0((f32)bits * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi((f32)bits * -0.5f + 1.5973587e9f);
 
     return *(f32 *)&k;
 }
@@ -262,8 +284,16 @@ typedef union Frame {
 #define T2(off) u.v[((off) - 0x190) / 16].t
 #define TC(off) u.v[((off) - 0x190) / 16].c
 
-void FUN_0024f8d0(Beam *self, V3 pos)
+#ifdef __mips__
+void SpellSGHeatVision_v4(Beam *self, V3 pos)
+#else
+void SpellSGHeatVision_v4(Beam *self, BYREF_PARAM(V3, pos))
+#endif
+#ifdef __mips__
 {
+#else
+{ BYREF_LOCAL(V3, pos)
+#endif
     V3 a;
     V3 b;
     union { V3 v; V2 t; } c;
@@ -279,26 +309,30 @@ void FUN_0024f8d0(Beam *self, V3 pos)
 
     if (!self->started) {
         if (!(self->o->fAE & 0x80))
+#ifdef __mips__
             FUN_001f4d80(self->o, 0.0f, 0, 400.0f, 1, 0.0f, B36, 0);
+#else
+            FUN_001f4d80(self->o, 0, 1, B36, 0, 0.0f, 400.0f, 0.0f);
+#endif
         if (!self->started) {
             if (self->o->fAE & 0x80) {
                 Res *r;
 
                 self->t0 = D_003F736C;
                 if (self->o->f3DC)
-                    r = FUN_00176f38(self->o->names[0], D_003F9114, 1);
+                    r = lump_get_entry(self->o->names[0], D_003F9114, 1);
                 else
-                    r = FUN_00176f38(self->o->names[0], D_003F910C, 1);
+                    r = lump_get_entry(self->o->names[0], D_003F910C, 1);
                 r->f14 = 0.5f;
                 FUN_00106a88(0.02f, self->o->pool, r, 0x803);
                 if (!self->o->f3DC) {
-                    r = FUN_00176f38(self->o->names[0], D_003F9118, 1);
+                    r = lump_get_entry(self->o->names[0], D_003F9118, 1);
                     FUN_00106a88(0.02f, self->o->pool, r, 0x3801);
                     FUN_00137280(self->o, self->o->fAC - 2, 0, 0.05f);
                 }
-                self->snd = FUN_001a43f8(FUN_00176f38(self->o->names[0], D_003F9120, 1), self->o, 1.0f);
+                self->snd = FUN_001a43f8(lump_get_entry(self->o->names[0], D_003F9120, 1), self->o, 1.0f);
                 FUN_001a36b8(self->snd);
-                FUN_001a43f8(FUN_00176f38(self->o->names[0], D_003F911C, 1), self->o, 5.0f);
+                FUN_001a43f8(lump_get_entry(self->o->names[0], D_003F911C, 1), self->o, 5.0f);
                 self->started = 1;
             }
         }
@@ -310,7 +344,11 @@ void FUN_0024f8d0(Beam *self, V3 pos)
         void *m = m_10(o_138(self->o));
 
         a = *POS(self->o);
+#ifdef __mips__
         FUN_0017e2c0(m, a, YAW(self->o), self->o->pool, 9, &self->a, 0, 1.0f);
+#else
+        FUN_0017e2c0(m, BYREF_ARG(a), YAW(self->o), self->o->pool, 9, &self->a, 0, 1.0f);
+#endif
     }
     YAW(self->o);
     {
@@ -338,7 +376,11 @@ void FUN_0024f8d0(Beam *self, V3 pos)
         v3_set(&c.v, 500.0f, 500.0f, 500.0f);
         v3_add3(&b, p, &c.v);
     }
+#ifdef __mips__
     FUN_00182890(a, b, list, 64);
+#else
+    FUN_00182890(BYREF_ARG(a), BYREF_ARG(b), list, 64);
+#endif
 
     v2_ref(&c.t, &POS(self->o)->x, &POS(self->o)->y);
     v2_set(&p1, self->b.x, self->b.y);
@@ -368,7 +410,7 @@ void FUN_0024f8d0(Beam *self, V3 pos)
         v2_set(&T2(0x190), 0.0f, 0.0f);
         v2_set(&T2(0x1F0), 0.0f, 0.0f);
         box_init(&u.b.box, &T2(0x190), &T2(0x1F0), 0.0f, 0, &T2(0x200));
-        if (FUN_00188fc8(o) & 0x2000) {
+        if (actor_get_flags(o) & 0x2000) {
             f32 h;
             s32 ang;
 
@@ -394,7 +436,7 @@ void FUN_0024f8d0(Beam *self, V3 pos)
             s32 hit;
             f32 x, y;
 
-            if (FUN_00188fc8(o) & 0x2000) {
+            if (actor_get_flags(o) & 0x2000) {
                 f32 r;
 
                 {
@@ -448,7 +490,7 @@ void FUN_0024f8d0(Beam *self, V3 pos)
             k = 1.0f;
         self->nHit++;
         d = best - 12.0f;
-        if (FUN_00188fc8(h_get(&self->tgt)) & 0x2000)
+        if (actor_get_flags(h_get(&self->tgt)) & 0x2000)
             d = hitD;
         t = d / 500.0f;
         CLAMP01(t);
@@ -489,7 +531,7 @@ void FUN_0024f8d0(Beam *self, V3 pos)
         self->len = len;
 
     if (!self->didHit && h_ok(&self->tgt) && self->len > self->maxLen
-        && (FUN_00188fc8(h_get(&self->tgt)) & B36)) {
+        && (actor_get_flags(h_get(&self->tgt)) & B36)) {
         V3 *p = POS(h_get(&self->tgt));
 
         v3_sub3(&T(0x190), p, POS(self->o));
@@ -528,7 +570,11 @@ void FUN_0024f8d0(Beam *self, V3 pos)
     self->ray = T(0x190);
     T(0x190) = self->a;
     T(0x1A0) = self->ray;
+#ifdef __mips__
     if (FUN_00188228(12.0f, &T(0x190), &T(0x1A0), 1, 0, 0)) {
+#else
+    if (FUN_00188228(&T(0x190), &T(0x1A0), 1, 0, 0, 12.0f)) {
+#endif
         v3_sub3(&T(0x1B0), &T(0x190), &self->a);
         t = sqrtf(T(0x1B0).x * T(0x1B0).x + T(0x1B0).y * T(0x1B0).y) / (self->len * 500.0f);
         if (t < 0.0f)
@@ -574,17 +620,21 @@ void FUN_0024f8d0(Beam *self, V3 pos)
             v3_set(&T(0x1C0), sn, FUN_00142d50(o->yaw), 0.0f);
             v3_mul(&T(0x1B0), &T(0x1C0), 3.0f);
             v3_add3(&T(0x1A0), &pos, &T(0x1B0));
-            FUN_0018c218(T(0x1A0), 10.0f, 18000.0f, 200, 75, 75, alpha, D_003FAA5C, 0, 0);
+#ifdef __mips__
+            face_sprite_add(T(0x1A0), 10.0f, 18000.0f, 200, 75, 75, alpha, D_003FAA5C, 0, 0);
+#else
+            face_sprite_add(BYREF_ARG(T(0x1A0)), 10.0f, 18000.0f, 200, 75, 75, alpha, D_003FAA5C, 0, 0);
+#endif
             FUN_0018b530(D_006C7090, 200, 50, 50, alpha, 200, 50, 50, 15.0f, 12.0f, 0.0f, -64, 1, 1, 8, 0);
             FUN_0018b530(D_006C7140, 200, 50, 50, alpha, 200, 50, 50, 28.0f, 10.0f, 0.0f, -64, 0, 1, 8, 0);
             for (i = 2; i >= 0; i--) {
                 v3_set(&T(0x1B0), 0.0f, 3.0f, 0.0f);
                 v3_set(&T(0x1C0), 30.0f, 0.0f, 0.0f);
                 v3_set(&T(0x1D0), -30.0f, 0.0f, 0.0f);
-                FUN_0018b7e0(D_006C7090, &T(0x1B0), &T(0x1C0), 0.0f);
-                FUN_0018b7e0(D_006C7090, &T(0x1B0), &T(0x1D0), 0.0f);
-                FUN_0018b7e0(D_006C7140, &T(0x1B0), &T(0x1C0), 0.0f);
-                FUN_0018b7e0(D_006C7140, &T(0x1B0), &T(0x1D0), 0.0f);
+                particle_add(D_006C7090, &T(0x1B0), &T(0x1C0), 0.0f);
+                particle_add(D_006C7090, &T(0x1B0), &T(0x1D0), 0.0f);
+                particle_add(D_006C7140, &T(0x1B0), &T(0x1C0), 0.0f);
+                particle_add(D_006C7140, &T(0x1B0), &T(0x1D0), 0.0f);
             }
         }
         FUN_0018ad88(s->id);
@@ -608,17 +658,17 @@ void FUN_0024f8d0(Beam *self, V3 pos)
             v3_norm2(&T(0x1F0), &T(0x240), q);
             v3_mul(&T(0x1E0), &T(0x1F0), k);
             v3_add3(&T(0x1C0), &T(0x1D0), &T(0x1E0));
-            FUN_0018b7e0(D_006C7198, &T(0x1C0), &T(0x1A0), 0.0f);
+            particle_add(D_006C7198, &T(0x1C0), &T(0x1A0), 0.0f);
             v3_mul(&T(0x1D0), &T(0x1B0), 5.0f);
             v3_sub(&T(0x1C0), &T(0x1D0));
-            FUN_0018b7e0(D_006C7248, &T(0x1C0), &T(0x1A0), 0.0f);
+            particle_add(D_006C7248, &T(0x1C0), &T(0x1A0), 0.0f);
             randVec(&T(0x200));
             q = &T(0x200);
             v3_norm2(&T(0x1F0), &T(0x200), q);
             v3_mul(&T(0x1E0), &T(0x1F0), 5.0f);
             v3_add3(&T(0x1D0), &T(0x1C0), &T(0x1E0));
             T(0x1C0) = T(0x1D0);
-            FUN_0018b7e0(D_006C71F0, &T(0x1C0), &T(0x1A0), 0.0f);
+            particle_add(D_006C71F0, &T(0x1C0), &T(0x1A0), 0.0f);
         }
     }
     FUN_002516a0(self);
@@ -628,7 +678,7 @@ void FUN_0024f8d0(Beam *self, V3 pos)
     } else if (self->count >= 60 && FUN_0019f710(self, 60)) {
         char *m = o_150(self->o);
         VE *e = VENT(m, 0x20);
-        void *r = ((PFPP)e->f)(m + e->d, FUN_00382ef0());
+        void *r = ((PFPP)e->f)(m + e->d, EffectFootShuffle_type());
 
         if (r)
             FUN_00137490(r);

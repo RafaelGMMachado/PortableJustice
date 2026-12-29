@@ -1,4 +1,5 @@
 
+#include "../include/function_names.h"
 struct T
 {
   int a;
@@ -20,17 +21,17 @@ struct O
   short f24;
 };
 extern char D_003C3448[];
-extern void FUN_003955a0(struct O *);
-extern void FUN_0025a200(int *, int);
-struct O *FUN_002ba2c8(struct O *o)
+extern void ITarget_construct(struct O *);
+extern void handle_set(int *, int);
+struct O *StandardTarget_construct(struct O *o)
 {
   struct O *new_var2;
   struct T *t;
   struct O **new_var;
-  FUN_003955a0(o);
+  ITarget_construct(o);
   o->f4 = 0;
   o->vt = D_003C3448;
-  FUN_0025a200(&o->f4, 0);
+  handle_set(&o->f4, 0);
   t = &o->t;
   o->t.a = 0;
   new_var2 = o;

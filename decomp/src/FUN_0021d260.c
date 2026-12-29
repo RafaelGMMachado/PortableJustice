@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern char D_003B9EB8[];
 extern char D_003DCF70[];
 extern char D_003DCF80[];
 extern char D_003DCF98[];
 typedef struct { char pad[0x360]; int x360, x364, x368, x36C, x370, x374; char *vt; } Obj;
-extern void FUN_0019e3d8(Obj *, int, int, char *, char *, char *);
+extern void Skill_construct(Obj *, int, int, char *, char *, char *);
 
-Obj *FUN_0021d260(Obj *o)
+Obj *SkillPhaseEvade_construct(Obj *o)
 {
-    FUN_0019e3d8(o, 27, 1, D_003DCF70, D_003DCF80, D_003DCF98);
+    Skill_construct(o, 27, 1, D_003DCF70, D_003DCF80, D_003DCF98);
     o->vt = D_003B9EB8;
     o->x368 = 0;
     o->x36C = 0;

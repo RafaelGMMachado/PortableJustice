@@ -1,16 +1,17 @@
+#include "../include/function_names.h"
 extern char D_006EC760[];
 extern char D_003E9118[];
 extern char D_003E9128[];
-void FUN_0039b1c0(void);
-void *FUN_003887f0(void);
-void FUN_00345be8(void *, char *, char *, int);
+void StateManager_char_TheKeyState_type(void);
+void *GameObject_type(void);
+void __class_type_info_construct(void *, char *, char *, int);
 
-void *FUN_0039b160(void)
+void *boss_TheKey_type(void)
 {
     if (*(int *)D_006EC760 == 0) {
-        FUN_0039b1c0();
-        FUN_003887f0();
-        FUN_00345be8(D_006EC760, D_003E9118, D_003E9128, 2);
+        StateManager_char_TheKeyState_type();
+        GameObject_type();
+        __class_type_info_construct(D_006EC760, D_003E9118, D_003E9128, 2);
     }
     return D_006EC760;
 }

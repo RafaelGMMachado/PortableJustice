@@ -1,4 +1,5 @@
 /* FUN_00283f20: construtor que carrega dois recursos e, se houver ator, os aplica ao componente dele. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -21,8 +22,8 @@ typedef Object *(*PFComp)(void *self);
 typedef void (*PFRes)(void *self, void *res);
 typedef void (*PFInt)(void *self, s16 v);
 
-extern void FUN_0027e0d8(Obj *self, Object *actor, s32 kind);
-extern void *FUN_00176f38(char *a, char *b, s32 c);
+extern void ProjectileEffect_construct(Obj *self, Object *actor, s32 kind);
+extern void *lump_get_entry(char *a, char *b, s32 c);
 extern char D_003BF4A8[];
 extern char D_003E4568[];
 extern char D_003E4578[];
@@ -49,15 +50,15 @@ static inline Object *component(Object *actor) {
     return VCALL(PFComp, actor, 39)(VTHIS(actor, 39));
 }
 
-Obj *FUN_00283f20(Obj *self, Object *actor, s32 kind) {
+Obj *StickyLoogieEffect_construct(Obj *self, Object *actor, s32 kind) {
     void *resA;
     void *resB;
 
-    FUN_0027e0d8(self, actor, kind);
+    ProjectileEffect_construct(self, actor, kind);
     self->f14 = 0;
     self->vtbl = D_003BF4A8;
-    resA = FUN_00176f38(D_003E4568, D_003E4578, 1);
-    resB = FUN_00176f38(D_003E4568, D_003E4588, 1);
+    resA = lump_get_entry(D_003E4568, D_003E4578, 1);
+    resB = lump_get_entry(D_003E4568, D_003E4588, 1);
     if (actor) {
         apply(component(actor), 3, resA);
         apply(component(actor), 5, resB);

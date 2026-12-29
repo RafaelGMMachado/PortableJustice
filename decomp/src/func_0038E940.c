@@ -1,3 +1,4 @@
-void func_0038E940(void)
+#include "../include/function_names.h"
+void Power_EffectSwapPlayer_v3(void)
 {
 }

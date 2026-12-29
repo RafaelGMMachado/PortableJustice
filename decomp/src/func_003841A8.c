@@ -1,3 +1,4 @@
-void func_003841A8(void)
+#include "../include/function_names.h"
+void EffectFadeActor_v4(void)
 {
 }

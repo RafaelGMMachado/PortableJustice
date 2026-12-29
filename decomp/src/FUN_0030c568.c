@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 asm(".extern D_003F9D80, 4");
 
@@ -29,24 +31,24 @@ extern char D_003F9D88[];
 extern char D_003F9D90[];
 extern s32 D_003F9D80;
 
-extern void FUN_00188550(Obj *, s32, Vec3 *, void *);
-extern void FUN_002bf378(void *);
-extern void FUN_002bf958(void *);
+extern void GameObject_construct_00188550(Obj *, s32, Vec3 *, void *);
+extern void StandardModel_construct_002bf378(void *);
+extern void StandardEffects_construct_002bf958(void *);
 extern void FUN_00181ce8(Obj *);
-extern s32 FUN_00378d18(char *, char *);
+extern s32 lib_strcasecmp(char *, char *);
 extern void FUN_002564f0(Obj *, char *);
 extern void FUN_00257b98(Obj *, char *);
 extern void FUN_002579d8(Obj *, char *);
 extern s32 FUN_00185330(void *, char *, s32);
-extern void FUN_00188f60(Obj *, s32);
-extern void FUN_00188f00(Obj *, f32);
+extern void GameObject_v20(Obj *, s32);
+extern void GameObject_v6(Obj *, f32);
 
-Obj *FUN_0030c568(Obj *self, s32 a, Vec3 pos, s16 kind, void *env)
-{
-    FUN_00188550(self, a, &pos, env);
+Obj *boss_WMLeaderFusionGeneratorTrigger_construct(Obj *self, s32 a, BYREF_PARAM(Vec3, pos), s16 kind, void *env)
+{ BYREF_LOCAL(Vec3, pos)
+    GameObject_construct_00188550(self, a, &pos, env);
     self->vtbl = D_003C63C0;
-    FUN_002bf378(self->m58);
-    FUN_002bf958(self->m88);
+    StandardModel_construct_002bf378(self->m58);
+    StandardEffects_construct_002bf958(self->m88);
     self->kind = kind;
     self->f9C = 0;
     self->fA0 = 0;
@@ -54,13 +56,13 @@ Obj *FUN_0030c568(Obj *self, s32 a, Vec3 pos, s16 kind, void *env)
     self->fAC = 0;
     self->f94 = D_003F9D80;
     FUN_00181ce8(self);
-    if (FUN_00378d18(D_003F9D88, self->name)) {
+    if (lib_strcasecmp(D_003F9D88, self->name)) {
         FUN_002564f0(self, self->name);
         FUN_00257b98(self, self->name);
         FUN_002579d8(self, self->name);
     }
     self->fA4 = FUN_00185330(env, D_003F9D90, 0);
-    FUN_00188f60(self, 2);
-    FUN_00188f00(self, self->f8 * 0.6f);
+    GameObject_v20(self, 2);
+    GameObject_v6(self, self->f8 * 0.6f);
     return self;
 }

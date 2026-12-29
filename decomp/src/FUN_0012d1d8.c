@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry {
@@ -20,9 +21,9 @@ typedef struct Item {
     VEntry *vt;
 } Item;
 
-extern void *FUN_003825e8(void);
+extern void *EffectPowerUp_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_0012d2d8(void *, Actor *, s32);
+extern Item *EffectPowerUp_construct(void *, Actor *, s32);
 
 typedef List *(*GetListFn)(void *);
 typedef s32 (*FindFn)(void *, void *);
@@ -48,10 +49,10 @@ s32 FUN_0012d1d8(Actor *self, s32 arg)
         VEntry *e = VENT(l, 0x20);
         char *o = (char *)l + e->d;
 
-        r = ((FindFn)e->f)(o, FUN_003825e8());
+        r = ((FindFn)e->f)(o, EffectPowerUp_type());
     }
     if (!r) {
-        p = FUN_0012d2d8(FUN_0017b380(0x14), self, arg);
+        p = EffectPowerUp_construct(FUN_0017b380(0x14), self, arg);
         if (List_add(GETLIST(self), p))
             return 1;
     }

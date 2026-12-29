@@ -1,9 +1,10 @@
-extern void FUN_003750c0(char *, char *);
-extern int FUN_003751d8(char *);
+#include "../include/function_names.h"
+extern void lib_strcpy(char *, char *);
+extern int lib_strlen(char *);
 
 void FUN_0017a110(char *d, char *s, int c)
 {
-    FUN_003750c0(d, s);
-    d += FUN_003751d8(d) + 1;
+    lib_strcpy(d, s);
+    d += lib_strlen(d) + 1;
     *d = c;
 }

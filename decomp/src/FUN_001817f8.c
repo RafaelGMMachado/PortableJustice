@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 typedef int s64 __attribute__((mode(DI)));
@@ -36,7 +37,7 @@ typedef struct Entry {
 extern Entry D_005EAB70[];
 extern s32 D_003F7DA0;
 extern s8 D_003F7D24;
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 asm(".extern D_003F7DA0, 4");
 
 static inline void *vcall(Actor *o, s32 n)
@@ -61,18 +62,18 @@ void FUN_001817f8(Actor *obj, s32 layer)
     s32 i;
     s32 found;
 
-    if (!(FUN_00188fc8(obj) & 0x20000000) && (vcall_u((Model *)vcall(obj, 39), 10) >> 24) == 0) {
+    if (!(actor_get_flags(obj) & 0x20000000) && (vcall_u((Model *)vcall(obj, 39), 10) >> 24) == 0) {
         D_003F7D24 = layer;
         vcall_v(obj, 24);
     } else if (D_003F7DA0 != 0x40) {
-        if (!(FUN_00188fc8(obj) & 0x100000)) {
+        if (!(actor_get_flags(obj) & 0x100000)) {
             D_005EAB70[D_003F7DA0].obj = obj;
             D_005EAB70[D_003F7DA0].layer = layer;
             D_003F7DA0++;
         } else {
             found = 0;
             for (i = 0; i < D_003F7DA0; i++) {
-                if (!(FUN_00188fc8(D_005EAB70[i].obj) & 0x100000)) {
+                if (!(actor_get_flags(D_005EAB70[i].obj) & 0x100000)) {
                     D_005EAB70[D_003F7DA0].obj = D_005EAB70[i].obj;
                     D_005EAB70[D_003F7DA0].layer = D_005EAB70[i].layer;
                     D_005EAB70[i].obj = obj;

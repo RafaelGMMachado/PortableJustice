@@ -1,7 +1,9 @@
 /* FUN_0011f5a0: desenho de um efeito preso a um ator (hipótese). Copia a matriz e a posição do ator, sobe a
  * posição, soma na translação da matriz e desenha o sprite de +0x20 com a cor dele. Irmã: FUN_001201e8.
  * Chamadas virtuais do g++ 2.95: entrada da vtable = { s16 delta; s16 index; fn }. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Mat34 { f32 m[12]; } Mat34;
@@ -21,18 +23,18 @@ struct Self {
 
 extern V3 D_004D5838;
 
-extern void *FUN_00374bec(void *, s32, s32);
-extern void *FUN_0025a298(void *);
+extern void *lib_memset(void *, s32, s32);
+extern void *handle_target(void *);
 extern void FUN_00259510(void *, void *);
-extern void FUN_0017e2c0(void *, V3, s32, void *, s32, V3 *, V3 *, f32);
+extern void FUN_0017e2c0(void *, BYREF(V3), s32, void *, s32, V3 *, V3 *, f32);
 extern void FUN_001427d0(V3 *, Mat34 *, V3 *);
-extern void FUN_002bf4f0(void *, s32);
-extern u32 FUN_002bf4e8(void *);
-extern void *FUN_002bf438(void *);
-extern void *FUN_002bf480(void *);
-extern s32 FUN_002bf490(void *);
+extern void StandardModel_v11(void *, s32);
+extern u32 StandardModel_v10(void *);
+extern void *StandardModel_v2(void *);
+extern void *StandardModel_v4(void *);
+extern s32 StandardModel_v6(void *);
 extern void FUN_00172608(C4 *);
-extern void FUN_00180560(void *, void *, s32, V3, Mat34 *, void *, s32, s32, s32);
+extern void gs_send_registers(void *, void *, s32, BYREF(V3), Mat34 *, void *, s32, s32, s32);
 extern void FUN_00172898(void);
 
 /* chamada virtual: T = tipo devolvido, n = índice na vtable */
@@ -66,33 +68,32 @@ static inline f32 fabs_(f32 x)
     return r;
 }
 
-void FUN_0011f5a0(struct Self *self)
+void EffectStunned_v1(struct Self *self)
 {
     Mat34 mtx;
     V3 v;
     Mat34 *m;
 
     m = &mtx;
-    FUN_00374bec(m, 0, sizeof(mtx));
-    if (((H *)VC(void *, VC(Obj *, FUN_0025a298(&self->h), 38), 6))->p == 0) {
-        FUN_00259510(FUN_0025a298(&self->h), m);
+    lib_memset(m, 0, sizeof(mtx));
+    if (((H *)VC(void *, VC(Obj *, handle_target(&self->h), 38), 6))->p == 0) {
+        FUN_00259510(handle_target(&self->h), m);
     } else {
-        VC1(VC(Obj *, FUN_0025a298(VC(void *, VC(Obj *, FUN_0025a298(&self->h), 38), 6)), 37), 12, m);
+        VC1(VC(Obj *, handle_target(VC(void *, VC(Obj *, handle_target(&self->h), 38), 6)), 37), 12, m);
     }
     v3_set(&v, 0.0f, 0.0f, 0.0f);
-    FUN_0017e2c0(VC(void *, VC(Obj *, FUN_0025a298(&self->h), 39), 2), D_004D5838, -0x4000,
-                 VC(void *, VC(Obj *, VC(Obj *, FUN_0025a298(&self->h), 36), 8), 11), 9, &v, 0, 1.0f);
+    FUN_0017e2c0(VC(void *, VC(Obj *, handle_target(&self->h), 39), 2), BYREF_ARG(D_004D5838), -0x4000, VC(void *, VC(Obj *, VC(Obj *, handle_target(&self->h), 36), 8), 11), 9, &v, 0, 1.0f);
     self->pos = v;
-    self->pos.z += fabs_(VC(f32, FUN_0025a298(&self->h), 7) - v.z) * 0.5f;
-    if (self->pos.z < VC(f32, FUN_0025a298(&self->h), 7))
-        self->pos.z = VC(f32, FUN_0025a298(&self->h), 7);
+    self->pos.z += fabs_(VC(f32, handle_target(&self->h), 7) - v.z) * 0.5f;
+    if (self->pos.z < VC(f32, handle_target(&self->h), 7))
+        self->pos.z = VC(f32, handle_target(&self->h), 7);
     FUN_001427d0(&self->pos, &mtx, &self->pos);
     mtx.m[9] += self->pos.x;
     mtx.m[10] += self->pos.y;
     mtx.m[11] += self->pos.z;
-    FUN_002bf4f0(self->spr, 0x64646464);
+    StandardModel_v11(self->spr, 0x64646464);
     {
-        u32 col = FUN_002bf4e8(self->spr);
+        u32 col = StandardModel_v10(self->spr);
         C4 off;
         C4 t;
 
@@ -103,12 +104,12 @@ void FUN_0011f5a0(struct Self *self)
         FUN_00172608(&off);
     }
     {
-        void *anim = FUN_002bf438(self->spr);
-        void *tex = FUN_002bf480(self->spr);
-        V3 pos = *VC(V3 *, FUN_0025a298(&self->h), 1);
-        s32 frame = FUN_002bf490(self->spr);
+        void *anim = StandardModel_v2(self->spr);
+        void *tex = StandardModel_v4(self->spr);
+        V3 pos = *VC(V3 *, handle_target(&self->h), 1);
+        s32 frame = StandardModel_v6(self->spr);
 
-        FUN_00180560(anim, tex, 0, pos, &mtx, self->x50, frame, 0, 0);
+        gs_send_registers(anim, tex, 0, BYREF_ARG(pos), &mtx, self->x50, frame, 0, 0);
     }
     FUN_00172898();
 }

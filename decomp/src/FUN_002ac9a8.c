@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -20,9 +21,9 @@ typedef struct Obj {
 
 extern char D_003C1A90[];
 extern const f32 D_003F9970[];
-extern void FUN_0026bb60(Obj *, Actor *, V3 *);
+extern void Breakable_construct(Obj *, Actor *, V3 *, s32);
 extern void FUN_00181ce8(Obj *);
-extern s64 FUN_00188fc8(Obj *);
+extern s64 actor_get_flags(Obj *);
 extern void FUN_00188fd0(Obj *, s64);
 
 static inline void V3_zero(V3 *v)
@@ -32,11 +33,11 @@ static inline void V3_zero(V3 *v)
     v->z = 0.0f;
 }
 
-Obj *FUN_002ac9a8(Obj *self, Actor *actor, V3 *pos)
+Obj *BreakableBarrel_construct(Obj *self, Actor *actor, V3 *pos, s32 arg3)
 {
     V3 p = *pos;
 
-    FUN_0026bb60(self, actor, &p);
+    Breakable_construct(self, actor, &p, arg3);
     self->vt = D_003C1A90;
     self->f11C = 1;
     self->f124 = D_003F9970[0];
@@ -48,6 +49,6 @@ Obj *FUN_002ac9a8(Obj *self, Actor *actor, V3 *pos)
     V3_zero(&self->f134);
     self->f140 = 0;
     FUN_00181ce8(self);
-    FUN_00188fd0(self, FUN_00188fc8(self) & ~(s64)0x400);
+    FUN_00188fd0(self, actor_get_flags(self) & ~(s64)0x400);
     return self;
 }

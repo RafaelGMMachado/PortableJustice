@@ -1,9 +1,10 @@
 /* Hypothesis: member destructor and forward. */
-extern void FUN_002bfd98(void *);
+#include "../include/function_names.h"
+extern void StandardEffects_v7(void *);
 extern void FUN_002586b8(void *, int, int);
 
-void FUN_00267688(char *o)
+void CritterActor_v24(char *o)
 {
-    FUN_002bfd98(o + 0x2B0);
+    StandardEffects_v7(o + 0x2B0);
     FUN_002586b8(o, 1, 1);
 }

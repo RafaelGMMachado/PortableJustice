@@ -1,3 +1,4 @@
-void func_00246AF8(void)
+#include "../include/function_names.h"
+void SpellBCScream_v5(void)
 {
 }

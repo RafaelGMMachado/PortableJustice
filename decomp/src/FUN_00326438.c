@@ -1,11 +1,12 @@
-extern int FUN_00345a88(float);
-extern int FUN_0036cd30(int);
-extern float FUN_00345798(int);
+#include "../include/function_names.h"
+extern double lib_fptodp(float);
+extern double lib_floor(double);
+extern float lib_dptofp(double);
 
-int FUN_00326438(int a, float *p)
+int script_floatfract(int a, float *p)
 {
     union { float f; int i; } u;
     float x = p[1];
-    u.f = x - FUN_00345798(FUN_0036cd30(FUN_00345a88(x)));
+    u.f = x - lib_dptofp(lib_floor(lib_fptodp(x)));
     return u.i;
 }

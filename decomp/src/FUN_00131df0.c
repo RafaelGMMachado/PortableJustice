@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct VEntry {
     short d;
     short pad;
@@ -28,7 +29,7 @@ typedef struct Def {
 
 extern Def D_006C2D60[];
 extern void *FUN_0017b380(int);
-extern Item *FUN_001316f0(void *, Actor *);
+extern Item *EffectBatmanBlock_construct(void *, Actor *);
 
 typedef List *(*GetListFn)(void *);
 typedef int (*AddFn)(void *, Item *);
@@ -42,7 +43,7 @@ int FUN_00131df0(Actor *self)
 
     if (D_006C2D60[self->f368].kind == 2 && self->f784 == 0xF) {
         List *l;
-        p = FUN_001316f0(FUN_0017b380(0x20), self);
+        p = EffectBatmanBlock_construct(FUN_0017b380(0x20), self);
         l = ((GetListFn)VENT(self, 0x150)->f)((char *)self + VENT(self, 0x150)->d);
         if (((AddFn)VENT(l, 0x10)->f)((char *)l + VENT(l, 0x10)->d, p)) {
             return 1;

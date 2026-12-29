@@ -1,9 +1,10 @@
 /* Hypothesis: counts ticks and deletes the object past the limit
    (vcall-dup-branch). */
+#include "../include/function_names.h"
 struct VEnt { short delta; short index; void (*fn)(); };
 struct Obj { char pad[8]; struct VEnt *vt; int flags; int pad2; int limit; int count; };
 
-int FUN_00136ae8(struct Obj *self)
+int EffectProjectileSwoosh_v2(struct Obj *self)
 {
     if (self->flags & 1) {
         int limit = self->limit;

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry {
@@ -20,9 +21,9 @@ typedef struct Item {
     VEntry *vt;
 } Item;
 
-extern void *FUN_00381d78(void);
+extern void *EffectOnFire_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_0011b528(void *, Actor *, s32, void *);
+extern Item *EffectOnFire_construct(void *, Actor *, s32, void *);
 
 typedef List *(*GetListFn)(void *);
 typedef s32 (*FindFn)(void *, void *);
@@ -37,7 +38,7 @@ static inline s32 List_add(List *l, Item *p)
     return ((AddFn)VENT(l, 0x10)->f)((char *)l + VENT(l, 0x10)->d, p);
 }
 
-s32 FUN_0011b418(Actor *self, s32 kind, void *target)
+s32 effect_on_fire_add(Actor *self, s32 kind, void *target)
 {
     Item *p = 0;
     List *l;
@@ -48,10 +49,10 @@ s32 FUN_0011b418(Actor *self, s32 kind, void *target)
         VEntry *e = VENT(l, 0x20);
         char *o = (char *)l + e->d;
 
-        r = ((FindFn)e->f)(o, FUN_00381d78());
+        r = ((FindFn)e->f)(o, EffectOnFire_type());
     }
     if (!r) {
-        p = FUN_0011b528(FUN_0017b380(0x44), self, kind, target);
+        p = EffectOnFire_construct(FUN_0017b380(0x44), self, kind, target);
         if (List_add(GETLIST(self), p))
             return 1;
     }

@@ -3,6 +3,12 @@
 //   pad_tool encode <arquivo> <digital|analog|dualshock2> [keys=W,SPACE] [xbuttons=A,DPAD_UP] [lt=0] [rt=0]
 //                   [lx=0] [ly=0] [rx=0] [ry=0]       (lx..ry em -32768..32767, como o XInput)
 //   pad_tool live <arquivo> <digital|analog|dualshock2> [frames=60]   (lê teclado e XInput 0 ao vivo, 60 Hz)
+//   pad_tool controllers [segundos=5]                 (os controles ligados, XInput e PlayStation, e o que está apertado neles)
+//   pad_tool sony <ds4|ds5> <usb|bt> <relatório em hexadecimal>
+//   pad_tool rumble <ds4|ds5> <usb|bt> <0|1> <0..255> <sequência>
+//   pad_tool players <passo> ...                      (de quem é cada controle; cada passo é uma leitura, com itens separados por vírgula:
+//       x0 ou x0=1000 um controle de Xbox e os botões dele, s100=... um de PlayStation, k uma tecla do jogo, o outra tecla,
+//       2 o controle único é do jogador 2; "*N" no fim repete o passo)
 // Imprime "buffer=<32 bytes em hexadecimal>" e um resumo dos botões apertados.
 #include <chrono>
 #include <cstdio>
@@ -12,7 +18,10 @@
 #include <string>
 #include <thread>
 
+#include "controllers.hpp"
 #include "pad.hpp"
+#include "players.hpp"
+#include "playstation.hpp"
 
 using namespace jlh::input;
 
@@ -58,6 +67,36 @@ void print_buffer(const PadState& state, PadMode mode) {
     std::printf("\n");
 }
 
+void print_pad(const XInputPad& pad) {
+    std::printf("buttons=%04x lt=%d rt=%d lx=%d ly=%d rx=%d ry=%d\n", pad.buttons, pad.lt, pad.rt, pad.lx, pad.ly, pad.rx, pad.ry);
+}
+
+void print_players(const Players& players) {
+    static const char* const kDevices[] = {"keyboard", "xbox", "playstation"};
+    for (int i = 0; i < 2; ++i)
+        std::printf("%d/%s/%s%s", players.id(i), kDevices[int(players.used(i))], players.present(i) ? "on" : "off", i ? "\n" : " ");
+}
+
+void play(Players& players, std::string step) {
+    int times = 1;
+    if (const size_t star = step.find('*'); star != std::string::npos) times = std::atoi(step.c_str() + star + 1), step.resize(star);
+    std::vector<Controller> found;
+    bool any = false, game = false, second = false;
+    for (const std::string& item : split(step)) {
+        if (item == "k") any = game = true;
+        else if (item == "o") any = true;
+        else if (item == "2") second = true;
+        else {
+            const size_t eq = item.find('=');
+            Controller one{std::atoi(item.c_str() + 1), item[0] == 's' ? Device::playstation : Device::xbox, {}};
+            one.pad.connected = true;
+            if (eq != std::string::npos) one.pad.buttons = uint16_t(std::strtoul(item.c_str() + eq + 1, nullptr, 16));
+            found.push_back(one);
+        }
+    }
+    while (times--) players.update(found, any, game, second);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -67,6 +106,38 @@ int main(int argc, char** argv) {
         if (!load_config(argv[2], config)) return 1;
         std::printf("ok keys=%zu xinput_buttons=%zu deadzone=%.2f trigger_threshold=%d\n", config.keys.size(),
                     config.xinput_buttons.size(), config.deadzone, config.trigger_threshold);
+        return 0;
+    }
+    if (cmd == "controllers") {
+        const int seconds = argc > 2 ? std::atoi(argv[2]) : 5;
+        for (int f = 0; f < seconds * 60; ++f) {
+            const std::vector<Controller> found = poll_controllers();
+            if (f % 30 == 0) std::printf("%zu controles\n", found.size());
+            for (const Controller& one : found)
+                if (f % 30 == 0) std::printf("  %d %s ", one.id, one.kind == Device::xbox ? "xbox" : "playstation"), print_pad(one.pad);
+            std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        }
+        return 0;
+    }
+    if ((cmd == "sony" && argc == 5) || (cmd == "rumble" && argc == 7)) {
+        const SonyModel model = sony_model(0x054C, std::string(argv[2]) == "ds5" ? 0x0CE6 : 0x09CC);
+        const bool bluetooth = std::string(argv[3]) == "bt";
+        if (cmd == "rumble") {
+            for (uint8_t b : sony_rumble(model, bluetooth, std::atoi(argv[4]) != 0, uint8_t(std::atoi(argv[5])), uint8_t(std::atoi(argv[6])))) std::printf("%02x", b);
+            std::printf("\n");
+            return 0;
+        }
+        const std::string hex = argv[4];
+        std::vector<uint8_t> report;
+        for (size_t i = 0; i + 1 < hex.size(); i += 2) report.push_back(uint8_t(std::strtoul(hex.substr(i, 2).c_str(), nullptr, 16)));
+        XInputPad pad;
+        if (!read_sony_report(model, bluetooth, report.data(), report.size(), pad)) std::printf("outro relatório\n");
+        else print_pad(pad);
+        return 0;
+    }
+    if (cmd == "players") {
+        Players players;
+        for (int i = 2; i < argc; ++i) play(players, argv[i]), print_players(players);
         return 0;
     }
     if ((cmd == "encode" || cmd == "live") && argc >= 4) {
@@ -131,6 +202,6 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    std::fprintf(stderr, "uso: pad_tool check-config|encode|live ... (ver o cabeçalho de pad_tool.cpp)\n");
+    std::fprintf(stderr, "uso: pad_tool check-config|encode|live|controllers|sony|rumble|players ... (ver o cabeçalho de pad_tool.cpp)\n");
     return 2;
 }

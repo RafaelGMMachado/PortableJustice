@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct O { int x0; void *x4; };
-extern int FUN_00378d18(void *, void *);
+extern int lib_strcasecmp(void *, void *);
 
-int FUN_0038ca18(struct O *a, struct O *b)
+int AnsiHashKey_v2(struct O *a, struct O *b)
 {
-    return FUN_00378d18(a->x4, b->x4) == 0;
+    return lib_strcasecmp(a->x4, b->x4) == 0;
 }

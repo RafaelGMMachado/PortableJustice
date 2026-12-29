@@ -1,7 +1,8 @@
 /* Hypothesis: forwards this+0x120. */
-extern void FUN_0025a200(void *);
+#include "../include/function_names.h"
+extern void handle_set(void *, char *);
 
-void FUN_00205cd8(char *o)
+void FUN_00205cd8(char *o, char *s)
 {
-    FUN_0025a200(o + 0x120);
+    handle_set(o + 0x120, s);
 }

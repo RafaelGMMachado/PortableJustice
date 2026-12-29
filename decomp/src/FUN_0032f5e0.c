@@ -1,4 +1,5 @@
 /* FUN_0032f5e0: zera o estado do quadro e, a partir do último nó da lista, monta e envia cada item. */
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef short s16;
 typedef int s32;
@@ -34,7 +35,7 @@ extern void FUN_00327c50(BlockB *b);
 extern void FUN_0032a618(void *handle, BlockA *a, BlockB *b);
 extern void FUN_00332ab8(void *handle);
 extern void FUN_001a6b40(void);
-extern void FUN_0010f958(void);
+extern void character_select_draw(void);
 
 void FUN_0032f5e0(Node **list) {
     Node *node;
@@ -60,6 +61,6 @@ void FUN_0032f5e0(Node **list) {
     if (D_003FA818 == 3) {
         FUN_001a6b40();
     } else if (D_003FA818 == 1) {
-        FUN_0010f958();
+        character_select_draw();
     }
 }

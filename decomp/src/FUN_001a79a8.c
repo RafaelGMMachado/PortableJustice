@@ -1,4 +1,5 @@
 /* Imprime as mensagens de relatorio do objeto e percorre a lista em +0xB8. Nomes sao hipoteses. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef short s16;
 typedef unsigned char u8;
@@ -13,17 +14,17 @@ extern const char D_003D3D68[];
 extern const char D_003D3D78[];
 extern const char D_003D3DB0[];
 extern const char D_003D3DF8[];
-extern void FUN_00380ec0(s32 type, const char *message, ...);
+extern void debug_print(s32 type, const char *message, ...);
 extern void FUN_001a7930(void);
 extern void FUN_0017d1e8(void *list, void (*fn)(void));
 
-void FUN_001a79a8(FUN_001a79a8_Self *self)
+void StringManagerImpl_v18(FUN_001a79a8_Self *self)
 {
-    FUN_00380ec0(0x20, D_003D3D38, D_003F736C);
+    debug_print(0x20, D_003D3D38, D_003F736C);
     self->vtbl->slot88.fn((u8 *)self + self->vtbl->slot88.delta, 0);
-    FUN_00380ec0(0x20, D_003D3D68);
-    FUN_00380ec0(0x20, D_003D3D78);
-    FUN_00380ec0(0x20, D_003D3DB0);
+    debug_print(0x20, D_003D3D68);
+    debug_print(0x20, D_003D3D78);
+    debug_print(0x20, D_003D3DB0);
     FUN_0017d1e8(self->listB8, FUN_001a7930);
-    FUN_00380ec0(0x20, D_003D3DF8);
+    debug_print(0x20, D_003D3DF8);
 }

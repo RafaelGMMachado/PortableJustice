@@ -1,5 +1,7 @@
 /* FUN_002f6900: construtor de classe derivada (base FUN_002c0190). */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct {
     f32 x, y, z;
@@ -38,11 +40,11 @@ typedef struct {
     char s59C[0x44];        /* 0x59C */
 } Obj;
 
-extern void FUN_002c0190(Obj *self, void *owner, V3 pos, s16 kind);
+extern void ScriptActor_construct(Obj *self, void *owner, BYREF(V3) pos, s16 kind, s32 arg5);
 extern char *FUN_001a5ad0(char *self, char *a, char *b);
 extern void *FUN_0017b380(s32 size);
-extern void *FUN_002f9540(void *mem);
-extern void *FUN_00176f38(char *a, char *b, s32 c);
+extern void *boss_Reticle_construct(void *mem);
+extern void *lump_get_entry(char *a, char *b, s32 c);
 extern s32 FUN_0013bc30(Obj *self, s32 a, s32 b, s32 c);
 extern char D_003C5040[];
 extern char D_003E8D20[];
@@ -57,8 +59,8 @@ static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-Obj *FUN_002f6900(Obj *self, void *owner, V3 pos, s16 kind) {
-    FUN_002c0190(self, owner, pos, kind);
+Obj *boss_QueenBee_construct(Obj *self, void *owner, BYREF_PARAM(V3, pos), s16 kind, s32 arg5) { BYREF_LOCAL(V3, pos)
+    ScriptActor_construct(self, owner, BYREF_ARG(pos), kind, arg5);
     self->f488 = 0;
     self->f48C = 0;
     self->f490 = 0;
@@ -89,8 +91,8 @@ Obj *FUN_002f6900(Obj *self, void *owner, V3 pos, s16 kind) {
     }
     FUN_001a5ad0(self->s558, D_003E8D20, D_003E8E18);
     FUN_001a5ad0(self->s59C, D_003E8D20, D_003E8E30);
-    self->f550 = FUN_002f9540(FUN_0017b380(0xC0));
-    self->f554 = FUN_00176f38(D_003E8D20, D_003E8DE8, 1);
+    self->f550 = boss_Reticle_construct(FUN_0017b380(0xC0));
+    self->f554 = lump_get_entry(D_003E8D20, D_003E8DE8, 1);
     FUN_0013bc30(self, 0, 0, 0);
     D_003F7DC8 = 1;
     return self;

@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern int D_003F736C;
-extern void FUN_0025a200(char *, int);
+extern void handle_set(char *, int);
 
-void FUN_001df698(char *o, int flags, int a)
+void StandardPlayerBot_v4(char *o, int flags, int a)
 {
     if (a) {
-        FUN_0025a200(o + 0x148, a);
+        handle_set(o + 0x148, a);
         *(int *)(o + 0x164) = D_003F736C;
     } else if (flags & 1) {
         *(int *)(o + 0x164) = D_003F736C;
-        FUN_0025a200(o + 0x148, 0);
+        handle_set(o + 0x148, 0);
     }
 }

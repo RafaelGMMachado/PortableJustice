@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct O { int x0; void *x4; };
-extern int FUN_00325d18(void *, int, int **);
+extern int amx_GetAddr(void *, int, int **);
 
-int FUN_0019e000(struct O *o, int addr, int **phys)
+int ScriptFileHelper_v7(struct O *o, int addr, int **phys)
 {
-    return FUN_00325d18(o->x4, addr, phys) == 0;
+    return amx_GetAddr(o->x4, addr, phys) == 0;
 }

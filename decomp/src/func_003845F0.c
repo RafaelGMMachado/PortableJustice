@@ -1,3 +1,4 @@
-void func_003845F0(void)
+#include "../include/function_names.h"
+void EffectPlaySound_v4(void)
 {
 }

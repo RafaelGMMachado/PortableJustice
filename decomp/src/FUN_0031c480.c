@@ -1,4 +1,5 @@
-int FUN_0031c480(void)
+#include "../include/function_names.h"
+int screen_width(void)
 {
     return 0x280;
 }

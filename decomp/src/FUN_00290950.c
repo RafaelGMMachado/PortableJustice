@@ -1,4 +1,5 @@
 /* FUN_00290950 (casou 48/48): construtor de um componente; zera o vetor/estado e marca flags no dono. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -21,10 +22,10 @@ typedef struct {
 
 typedef struct Owner Owner;
 
-extern void FUN_0027e0d8(Obj *self, Owner *owner);
-extern void *FUN_00374bec(void *dst, s32 value, s32 size);
+extern void ProjectileEffect_construct(Obj *self, Owner *owner, s32 a2);
+extern void *lib_memset(void *dst, s32 value, s32 size);
 extern void FUN_00383760(Pair *dst, V3 *a, V3 *b);
-extern s64 FUN_00188fc8(Owner *owner);
+extern s64 actor_get_flags(Owner *owner);
 extern void FUN_00188fd0(Owner *owner, s64 flags);
 extern char D_003BEE68[];
 
@@ -34,20 +35,20 @@ static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-Obj *FUN_00290950(Obj *self, Owner *owner) {
+Obj *WaterboltEffect_construct(Obj *self, Owner *owner, s32 a2) {
     Pair *p = (Pair *)&self->f14;
     V3 a;
     V3 b;
 
-    FUN_0027e0d8(self, owner);
+    ProjectileEffect_construct(self, owner, a2);
     self->vtbl = D_003BEE68;
     p->a = 0;
     p->b = 0;
-    FUN_00374bec(self->data, 0, 0x30);
+    lib_memset(self->data, 0, 0x30);
     v3_set(&a, 0.0f, 0.0f, 0.0f);
     v3_set(&b, 0.0f, 1.0f, 0.0f);
     FUN_00383760(p, &a, &b);
     self->flags |= 0x10;
-    FUN_00188fd0(owner, FUN_00188fc8(owner) | ((s64)0x8000 << 20));
+    FUN_00188fd0(owner, actor_get_flags(owner) | ((s64)0x8000 << 20));
     return self;
 }

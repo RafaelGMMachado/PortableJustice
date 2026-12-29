@@ -1,6 +1,7 @@
 // Simulação da superfície da água: versão nativa da FUN_00100000, a única função do subsistema que não tem
 // forma em C (assembly à mão, com 8 colunas por registrador MMI). Os outros arquivos do subsistema vêm de
 // decomp/src sem alterações.
+#include "../../decomp/include/function_names.h"
 #pragma once
 
 #include <cstdint>
@@ -19,4 +20,4 @@ void water_step(int16_t (*height)[kWaterHeightStride], int16_t (*velocity)[kWate
 
 }  // namespace jlh::game
 
-extern "C" void FUN_00100000(void* height, void* velocity, void* mask);
+extern "C" void water_grid_step(void* height, void* velocity, void* mask);

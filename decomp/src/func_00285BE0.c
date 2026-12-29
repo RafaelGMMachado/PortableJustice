@@ -1,3 +1,4 @@
-void func_00285BE0(void)
+#include "../include/function_names.h"
+void SonicAttackEffect_v5(void)
 {
 }

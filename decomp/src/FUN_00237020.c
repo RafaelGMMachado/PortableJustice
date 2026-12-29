@@ -1,5 +1,6 @@
 /* FUN_00237020: se o objeto terminou a espera, inicia a animacao (nome pelo modo), avisa o
    componente, toca o som e volta ao estado 3; senao atualiza o bloco em +0x40. */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
@@ -54,9 +55,9 @@ extern char *D_003F8F20;
 
 extern u8 FUN_001d2628(void *);
 extern s32 FUN_001f4ba0(Obj *, char *, char *, s32, s32, void **, f32);
-extern void *FUN_00382ef0(void);
+extern void *EffectFootShuffle_type(void);
 extern void FUN_00137490(void *);
-extern void *FUN_00176f38(void *, char *, s32);
+extern void *lump_get_entry(void *, char *, s32);
 extern s32 FUN_001a43f8(void *, Obj *, f32);
 extern void FUN_001a4038(s32);
 extern void FUN_001f7ed0(void *);
@@ -70,7 +71,7 @@ static inline Comp *obj_comp(Obj *o)
 static inline void *comp_busca(Comp *c)
 {
     VBusca *e = &c->vt->busca;
-    return e->f((char *)c + e->d, FUN_00382ef0());
+    return e->f((char *)c + e->d, EffectFootShuffle_type());
 }
 
 static inline char *nome_por_modo(s32 modo)
@@ -94,7 +95,7 @@ void FUN_00237020(Self *self)
             if (res)
                 FUN_00137490(res);
         }
-        FUN_001a43f8(FUN_00176f38(*self->obj->mgr, D_003F8F20, 1), self->obj, 1.0f);
+        FUN_001a43f8(lump_get_entry(*self->obj->mgr, D_003F8F20, 1), self->obj, 1.0f);
         FUN_001a4038(self->f184);
         self->f184 = -1;
         self->f18 = 3;

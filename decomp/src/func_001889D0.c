@@ -1,3 +1,4 @@
-void func_001889D0(void)
+#include "../include/function_names.h"
+void GameObject_v33(void)
 {
 }

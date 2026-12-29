@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { s16 d; s16 i; void *(*f)(); } VE;
@@ -22,8 +23,8 @@ typedef struct { s32 kind; char pad[0xB4]; } Entry;
 extern Entry D_006C2D60[];
 
 void *FUN_0017b380(s32 size);
-Item *FUN_00133610(void *mem, Actor *owner);
-void *FUN_00382b40(void);
+Item *EffectFlashIdle_construct(void *mem, Actor *owner);
+void *EffectFlashIdle_type(void);
 
 static inline void *get_list(Actor *a)
 {
@@ -36,7 +37,7 @@ static inline s32 has_item(Actor *a)
     void *obj = get_list(a);
     VE *e = VENT(obj, 0x20);
     char *self = (char *)obj + e->d;
-    return ((PFI)e->f)(self, FUN_00382b40());
+    return ((PFI)e->f)(self, EffectFlashIdle_type());
 }
 
 static inline s32 list_add(Actor *a, Item *it)
@@ -61,7 +62,7 @@ s32 FUN_00133c68(Actor *a)
     if (D_006C2D60[a->type].kind == 4 && a->f784 == 0) {
         if (has_item(a))
             return 0;
-        it = FUN_00133610(FUN_0017b380(0x74), a);
+        it = EffectFlashIdle_construct(FUN_0017b380(0x74), a);
         if (list_add(a, it))
             return 1;
     }

@@ -1,3 +1,4 @@
-void func_00383D48(void)
+#include "../include/function_names.h"
+void EffectSpecialText_v4(void)
 {
 }

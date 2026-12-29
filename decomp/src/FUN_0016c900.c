@@ -1,5 +1,6 @@
+#include "../include/function_names.h"
 extern char D_003CFA88[];
-extern void FUN_00380ec0(int, char *, int);
+extern void debug_print(int, char *, int);
 
 int FUN_0016c900(char *o, int v)
 {
@@ -9,7 +10,7 @@ int FUN_0016c900(char *o, int v)
         *(int *)(o + 0xDE0) = v;
         r = 1;
     } else {
-        FUN_00380ec0(0x800, D_003CFA88, v);
+        debug_print(0x800, D_003CFA88, v);
         r = 0;
     }
     return r;

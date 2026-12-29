@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef int s32;
 
 typedef struct Entry {
@@ -14,7 +15,7 @@ extern s32 D_003F733C;
 extern Entry D_00561580[];
 extern void FUN_001484b0(void);
 
-void FUN_00148240(s32 key, s32 prio, const char *name, s32 value) {
+void task_add(s32 key, s32 prio, const char *name, s32 value) {
     s32 i;
 
     for (i = 0; i < D_003F7338; i++) {

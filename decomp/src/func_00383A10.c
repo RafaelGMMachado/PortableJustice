@@ -1,3 +1,4 @@
-void func_00383A10(void)
+#include "../include/function_names.h"
+void EffectSwoosh_v4(void)
 {
 }

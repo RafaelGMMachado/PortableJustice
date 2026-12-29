@@ -1,5 +1,7 @@
 /* FUN_002e5680: construtor de classe derivada (base FUN_002c0190) com duas matrizes [2][50] de vetores. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct {
     f32 x, y, z;
@@ -33,7 +35,7 @@ typedef struct {
     s32 f1304;
 } Obj;
 
-extern void FUN_002c0190(Obj *self, void *owner, V3 pos, s16 kind);
+extern void ScriptActor_construct(Obj *self, void *owner, BYREF(V3) pos, s16 kind, void *env);
 extern s32 FUN_0013bc30(Obj *self, s32 a, s32 b, s32 c);
 extern char D_003C4910[];
 
@@ -60,8 +62,8 @@ static inline void v3_array(V3 (*row)[50]) {
     } while (i != -1);
 }
 
-Obj *FUN_002e5680(Obj *self, void *owner, V3 pos, s16 kind) {
-    FUN_002c0190(self, owner, pos, kind);
+Obj *boss_FlyingHead_construct(Obj *self, void *owner, BYREF_PARAM(V3, pos), s16 kind, void *env) { BYREF_LOCAL(V3, pos)
+    ScriptActor_construct(self, owner, BYREF_ARG(pos), kind, env);
     self->v488.x = 0.0f;
     self->v488.y = 0.0f;
     self->vtbl = D_003C4910;

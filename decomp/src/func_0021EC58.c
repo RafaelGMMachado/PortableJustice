@@ -1,3 +1,4 @@
-void func_0021EC58(void)
+#include "../include/function_names.h"
+void MagicFire_v24(void)
 {
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef int s32;
 typedef float f32;
 
@@ -13,7 +14,7 @@ extern char D_003BF768[];
 void *FUN_00294700(void);
 void *FUN_00294738(void *, s32);
 
-struct O *FUN_0027e0d8(struct O *self, s32 a1, s32 a2)
+struct O *ProjectileEffect_construct(struct O *self, s32 a1, s32 a2)
 {
     self->f8 = 0;
     self->fC = 1.0f;

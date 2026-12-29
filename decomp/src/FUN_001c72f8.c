@@ -1,12 +1,16 @@
+#include "../include/function_names.h"
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 struct O { char pad[0x3F8]; int x; };
-extern long FUN_00188fc8(void *);
+extern long actor_get_flags(void *);
 
-int FUN_001c72f8(struct O *o, void *p)
+int Player_v25(struct O *o, void *p)
 {
     int ret;
 
     if (o->x) {
-        long v = FUN_00188fc8(p);
+        long v = actor_get_flags(p);
         int r = 1;
 
         if (v & ((long)0x8000 << 26))

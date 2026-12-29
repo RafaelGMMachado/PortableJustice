@@ -1,5 +1,6 @@
 /* FUN_001fd700: guia o projetil: aponta para o alvo (handle em 0x34) ou gira o dono aos poucos
  * pela potencia do poder, e refaz o vetor de velocidade. Nomes sao hipoteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -54,8 +55,8 @@ extern char D_003D8E30[];
 extern f32 FUN_001ac028(s32, s32, Info *, char *, s32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
-extern void *FUN_0025a298(H *);
-extern s32 FUN_003459c0(f32);
+extern void *handle_target(H *);
+extern s32 lib_fixunssfsi(f32);
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z)
 {
@@ -78,7 +79,7 @@ static inline void v3_scale(V3 *v, f32 s)
 static inline f32 invsqrt(f32 x)
 {
     u32 bits = *(u32 *)&x;
-    s32 k = FUN_003459c0((f32)bits * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi((f32)bits * -0.5f + 1.5973587e9f);
 
     return *(f32 *)&k;
 }
@@ -132,7 +133,7 @@ void FUN_001fd700(Proj *self, s32 homing)
     if (homing && h_valid(&self->target)) {
         self->yaw = o_yaw(self->o);
         {
-            V3 *p = o_pos(FUN_0025a298(&self->target));
+            V3 *p = o_pos(handle_target(&self->target));
 
             v3_sub3(&d, p, o_pos(self->o));
         }

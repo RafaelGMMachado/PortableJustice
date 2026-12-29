@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Vec1df088 {
@@ -59,14 +60,14 @@ extern char D_003D8878[];
 extern char D_003F88C0[];
 extern char D_003F88C8[];
 
-extern void FUN_0038de10(void *);
-extern void FUN_0038de28(void *);
-extern void FUN_0038de68(void *);
-extern void FUN_0038dea8(void *);
-extern void FUN_002ba2c8(void *);
-extern void FUN_0025a200(s32 *, s32);
-extern void FUN_001a74d8(void *, const char *);
-extern void FUN_001df258(Obj1df088 *, s32);
+extern void PlayerBot_construct(void *);
+extern void PlayerBotStateNormal_construct(void *);
+extern void PlayerBotStateAttack_construct(void *);
+extern void PlayerBotStateKnockBack_construct(void *);
+extern void StandardTarget_construct(void *);
+extern void handle_set(s32 *, s32);
+extern void string_key_make(void *, const char *);
+extern void StandardPlayerBot_v5(Obj1df088 *, s32);
 
 static inline void vec_zero(Vec1df088 *v) {
     v->x = 0;
@@ -76,7 +77,7 @@ static inline void vec_zero(Vec1df088 *v) {
 
 static inline void handle_init(s32 *h) {
     *h = 0;
-    FUN_0025a200(h, 0);
+    handle_set(h, 0);
 }
 
 static inline void flags_init(Flags1df088 *f) {
@@ -86,13 +87,13 @@ static inline void flags_init(Flags1df088 *f) {
     f->unk4 &= ~0xE0;
 }
 
-Obj1df088 *FUN_001df088(Obj1df088 *self) {
-    FUN_0038de10(self);
+Obj1df088 *StandardPlayerBot_construct(Obj1df088 *self) {
+    PlayerBot_construct(self);
     self->vtable = D_003B8028;
-    FUN_0038de28(self->unk4);
-    FUN_0038de68(self->unk24);
-    FUN_0038dea8(self->unk4C);
-    FUN_002ba2c8(self->unk6C);
+    PlayerBotStateNormal_construct(self->unk4);
+    PlayerBotStateAttack_construct(self->unk24);
+    PlayerBotStateKnockBack_construct(self->unk4C);
+    StandardTarget_construct(self->unk6C);
     vec_zero(&self->unk94);
     vec_zero(&self->unkA0);
     vec_zero(&self->unkAC);
@@ -103,10 +104,10 @@ Obj1df088 *FUN_001df088(Obj1df088 *self) {
     handle_init(&self->unkC8);
     handle_init(&self->unkCC);
     handle_init(&self->unkD0);
-    FUN_001a74d8(self->unkF4, D_003D8868);
-    FUN_001a74d8(self->unkFC, D_003F88C0);
-    FUN_001a74d8(self->unk104, D_003F88C8);
-    FUN_001a74d8(self->unk10C, D_003D8878);
+    string_key_make(self->unkF4, D_003D8868);
+    string_key_make(self->unkFC, D_003F88C0);
+    string_key_make(self->unk104, D_003F88C8);
+    string_key_make(self->unk10C, D_003D8878);
     self->unk120 = 0;
     vec_zero(&self->unk124);
     vec_zero(&self->unk130);
@@ -121,7 +122,7 @@ Obj1df088 *FUN_001df088(Obj1df088 *self) {
     self->unk15C = 0;
     flags_init(&self->unk178);
     handle_init(&self->unk1EC);
-    FUN_001df258(self, 0);
+    StandardPlayerBot_v5(self, 0);
     self->unk1F8 = 1.0f;
     return self;
 }

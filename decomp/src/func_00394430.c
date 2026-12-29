@@ -1,3 +1,4 @@
-void func_00394430(void)
+#include "../include/function_names.h"
+void CritterCreature_v14(void)
 {
 }

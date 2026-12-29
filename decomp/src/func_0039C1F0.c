@@ -1,3 +1,4 @@
-void func_0039C1F0(void)
+#include "../include/function_names.h"
+void GuardianAttackState_Attack_v3(void)
 {
 }

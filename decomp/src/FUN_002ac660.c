@@ -1,2 +1,3 @@
-extern void FUN_0026cd58();
-void FUN_002ac660(void) { FUN_0026cd58(); }
+#include "../include/function_names.h"
+extern void Breakable_v30(void *, void *);
+void BreakableAlarm_v30(void *self, void *hit) { Breakable_v30(self, hit); }

@@ -1,4 +1,5 @@
-char *func_003945C8(char *o)
+#include "../include/function_names.h"
+char *TileActor_v42(char *o)
 {
     return o + 0x328;
 }

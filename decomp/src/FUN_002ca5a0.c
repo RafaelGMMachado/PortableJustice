@@ -5,7 +5,7 @@ struct VT {
     short o3; short q3; int (*f3)(void *);
 };
 struct O { struct VT *vt; };
-extern int FUN_00142d70(float, float);
+extern short FUN_00142d70(float, float);
 
 int FUN_002ca5a0(struct O *o, float *p)
 {

@@ -1,3 +1,4 @@
-void func_00384538(void)
+#include "../include/function_names.h"
+void EffectRoundConsoleScreen_v4(void)
 {
 }

@@ -1,5 +1,6 @@
 /* FUN_0012f968: atualização de um efeito preso a um ator (hipótese). Apaga o próprio objeto
    quando o ator sai do estado 15; senão conta o tempo e dispara FUN_00130458 no quadro 17. */
+#include "../include/function_names.h"
 typedef short s16;
 typedef unsigned char u8;
 typedef int s32;
@@ -42,15 +43,15 @@ typedef struct Self {
 
 typedef void (*DtorFn)(void *, s32);
 
-extern Actor *FUN_0025a298(void *);
+extern Actor *handle_target(void *);
 extern void FUN_00130458(Self *, s32);
 
 /* estado 15 do ator, com o próximo estado vazio (-1) ou também 15 */
 static inline s32 notState(Actor *a, s32 st) { return a->state != st; }
 static inline s32 isNone(s32 n) { return n == -1; }
 
-s32 FUN_0012f968(Self *self) {
-    Actor *a = FUN_0025a298(&self->handle);
+s32 EffectWWomanBlock_v2(Self *self) {
+    Actor *a = handle_target(&self->handle);
     s32 done = 0;
 
     if (!self->flags.active || notState(a, 15) || (!isNone(a->next) && (a->next ^ 15) != 0)) {

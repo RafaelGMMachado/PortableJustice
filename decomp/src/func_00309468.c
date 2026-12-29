@@ -1,3 +1,4 @@
-void func_00309468(void)
+#include "../include/function_names.h"
+void GuardianTransitionState_v2(void)
 {
 }

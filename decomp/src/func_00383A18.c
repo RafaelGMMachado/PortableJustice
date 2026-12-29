@@ -1,4 +1,5 @@
-int func_00383A18(char *o)
+#include "../include/function_names.h"
+int EffectSwoosh_v22(char *o)
 {
     return *(int *)(o + 0xC);
 }

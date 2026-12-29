@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern char D_003BBB38[];
 extern char D_003E0EE0[];
 extern char D_003E0EF0[];
 extern char D_003E0F08[];
 typedef struct { char pad[0x360]; int x360, x364, x368, x36C, x370, x374; char *vt; } Obj;
-extern void FUN_0019e3d8(Obj *, int, int, char *, char *, char *);
+extern void Skill_construct(Obj *, int, int, char *, char *, char *);
 
-Obj *FUN_0024e3d8(Obj *o)
+Obj *SkillSGFlyingStrike_construct(Obj *o)
 {
-    FUN_0019e3d8(o, 77, 13, D_003E0EE0, D_003E0EF0, D_003E0F08);
+    Skill_construct(o, 77, 13, D_003E0EE0, D_003E0EF0, D_003E0F08);
     o->vt = D_003BBB38;
     o->x368 = 0;
     o->x36C = 1;

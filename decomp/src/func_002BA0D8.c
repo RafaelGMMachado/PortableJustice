@@ -1,5 +1,6 @@
+#include "../include/function_names.h"
 struct O { char pad[4]; unsigned short s4, s6, s8, sa; char pad2[0xc]; unsigned char b18, b19, b1a, b1b, b1c; };
-void func_002BA0D8(struct O *o)
+void StandardActivityMetrics_v1(struct O *o)
 {
     o->s4 = 0x48;
     o->s6 = 0x1E0;

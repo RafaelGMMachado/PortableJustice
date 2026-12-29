@@ -1,4 +1,5 @@
 /* FUN_00301408: construtor com cinco sub-objetos (classe base de no com handle, e derivadas). */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -52,9 +53,9 @@ typedef struct {
     s32 fF8;                /* 0x0F8 */
 } Obj;
 
-extern void FUN_0039b200(Obj *self);
-extern void FUN_0025a200(Handle *h, void *p);
-extern void *FUN_00374bec(void *dst, s32 c, s32 n);
+extern void TheKeyState_construct(Obj *self);
+extern void handle_set(Handle *h, void *p);
+extern void *lib_memset(void *dst, s32 c, s32 n);
 extern void FUN_00383760(Frame *f, V3 *pos, V3 *up);
 extern char D_003C5750[];
 extern char D_003C5790[];
@@ -72,7 +73,7 @@ static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) {
 
 static inline void handle_init(Handle *h, void *p) {
     h->p = 0;
-    FUN_0025a200(h, p);
+    handle_set(h, p);
 }
 
 static inline void node_init(Node *n) {
@@ -111,7 +112,7 @@ static inline void frame_init(Frame *f) {
 
     f->a = 0;
     f->b = 0;
-    FUN_00374bec(f->m, 0, 0x30);
+    lib_memset(f->m, 0, 0x30);
     v3_set(&pos, 0.0f, 0.0f, 0.0f);
     v3_set(&up, 0.0f, 1.0f, 0.0f);
     FUN_00383760(f, &pos, &up);
@@ -126,8 +127,8 @@ static inline void nodeB_init(NodeF *n) {
     n->f64 = 0;
 }
 
-Obj *FUN_00301408(Obj *self) {
-    FUN_0039b200(self);
+Obj *TheKeyStateAttack_construct(Obj *self) {
+    TheKeyState_construct(self);
     self->vtbl = D_003C5750;
     nodeA_init(&self->n08);
     nodeB_init(&self->n20);

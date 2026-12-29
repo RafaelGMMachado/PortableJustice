@@ -1,3 +1,5 @@
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -11,7 +13,7 @@ typedef struct { u8 pad0[0x30]; u16 keys; u8 pad32[0x2E]; u16 n; } Anim;
 extern Key D_003FAF10;
 
 s32 FUN_00180d48(Anim *);
-void *FUN_00374bec(void *, s32, s32); /* memset */
+void *lib_memset(void *, s32, s32); /* memset */
 void FUN_00107ef8(void *, s32, Mat34 *);
 void FUN_00140fb0(Mat34 *);
 void FUN_00140f80(Mat33 *);
@@ -33,10 +35,10 @@ static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) {
 }
 
 static inline void m34_zero(Mat34 *m) {
-    FUN_00374bec(m, 0, sizeof(*m));
+    lib_memset(m, 0, sizeof(*m));
 }
 
-void FUN_00180f88(Anim *o, void *model, V3 pos, s16 angle, s32 frame, V3 *out, f32 *outY, Mat33 *mat, f32 scale) {
+void FUN_00180f88(Anim *o, void *model, BYREF_PARAM(V3, pos), s16 angle, s32 frame, V3 *out, f32 *outY, Mat33 *mat, f32 scale) { BYREF_LOCAL(V3, pos)
     V3 res;
     union { V3 tmp; Key key; } u;
     char *p;

@@ -1,7 +1,8 @@
-extern void FUN_001628f8(int);
+#include "../include/function_names.h"
+extern void death_task_start(int);
 
-int FUN_001016d8(void)
+int script_loadCheckPoint(void)
 {
-    FUN_001628f8(0);
+    death_task_start(0);
     return 0;
 }

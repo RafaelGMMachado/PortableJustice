@@ -1,10 +1,11 @@
-extern void FUN_00174b78(void *);
+#include "../include/function_names.h"
+extern void list_free_all(void *);
 extern void FUN_0017c7e8(void *);
 extern char D_003B7E18[];
-void func_0038D9E8(char *self, int flags)
+void PlayerStateJumpAutoHit_destroy(char *self, int flags)
 {
     *(char **)(self + 0xC) = D_003B7E18;
-    FUN_00174b78(self + 16);
+    list_free_all(self + 16);
     if (flags & 1)
         FUN_0017c7e8(self);
 }

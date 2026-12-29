@@ -1,3 +1,4 @@
-void func_00129488(void)
+#include "../include/function_names.h"
+void EffectSimpleShockwave_v1(void)
 {
 }

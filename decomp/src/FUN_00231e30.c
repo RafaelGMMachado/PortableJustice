@@ -6,6 +6,8 @@
  *  - métodos do V3 como static inline com ponteiro de saída e um único temporário t reaproveitado;
  *  - a terceira amostra vai para r e é copiada para a (retorno por valor do C++ escrito à mão).
  */
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef int s32;
 typedef unsigned int u32;
 typedef float f32;
@@ -22,7 +24,7 @@ extern u32 D_003F7278;
 extern Emitter D_00573698;
 extern Emitter D_006C63D8;
 
-void FUN_0018b7e0(Emitter *e, V3 *pos, V3 *vel, f32 age);
+void particle_add(Emitter *e, V3 *pos, V3 *vel, f32 age);
 
 static inline f32 frand(void)
 {
@@ -70,8 +72,8 @@ static inline void v3_neg(V3 *r, V3 *a)
     v3_set(r, -a->x, -a->y, -a->z);
 }
 
-void FUN_00231e30(f32 scale, V3 pos, V3 dir)
-{
+void FUN_00231e30(f32 scale, BYREF_PARAM(V3, pos), BYREF_PARAM(V3, dir))
+{ BYREF_LOCAL(V3, pos) BYREF_LOCAL(V3, dir)
     V3 p;
     V3 v;
     V3 t;
@@ -92,7 +94,7 @@ void FUN_00231e30(f32 scale, V3 pos, V3 dir)
         v3_add(&p, &pos);
         v3_rand(&v);
         v3_scale(&v, 2.0f);
-        FUN_0018b7e0(&D_006C63D8, &p, &v, 0.0f);
+        particle_add(&D_006C63D8, &p, &v, 0.0f);
         v3_set(&r, 0.0f, 0.0f, 0.0f);
         v3_rand(&r);
         a = r;
@@ -102,13 +104,13 @@ void FUN_00231e30(f32 scale, V3 pos, V3 dir)
         v3_add(&v, &t);
         v.z *= 5.0f;
         v3_scale(&v, 4.0f);
-        FUN_0018b7e0(&D_00573698, &p, &v, 0.0f);
-        FUN_0018b7e0(&D_00573698, &p, &v, 0.0f);
-        FUN_0018b7e0(&D_00573698, &p, &v, 0.0f);
+        particle_add(&D_00573698, &p, &v, 0.0f);
+        particle_add(&D_00573698, &p, &v, 0.0f);
+        particle_add(&D_00573698, &p, &v, 0.0f);
         v3_neg(&t, &v);
         v = t;
-        FUN_0018b7e0(&D_00573698, &p, &v, 0.0f);
-        FUN_0018b7e0(&D_00573698, &p, &v, 0.0f);
-        FUN_0018b7e0(&D_00573698, &p, &v, 0.0f);
+        particle_add(&D_00573698, &p, &v, 0.0f);
+        particle_add(&D_00573698, &p, &v, 0.0f);
+        particle_add(&D_00573698, &p, &v, 0.0f);
     }
 }

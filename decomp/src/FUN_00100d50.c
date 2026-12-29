@@ -1,8 +1,9 @@
 /* Float result * 1000.0f, truncated to int. */
+#include "../include/function_names.h"
 struct Arg { int a0; int a4; int a8; };
 extern float FUN_00142c98(int);
 
-int FUN_00100d50(void *ctx, struct Arg *arg)
+int script_cos1000(void *ctx, struct Arg *arg)
 {
     return (int)(FUN_00142c98(arg->a4) * 1000.0f);
 }

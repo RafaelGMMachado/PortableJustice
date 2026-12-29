@@ -1,0 +1,190 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "RafaelGMMachado/PortableJustice",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your disc image (.iso) of the USA PlayStation 2 release, serial SLUS-21304.",
+      "formats": [{ "type": "file", "extensions": ["iso"] }],
+      "check": { "iso9660": "SLUS_213.04", "ids": ["SLUS-21304"] },
+      "dumps": [{ "name": "USA", "size": 2556166144, "crc32": "61abfc8b" }]
+    },
+    {
+      "id": "psp", "role": "other", "optional": true,
+      "label": "Optional: your disc image (.iso) of the PSP release.",
+      "help": "Adds Supergirl and Black Canary, sold in the game's shop.",
+      "formats": [{ "type": "file", "extensions": ["iso"] }]
+    },
+    {
+      "id": "xbox", "role": "other", "optional": true,
+      "label": "Optional: your disc image (.iso) of the Xbox release.",
+      "help": "Plays its movies, which have a better picture.",
+      "formats": [{ "type": "file", "extensions": ["iso"] }]
+    }
+  ],
+  "start": {
+    "program": ["PortableJustice.exe"],
+    "args": ["--game", "{input:game}", "--data", "{data}", "--psp={input:psp}", "--xbox={input:xbox}"],
+    "opens": "game"
+  },
+  "config": [
+    { "id": "main", "format": "ini", "file": [{ "path": "{data}/configuracao.txt" }] }
+  ],
+  "settings": [
+    {
+      "id": "fullscreen", "label": "Screen Mode", "group": "Display",
+      "help": "Borderless is a window as large as the screen. Alt+Enter or F11 switches while playing.",
+      "choices": [
+        { "label": "Borderless", "set": { "tela_cheia": "sim" } },
+        { "label": "Window", "set": { "tela_cheia": "nao" } }
+      ],
+      "defaults": { "tela_cheia": "sim" }
+    },
+    {
+      "id": "window", "label": "Window Size", "group": "Display",
+      "choices": [
+        { "label": "1280 x 720", "set": { "janela": "1280x720" } },
+        { "label": "1600 x 900", "set": { "janela": "1600x900" } },
+        { "label": "1920 x 1080", "set": { "janela": "1920x1080" } },
+        { "label": "2560 x 1440", "set": { "janela": "2560x1440" } }
+      ],
+      "defaults": { "janela": "1280x720" },
+      "when": { "tela_cheia": "nao" }
+    },
+    {
+      "id": "aspect", "label": "Aspect Ratio", "group": "Display",
+      "help": "Wider pictures show more of the sides. The scenes of the story are 16:9, and some menus stay in 4:3.",
+      "choices": [
+        { "label": "Screen", "set": { "proporcao": "auto" } },
+        { "label": "4:3", "set": { "proporcao": "4:3" } },
+        { "label": "16:10", "set": { "proporcao": "16:10" } },
+        { "label": "16:9", "set": { "proporcao": "16:9" } },
+        { "label": "21:9", "set": { "proporcao": "21:9" } },
+        { "label": "32:9", "set": { "proporcao": "32:9" } }
+      ],
+      "defaults": { "proporcao": "auto" }
+    },
+    {
+      "id": "resolution", "label": "Resolution", "group": "Graphics",
+      "help": "What the game draws at, in times the PlayStation 2's. Auto follows your screen.",
+      "choices": [
+        { "label": "Auto", "set": { "escala": "auto" } },
+        { "label": "1x", "set": { "escala": "1" } },
+        { "label": "2x", "set": { "escala": "2" } },
+        { "label": "4x", "set": { "escala": "4" } },
+        { "label": "8x", "set": { "escala": "8" } }
+      ],
+      "defaults": { "escala": "auto" }
+    },
+    {
+      "id": "sharpness", "label": "Sharpness", "group": "Graphics",
+      "slider": { "key": "nitidez", "min": 0, "max": 1, "step": 0.05, "format": "%.2f" },
+      "defaults": { "nitidez": "0.3" }
+    },
+    {
+      "id": "framerate", "label": "Frame Rate", "group": "Display",
+      "help": "The game always runs at 60 steps per second. The rest are pictures in between.",
+      "choices": [
+        { "label": "Screen", "set": { "quadros": "auto" } },
+        { "label": "60", "set": { "quadros": "60" } },
+        { "label": "120", "set": { "quadros": "120" } },
+        { "label": "144", "set": { "quadros": "144" } },
+        { "label": "240", "set": { "quadros": "240" } },
+        { "label": "No Limit", "set": { "quadros": "livre" } }
+      ],
+      "defaults": { "quadros": "auto" }
+    },
+    {
+      "id": "vsync", "label": "V-Sync", "group": "Display",
+      "help": "Waits for the screen, which then never shows two pictures at once. It also keeps the frame rate at the screen's.",
+      "choices": [
+        { "label": "On", "set": { "vsync": "sim" } },
+        { "label": "Off", "set": { "vsync": "nao" } }
+      ],
+      "defaults": { "vsync": "sim" }
+    },
+    {
+      "id": "trail", "label": "Motion Trail", "group": "Graphics",
+      "help": "The trail of the last picture when the camera moves closer or away.",
+      "choices": [
+        { "label": "On", "set": { "rastro": "sim" } },
+        { "label": "Off", "set": { "rastro": "nao" } }
+      ],
+      "defaults": { "rastro": "sim" }
+    },
+    {
+      "id": "heat", "label": "Heat Haze", "group": "Graphics",
+      "help": "The hot air that shakes what is behind it.",
+      "choices": [
+        { "label": "On", "set": { "calor": "sim" } },
+        { "label": "Off", "set": { "calor": "nao" } }
+      ],
+      "defaults": { "calor": "sim" }
+    },
+    {
+      "id": "lighting", "label": "Enhanced Lighting", "group": "Graphics",
+      "help": "Not in the original game: explosions and glows light up what is near them.",
+      "choices": [
+        { "label": "On", "set": { "iluminacao": "sim" } },
+        { "label": "Off", "set": { "iluminacao": "nao" } }
+      ],
+      "defaults": { "iluminacao": "nao" }
+    },
+    {
+      "id": "voice", "label": "Voice Volume", "group": "Sound",
+      "help": "On top of the effects volume, which is in the game's own options. The scenes of the story don't change.",
+      "slider": { "key": "falas", "min": 0, "max": 100, "step": 10, "format": "%.0f" },
+      "defaults": { "falas": "100" }
+    },
+    {
+      "id": "buttons", "label": "Button Icons", "group": "Controls",
+      "help": "The buttons shown in the game's texts. Auto follows what you used last. To change the buttons, open Options, Controls in the game.",
+      "choices": [
+        { "label": "Auto", "set": { "botoes": "auto" } },
+        { "label": "PlayStation 2", "set": { "botoes": "ps2" } },
+        { "label": "Keyboard", "set": { "botoes": "teclado" } },
+        { "label": "Xbox", "set": { "botoes": "xbox" } },
+        { "label": "PlayStation", "set": { "botoes": "playstation" } }
+      ],
+      "defaults": { "botoes": "auto" }
+    },
+    {
+      "id": "language", "label": "Language", "group": "Game",
+      "help": "The language of the game's texts. Voices stay in English. Spanish, German, French and Italian are the ones in the disc, and what it does not translate stays in English too.",
+      "choices": [
+        { "label": "English", "set": { "idioma": "ingles" } },
+        { "label": "Español", "set": { "idioma": "espanhol" } },
+        { "label": "Deutsch", "set": { "idioma": "alemao" } },
+        { "label": "Français", "set": { "idioma": "frances" } },
+        { "label": "Italiano", "set": { "idioma": "italiano" } },
+        { "label": "Português", "set": { "idioma": "portugues" } }
+      ],
+      "defaults": { "idioma": "ingles" }
+    },
+    {
+      "id": "single", "label": "One Controller", "group": "Controls",
+      "help": "Who plays with the controller when there is only one. Player 1 always has the keyboard, and Player 2 joins with Start.",
+      "choices": [
+        { "label": "Player 1", "set": { "controle_unico": "jogador1" } },
+        { "label": "Player 2", "set": { "controle_unico": "jogador2" } }
+      ],
+      "defaults": { "controle_unico": "jogador1" }
+    }
+  ],
+  "saves": ["{data}/saves"],
+  "folders": {
+    "saves": [{ "path": "{data}/saves" }],
+    "logs": [{ "path": "{data}" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "open": "saves" }
+  ],
+  "exit_codes": {
+    "20": "It couldn't read your copy of the game. It needs the USA PlayStation 2 disc image (.iso), serial SLUS-21304. Pick it again on the game's page.",
+    "21": "A line in the settings file isn't right. The newest log says which one."
+  },
+  "system": {
+    "windows": { "version": "10", "graphics": { "d3d11": "11_0" } }
+  }
+}

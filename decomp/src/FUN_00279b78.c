@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { s16 d; s16 i; void *(*f)(); } VE;
@@ -26,11 +27,11 @@ typedef struct Self {
 extern char D_003F9788[];
 extern char D_003E40A8[];
 
-void *FUN_00346850(void *(*ti)(void), void (*to)(void), s32 flag, void *obj, void (*from)(void), void *src);
-void FUN_00386e40(void);
-void FUN_003887f0(void);
+void *lib_dynamic_cast(void *(*ti)(void), void (*to)(void), s32 flag, void *obj, void (*from)(void), void *src);
+void Player_type(void);
+void GameObject_type(void);
 void FUN_001c4be0(s32 id, s32 a);
-void *FUN_00176f38(char *a, char *b, s32 c);
+void *lump_get_entry(char *a, char *b, s32 c);
 void FUN_001a4640(void *mgr, V3 *pos, f32 vol);
 
 static inline void *dcast(Obj *p)
@@ -40,7 +41,7 @@ static inline void *dcast(Obj *p)
     if (!p)
         return 0;
     vt = *(VT0 **)p;
-    return FUN_00346850(vt->ti, FUN_00386e40, 1, (char *)p + vt->off, FUN_003887f0, p);
+    return lib_dynamic_cast(vt->ti, Player_type, 1, (char *)p + vt->off, GameObject_type, p);
 }
 
 static inline void *get_sub(Actor *o)
@@ -88,7 +89,7 @@ void FUN_00279b78(Self *self, Obj *o)
         alpha = 0x40;
     alpha = (s32)((f32)alpha * 0.75f);
     set_alpha(a, alpha);
-    m = FUN_00176f38(D_003F9788, D_003E40A8, 1);
+    m = lump_get_entry(D_003F9788, D_003E40A8, 1);
     {
         V3 tmp = *get_pos(self);
         FUN_001a4640(m, &tmp, 1.0f);

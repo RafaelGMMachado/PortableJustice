@@ -1,3 +1,4 @@
-void func_00383E70(void)
+#include "../include/function_names.h"
+void EffectRespawn_v1(void)
 {
 }

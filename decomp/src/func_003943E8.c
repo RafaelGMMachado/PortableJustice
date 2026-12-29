@@ -1,4 +1,5 @@
-int func_003943E8(void)
+#include "../include/function_names.h"
+int CritterCreature_v7(void)
 {
     return 0;
 }

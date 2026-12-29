@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Atualização por quadro de um estado global (hipótese: menu/sequência em andamento). */
@@ -24,7 +25,7 @@ extern char D_004C2200[];
 
 extern s32 FUN_0014feb8(void);
 extern void FUN_0014fe68(void);
-extern struct E__FUN_0032fb58 *FUN_00189e88(s32);
+extern struct E__FUN_0032fb58 *pad_input(s32);
 extern void FUN_00330de8(void);
 extern void FUN_0032fe50(s32);
 extern void FUN_003301d8(s32);
@@ -33,12 +34,12 @@ extern s32 FUN_0031c6a0(void);
 extern void FUN_0032f280(void *);
 extern void FUN_001188c8(void *);
 
-void FUN_0032fb58(void)
+void task_flashPlayerRun(void)
 {
     if (D_003FA164 == 0)
         return;
     if (FUN_0014feb8()) {
-        if (FUN_00189e88(D_003FA174)->f10 & 0x800)
+        if (pad_input(D_003FA174)->f10 & 0x800)
             FUN_0014fe68();
         return;
     }
@@ -56,7 +57,7 @@ void FUN_0032fb58(void)
         FUN_001a5ff8(0);
         D_003FA1AC = 0;
     } else {
-        if (D_003FA818 == 0 && D_003FA174 == -1 && (FUN_00189e88(0)->f10 & 0x840))
+        if (D_003FA818 == 0 && D_003FA174 == -1 && (pad_input(0)->f10 & 0x840))
             D_003FA174 = 0;
     }
     D_003FA170 = FUN_0031c6a0();

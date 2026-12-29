@@ -1,3 +1,4 @@
-void func_00383960(void)
+#include "../include/function_names.h"
+void EffectBurstRockChunks_v1(void)
 {
 }

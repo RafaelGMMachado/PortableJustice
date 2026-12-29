@@ -1,3 +1,4 @@
-void func_003840D0(void)
+#include "../include/function_names.h"
+void EffectFlashIdle_v5(void)
 {
 }

@@ -1,4 +1,5 @@
-int func_00391F00(void)
+#include "../include/function_names.h"
+int SpellPlasmaBolt_v7(void)
 {
     return 0;
 }

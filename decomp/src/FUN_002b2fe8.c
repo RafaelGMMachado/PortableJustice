@@ -1,5 +1,7 @@
 /* Construtor derivado (base FUN_002c0018, Vec3 por valor), componente em +0x98 e um recurso ligado a ele. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct { f32 x, y, z; } Vec3;
 
@@ -27,13 +29,13 @@ extern char D_003C0918[];
 extern char D_003E5AC0[];
 extern char D_003E5AD0[];
 
-extern void FUN_002c0018(Obj *, s32, Vec3 *, s32);
-extern void FUN_002bf138(Comp *, Obj *);
+extern void ModelEffectActor_construct(Obj *, s32, Vec3 *, s32);
+extern void SimpleBehavior_construct(Comp *, Obj *);
 extern void FUN_00181ce8(Obj *);
-extern void *FUN_00176f38(char *name, char *sub, s32 warn);
-extern void FUN_00106a88(void *, void *, s32, f32);
-extern void FUN_00176ec0(char *);
-extern s64 FUN_00188fc8(Obj *);
+extern void *lump_get_entry(char *name, char *sub, s32 warn);
+extern void FUN_00106a88(f32, void *, void *, s32);
+extern void lump_get(char *);
+extern s64 actor_get_flags(Obj *);
 extern void FUN_00188fd0(Obj *, s64);
 
 static inline void *vget(Comp *o, s32 k)
@@ -42,20 +44,20 @@ static inline void *vget(Comp *o, s32 k)
     return ((void *(*)(void *))e->f)((char *)o + e->d);
 }
 
-Obj *FUN_002b2fe8(Obj *self, s32 a1, Vec3 pos, s32 a3)
-{
+Obj *BigFan_construct(Obj *self, s32 a1, BYREF_PARAM(Vec3, pos), s32 a3)
+{ BYREF_LOCAL(Vec3, pos)
     void *res;
 
-    FUN_002c0018(self, a1, &pos, a3);
+    ModelEffectActor_construct(self, a1, &pos, a3);
     self->vtbl = D_003C0918;
-    FUN_002bf138(&self->comp, self);
+    SimpleBehavior_construct(&self->comp, self);
     self->f25C = 0;
     self->f254 = 1;
     self->f258 = -1;
     FUN_00181ce8(self);
-    res = FUN_00176f38(D_003E5AC0, D_003E5AD0, 1);
-    FUN_00106a88(vget(vget(&self->comp, 8), 11), res, 3, 0.1f);
-    FUN_00176ec0(D_003E5AC0);
-    FUN_00188fd0(self, FUN_00188fc8(self) | 0x2000);
+    res = lump_get_entry(D_003E5AC0, D_003E5AD0, 1);
+    FUN_00106a88(0.1f, vget(vget(&self->comp, 8), 11), res, 3);
+    lump_get(D_003E5AC0);
+    FUN_00188fd0(self, actor_get_flags(self) | 0x2000);
     return self;
 }

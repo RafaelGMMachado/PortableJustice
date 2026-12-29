@@ -1,3 +1,4 @@
-void func_00384460(void)
+#include "../include/function_names.h"
+void EffectHoney_v4(void)
 {
 }

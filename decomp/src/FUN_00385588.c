@@ -15,7 +15,7 @@ s32 FUN_00385588(void *arg0, u32 arg1) {
         do {
             temp_v0 = var_a1 * 4;
             var_a1 += 1;
-            temp_v0_2 = temp_v0 + (*(s32 *)((char *)arg0 + 0x0));
+            temp_v0_2 = (void *)(__PTRDIFF_TYPE__)(temp_v0 + (*(s32 *)((char *)arg0 + 0x0)));
             (*(s32 *)((char *)temp_v0_2 + 0x0)) = (s32) (*(s32 *)((char *)temp_v0_2 + 0x4));
         } while (var_a1 < (u32) ((*(s32 *)((char *)arg0 + 0x4)) - 1));
     }

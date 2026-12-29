@@ -1,4 +1,5 @@
-extern void FUN_00380ec0(int, char *, void *);
-extern void FUN_0017b458(void *);
+#include "../include/function_names.h"
+extern void debug_print(int, char *, void *);
+extern void heap_free(void *);
 extern char D_003EBAA8[];
-void FUN_00319d00(void *o) { FUN_00380ec0(0x20, D_003EBAA8, o); FUN_0017b458(o); }
+void FUN_00319d00(void *o) { debug_print(0x20, D_003EBAA8, o); heap_free(o); }

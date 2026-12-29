@@ -1,3 +1,4 @@
-void func_00384290(void)
+#include "../include/function_names.h"
+void EffectFootShuffle_v3(void)
 {
 }

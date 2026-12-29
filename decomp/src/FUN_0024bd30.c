@@ -1,6 +1,8 @@
 /* FUN_0024bd30: se o personagem tem o poder em nível 2 ou mais, procura em volta dele o primeiro
  * alvo que esteja dentro do alcance do poder e o devolve (0 se não houver). Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 {
     f32 x, y, z;
@@ -69,9 +71,13 @@ extern Team D_006C2D60[];
 extern f32 FUN_001ac028(s32, s32, Info *, char *, s32);
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
+#ifdef __mips__
 extern void FUN_00322300(V3, s32, f32, f32, s64, List *, f32, s32, s32);
+#else
+extern void FUN_00322300(BYREF(V3), s32, int, List *, s32, s32, f32, f32, f32);
+#endif
 extern float sqrtf(float);
-extern void FUN_00174b78(List *);
+extern void list_free_all(List *);
 
 #define VENT(v, off) ((VE *)(*(char **)(v) + (off)))
 static inline V3 *o_pos(void *o)
@@ -144,7 +150,7 @@ static inline f32 power(Info *info, u8 k, char *name)
     return FUN_001ac028(0, info->kind, info, name, D_003A9DE8[k]);
 }
 
-Target *FUN_0024bd30(Power *self, Actor *actor)
+Target *SkillSGColdBreath_v7(Power *self, Actor *actor)
 {
     s32 lv = extra_levels(self, actor);
 
@@ -161,9 +167,13 @@ Target *FUN_0024bd30(Power *self, Actor *actor)
         mask = ((s64)0xB002 << 22) | 0x200;
         FUN_00181bb8(&mask);
         v = *o_pos(actor);
+#ifdef __mips__
         FUN_00322300(v, o_yaw(actor),
                      power(info, k, D_003F8978) * 12.0f,
                      h, ((s64)0x9000 << 21) | 0x400, &list, 0.0f, 0, 1);
+#else
+        FUN_00322300(BYREF_ARG(v), o_yaw(actor), ((s64)0x9000 << 21) | 0x400, &list, 0, 1, power(info, k, D_003F8978) * 12.0f, h, 0.0f);
+#endif
         FUN_00181bd0();
         for (n = list.head; n; n = n->next) {
             Target *t = n->o;
@@ -178,11 +188,11 @@ Target *FUN_0024bd30(Power *self, Actor *actor)
             d = v3_len(&v);
             r = power(info, k, D_003F8978);
             if (inside(d, r * 12.0f + o_rad(t))) {
-                FUN_00174b78(&list);
+                list_free_all(&list);
                 return t;
             }
         }
-        FUN_00174b78(&list);
+        list_free_all(&list);
     }
     return 0;
 }

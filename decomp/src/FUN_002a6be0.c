@@ -1,4 +1,5 @@
 /* Construtor: conta min(altura / 9 * 0.5, 24) itens e grava o y e o estado de cada um. */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -38,7 +39,7 @@ static inline const s32 *min_ref(const s32 *a, const s32 *b) {
     return *b < *a ? b : a;
 }
 
-Obj2A6BE0 *FUN_002a6be0(Obj2A6BE0 *self, Owner2A6BE0 *owner) {
+Obj2A6BE0 *ElectricalFieldEffect_construct(Obj2A6BE0 *self, Owner2A6BE0 *owner) {
     s32 max;
     s32 fit;
     f32 y;

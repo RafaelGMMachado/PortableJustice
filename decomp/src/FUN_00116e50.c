@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 extern volatile int D_003F6F3C;
 extern char D_003F6F39;
 extern char D_003F6F38;
@@ -10,7 +11,7 @@ asm(".extern D_003F6F44, 4");
 asm(".extern D_003F6ED4, 4");
 extern int ReferThreadStatus(int, void *);
 
-void FUN_00116e50(void)
+void loading_thread_stop(void)
 {
     if (D_003F6F3C)
         do {

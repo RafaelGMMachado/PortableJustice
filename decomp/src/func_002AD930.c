@@ -1,4 +1,5 @@
-int func_002AD930(void)
+#include "../include/function_names.h"
+int QueenBeeFloor_v45(void)
 {
     return 1;
 }

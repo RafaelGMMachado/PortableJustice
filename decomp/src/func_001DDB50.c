@@ -1,3 +1,4 @@
-void func_001DDB50(void)
+#include "../include/function_names.h"
+void PlayerStateMiniGame_v2(void)
 {
 }

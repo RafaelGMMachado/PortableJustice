@@ -1,4 +1,5 @@
-int func_00103018(void)
+#include "../include/function_names.h"
+int script_clearRecall(void)
 {
     return 0;
 }

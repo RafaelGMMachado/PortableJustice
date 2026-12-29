@@ -85,6 +85,7 @@ PadState map_inputs(const PadConfig& config, const std::vector<int>& keys_down, 
 
 // Leitura do hardware (Windows; fora dele, devolvem vazio/desconectado).
 void poll_keyboard(std::vector<int>& keys_down);                  // VKs apertados, em ordem crescente
+void vibrate_xinput(int user, bool small, uint8_t big);           // os dois motores: o fino (liga e desliga) e o forte (0..255)
 bool poll_xinput(int user, XInputPad& out);                       // false se o controle não existe
 
 }  // namespace jlh::input

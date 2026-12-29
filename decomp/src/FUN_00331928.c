@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VE {
@@ -54,7 +55,7 @@ extern Mgr *D_003FA164;
 
 extern s32 FUN_00331ad0(Obj *, s32, Item *);
 extern void *FUN_0017c778(s32);
-extern Created *FUN_0033cee0(void *, Item *, s32);
+extern Created *FSprite_construct_0033cee0(void *, Item *, s32);
 extern Mgr *FUN_0032eea8(Mgr *, s32);
 extern void FUN_00331868(Obj *, Obj *, Item *, u16);
 extern s32 FUN_00331da0(Obj *, void *, u16);
@@ -82,7 +83,7 @@ void FUN_00331928(Obj *self)
             if (item->type == 3) {
                 if (node->kind < 2 && (node->flags & 0x20) &&
                     !FUN_00331ad0(self, node->param, item)) {
-                    Created *c = FUN_0033cee0(FUN_0017c778(0x50), item, node->param);
+                    Created *c = FSprite_construct_0033cee0(FUN_0017c778(0x50), item, node->param);
 
                     if (c != 0) {
                         Obj *child = c->child;

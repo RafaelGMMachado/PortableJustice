@@ -1,3 +1,4 @@
-void func_00245320(void)
+#include "../include/function_names.h"
+void SpellBCMartial_v5(void)
 {
 }

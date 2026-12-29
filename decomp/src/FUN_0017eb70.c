@@ -1,12 +1,14 @@
 /* FUN_0017eb70: sombras do personagem. Monta o pacote DMA/VIF/GIF: limpa o alvo, desenha cada modelo
  * de D_005CE748 visto de cima e projeta o resultado no chão em um quadrado texturizado; envia com
  * FUN_0011a3e0. Métodos inline = classe do g++ (os mesmos de FUN_00180560). */
+#include "../include/function_names.h"
 asm(".extern D_003F7D38, 4");
 asm(".extern D_003F7D40, 4");
 asm(".extern D_003F7D44, 4");
 asm(".extern D_003F7D48, 4");
 asm(".extern D_003FAF00, 4");
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Mat4 { f32 m[16]; } Mat4;
@@ -46,15 +48,15 @@ extern char D_003A5780[];
 extern Mat34 D_006BC800;
 extern Mat4 D_006BC830;
 
-extern void *FUN_00374bec(void *, s32, s32);
-extern void FUN_00173350(V3, Off *);
+extern void *lib_memset(void *, s32, s32);
+extern void FUN_00173350(BYREF(V3), Off *);
 extern void FUN_00107fc8(Pkt *, s32);
 extern void FUN_001421f0(Mat4 *, f32);
 extern void FUN_00142260(Mat4 *, f32, f32, f32);
-extern f32 FUN_00142558(V3 *, Mat4 *, V3);
+extern f32 matrix_transform_point_w(V3 *, Mat4 *, BYREF(V3));
 extern void FUN_00177078(void *, void *, void *);
 extern s32 FUN_00177090(void *);
-extern s32 FUN_0011a3e0(u8 *, s32, s32, s32, s32);
+extern s32 dma_list_add(u8 *, s32, s32, s32, s32);
 
 static inline void pkt_ad(Pkt *k, u64 v, u64 r)
 {
@@ -163,7 +165,7 @@ static inline u32 rgba(u32 r, u32 g, u32 b, u32 a)
     return r | g << 8 | b << 16 | a << 24;
 }
 
-static inline void mzero(void *m) { FUN_00374bec(m, 0, 0x40); }
+static inline void mzero(void *m) { lib_memset(m, 0, 0x40); }
 static inline s64 bit(s32 n) { return (s64)1 << n; }
 static inline const s32 *imax(const s32 *a, const s32 *b) { return *a < *b ? b : a; }
 static inline void v3_set(V3 *o, f32 x, f32 y, f32 z) { o->x = x; o->y = y; o->z = z; }
@@ -181,7 +183,7 @@ static inline u32 rgba8(u8 r, u8 g, u8 b, u8 a) { return r | g << 8 | b << 16 | 
         v3_set(&AX, D_006BC800.m[2], D_006BC800.m[5], D_006BC800.m[8]);                 \
         v3_mul(&off, &AX, 12.0f);                                                       \
         v3_set(&v, v.x - off.x, v.y - off.y, v.z - off.z);                              \
-        w = FUN_00142558(&out, &u.m, v);                                                    \
+        w = FUN_00142558(&out, &u.m, BYREF_ARG(v));                                         \
         q = 1.0f / (w + 12.0f);                                                             \
         pkt_st(&pkt, S, T);                                                                 \
         pkt_rgbaq(&pkt, RGBA80, q);                                                         \
@@ -230,7 +232,7 @@ s32 FUN_0017eb70(f32 h, s32 ctx, Mat34 *at, s8 all)
     pkt_gifend(&pkt);
     pkt_close(&pkt);
     v3_set(&pos, at->pos.x, at->pos.y, at->pos.z);
-    FUN_00173350(pos, t);
+    FUN_00173350(BYREF_ARG(pos), t);
     d = 1;
     if (all) {
         for (i = 0; i < 4; i++) {
@@ -422,6 +424,6 @@ s32 FUN_0017eb70(f32 h, s32 ctx, Mat34 *at, s8 all)
     {
         u8 *old = D_003FAA68;
         D_003FAA68 = pkt.p;
-        return FUN_0011a3e0(old, ctx, FUN_00177090(D_005CE708), 0, 0x10);
+        return dma_list_add(old, ctx, FUN_00177090(D_005CE708), 0, 0x10);
     }
 }

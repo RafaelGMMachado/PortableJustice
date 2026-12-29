@@ -2,6 +2,7 @@
  * amx_Exec: interpretador da máquina virtual Small (Pawn), versão GCC com goto calculado.
  * Escrito a partir do asm e do amx.c público da CompuPhase ("This file may be freely used").
  */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 #ifdef __mips__
@@ -87,8 +88,8 @@ enum {
 #define AMX_EXEC_CONT -2
 
 extern s32 FUN_00323b28(AMX *amx, void *list, s32 number); /* amx_Register */
-extern void *FUN_00374a44(void *dst, const void *src, u32 n); /* memcpy */
-extern s32 FUN_003749b0(const void *a, const void *b, u32 n); /* memcmp */
+extern void *lib_memcpy(void *dst, const void *src, u32 n); /* memcpy */
+extern s32 lib_memcmp(const void *a, const void *b, u32 n); /* memcmp */
 
 #ifdef __mips__
 /* As duas tabelas de rótulos ficam nos dados do jogo. */
@@ -967,7 +968,7 @@ static void *amx_opcodelist_nodebug[] = {
       ABORT(amx,AMX_ERR_MEMACCESS);
     if ((alt+offs)>hea && (alt+offs)<stk || (ucell)(alt+offs)>(ucell)amx->stp)
       ABORT(amx,AMX_ERR_MEMACCESS);
-    FUN_00374a44(data+(s32)alt, data+(s32)pri, (s32)offs);
+    lib_memcpy(data+(s32)alt, data+(s32)pri, (s32)offs);
     NEXT(cip);
   op_cmps:
     GETPARAM(offs);
@@ -982,7 +983,7 @@ static void *amx_opcodelist_nodebug[] = {
       ABORT(amx,AMX_ERR_MEMACCESS);
     if ((alt+offs)>hea && (alt+offs)<stk || (ucell)(alt+offs)>(ucell)amx->stp)
       ABORT(amx,AMX_ERR_MEMACCESS);
-    pri=FUN_003749b0(data+(s32)alt, data+(s32)pri, (s32)offs);
+    pri=lib_memcmp(data+(s32)alt, data+(s32)pri, (s32)offs);
     NEXT(cip);
   op_fill:
     GETPARAM(offs);

@@ -1,5 +1,6 @@
 /* Field getter at +0x4. */
-short func_00388878(char *o)
+#include "../include/function_names.h"
+short GameObject_v3(char *o)
 {
     return *(short *)(o + 0x4);
 }

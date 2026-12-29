@@ -1,4 +1,5 @@
 /* Hypothesis: shutdown helper: release a global object and two static ones. */
+#include "../include/function_names.h"
 asm(".extern D_003F7EB8, 4");
 extern int D_003F7EB8;
 extern char D_00667880[];
@@ -6,7 +7,7 @@ extern char D_006678D8[];
 extern void FUN_00193d90(int);
 extern void FUN_0017ce48(void *);
 
-void FUN_00193cc0(void)
+void pathfinding_shutdown(void)
 {
     FUN_00193d90(D_003F7EB8);
     FUN_0017ce48(D_00667880);

@@ -1,3 +1,4 @@
-void func_0038E8C8(void)
+#include "../include/function_names.h"
+void Power_EffectShockWave_v4(void)
 {
 }

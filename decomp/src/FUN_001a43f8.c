@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003F7F78, 4");
 #include "../include/common.h"
 struct U64 { u64 v; } __attribute__((packed));
@@ -18,11 +19,11 @@ extern s8 D_006978A0[];
 extern char D_003D3670[];
 extern char D_003D36C8[];
 extern u16 D_003F7F78;
-s8 FUN_00162de0(void);
+s8 game_is_paused(void);
 struct Ent *FUN_001068b8(struct Ent *, struct Obj *, s32, f32, f32, f32, f32, f32);
-void FUN_00174b78(void *);
+void list_free_all(void *);
 void FUN_00174bc8(void *, void *, void *);
-void FUN_00380ec0(s32, char *, ...);
+void debug_print(s32, char *, ...);
 s32 FUN_001a43f8(struct Obj *obj, struct Arg *arg, f32 f)
 {
   struct Ent *e;
@@ -41,22 +42,22 @@ s32 FUN_001a43f8(struct Obj *obj, struct Arg *arg, f32 f)
     if (D_00696A10[i].alive == 0) { free_i = i; }
     else if (D_00696A10[i].obj->type == t) {
       n++;
-      if (t != 0 && (lim = D_006978A0[t], c = n < lim, !c)) { FUN_00380ec0(8, D_003D3670); return -1; }
+      if (t != 0 && (lim = D_006978A0[t], c = n < lim, !c)) { debug_print(8, D_003D3670); return -1; }
     }
   }
-  if (free_i == -1) { FUN_00380ec0(8, D_003D36C8, 32); return -1; }
+  if (free_i == -1) { debug_print(8, D_003D36C8, 32); return -1; }
   e = &D_00696A10[free_i];
   e->x6 = 0;
   FUN_001068b8(e, obj, 4, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f);
   if (arg) {
-    FUN_00174b78(D_00696A10[free_i].pl);
+    list_free_all(D_00696A10[free_i].pl);
     FUN_00174bc8(D_00696A10[free_i].pl, (u8 *)arg + 0x20, arg);
     *(struct V12 *)D_00696A10[free_i].v = *(struct V12 *)arg->fn->cb((u8 *)arg + arg->fn->off);
     e->x3A = 0;
   } else {
     e->x3A = 1;
   }
-  D_00696A10[free_i].x3B = FUN_00162de0();
+  D_00696A10[free_i].x3B = game_is_paused();
   D_00696A10[free_i].x3C = 0;
   D_00696A10[free_i].f40 = f;
   D_00696A10[free_i].f44 = 360.0f;

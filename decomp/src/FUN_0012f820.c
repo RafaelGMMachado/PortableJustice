@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 asm(".extern D_003F7210, 4");
@@ -25,23 +26,23 @@ extern const char *D_003A54A8[];
 extern const char *D_003A54B8[];
 extern struct { const char *p; } D_003F7210;
 
-extern void FUN_0011b358(Obj *, Owner *);
-extern void *FUN_00176f38(void *, const char *, s32);
+extern void Effect_construct(Obj *, Owner *);
+extern void *lump_get_entry(void *, const char *, s32);
 extern s32 FUN_001a43f8(void *, Owner *, f32);
 
-Obj *FUN_0012f820(Obj *self, Owner *owner)
+Obj *EffectWWomanBlock_construct(Obj *self, Owner *owner)
 {
     s32 i;
 
-    FUN_0011b358(self, owner);
+    Effect_construct(self, owner);
     self->f10 = 0;
     self->vtbl = D_003B3C60;
     self->flags = (self->flags | 1) & ~6;
     self->f14 = 0;
     for (i = 0; i < 3; i++) {
-        self->h[i] = FUN_00176f38(*owner->bank, (!owner->f3DC ? D_003A54A8[i] : D_003A54B8[i]), 1);
+        self->h[i] = lump_get_entry(*owner->bank, (!owner->f3DC ? D_003A54A8[i] : D_003A54B8[i]), 1);
     }
     self->f14 = owner->fAC;
-    FUN_001a43f8(FUN_00176f38(*owner->bank, D_003F7210.p, 1), owner, 1.0f);
+    FUN_001a43f8(lump_get_entry(*owner->bank, D_003F7210.p, 1), owner, 1.0f);
     return self;
 }

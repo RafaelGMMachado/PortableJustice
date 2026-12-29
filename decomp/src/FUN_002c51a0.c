@@ -1,4 +1,5 @@
 /* FUN_002c51a0: atualizacao por quadro: envia mensagem a si mesmo, conta e despacha dois estados. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -58,7 +59,7 @@ static inline void msg_init(Msg *m, Obj *from, f32 scale) {
     m->extra = 0;
 }
 
-void FUN_002c51a0(Obj *self) {
+void boss_BigBrainiac_v23(Obj *self) {
     Msg msg;
 
     msg_init(&msg, self, 1.0f);

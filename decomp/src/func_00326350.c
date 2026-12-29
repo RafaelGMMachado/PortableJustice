@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,7 +8,7 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-s32 func_00326350(void *arg0, void *arg1)
+s32 script_float(void *arg0, void *arg1)
 {
     union {
         f32 f;

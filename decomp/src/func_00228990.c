@@ -1,3 +1,4 @@
-void func_00228990(void)
+#include "../include/function_names.h"
+void SpellSpeedBoost_v5(void)
 {
 }

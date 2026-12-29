@@ -4,6 +4,8 @@
  * recurso FUN_00176f38(D_003F7470, D_003A54D8[0..2] conforme scale). Métodos do Vec3 do C++ como static inline.
  * A semente do LCG é campo de struct (Seed): com u32 escalar o escalonador põe a leitura de a.x antes da
  * semente no laço 1 e o laço 2 não relê o global. */
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef int s32;
 typedef unsigned int u32;
 typedef float f32;
@@ -14,8 +16,8 @@ typedef struct Emitter Emitter;
 
 extern float sqrtf(float);
 void *FUN_00155c58(Part *p);
-void FUN_0018b7e0(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age);
-void *FUN_00176f38(char *name, char *sub, s32 warn);
+void particle_add(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age);
+void *lump_get_entry(char *name, char *sub, s32 warn);
 s32 FUN_001a4640(void *o, Vec3 *pos, f32 f);
 
 typedef struct { u32 s; } Seed;
@@ -112,8 +114,8 @@ static inline s32 *imin(s32 *a, s32 *b)
     return *b < *a ? b : a;
 }
 
-void FUN_00155c80(Vec3 pos, f32 scale, Emitter *e1, Emitter *e2, Emitter *e3, s32 quiet)
-{
+void FUN_00155c80(BYREF_PARAM(Vec3, pos), f32 scale, Emitter *e1, Emitter *e2, Emitter *e3, s32 quiet)
+{ BYREF_LOCAL(Vec3, pos)
     Part arr[120];
     Vec3 a, b, c, d, e, f, g, h, i3;
     s32 n, max;
@@ -154,7 +156,7 @@ void FUN_00155c80(Vec3 pos, f32 scale, Emitter *e1, Emitter *e2, Emitter *e3, s3
             VScale(&c, &b, scale * 2.06f);
             age = Rand1f() * 0.19f;
             VAdd(&a, &pos);
-            FUN_0018b7e0(e3, &a, &c, age);
+            particle_add(e3, &a, &c, age);
         }
     }
 
@@ -176,7 +178,7 @@ void FUN_00155c80(Vec3 pos, f32 scale, Emitter *e1, Emitter *e2, Emitter *e3, s3
                 a.x = 0; a.y = 0; a.z = 0;
                 RandVec1(&a);
                 VScale(&a, &a, scale * 1.24f);
-                FUN_0018b7e0(e2, &arr[i].pos, &a, (f32)j / 40.0f);
+                particle_add(e2, &arr[i].pos, &a, (f32)j / 40.0f);
             }
         }
     }
@@ -201,7 +203,7 @@ void FUN_00155c80(Vec3 pos, f32 scale, Emitter *e1, Emitter *e2, Emitter *e3, s3
             VScale(&d, &e, scale * 3.0f);
             b = d;
             if (b.z < 0.0f) b.z = -b.z;
-            FUN_0018b7e0(&D_00573640, &a, &b, 0.0f);
+            particle_add(&D_00573640, &a, &b, 0.0f);
         }
     }
 
@@ -221,7 +223,7 @@ void FUN_00155c80(Vec3 pos, f32 scale, Emitter *e1, Emitter *e2, Emitter *e3, s3
             VScale(&d, &e, Rand2f() * 20.0f + 50.0f);
             b = d;
             if (b.z < 0.0f) b.z = -b.z;
-            FUN_0018b7e0(e1, &a, &b, 0.0f);
+            particle_add(e1, &a, &b, 0.0f);
         }
     }
 
@@ -229,6 +231,6 @@ void FUN_00155c80(Vec3 pos, f32 scale, Emitter *e1, Emitter *e2, Emitter *e3, s3
         char *name = D_003A54D8[2];
         if (scale < 2.0f) name = D_003A54D8[0];
         else if (scale < 4.0f) name = D_003A54D8[1];
-        FUN_001a4640(FUN_00176f38(D_003F7470, name, 1), &pos, 1.0f);
+        FUN_001a4640(lump_get_entry(D_003F7470, name, 1), &pos, 1.0f);
     }
 }

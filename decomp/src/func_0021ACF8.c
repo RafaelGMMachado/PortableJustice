@@ -1,3 +1,4 @@
-void func_0021ACF8(void)
+#include "../include/function_names.h"
+void SpellMindBomb_v5(void)
 {
 }

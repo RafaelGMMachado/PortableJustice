@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct VEntry {
     short d;
     short pad;
@@ -18,8 +19,8 @@ typedef struct Actor {
 } Actor;
 
 extern void *FUN_0017b380(int);
-extern void *FUN_00383490(void);
-extern Item *FUN_0013c9c8(void *, Actor *);
+extern void *EffectConsoleScreen_type(void);
+extern Item *EffectConsoleScreen_construct(void *, Actor *);
 
 typedef List *(*GetListFn)(void *);
 typedef int (*HasFn)(void *, void *);
@@ -47,10 +48,10 @@ int FUN_0013c8e8(Actor *self)
     o = (char *)GetList(self);
     e = VENT((List *)o, 0x20);
     o += e->d;
-    if (((HasFn)e->f)(o, FUN_00383490())) {
+    if (((HasFn)e->f)(o, EffectConsoleScreen_type())) {
         return 0;
     }
-    p = FUN_0013c9c8(FUN_0017b380(0x8C), self);
+    p = EffectConsoleScreen_construct(FUN_0017b380(0x8C), self);
     if (ListAdd(GetList(self), p)) {
         return 1;
     }

@@ -1,4 +1,5 @@
 /* Fabrica: cria o item (FUN_0012d968, 0x1C bytes) e poe na lista do ator. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry__FUN_0012d858 {
@@ -22,9 +23,9 @@ typedef s32 (*FindFn__FUN_0012d858)(void *, void *);
 typedef s32 (*AddFn__FUN_0012d858)(void *, Item__FUN_0012d858 *);
 typedef void (*DtorFn__FUN_0012d858)(void *, s32);
 
-extern void *FUN_00382688(void);
+extern void *EffectRespawn_type(void);
 extern void *FUN_0017b380(s32);
-extern Item__FUN_0012d858 *FUN_0012d968(void *, Obj__FUN_0012d858 *, s32, s32);
+extern Item__FUN_0012d858 *EffectRespawn_construct(void *, Obj__FUN_0012d858 *, s32, s32);
 
 #define VENT(o, off) ((VEntry__FUN_0012d858 *)((char *)(o)->vt + (off)))
 #define GETLIST(o) (((GetListFn__FUN_0012d858)VENT(o, 0x150)->f)((char *)(o) + VENT(o, 0x150)->d))
@@ -45,10 +46,10 @@ s32 FUN_0012d858(Obj__FUN_0012d858 *self, s32 a, s32 b)
         VEntry__FUN_0012d858 *e = VENT(l, 0x20);
         char *o = (char *)l + e->d;
 
-        r = ((FindFn__FUN_0012d858)e->f)(o, FUN_00382688());
+        r = ((FindFn__FUN_0012d858)e->f)(o, EffectRespawn_type());
     }
     if (!r) {
-        p = FUN_0012d968(FUN_0017b380(0x1C), self, a, b);
+        p = EffectRespawn_construct(FUN_0017b380(0x1C), self, a, b);
         if (List_add(GETLIST(self), p))
             return 1;
     }

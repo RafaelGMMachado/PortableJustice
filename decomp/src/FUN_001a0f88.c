@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Entry1a0f88 {
@@ -9,8 +10,8 @@ typedef struct Entry1a0f88 {
 extern s32 D_003F7380;
 extern char D_003D30B8[];
 extern Entry1a0f88 *FUN_001a3508(void);
-extern s32 FUN_00374f74(const char *, const char *);
-extern void FUN_00380ec0(s32, const char *, ...);
+extern s32 lib_strcmp(const char *, const char *);
+extern void debug_print(s32, const char *, ...);
 
 Entry1a0f88 *FUN_001a0f88(const char *name) {
     Entry1a0f88 *t = FUN_001a3508();
@@ -25,7 +26,7 @@ Entry1a0f88 *FUN_001a0f88(const char *name) {
     any = -1;
     for (i = 0; t[i].name[0] != 0; i++) {
         Entry1a0f88 *e = &t[i];
-        if (FUN_00374f74(name, e->name) == 0) {
+        if (lib_strcmp(name, e->name) == 0) {
             s32 v = e->unk4A;
             if (v == 0) {
                 any = i;
@@ -36,7 +37,7 @@ Entry1a0f88 *FUN_001a0f88(const char *name) {
         }
     }
     if (exact < 0 && any < 0) {
-        FUN_00380ec0(8, D_003D30B8, name);
+        debug_print(8, D_003D30B8, name);
         return 0;
     }
     if (!(exact > -1)) {

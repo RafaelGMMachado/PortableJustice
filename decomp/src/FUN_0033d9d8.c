@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 typedef unsigned int u64 __attribute__((mode(DI)));
@@ -31,12 +32,12 @@ typedef struct Obj {
     s32 fA0;            /* 0xA0 */
 } Obj;
 
-extern void FUN_00327ac8(Obj *, s32, u16);
+extern void FCharacter_construct(Obj *, s32, u16);
 extern void FUN_00329640(void *);
 extern s8 D_003C80C8[];
 
-Obj *FUN_0033d9d8(Obj *self, s32 id) {
-    FUN_00327ac8(self, 5, id);
+Obj *FTextField_construct(Obj *self, s32 id) {
+    FCharacter_construct(self, 5, id);
     self->vt = D_003C80C8;
     FUN_00329640(self->m40);
     self->f28 = 0;

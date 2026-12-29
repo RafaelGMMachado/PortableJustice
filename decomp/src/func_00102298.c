@@ -1,4 +1,5 @@
-int func_00102298(void)
+#include "../include/function_names.h"
+int script_activateStore(void)
 {
     return 0;
 }

@@ -1,3 +1,4 @@
-void func_0039D710(void)
+#include "../include/function_names.h"
+void WMLeaderStateAttack_Attack_v3(void)
 {
 }

@@ -1,5 +1,7 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
+#include "../include/ee_abi.h"
 asm(".extern D_003FAB68, 4");
 asm(".extern D_003FAB6C, 4");
 asm(".extern D_003FAB70, 4");
@@ -23,21 +25,25 @@ f32 FUN_00142d50(int a0);
 short FUN_00142d70(float a0, float a1);
 char *FUN_00158368(struct P__FUN_00158368 *a0);
 int FUN_00162bf8(struct P__FUN_00162bf8 *a0);
-void *FUN_00176f38(char *a0, char *a1, int a2);
+void *lump_get_entry(char *a0, char *a1, int a2);
 void *FUN_0017b380(int a0);
 Emitter__FUN_0018b7e0 *FUN_0018b780(Emitter__FUN_0018b7e0 *, int, int, int, int, int, int, int, float, float, float, int, int, int, int, int);
-void FUN_0018b7e0(Emitter__FUN_0018b7e0 *a0, Vec3__FUN_0018b7e0 *a1, Vec3__FUN_0018b7e0 *a2, f32 a3);
+void particle_add(Emitter__FUN_0018b7e0 *a0, Vec3__FUN_0018b7e0 *a1, Vec3__FUN_0018b7e0 *a2, f32 a3);
 s32 FUN_001a4640(void *, V3 *, float);
-void *FUN_00150380(void *, V3 *, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, f32, f32, f32);
-void *FUN_00154ac8(void *, V3 *);                           /* extern */
-void FUN_00155c80(V3, f32, Emitter__FUN_0018b7e0 *, Emitter__FUN_0018b7e0 *, Emitter__FUN_0018b7e0 *, s32);
-void FUN_0018c218(V3, f32, f32, s32, s32, s32, s32, s32, s16, s32);
+#ifdef __mips__ /* a ordem antiga é a que dá o escalonamento original; os registradores são os mesmos */
+void *LightEffect_construct(void *, V3 *, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, f32, f32, f32);
+#else
+void *LightEffect_construct(void *, V3 *, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+#endif
+void *Fire_construct(void *, V3 *);                           /* extern */
+void FUN_00155c80(BYREF(V3), f32, Emitter__FUN_0018b7e0 *, Emitter__FUN_0018b7e0 *, Emitter__FUN_0018b7e0 *, s32);
+void face_sprite_add(BYREF(V3), f32, f32, s32, s32, s32, s32, s32, s16, s32);
 extern s32 D_003FAA5C;
 s32 FUN_00191298(struct S1D *, V3 *, V3 *, s16);
 f32 sqrtf(f32);
 f32 fabsf(f32);             /* extern */
-void *FUN_00374bec(void *, s32, s32);                        /* extern */
-s32 FUN_00375cc8(char *, char *, s32);                     /* extern */
+void *lib_memset(void *, s32, s32);                        /* extern */
+s32 lib_sprintf(char *, char *, s32);                     /* extern */
 extern char D_003CBD50[];
 extern u32 D_003F7278;
 extern s32 D_003F7360;
@@ -121,7 +127,7 @@ static inline void vset2(V3 *v, f32 x, f32 y) {
     v->y = y;
 }
 static inline void mtx_clear(struct Mtx__FUN_00109f40 *m) {
-    FUN_00374bec(m, 0, sizeof(*m));
+    lib_memset(m, 0, sizeof(*m));
 }
 static inline void s1d_init(struct S1D *o, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g, s16 h, s16 i, s16 j, s16 k, s16 l, s16 m) {
     o->h[0] = a;
@@ -219,8 +225,8 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                 vscale(&v80, 1.0f / sqrtf(vdot(&v80, &v80)));
                 vscale(&v80, 34.0f);
                 v80.z += 4.0f;
-                FUN_00375cc8(u2.buf, D_003CBD50, (rnd() & 3) + 1);
-                FUN_001a4640(FUN_00176f38(D_003F7470, u2.buf, 1), pos, 1.0f);
+                lib_sprintf(u2.buf, D_003CBD50, (rnd() & 3) + 1);
+                FUN_001a4640(lump_get_entry(D_003F7470, u2.buf, 1), pos, 1.0f);
                 for (i = 0; i < 300; i++) {
                     f32 t;
                     vset(&vD0, 0.0f, 0.0f, 0.0f);
@@ -252,9 +258,9 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                     v70.y = v50.y;
                     v70.z = v50.z;
                     if (arg0 == 1) {
-                        FUN_0018b7e0(&D_00572A90, &v70, &v60, 0.0f);
+                        particle_add(&D_00572A90, &v70, &v60, 0.0f);
                     } else {
-                        FUN_0018b7e0(&D_00572AE8, &v70, &v60, 0.0f);
+                        particle_add(&D_00572AE8, &v70, &v60, 0.0f);
                     }
                 }
                 MATCH_Q_A0(q);
@@ -278,7 +284,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70.x = (f32) ((s32) (rnd() % 12U) - 6) + v50.x;
                         v70.y = (f32) ((s32) (rnd() % 12U) - 6) + v50.y;
                         v70.z = (f32) ((s32) (rnd() % 12U) - 6) + v50.z;
-                        FUN_0018b7e0((Emitter__FUN_0018b7e0 *) FUN_00158368((struct P__FUN_00158368 *) &v70), &v70, &v60, 0.0f);
+                        particle_add((Emitter__FUN_0018b7e0 *) FUN_00158368((struct P__FUN_00158368 *) &v70), &v70, &v60, 0.0f);
                     }
                 }
                 break;
@@ -306,7 +312,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70.x = v50.x;
                         v70.y = v50.y;
                         v70.z = v50.z;
-                        FUN_0018b7e0(&D_00572B98, &v70, &v60, 0.0f);
+                        particle_add(&D_00572B98, &v70, &v60, 0.0f);
                     }
                 }
                 break;
@@ -329,7 +335,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70.x = (f32) ((s32) (rnd() % 24U) - 12) + v50.x;
                         v70.y = (f32) ((s32) (rnd() % 24U) - 12) + v50.y;
                         v70.z = (f32) ((s32) (rnd() % 24U) - 12) + v50.z;
-                        FUN_0018b7e0(&D_00572BF0, &v70, &v60, 0.0f);
+                        particle_add(&D_00572BF0, &v70, &v60, 0.0f);
                     }
                 }
                 break;
@@ -346,7 +352,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v50.y = pos->y - 6.0f + (f32) r;
                         r = rnd2() % 18U;
                         v50.z = pos->z + (f32) r;
-                        FUN_00154ac8(FUN_0017b380(0x60), &v50);
+                        Fire_construct(FUN_0017b380(0x60), &v50);
                     }
                 }
                 break;
@@ -367,7 +373,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v50.x += pos->x;
                         v50.y += pos->y;
                         v50.z += pos->z;
-                        FUN_0018b7e0(&D_00572C48, &v50, &v60, 0.0f);
+                        particle_add(&D_00572C48, &v50, &v60, 0.0f);
                     }
                 }
                 break;
@@ -388,7 +394,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v50.x += pos->x;
                         v50.y += pos->y;
                         v50.z += pos->z;
-                        FUN_0018b7e0(&D_00572CA0, &v50, &v60, 0.0f);
+                        particle_add(&D_00572CA0, &v50, &v60, 0.0f);
                     }
                 }
                 break;
@@ -411,7 +417,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70.x = (f32) ((s32) (rnd() % 24U) - 12) + v50.x;
                         v70.y = (f32) ((s32) (rnd() % 24U) - 12) + v50.y;
                         v70.z = (f32) ((s32) (rnd() % 24U) - 12) + v50.z;
-                        FUN_0018b7e0(&D_00572CF8, &v70, &v60, 0.0f);
+                        particle_add(&D_00572CF8, &v70, &v60, 0.0f);
                     }
                 }
                 break;
@@ -434,7 +440,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70.x = (f32) ((s32) (rnd() % 24U) - 12) + v50.x;
                         v70.y = (f32) ((s32) (rnd() % 24U) - 12) + v50.y;
                         v70.z = (f32) ((s32) (rnd() % 24U) - 12) + v50.z;
-                        FUN_0018b7e0(&D_00572D50, &v70, &v60, 0.0f);
+                        particle_add(&D_00572D50, &v70, &v60, 0.0f);
                     }
                 }
                 r = rnd() % 12U;
@@ -451,7 +457,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70.x = (f32) ((s32) (rnd() % 24U) - 12) + v50.x;
                         v70.y = (f32) ((s32) (rnd() % 24U) - 12) + v50.y;
                         v70.z = (f32) ((s32) (rnd() % 24U) - 12) + v50.z;
-                        FUN_0018b7e0(&D_00572DA8, &v70, &v60, 0.0f);
+                        particle_add(&D_00572DA8, &v70, &v60, 0.0f);
                     }
                 }
                 break;
@@ -475,7 +481,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70.x = (f32) ((s32) (rnd() % 24U) - 12) + v50.x;
                         v70.y = (f32) ((s32) (rnd() % 24U) - 12) + v50.y;
                         v70.z = (f32) ((s32) (rnd() % 24U) - 12) + v50.z;
-                        FUN_0018b7e0(&D_00572E00, &v70, &v60, 0.0f);
+                        particle_add(&D_00572E00, &v70, &v60, 0.0f);
                     }
                 }
                 r = rnd() % 12U;
@@ -492,7 +498,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70.x = (f32) ((s32) (rnd() % 24U) - 12) + v50.x;
                         v70.y = (f32) ((s32) (rnd() % 24U) - 12) + v50.y;
                         v70.z = (f32) ((s32) (rnd() % 24U) - 12) + v50.z;
-                        FUN_0018b7e0(&D_00572E58, &v70, &v60, 0.0f);
+                        particle_add(&D_00572E58, &v70, &v60, 0.0f);
                     }
                 }
                 if (arg0 == 0xB) {
@@ -510,7 +516,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                             u2.v = u2.a.v;
                             vscale(&u2.v, 21.6f);
                             u2.v.z += 1.633f;
-                            FUN_0018b7e0(&D_00572EB0, &v80, &u2.v, 0.0f);
+                            particle_add(&D_00572EB0, &v80, &u2.v, 0.0f);
                         }
                     }
                 }
@@ -530,13 +536,13 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                 v50.y += FUN_00142d50(ang) * rad * 15.0f;
                 v50.z += (rndf() + -0.5f) * 15.0f;
                 if (arg0 == 0xD) {
-                    FUN_0018b7e0(&D_00572F08, &v50, &v60, 0.0f);
+                    particle_add(&D_00572F08, &v50, &v60, 0.0f);
                 }
                 if (arg0 == 0xE) {
-                    FUN_0018b7e0(&D_00572F60, &v50, &v60, 0.0f);
+                    particle_add(&D_00572F60, &v50, &v60, 0.0f);
                 }
                 if (arg0 == 0xF) {
-                    FUN_0018b7e0(&D_00572FB8, &v50, &v60, 0.0f);
+                    particle_add(&D_00572FB8, &v50, &v60, 0.0f);
                 }
                 break;
             }
@@ -551,7 +557,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                 v50.x += FUN_00142c98(ang) * rad * 15.0f;
                 v50.y += FUN_00142d50(ang) * rad * 15.0f;
                 v50.z += (rndf() + -0.5f) * 15.0f;
-                FUN_0018b7e0(&D_00573010, &v50, &v60, 0.0f);
+                particle_add(&D_00573010, &v50, &v60, 0.0f);
                 break;
             }
             case 0x12:
@@ -565,13 +571,13 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                 v50.x += FUN_00142c98(ang) * rad * 15.0f;
                 v50.y += FUN_00142d50(ang) * rad * 15.0f;
                 v50.z += (rndf() + -0.5f) * 15.0f;
-                FUN_0018b7e0(&D_00573068, &v50, &v60, 0.0f);
+                particle_add(&D_00573068, &v50, &v60, 0.0f);
                 break;
             }
             case 0x11:
             {
                 vset(&v60, 0.0f, 0.0f, 0.0f);
-                FUN_0018b7e0(&D_005730C0, pos, &v60, 0.0f);
+                particle_add(&D_005730C0, pos, &v60, 0.0f);
                 break;
             }
             case 0x13:
@@ -580,10 +586,10 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                 vrand(&v60);
                 vscale(&v60, 21.6f);
                 v60.z += 1.633f;
-                FUN_0018b7e0(&D_00573118, pos, &v60, 0.0f);
+                particle_add(&D_00573118, pos, &v60, 0.0f);
                 if (rnd() % 10U == 0) {
                     vscale(&v60, 0.25f);
-                    FUN_0018b7e0(&D_00573170, pos, &v60, 0.0f);
+                    particle_add(&D_00573170, pos, &v60, 0.0f);
                 }
                 break;
             }
@@ -608,7 +614,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70 = v80;
                         v70.z = fabsf(v70.z);
                         vscale(&v70, 12.0f);
-                        FUN_0018b7e0(&D_005731C8, p50, &v70, 0.0f);
+                        particle_add(&D_005731C8, p50, &v70, 0.0f);
                     }
                 }
                 {
@@ -630,7 +636,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v70 = v80;
                         v70.z = fabsf(v70.z) * 0.5f;
                         vscale(&v70, 24.0f);
-                        FUN_0018b7e0(&D_00573220, p50, &v70, 0.0f);
+                        particle_add(&D_00573220, p50, &v70, 0.0f);
                     }
                 }
                 break;
@@ -644,19 +650,23 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                 }
                 vscale(&v60, 5.0f);
                 v60.z *= 5.0f;
-                FUN_0018b7e0(&D_00573278, pos, &v60, 0.0f);
+                particle_add(&D_00573278, pos, &v60, 0.0f);
                 vrand(&v60);
                 if (v60.z < 0.0f) {
                     v60.z = -v60.z;
                 }
                 vscale(&v60, 1.28f);
                 v60.z *= 24.72f;
-                FUN_0018b7e0(&D_005732D0, pos, &v60, 0.0f);
+                particle_add(&D_005732D0, pos, &v60, 0.0f);
                 break;
             }
             case 0x17:
-            FUN_0018c218(*pos, 1000.0f, 7000.0f, 0x92, 0x46, 0xC9, 0xFF, D_003FAA5C, 0, 2);
-            FUN_00150380(FUN_0017b380(0xC8), pos, 146.0f, 70.0f, 201.0f, -16.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 72.0f, 12.0f, 1.0f, 0.5f);
+            face_sprite_add(BYREF_ARG(*pos), 1000.0f, 7000.0f, 0x92, 0x46, 0xC9, 0xFF, D_003FAA5C, 0, 2);
+#ifdef __mips__
+            LightEffect_construct(FUN_0017b380(0xC8), pos, 146.0f, 70.0f, 201.0f, -16.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 72.0f, 12.0f, 1.0f, 0.5f);
+#else
+            LightEffect_construct(FUN_0017b380(0xC8), pos, 0, 0, 146.0f, 70.0f, 201.0f, -16.0f, 0.0f, 0.0f, 0.0f, 0.0f, 72.0f, 12.0f, 1.0f, 0.5f);
+#endif
             break;
             case 0x18:
             {
@@ -671,7 +681,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         vscale(&v80, 3.0f);
                         vset(&u2.v, pos->x + v80.x, pos->y + v80.y, pos->z + v80.z);
                         v60 = u2.v;
-                        FUN_0018b7e0(&D_00573328, &v60, &v70, 0.0f);
+                        particle_add(&D_00573328, &v60, &v70, 0.0f);
                     }
                 }
                 break;
@@ -691,7 +701,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v60 = u2.v;
                         vrand(&v70);
                         vscale(&v70, 20.0f);
-                        FUN_0018b7e0(&D_00573380, &v60, &v70, 0.0f);
+                        particle_add(&D_00573380, &v60, &v70, 0.0f);
                     }
                 }
                 {
@@ -705,7 +715,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v60 = u2.v;
                         vrand(&v70);
                         vscale(&v70, 20.0f);
-                        FUN_0018b7e0(&D_005733D8, &v60, &v70, 0.0f);
+                        particle_add(&D_005733D8, &v60, &v70, 0.0f);
                     }
                 }
                 break;
@@ -718,16 +728,16 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                 {
                     s32 i;
                     for (i = 0; i < 1; i++) {
-                        FUN_0018b7e0(&D_00573430, &v60, &v70, 0.0f);
+                        particle_add(&D_00573430, &v60, &v70, 0.0f);
                     }
                 }
                 break;
             }
             case 0x1B:
-            FUN_00155c80(*pos, 1.0f, 0, 0, 0, 0);
+            FUN_00155c80(BYREF_ARG(*pos), 1.0f, 0, 0, 0, 0);
             break;
             case 0x20:
-            FUN_00155c80(*pos, 10.0f, 0, 0, 0, 0);
+            FUN_00155c80(BYREF_ARG(*pos), 10.0f, 0, 0, 0, 0);
             break;
             case 0x1C:
             if (D_003FAB68 == 0) {
@@ -742,7 +752,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                 FUN_0018b780(&D_00572930, 0x40, 0x40, 0x70, 257, 16, 16, 64, 66.0f, 140.0f, 0.0f, 0, 1, 1, 2, 0);
                 D_003FAB70 = 1;
             }
-            FUN_00155c80(*pos, 5.0f, &D_00572880, &D_005728D8, &D_00572930, 0);
+            FUN_00155c80(BYREF_ARG(*pos), 5.0f, &D_00572880, &D_005728D8, &D_00572930, 0);
             break;
             case 0x1D:
             {
@@ -767,7 +777,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                             FUN_0018b780(&D_00572988, 0xFF, 0xC8, 0x30, 176, -10, -10, -10, 17.0f, 47.0f, 0.0f, 0, 2, 1, 1, 0);
                             D_003FAB74 = 1;
                         }
-                        FUN_0018b7e0(&D_00572988, &u2.a.v, &u2.v, 0.0f);
+                        particle_add(&D_00572988, &u2.a.v, &u2.v, 0.0f);
                     }
                 }
                 break;
@@ -787,7 +797,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v80.x = v60.x * 25.0f;
                         v80.y = v60.y * 25.0f;
                         v80.z = v60.z * 25.0f;
-                        FUN_0018b7e0(&D_00573488, &v70, &v80, 0.0f);
+                        particle_add(&D_00573488, &v70, &v80, 0.0f);
                     }
                 }
                 break;
@@ -807,7 +817,7 @@ void FUN_001509a0(u32 arg0, V3 *arg1, V3 *arg2) {
                         v80.x = v60.x * 25.0f;
                         v80.y = v60.y * 25.0f;
                         v80.z = v60.z * 25.0f;
-                        FUN_0018b7e0(&D_005734E0, &v70, &v80, 0.0f);
+                        particle_add(&D_005734E0, &v70, &v80, 0.0f);
                     }
                 }
                 break;

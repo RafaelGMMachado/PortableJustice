@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -21,7 +22,7 @@ struct FUN_00273DD0_Context
     struct FUN_00273DD0_Object *object;
 };
 
-s32 func_00273DD0(
+s32 CreatureAnimation_v7(
     struct FUN_00273DD0_Context *arg0,
     u16 arg1
 )

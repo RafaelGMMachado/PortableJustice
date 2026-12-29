@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct O { char p[0x180]; int v; };
 
-int func_001E3690(struct O *o)
+int StandardPlayerBot_v15(struct O *o)
 {
     return o->v == 0;
 }

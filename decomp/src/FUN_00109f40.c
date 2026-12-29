@@ -1,5 +1,6 @@
 /* Places an effect at (x, y, z), oriented by the normal `dir` (or by the object's
    angles), with camera shake. The game's sqrtf is FUN_0036e610. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -10,16 +11,16 @@ struct Rng { u32 seed; };
 extern f32 D_003FAC08;
 extern struct Rng D_003F7278;
 extern float sqrtf(float);
-extern void FUN_00374bec(void *, s32, s32);
+extern void lib_memset(void *, s32, s32);
 extern void FUN_00140fb0(struct Mtx *);
 extern void FUN_00141bf0(struct Mtx *, s32, s16);
-extern s32 FUN_00162de0(void);
+extern s32 game_is_paused(void);
 extern s32 FUN_0010a648(struct Obj *);
-extern void FUN_001bbe20(V3 *, struct Mtx *);
+extern void world_set_view(V3 *, struct Mtx *);
 
 static inline void clear_mtx(struct Mtx *m)
 {
-    FUN_00374bec(m, 0, sizeof(*m));
+    lib_memset(m, 0, sizeof(*m));
 }
 
 static inline void set(V3 *v, f32 x, f32 y, f32 z)
@@ -54,7 +55,7 @@ static inline f32 randf(void)
     return (f32)(s32)(D_003F7278.seed >> 16) * 0.0000152587890625f;
 }
 
-void FUN_00109f40(struct Obj *o, V3 *dir, f32 x, f32 y, f32 z)
+void effect_place_with_shake(struct Obj *o, V3 *dir, f32 x, f32 y, f32 z)
 {
     struct Mtx m;
     V3 pos;
@@ -90,7 +91,7 @@ void FUN_00109f40(struct Obj *o, V3 *dir, f32 x, f32 y, f32 z)
         FUN_00141bf0(&m, 0, o->yaw + 0x3FD3);
         FUN_00141bf0(&m, 2, o->roll);
     }
-    if (D_003FAC08 > 0.0f && !FUN_00162de0()) {
+    if (D_003FAC08 > 0.0f && !game_is_paused()) {
         f32 shake = D_003FAC08;
         f32 k;
 
@@ -105,5 +106,5 @@ void FUN_00109f40(struct Obj *o, V3 *dir, f32 x, f32 y, f32 z)
         pos.z += m.m[1][3] * k;
         D_003FAC08 -= 0.5f;
     }
-    FUN_001bbe20(&pos, &m);
+    world_set_view(&pos, &m);
 }

@@ -1,4 +1,5 @@
-void FUN_00141fc8(float *m, float w, float h, float s, float zmin, float zmax, float n, float f)
+#include "../include/function_names.h"
+void matrix_projection(float *m, float w, float h, float s, float zmin, float zmax, float n, float f)
 {
   float k = (zmax - zmin) * f;
   float new_var;

@@ -1,3 +1,4 @@
-void func_002BCF90(void)
+#include "../include/function_names.h"
+void AnimationOnlyAction_v2(void)
 {
 }

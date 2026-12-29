@@ -1,7 +1,8 @@
 /* Hypothesis: wrapper. */
-extern void FUN_0039ecf0(void);
+#include "../include/function_names.h"
+extern void Cloth_PS2_v2(void *, int);
 
-void FUN_003814b8(void)
+void Cloth_Load_v2(void *o, int flags)
 {
-    FUN_0039ecf0();
+    Cloth_PS2_v2(o, flags);
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEnt {
@@ -31,10 +32,10 @@ typedef struct Obj1e4468 {
     s32 unk24;
 } Obj1e4468;
 
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern s32 FUN_001e3638(Poly1e4468 *);
 extern s32 FUN_001e4780(Obj1e4468 *);
-extern void FUN_001ce5a0(void *, s32);
+extern void PlayerStateAttack_v3(void *, s32);
 
 static inline Poly1e4468 *get_target(Poly1e4468 *p) {
     VEnt *e = &p->vtable[8];
@@ -50,11 +51,11 @@ static inline Vec1e4468 *get_pos(Poly1e4468 *p) {
 
 typedef void (*SetPosFn)(void *, s32, Vec1e4468 *);
 
-void FUN_001e4468(Obj1e4468 *self, s32 arg) {
+void PlayerBotStateAttack_v3(Obj1e4468 *self, s32 arg) {
     Poly1e4468 *t = get_target(self->unk18);
     Poly1e4468 *u;
 
-    if (t != 0 && (FUN_00188fc8(t) & ((s64) 0xC008 << 20)) == 0) {
+    if (t != 0 && (actor_get_flags(t) & ((s64) 0xC008 << 20)) == 0) {
         if ((self->unk24 & 0x70) != 0 && self->unk0->unk52E == 0 && FUN_001e3638(self->unk18) == 0) {
             self->unk0->unk52E = FUN_001e4780(self);
         }
@@ -70,5 +71,5 @@ void FUN_001e4468(Obj1e4468 *self, s32 arg) {
 
         ((SetPosFn) e->fn)(obj, 0, &v);
     }
-    FUN_001ce5a0(self->unk0->unk4E8, arg);
+    PlayerStateAttack_v3(self->unk0->unk4E8, arg);
 }

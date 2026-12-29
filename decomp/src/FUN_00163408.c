@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003F7598, 4");
 #include "../include/common.h"
 
@@ -46,39 +47,39 @@ typedef f32 (*PFF)(void *);
 typedef void (*PFV)(void *, void *);
 typedef s32 (*PFM)(void *, void *, void *, void *);
 
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern f32 FUN_00166380(void);
 extern f32 FUN_00166388(void);
 extern s32 FUN_00111760(void *);
 extern s32 FUN_00111770(void *);
-extern void FUN_00380ec0(s32, ...);
+extern void debug_print(s32, ...);
 extern void FUN_00380f70(void *, s32);
-extern void FUN_0025a200(H **, char *);
-extern void *FUN_0025a298(void *);
+extern void handle_set(H **, char *);
+extern void *handle_target(void *);
 extern void FUN_0025a108(void *);
 extern void FUN_001ccbc8(void *);
 extern s32 FUN_001ccca8(s32);
-extern s32 FUN_00345578(s32);
-extern s32 FUN_00344f40(s32, s64);
-extern s32 FUN_00345a88(f32);
-extern s64 FUN_0036d4b0(s32, s32);
-extern f32 FUN_00345798(s32);
+extern f64 lib_litodp(s32);
+extern f64 lib_dpadd(f64, f64);
+extern f64 lib_fptodp(f32);
+extern f64 lib_fmod(f64, f64);
+extern f32 lib_dptofp(f64);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
-extern void *FUN_00176f38(void *, void *, s32);
-extern void FUN_001a43f8(f32, void *, void *);
-extern void FUN_0018b7e0(f32, void *, V3 *, V3 *);
+extern void *lump_get_entry(void *, void *, s32);
+extern void FUN_001a43f8(void *, void *, f32);
+extern void particle_add(void *, V3 *, V3 *, f32);
 extern void FUN_001c87a0(s32, s32);
 extern void FUN_001c4eb8(void *);
-extern void FUN_00375cc8(V3 *, void *, s32);
-extern void *FUN_00346850(void *, void *, s32, void *, void *, void *);
-extern void FUN_00174b78(void *);
+extern void lib_sprintf(V3 *, void *, s32);
+extern void *lib_dynamic_cast(void *, void *, s32, void *, void *, void *);
+extern void list_free_all(void *);
 extern void *FUN_0017b380(s32);
-extern void FUN_00154dc8(void *, V3 *, V3 *, s32, s32, s32, s32, s32);
-extern void FUN_0015e4c0(void);
+extern void FlyingText_construct(void *, V3 *, V3 *, s32, s32, s32, s32, s32);
+extern void gads_manager_create(void);
 extern void *FUN_0016a1b0(void);
 extern void FUN_0016a1e8(void *, void *, s32);
-extern struct Out *FUN_001a74d8(struct Out *, void *);
+extern struct Out *string_key_make(struct Out *, void *);
 extern void FUN_00165dd8(V3 *, s32);
 extern float sqrtf(float);
 
@@ -91,9 +92,9 @@ extern char D_003CE4E0[];
 extern char D_003F7618[];
 extern char D_003F77F0[];
 extern char D_005751E0[];
-extern char FUN_00386e40[];
-extern char FUN_00395ac0[];
-extern char FUN_003887f0[];
+extern char Player_type[];
+extern char ActorProjectile_type[];
+extern char GameObject_type[];
 extern void *D_006C2DCC[];
 extern void **D_003F7540;
 extern u32 D_003F7278;
@@ -143,7 +144,7 @@ static inline void normalize(V3 *v)
 static inline void hinit(H **h, char *x)
 {
     *h = 0;
-    FUN_0025a200(h, x);
+    handle_set(h, x);
 }
 
 static inline void hzero(H **h)
@@ -153,17 +154,17 @@ static inline void hzero(H **h)
 
 static inline void hset(H **h, char *x)
 {
-    FUN_0025a200(h, x);
+    handle_set(h, x);
 }
 
 static inline void *hget(H **h)
 {
-    return FUN_0025a298(h);
+    return handle_target(h);
 }
 
 static inline void hfree(H **h)
 {
-    FUN_00174b78(h);
+    list_free_all(h);
 }
 
 static inline s32 query2(s32 off, struct Out *x, struct Out *y, struct Out *z, void *nm)
@@ -173,13 +174,13 @@ static inline s32 query2(s32 off, struct Out *x, struct Out *y, struct Out *z, v
     char *self_;
 
     if (!D_003F7540)
-        FUN_0015e4c0();
+        gads_manager_create();
     mgr_ = D_003F7540;
     e_ = (struct VE *)(*(char **)mgr_ + off);
     self_ = (char *)mgr_ + e_->d;
-    FUN_001a74d8(x, D_003CE4D0);
-    FUN_001a74d8(y, nm);
-    FUN_001a74d8(z, D_003CE4E0);
+    string_key_make(x, D_003CE4D0);
+    string_key_make(y, nm);
+    string_key_make(z, D_003CE4E0);
     return ((PFM)e_->f)(self_, x, y, z);
 }
 #define QUERY2(off, x, y, z, nm) query2(off, x, y, z, nm)
@@ -239,7 +240,7 @@ static inline struct Obj *dcast(char *p)
     if (!p)
         return 0;
     vt = *(struct VT0 **)p;
-    return FUN_00346850(vt->ti, FUN_00386e40, 1, p + vt->off, FUN_003887f0, p);
+    return lib_dynamic_cast(vt->ti, Player_type, 1, p + vt->off, GameObject_type, p);
 }
 
 s32 FUN_00163408(f32 lo, f32 hi, struct Obj *a, struct Obj *b, u32 flags, s32 unused, f32 *outAmt, s32 *outX, V3 *pdir)
@@ -284,9 +285,13 @@ s32 FUN_00163408(f32 lo, f32 hi, struct Obj *a, struct Obj *b, u32 flags, s32 un
         char *str = D_003CE458;
         void *ra0;
         void *r;
+#ifdef __mips__
         asm volatile("move %0,$31" : "=r"(ra0));
+#else
+        ra0 = __builtin_return_address(0);
+#endif
         r = ((PFP0)(*(void ***)a)[1])();
-        FUN_00380ec0(2, str, ra0, *(s32 *)r);
+        debug_print(2, str, ra0, *(s32 *)r);
         return 0;
     }
     dir.x = 0.0f;
@@ -341,16 +346,16 @@ done_flags:
         hit.amt = lo;
     } else {
         s32 rnd;
-        s32 u;
-        s64 p;
+        f64 u;
+        f64 p;
 
         D_003F727C = D_003F727C * 0x19660D + 0x3C6EF35F;
         rnd = D_003F727C >> 16;
-        u = FUN_00345578(rnd);
+        u = lib_litodp(rnd);
         if (rnd < 0)
-            u = FUN_00344f40(u, ((s64)0x40F0000000000000));
-        p = FUN_0036d4b0(u, FUN_00345a88((hi - lo) + 1.0f));
-        hit.amt = FUN_00345798(FUN_00344f40(FUN_00345a88(lo), p));
+            u = lib_dpadd(u, 65536.0);
+        p = lib_fmod(u, lib_fptodp((hi - lo) + 1.0f));
+        hit.amt = lib_dptofp(lib_dpadd(lib_fptodp(lo), p));
     }
     hit.amt2 = hit.amt;
     if (b) {
@@ -433,7 +438,7 @@ done_flags:
                     f32 ten = 10.0f;
                     V3 *pp;
 
-                    FUN_001a43f8(1.0f, FUN_00176f38(D_003F7618, D_003CE4A0, 1), a);
+                    FUN_001a43f8(lump_get_entry(D_003F7618, D_003CE4A0, 1), a, 1.0f);
                     v3set(&acc, zero, zero, zero); v3set(&v60, zero, zero, zero);
                     acc.x = FUN_00142c98(VCALL(PFI, a, 0x18)) * ten;
                     acc.y = FUN_00142d50(VCALL(PFI, a, 0x18)) * ten;
@@ -456,11 +461,11 @@ done_flags:
                         v3scale(&v60, 5.0f);
                         v3add(&acc, &v60);
                         i++;
-                        FUN_0018b7e0(0.0f, D_005751E0, &t70, &acc);
+                        particle_add(D_005751E0, &t70, &acc, 0.0f);
                     } while (i < 50);
                 }
                 if (!(hit.flags & 0x8000)) {
-                    FUN_00380ec0(2, D_003CE4C0);
+                    debug_print(2, D_003CE4C0);
                     FUN_00380f70(&hit, 2);
                     return 0;
                 }
@@ -504,13 +509,13 @@ done_flags:
         f21 = VCALL(PFF, VCALL(PFP, a, 0x148), 0x58);
         cnt = (s32)(f20 - f21 + 0.5f);
         fcnt = (f32)cnt;
-        FUN_00375cc8(&d, D_003F77F0, (s32)(fcnt / m));
+        lib_sprintf(&d, D_003F77F0, (s32)(fcnt / m));
         if (b) {
             if (FL(b) & (((s64)0x8000) << 16)) {
                 void *w;
 
                 s1 = 1;
-                w = FUN_0025a298(VCALL(PFP, VCALL(PFP, b, 0x130), 0x30));
+                w = handle_target(VCALL(PFP, VCALL(PFP, b, 0x130), 0x30));
                 if (!(FL(w) & B35))
                     s1 = 0;
             }
@@ -521,17 +526,17 @@ done_flags:
                     struct VT0 *vt;
                     char *p;
 
-                    p = (char *)FUN_0025a298(VCALL(PFP, VCALL(PFP, b, 0x130), 0x30));
+                    p = (char *)handle_target(VCALL(PFP, VCALL(PFP, b, 0x130), 0x30));
                     tgt = dcast(p);
                 } else if (FL(b) & 0x40000000) {
                     struct VT0 *vt = *(struct VT0 **)b;
-                    void *v = FUN_00346850(vt->ti, FUN_00395ac0, 1, (char *)b + vt->off, FUN_003887f0, b);
+                    void *v = lib_dynamic_cast(vt->ti, ActorProjectile_type, 1, (char *)b + vt->off, GameObject_type, b);
 
                     if (v) {
                         char *p;
 
                         hzero((H **)&acc);
-                        hset((H **)&acc, (char *)FUN_0025a298((char *)v + 0x5C));
+                        hset((H **)&acc, (char *)handle_target((char *)v + 0x5C));
                         p = (char *)hget((H **)&acc);
                         tgt = dcast(p);
                         hfree((H **)&acc);
@@ -539,7 +544,7 @@ done_flags:
                 } else {
                     struct VT0 *vt = *(struct VT0 **)b;
 
-                    tgt = FUN_00346850(vt->ti, FUN_00386e40, 1, (char *)b + vt->off, FUN_003887f0, b);
+                    tgt = lib_dynamic_cast(vt->ti, Player_type, 1, (char *)b + vt->off, GameObject_type, b);
                 }
                 if (tgt && !FUN_001ccca8(tgt->f368))
                     FUN_0016a1e8(FUN_0016a1b0(), a, tgt->f368);
@@ -575,7 +580,7 @@ done_flags:
                 V3 *pp = VCALL(PFP, a, 0x8);
 
                 acc = *pp;
-                FUN_00154dc8(q, &acc, &d, spD0, isPlayer, k, 0, 0);
+                FlyingText_construct(q, &acc, &d, spD0, isPlayer, k, 0, 0);
             }
         }
     }

@@ -1,4 +1,5 @@
-int func_003268F8(int a, float *p)
+#include "../include/function_names.h"
+int script_floatabs(int a, float *p)
 {
     union { float f; int i; } u;
     float x = p[1];

@@ -1,5 +1,6 @@
 /* Construtor derivado: chama o construtor base, grava a vtable, liga o bit 2 das flags
  * e define um raio/limite (35.0) no objeto auxiliar. */
+#include "../include/function_names.h"
 typedef struct Aux00287d38 {
     char pad0[0xC];
     float unkC;
@@ -13,12 +14,12 @@ typedef struct Obj00287d38 {
     void *vtable;
 } Obj00287d38;
 
-extern void FUN_0027e0d8(Obj00287d38 *self);
+extern void ProjectileEffect_construct(Obj00287d38 *self, int a1, int a2);
 extern char D_003BF328[];
 
-Obj00287d38 *FUN_00287d38(Obj00287d38 *self)
+Obj00287d38 *QueenBeeGoopShot_construct(Obj00287d38 *self, int a1, int a2)
 {
-    FUN_0027e0d8(self);
+    ProjectileEffect_construct(self, a1, a2);
     self->vtable = D_003BF328;
     self->flags |= 4;
     self->aux->unkC = 35.0f;

@@ -1,4 +1,5 @@
-int func_00278D48(void)
+#include "../include/function_names.h"
+int DummyModel_v4(void)
 {
     return 0;
 }

@@ -1,3 +1,4 @@
-void func_0022A9F0(void)
+#include "../include/function_names.h"
+void SpellWhirlwind_v5(void)
 {
 }

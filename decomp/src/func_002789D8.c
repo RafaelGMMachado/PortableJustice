@@ -1,4 +1,5 @@
-int func_002789D8(void)
+#include "../include/function_names.h"
+int DummyAction_v6(void)
 {
     return 0;
 }

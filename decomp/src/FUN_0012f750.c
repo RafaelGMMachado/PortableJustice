@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Se o ator for do tipo 4 no estado 0xF, cria um item e poe na lista dele (hipotese). */
@@ -36,7 +37,7 @@ struct Slot__FUN_0012f750 {
 };
 extern struct Slot__FUN_0012f750 D_006C2D60[];
 extern void *FUN_0017b380(s32 size);
-extern struct Item__FUN_0012f750 *FUN_0012f128(void *mem, struct Actor__FUN_0012f750 *actor);
+extern struct Item__FUN_0012f750 *EffectFlashBlock_construct(void *mem, struct Actor__FUN_0012f750 *actor);
 
 static inline struct List__FUN_0012f750 *list__FUN_0012f750(struct Actor__FUN_0012f750 *a)
 {
@@ -63,7 +64,7 @@ s32 FUN_0012f750(struct Actor__FUN_0012f750 *actor)
     struct Item__FUN_0012f750 *item = 0;
 
     if (D_006C2D60[actor->f368].type == 4 && actor->f784 == 0xF) {
-        item = FUN_0012f128(FUN_0017b380(0x28), actor);
+        item = EffectFlashBlock_construct(FUN_0017b380(0x28), actor);
         if (add__FUN_0012f750(list__FUN_0012f750(actor), item))
             return 1;
     }

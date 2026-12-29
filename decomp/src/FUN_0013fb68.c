@@ -1,4 +1,5 @@
 /* Inicializador estatico do g++: __static_initialization_and_destruction_0(init, prioridade). */
+#include "../include/function_names.h"
 asm(".extern D_003FAA30, 4");
 asm(".extern D_003FAA34, 4");
 asm(".extern D_003FAA38, 4");
@@ -74,7 +75,7 @@ extern struct O D_004D57E0;
 
 extern int FUN_0017c720(int *);
 extern void FUN_0017c738(int *, int);
-extern void FUN_00174b78(int **);
+extern void list_free_all(int **);
 extern struct O *FUN_0018b780(struct O *o, int a, int b, int c, int d, int e, int f, int g, float x, float y, float z, int h, int i, int j, int k, int l);
 
 void FUN_0013fb68(int init, int priority)
@@ -147,7 +148,7 @@ void FUN_0013fb68(int init, int priority)
             FUN_0018b780(&D_004D5788, 35, 110, 135, 2, 86, 94, 100, 20.0f, 5.0f, 0.0f, 0, 3, 1, 8, 0);
             FUN_0018b780(&D_004D57E0, 158, 116, 81, 2, 214, 183, 19, 15.0f, 5.0f, 0.0f, 0, 3, 1, 8, 0);
         } else {
-            FUN_00174b78(&D_003FAA40);
+            list_free_all(&D_003FAA40);
             FUN_0017c738(&D_003FAA30, 2);
         }
     }

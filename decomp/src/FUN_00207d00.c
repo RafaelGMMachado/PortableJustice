@@ -1,10 +1,11 @@
 /* Hypothesis: calls only when the global is zero. */
+#include "../include/function_names.h"
 extern int D_003F8B48;
-extern int FUN_0019e5a8(void);
+extern int Skill_v3(void *, void *, int);
 
-int FUN_00207d00(void)
+int SkillBatSwarm_v3(void *self, void *actor, int level)
 {
     if (D_003F8B48)
         return 0;
-    return FUN_0019e5a8();
+    return Skill_v3(self, actor, level);
 }

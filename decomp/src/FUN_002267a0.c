@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern char D_003BA580[];
 extern char D_003DDA48[];
 extern char D_003DDA58[];
 extern char D_003F8D40[];
 typedef struct { char pad[0x360]; int x360, x364, x368, x36C, x370, x374; char *vt; } Obj;
-extern void FUN_0019e3d8(Obj *, int, int, char *, char *, char *);
+extern void Skill_construct(Obj *, int, int, char *, char *, char *);
 
-Obj *FUN_002267a0(Obj *o)
+Obj *SkillFlurryoffists_construct(Obj *o)
 {
-    FUN_0019e3d8(o, 53, 4, D_003DDA48, D_003DDA58, D_003F8D40);
+    Skill_construct(o, 53, 4, D_003DDA48, D_003DDA58, D_003F8D40);
     o->vt = D_003BA580;
     o->x368 = 1;
     o->x368 = 0;

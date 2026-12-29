@@ -1,12 +1,13 @@
 /* g++ 2.95 constructor shape (hypothesis). */
+#include "../include/function_names.h"
 extern char D_003B42F0[];
-extern void FUN_0011b358(char *);
+extern void Effect_construct(char *, char *);
 extern int D_003F736C;
 
-char *FUN_0012d2d8(char *self, int a1, int a)
+char *EffectPowerUp_construct(char *self, char *actor, int a)
 {
     int t;
-    FUN_0011b358(self);
+    Effect_construct(self, actor);
     t = (int)D_003B42F0;
     *(int *)(self + 8) = t;
     t = D_003F736C;

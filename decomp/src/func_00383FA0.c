@@ -1,3 +1,4 @@
-void func_00383FA0(void)
+#include "../include/function_names.h"
+void EffectWWomanBlock_v1(void)
 {
 }

@@ -1,4 +1,5 @@
-int func_001DA0B0(int a, int b)
+#include "../include/function_names.h"
+int PlayerStateLanding_v5(int a, int b)
 {
     int r = 0;
     if (b != 0xB)

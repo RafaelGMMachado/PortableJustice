@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct H { int a; int b; int c; int d; } H;
 typedef struct O { char p0[0x2C]; char def[0x14]; H h; } O;
 static inline int empty(H *h)
@@ -9,7 +10,7 @@ static inline int empty(H *h)
   }
   return r;
 }
-void *func_002BD660(O *o)
+void *StandardBehaviorThread_v5(O *o)
 {
   if (empty(&o->h))
   {

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 struct Args
 {
   int a0;
@@ -25,7 +26,7 @@ inline static void setf(struct Obj *r, float v)
   ((void (*)(void *, float)) r->vt[10].fn)(((char *) r) + r->vt[10].delta, v);
 }
 
-int FUN_00101620(void *state, struct Args *args)
+int script_setHitPoints(void *state, struct Args *args)
 {
   char buf[0x110];
   struct Obj *o;

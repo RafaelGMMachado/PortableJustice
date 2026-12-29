@@ -1,3 +1,4 @@
-void func_0012C1E8(void)
+#include "../include/function_names.h"
+void EffectLevelUp_v1(void)
 {
 }

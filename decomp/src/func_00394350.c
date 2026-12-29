@@ -1,3 +1,4 @@
-void func_00394350(void)
+#include "../include/function_names.h"
+void HitPointOnlyCreature_v12(void)
 {
 }

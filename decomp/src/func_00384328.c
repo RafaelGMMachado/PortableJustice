@@ -1,3 +1,4 @@
-void func_00384328(void)
+#include "../include/function_names.h"
+void EffectBlink_v4(void)
 {
 }

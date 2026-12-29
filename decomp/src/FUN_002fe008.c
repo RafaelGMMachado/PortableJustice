@@ -1,4 +1,5 @@
-extern void FUN_002fe048(void);
+struct S;
+extern void FUN_002fe048(struct S *);
 struct C
 {
   char pad[0x58];
@@ -12,7 +13,11 @@ struct S
 };
 void FUN_002fe008(struct S *o, int v)
 {
+#ifdef __mips__
   struct C *new_var;
+#else
+  struct C *new_var = 0;
+#endif
   if (o->a != v)
   {
     if (new_var)
@@ -27,7 +32,7 @@ void FUN_002fe008(struct S *o, int v)
     }
     if (new_var->f == 3)
     {
-      FUN_002fe048();
+      FUN_002fe048(o);
     }
   }
 }

@@ -1,7 +1,8 @@
 /* Hypothesis: wrapper. */
-extern void FUN_00319ad8(void);
+#include "../include/function_names.h"
+extern void FUN_00319ad8(float);
 
-void FUN_0031c5f8(void)
+void menu_movie_set_volume(float x)
 {
-    FUN_00319ad8();
+    FUN_00319ad8(x);
 }

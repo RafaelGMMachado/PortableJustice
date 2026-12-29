@@ -1,4 +1,5 @@
 
+#include "../include/function_names.h"
 struct V
 {
   int a;
@@ -19,12 +20,12 @@ struct O
   int f20;
   short f24;
 };
-extern void FUN_0025a200(int *, int);
-void FUN_002ba398(struct O *o)
+extern void handle_set(int *, int);
+void StandardTarget_v1(struct O *o)
 {
   struct O *new_var;
   struct V z;
-  FUN_0025a200(&o->f4, 0);
+  handle_set(&o->f4, 0);
   z.a = 0;
   z.b = 0;
   z.c = 0;

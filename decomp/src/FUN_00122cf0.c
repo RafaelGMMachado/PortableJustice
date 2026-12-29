@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct VEntry { short delta; short index; void (*fn)(void *, int); };
 struct Obj { char pad[8]; struct VEntry *vt; char pad2[8]; int count; int limit; };
 
-int FUN_00122cf0(struct Obj *self)
+int EffectSwoosh_v2(struct Obj *self)
 {
     if (++self->count > self->limit) {
         if (self)

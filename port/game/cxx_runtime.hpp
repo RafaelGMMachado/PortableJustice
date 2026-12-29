@@ -1,4 +1,5 @@
 // O que o C de decomp/src espera do runtime do g++ 2.9x e da libc do console.
+#include "../../decomp/include/function_names.h"
 #pragma once
 #include <cstdint>
 
@@ -20,9 +21,9 @@ struct DerivedTypeInfo {
     const TypeInfo* base;
 };
 
-void FUN_00345c30(TypeInfo* type, const char* name);                                // classe sem base
-void FUN_00345c10(DerivedTypeInfo* type, const char* name, const TypeInfo* base);  // classe com uma base
-int FUN_00376be0(void (*function)());                                               // atexit
+void __user_type_info_construct(TypeInfo* type, const char* name);                                // classe sem base
+void __si_type_info_construct(DerivedTypeInfo* type, const char* name, const TypeInfo* base);  // classe com uma base
+int lib_atexit(void (*function)());                                               // atexit
 [[noreturn]] void func_00344B28();                                                  // método virtual puro
 
 }

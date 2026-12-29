@@ -1,9 +1,10 @@
+#include "../include/function_names.h"
 struct VEnt { short delta; short index; void *(*fn)(); };
 struct VEntF { short delta; short index; void (*fn)(void *, float); };
 struct VEntI { short delta; short index; void (*fn)(void *, int); };
 typedef struct T { char p[0x6C]; int f6c; char q[0x48]; } T;
 extern T D_006C2D60[];
-extern void FUN_0025a200(void *, int);
+extern void handle_set(void *, int);
 extern void FUN_002cc2f0(void *);
 extern void FUN_002ca920(void *);
 
@@ -47,7 +48,7 @@ void FUN_002ca978(void *arg0, int arg1, int arg2) {
     temp_v1_5 = *(void **)s0;
     temp_v0_6 = ((struct VEnt *)temp_v1_5)[6].fn((char *)s0 + ((struct VEnt *)temp_v1_5)[6].delta);
     if ((unsigned)arg1 < 2) {
-        FUN_0025a200(temp_v0_6, D_006C2D60[arg1].f6c);
+        handle_set(temp_v0_6, D_006C2D60[arg1].f6c);
     } else if (arg1 == 3) {
         FUN_002cc2f0(arg0);
     }

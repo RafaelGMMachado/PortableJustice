@@ -1,3 +1,4 @@
-void func_002788B0(void)
+#include "../include/function_names.h"
+void DummyTarget_v2(void)
 {
 }

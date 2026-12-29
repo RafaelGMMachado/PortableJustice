@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,14 +8,14 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-void FUN_003949c0(void);
-s32 FUN_00345c10(void *, char *, char *);
+void Breakable_type(void);
+s32 __si_type_info_construct(void *, char *, char *);
 
 extern char D_003E74E0[];
 extern char D_006EC690[];
 extern char D_006EBE50[];
 
-void *FUN_0039aaa8(void)
+void *boss_SparkPlug_type(void)
 {
     char *new_var2;
     char *new_var;
@@ -23,11 +24,11 @@ void *FUN_0039aaa8(void)
 
     if (*(int *)D_006EC690 == 0)
     {
-        FUN_003949c0();
+        Breakable_type();
 
         new_var = D_003E74E0;
 
-        FUN_00345c10(
+        __si_type_info_construct(
             new_var2,
             new_var,
             D_006EBE50

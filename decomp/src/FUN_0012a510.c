@@ -1,10 +1,11 @@
 /* g++ 2.95 constructor shape (hypothesis). */
+#include "../include/function_names.h"
 extern char D_003B4688[];
-extern void FUN_0011b358(char *);
+extern void Effect_construct(char *, char *);
 
-char *FUN_0012a510(char *self, float a, float b, float c, float d)
+char *EffectMiniFusionBall_construct(char *self, float a, float b, float c, float d, char *actor)
 {
-    FUN_0011b358(self);
+    Effect_construct(self, actor);
     *(char * *)(self + 8) = D_003B4688;
     *(float *)(self + 0xC) = a;
     *(float *)(self + 0x10) = b;

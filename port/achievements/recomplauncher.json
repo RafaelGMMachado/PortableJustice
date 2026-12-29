@@ -1,0 +1,406 @@
+{
+  "format": 1,
+  "game": "justice-league-heroes",
+  "source": "events",
+  "console": "ps2",
+  "achievements": [
+    {
+      "id": 2,
+      "title": "First Response",
+      "description": "Defeat Brainiac in the Security Vaults and begin Episode 2",
+      "points": 5,
+      "type": "progression",
+      "event": "first-response",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 3,
+      "title": "A Hive of Trouble",
+      "description": "Defeat Queen Bee in the Hive and begin Episode 3",
+      "points": 10,
+      "type": "progression",
+      "event": "a-hive-of-trouble",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 4,
+      "title": "Signal Intercepted",
+      "description": "Defeat The Key in the Comm. Facility Control Room and begin Episode 4",
+      "points": 10,
+      "type": "progression",
+      "event": "signal-intercepted",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 5,
+      "title": "A Chill Down the Spine",
+      "description": "Defeat Killer Frost in the Missile Silos and begin Episode 5",
+      "points": 10,
+      "type": "progression",
+      "event": "a-chill-down-the-spine",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 6,
+      "title": "War on Mars",
+      "description": "Defeat the White Martian Leader in the Fusion Engine Room and begin Episode 6",
+      "points": 10,
+      "type": "progression",
+      "event": "war-on-mars",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 100,
+      "title": "Aftershock Averted",
+      "description": "Shut down the Earthquake Machine in the Earthquake Machine Facility and complete Episode 6",
+      "points": 10,
+      "type": "progression",
+      "event": "aftershock-averted",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 7,
+      "title": "Monkey Situation",
+      "description": "Defeat Gorilla Grodd in his Throne Room",
+      "points": 10,
+      "type": "progression",
+      "event": "monkey-situation",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 101,
+      "title": "Clear Skies",
+      "description": "Destroy the invasion fleet in Lower Orbit and begin Episode 8",
+      "points": 10,
+      "type": "progression",
+      "event": "clear-skies",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 8,
+      "title": "Judgment Day",
+      "description": "Defeat the Doomsday Clone in the Hall of Justice and begin Episode 9",
+      "points": 10,
+      "type": "progression",
+      "event": "judgment-day",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 9,
+      "title": "Supreme Intellect",
+      "description": "Defeat Brainiac in his Headquarters and begin Episode 10",
+      "points": 10,
+      "type": "progression",
+      "event": "supreme-intellect",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 10,
+      "title": "Beyond Reality",
+      "description": "Defeat Beast in Another Dimension and begin Episode 11",
+      "points": 10,
+      "type": "progression",
+      "event": "beyond-reality",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 11,
+      "title": "Saving the Last Son",
+      "description": "Rescue Superman on Apokoliptic Earth",
+      "points": 10,
+      "type": "progression",
+      "event": "saving-the-last-son",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 12,
+      "title": "The End of Apokolips",
+      "description": "Defeat Darkseid in his Throne Room and complete the campaign",
+      "points": 50,
+      "type": "win",
+      "event": "the-end-of-apokolips",
+      "icon": "flag:blue"
+    },
+    {
+      "id": 62,
+      "title": "The World's Greatest Detective",
+      "description": "Max out every power upgrade for Batman",
+      "points": 25,
+      "event": "the-worlds-greatest-detective",
+      "icon": "star:gold"
+    },
+    {
+      "id": 63,
+      "title": "The Man of Steel",
+      "description": "Max out every power upgrade for Superman",
+      "points": 25,
+      "event": "the-man-of-steel",
+      "icon": "star:gold"
+    },
+    {
+      "id": 64,
+      "title": "The Amazon Princess",
+      "description": "Max out every power upgrade for Wonder Woman",
+      "points": 25,
+      "event": "the-amazon-princess",
+      "icon": "star:gold"
+    },
+    {
+      "id": 65,
+      "title": "The Fastest Man Alive",
+      "description": "Max out every power upgrade for Flash",
+      "points": 25,
+      "event": "the-fastest-man-alive",
+      "icon": "star:gold"
+    },
+    {
+      "id": 66,
+      "title": "The Emerald Guardian",
+      "description": "Max out every power upgrade for any Green Lantern",
+      "points": 25,
+      "event": "the-emerald-guardian",
+      "icon": "star:gold"
+    },
+    {
+      "id": 67,
+      "title": "The Last Son of Mars",
+      "description": "Max out every power upgrade for Martian Manhunter",
+      "points": 25,
+      "event": "the-last-son-of-mars",
+      "icon": "star:gold"
+    },
+    {
+      "id": 68,
+      "title": "Mistress of Magic",
+      "description": "Max out every power upgrade for Zatanna",
+      "points": 25,
+      "event": "mistress-of-magic",
+      "icon": "star:gold"
+    },
+    {
+      "id": 69,
+      "title": "King of the Seven Seas",
+      "description": "Max out every power upgrade for Aquaman",
+      "points": 25,
+      "event": "king-of-the-seven-seas",
+      "icon": "star:gold"
+    },
+    {
+      "id": 70,
+      "title": "The Emerald Archer",
+      "description": "Max out every power upgrade for Green Arrow",
+      "points": 25,
+      "event": "the-emerald-archer",
+      "icon": "star:gold"
+    },
+    {
+      "id": 71,
+      "title": "The Winged Warrior",
+      "description": "Max out every power upgrade for Hawkgirl",
+      "points": 25,
+      "event": "the-winged-warrior",
+      "icon": "star:gold"
+    },
+    {
+      "id": 72,
+      "title": "The Relentless Huntress",
+      "description": "Max out every power upgrade for Huntress",
+      "points": 25,
+      "event": "the-relentless-huntress",
+      "icon": "star:gold"
+    },
+    {
+      "id": 78,
+      "title": "(Un)limited Potential",
+      "description": "Raise any hero to the maximum level (20)",
+      "points": 25,
+      "event": "un-limited-potential",
+      "icon": "star:gold"
+    },
+    {
+      "id": 73,
+      "title": "Calling for Backup",
+      "description": "Unlock a new playable hero in the shop",
+      "points": 5,
+      "event": "calling-for-backup",
+      "icon": "coins:green"
+    },
+    {
+      "id": 74,
+      "title": "Variant Cover",
+      "description": "Unlock an alternate costume in the shop",
+      "points": 5,
+      "event": "variant-cover",
+      "icon": "coins:green"
+    },
+    {
+      "id": 75,
+      "title": "Full Roster",
+      "description": "Buy every hero and alternate costume in the shop",
+      "points": 25,
+      "event": "full-roster",
+      "icon": "coins:green"
+    },
+    {
+      "id": 79,
+      "title": "Heroic Alchemy",
+      "description": "Combine three Boosts into a Boost of higher quality",
+      "points": 10,
+      "event": "heroic-alchemy",
+      "icon": "gem:purple"
+    },
+    {
+      "id": 81,
+      "title": "Seven Times Stronger",
+      "description": "Equip quality 7 Boosts in all five slots of a single power",
+      "points": 25,
+      "event": "seven-times-stronger",
+      "icon": "gem:purple"
+    },
+    {
+      "id": 82,
+      "title": "Enhancement Specialist",
+      "description": "Fill every Boost slot of every power of a single hero",
+      "points": 25,
+      "event": "enhancement-specialist",
+      "icon": "gem:purple"
+    },
+    {
+      "id": 90,
+      "title": "Undefeated League",
+      "description": "Defeat Darkseid without any of the eight heroes being knocked out during the final battle",
+      "points": 50,
+      "type": "missable",
+      "event": "undefeated-league",
+      "icon": "target:orange"
+    },
+    {
+      "id": 96,
+      "title": "Who Needs Explosives?",
+      "description": "Break down the Control Room Doors in the Comm. Facility Storage Area without holding anything",
+      "points": 10,
+      "type": "missable",
+      "event": "who-needs-explosives",
+      "icon": "target:orange"
+    },
+    {
+      "id": 104,
+      "title": "In Brightest Day",
+      "description": "Complete a stage with two Green Lanterns on the team",
+      "points": 10,
+      "type": "missable",
+      "event": "in-brightest-day",
+      "icon": "target:orange"
+    },
+    {
+      "id": 23,
+      "title": "Pest Control",
+      "description": "Turn five enemies into rabbits in a single stage",
+      "points": 10,
+      "event": "pest-control",
+      "icon": "swords:red"
+    },
+    {
+      "id": 24,
+      "title": "Rabbit Season",
+      "description": "Turn 25 enemies into rabbits",
+      "points": 10,
+      "event": "rabbit-season",
+      "icon": "swords:red"
+    },
+    {
+      "id": 36,
+      "title": "Out-of-This-World Punch",
+      "description": "Defeat ten enemies with Superman's Super Punch",
+      "points": 10,
+      "event": "out-of-this-world-punch",
+      "icon": "swords:red"
+    },
+    {
+      "id": 40,
+      "title": "Human Tornado",
+      "description": "Defeat five enemies with a single use of The Flash's Whirlwind",
+      "points": 10,
+      "event": "human-tornado",
+      "icon": "swords:red"
+    },
+    {
+      "id": 44,
+      "title": "Clean Cut",
+      "description": "Defeat five enemies with Green Lantern's Grinder in a single stage",
+      "points": 10,
+      "event": "clean-cut",
+      "icon": "swords:red"
+    },
+    {
+      "id": 47,
+      "title": "True Form",
+      "description": "Defeat ten enemies while transformed by Martian Manhunter's Shape Shift",
+      "points": 10,
+      "event": "true-form",
+      "icon": "swords:red"
+    },
+    {
+      "id": 50,
+      "title": "Lasso of Truth",
+      "description": "Defeat five enemies caught by Wonder Woman's Lasso Capture",
+      "points": 10,
+      "event": "lasso-of-truth",
+      "icon": "swords:red"
+    },
+    {
+      "id": 98,
+      "title": "Fire Against Fire",
+      "description": "Destroy a Fire Bot with Superman's Heat Vision or Zatanna's Fire Bolt",
+      "points": 10,
+      "type": "missable",
+      "event": "fire-against-fire",
+      "icon": "target:orange"
+    },
+    {
+      "id": 103,
+      "title": "Melting Point",
+      "description": "Destroy an Ice Robot with Zatanna's Fire Bolt",
+      "points": 10,
+      "type": "missable",
+      "event": "melting-point",
+      "icon": "target:orange"
+    },
+    {
+      "id": 89,
+      "title": "Snap Out of It!",
+      "description": "Free every mind-controlled civilian in The Park",
+      "points": 25,
+      "type": "missable",
+      "event": "snap-out-of-it",
+      "icon": "target:orange"
+    },
+    {
+      "id": 97,
+      "title": "Key Priority",
+      "description": "Defeat The Key in the Comm. Facility Control Room before rescuing the scientists",
+      "points": 10,
+      "type": "missable",
+      "event": "key-priority",
+      "icon": "target:orange"
+    },
+    {
+      "id": 99,
+      "title": "Green Rush",
+      "description": "Defeat every enemy in Another Dimension as Martian Manhunter and Green Lantern within 1:30",
+      "points": 25,
+      "type": "missable",
+      "event": "green-rush",
+      "icon": "target:orange"
+    },
+    {
+      "id": 105,
+      "title": "Fusion Ignition",
+      "description": "Activate the reactor in the Fusion Engine Room during the fight with the White Martian Leader",
+      "points": 10,
+      "type": "missable",
+      "event": "fusion-ignition",
+      "icon": "target:orange"
+    }
+  ]
+}

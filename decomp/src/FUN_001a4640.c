@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003F7F78, 4");
 typedef signed char s8;
 typedef unsigned char u8;
@@ -33,10 +34,10 @@ extern s8 D_006978A0[];
 extern char D_003D3708[];
 extern char D_003D36C8[];
 extern u16 D_003F7F78;
-s8 FUN_00162de0(void);
+s8 game_is_paused(void);
 struct Ent *FUN_001068b8(struct Ent *, struct Obj *, s32, f32, f32, f32, f32, f32);
-void FUN_00174b78(void *);
-void FUN_00380ec0(s32, char *, ...);
+void list_free_all(void *);
+void debug_print(s32, char *, ...);
 
 static inline void v3copy(struct V3 *d, const struct V3 *s) { *d = *s; }
 
@@ -63,23 +64,23 @@ s32 FUN_001a4640(struct Obj *o, struct V3 *pos, f32 f)
             if (t != 0) {
                 lim = D_006978A0[t];
                 if (n >= lim) {
-                    FUN_00380ec0(8, D_003D3708, t, lim);
+                    debug_print(8, D_003D3708, t, lim);
                     return -1;
                 }
             }
         }
     }
     if (free_i == -1) {
-        FUN_00380ec0(8, D_003D36C8, 32);
+        debug_print(8, D_003D36C8, 32);
         return -1;
     }
     e = &D_00696A10[free_i];
     e->x6 = 0;
     FUN_001068b8(e, o, 4, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    FUN_00174b78(D_00696A10[free_i].pl);
+    list_free_all(D_00696A10[free_i].pl);
     v3copy(&D_00696A10[free_i].pos, pp);
     e->x3A = 0;
-    e->x3B = FUN_00162de0();
+    e->x3B = game_is_paused();
     e->x3C = 0;
     D_00696A10[free_i].f40 = f;
     { f32 *q = &D_00696A10[free_i].f44; *q = 360.0f; }

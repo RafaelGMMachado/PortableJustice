@@ -1,8 +1,9 @@
 /* Static destructor for the global object. */
+#include "../include/function_names.h"
 extern char D_00575E50[];
-extern void FUN_00171e50(void *, int);
+extern void LevelScriptThreads_destroy(void *, int);
 
-void FUN_00171e78(void)
+void level_script_threads_exit(void)
 {
-    FUN_00171e50(D_00575E50, 2);
+    LevelScriptThreads_destroy(D_00575E50, 2);
 }

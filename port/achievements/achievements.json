@@ -1,0 +1,438 @@
+[
+  {
+    "id": 2,
+    "event": "first-response",
+    "title": "First Response",
+    "description": "Defeat Brainiac in the Security Vaults and begin Episode 2",
+    "points": 5,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=929837413.1._R:0xX005add48=1920233065_0xS003a5450=1_d0xX005add48!=829174373_0xX005add48=829174373"
+  },
+  {
+    "id": 3,
+    "event": "a-hive-of-trouble",
+    "title": "A Hive of Trouble",
+    "description": "Defeat Queen Bee in the Hive and begin Episode 3",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=913060453.1._R:0xX005add48=1920233065_d0xX005add48!=829174629_0xX005add48=829174629"
+  },
+  {
+    "id": 4,
+    "event": "signal-intercepted",
+    "title": "Signal Intercepted",
+    "description": "Defeat The Key in the Comm. Facility Control Room and begin Episode 4",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=896283493.1._R:0xX005add48=1920233065_d0xX005add48!=829174885_0xX005add48=829174885"
+  },
+  {
+    "id": 5,
+    "event": "a-chill-down-the-spine",
+    "title": "A Chill Down the Spine",
+    "description": "Defeat Killer Frost in the Missile Silos and begin Episode 5",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=879506533.1._R:0xX005add48=1920233065_d0xX005add48!=829175141_0xX005add48=829175141"
+  },
+  {
+    "id": 6,
+    "event": "war-on-mars",
+    "title": "War on Mars",
+    "description": "Defeat the White Martian Leader in the Fusion Engine Room and begin Episode 6",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=879506789.1._R:0xX005add48=1920233065_d0xX005add48!=1918986339_0xX005add48=1918986339"
+  },
+  {
+    "id": 100,
+    "event": "aftershock-averted",
+    "title": "Aftershock Averted",
+    "description": "Shut down the Earthquake Machine in the Earthquake Machine Facility and complete Episode 6",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=946615909.1._R:0xX005add48=1920233065_d0xX005add48!=862730085_0xX005add48=862730085"
+  },
+  {
+    "id": 7,
+    "event": "monkey-situation",
+    "title": "Monkey Situation",
+    "description": "Defeat Gorilla Grodd in his Throne Room",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=929838693.1._R:0xX005add48=1920233065_d0xX005add48!=946615909_0xX005add48=946615909"
+  },
+  {
+    "id": 101,
+    "event": "clear-skies",
+    "title": "Clear Skies",
+    "description": "Destroy the invasion fleet in Lower Orbit and begin Episode 8",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=862730085.1._R:0xX005add48=1920233065_d0xX005add48!=1918986339_0xX005add48=1918986339"
+  },
+  {
+    "id": 8,
+    "event": "judgment-day",
+    "title": "Judgment Day",
+    "description": "Defeat the Doomsday Clone in the Hall of Justice and begin Episode 9",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=896284773.1._R:0xX005add48=1920233065_d0xX005add48!=1918986339_0xX005add48=1918986339"
+  },
+  {
+    "id": 9,
+    "event": "supreme-intellect",
+    "title": "Supreme Intellect",
+    "description": "Defeat Brainiac in his Headquarters and begin Episode 10",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "0xX005add48=896285029.1._R:0xX005add48=1920233065_d0xX005add48!=1815097701_0xX005add48=1815097701"
+  },
+  {
+    "id": 10,
+    "event": "beyond-reality",
+    "title": "Beyond Reality",
+    "description": "Defeat Beast in Another Dimension and begin Episode 11",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "N:0xX005add48=1815097701_0xH005add4c=53.1._R:0xX005add48=1920233065_d0xX005add48!=1918986339_0xX005add48=1918986339"
+  },
+  {
+    "id": 11,
+    "event": "saving-the-last-son",
+    "title": "Saving the Last Son",
+    "description": "Rescue Superman on Apokoliptic Earth",
+    "points": 10,
+    "category": "story",
+    "type": "progression",
+    "rule": "N:0xX005add48=1815163237_0xH005add4c=49.1._R:0xX005add48=1920233065_0xP003a5459=1_0xX005add48=1815163237_d0xH005add4c!=51_0xH005add4c=51"
+  },
+  {
+    "id": 12,
+    "event": "the-end-of-apokolips",
+    "title": "The End of Apokolips",
+    "description": "Defeat Darkseid in his Throne Room and complete the campaign",
+    "points": 50,
+    "category": "story",
+    "type": "win",
+    "rule": "0xX005add48=1815163237_0xH005add4c=53_0xT003a5459=1_d0x 003a5472=14643_0x 003a5472=12340"
+  },
+  {
+    "id": 62,
+    "event": "the-worlds-greatest-detective",
+    "title": "The World's Greatest Detective",
+    "description": "Max out every power upgrade for Batman",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a5dd3=d0xH003a5dd3_0xH003a5de4=5_0xH003a5def=5_0xH003a5dfa=5_0xH003a5e05=5_0xH003a5e10=5_0xH003a5e1b=5_0xH003a5e26=5_0xH003a5e31=5_0xH003a5e3c=5_A:0xH003a5de4_A:0xH003a5def_A:0xH003a5dfa_A:0xH003a5e05_A:0xH003a5e10_A:0xH003a5e1b_A:0xH003a5e26_A:0xH003a5e31_A:0xH003a5e3c_B:d0xH003a5de4_B:d0xH003a5def_B:d0xH003a5dfa_B:d0xH003a5e05_B:d0xH003a5e10_B:d0xH003a5e1b_B:d0xH003a5e26_B:d0xH003a5e31_B:d0xH003a5e3c_0=1_A:d0xH003a5dd4_B:0xH003a5dd4_0=1_A:0xH003a5de4/5_A:0xH003a5def/5_A:0xH003a5dfa/5_A:0xH003a5e05/5_A:0xH003a5e10/5_A:0xH003a5e1b/5_A:0xH003a5e26/5_A:0xH003a5e31/5_A:0xH003a5e3c/5_M:0=9"
+  },
+  {
+    "id": 63,
+    "event": "the-man-of-steel",
+    "title": "The Man of Steel",
+    "description": "Max out every power upgrade for Superman",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a5ce3=d0xH003a5ce3_0xH003a5cf4=5_0xH003a5cff=5_0xH003a5d0a=5_0xH003a5d15=5_0xH003a5d20=5_0xH003a5d2b=5_0xH003a5d36=5_0xH003a5d41=5_0xH003a5d4c=5_A:0xH003a5cf4_A:0xH003a5cff_A:0xH003a5d0a_A:0xH003a5d15_A:0xH003a5d20_A:0xH003a5d2b_A:0xH003a5d36_A:0xH003a5d41_A:0xH003a5d4c_B:d0xH003a5cf4_B:d0xH003a5cff_B:d0xH003a5d0a_B:d0xH003a5d15_B:d0xH003a5d20_B:d0xH003a5d2b_B:d0xH003a5d36_B:d0xH003a5d41_B:d0xH003a5d4c_0=1_A:d0xH003a5ce4_B:0xH003a5ce4_0=1_A:0xH003a5cf4/5_A:0xH003a5cff/5_A:0xH003a5d0a/5_A:0xH003a5d15/5_A:0xH003a5d20/5_A:0xH003a5d2b/5_A:0xH003a5d36/5_A:0xH003a5d41/5_A:0xH003a5d4c/5_M:0=9"
+  },
+  {
+    "id": 64,
+    "event": "the-amazon-princess",
+    "title": "The Amazon Princess",
+    "description": "Max out every power upgrade for Wonder Woman",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a5e4b=d0xH003a5e4b_0xH003a5e5c=5_0xH003a5e67=5_0xH003a5e72=5_0xH003a5e7d=5_0xH003a5e88=5_0xH003a5e93=5_0xH003a5e9e=5_0xH003a5ea9=5_0xH003a5eb4=5_A:0xH003a5e5c_A:0xH003a5e67_A:0xH003a5e72_A:0xH003a5e7d_A:0xH003a5e88_A:0xH003a5e93_A:0xH003a5e9e_A:0xH003a5ea9_A:0xH003a5eb4_B:d0xH003a5e5c_B:d0xH003a5e67_B:d0xH003a5e72_B:d0xH003a5e7d_B:d0xH003a5e88_B:d0xH003a5e93_B:d0xH003a5e9e_B:d0xH003a5ea9_B:d0xH003a5eb4_0=1_A:d0xH003a5e4c_B:0xH003a5e4c_0=1_A:0xH003a5e5c/5_A:0xH003a5e67/5_A:0xH003a5e72/5_A:0xH003a5e7d/5_A:0xH003a5e88/5_A:0xH003a5e93/5_A:0xH003a5e9e/5_A:0xH003a5ea9/5_A:0xH003a5eb4/5_M:0=9"
+  },
+  {
+    "id": 65,
+    "event": "the-fastest-man-alive",
+    "title": "The Fastest Man Alive",
+    "description": "Max out every power upgrade for Flash",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a5ec3=d0xH003a5ec3_0xH003a5ed4=5_0xH003a5edf=5_0xH003a5eea=5_0xH003a5ef5=5_0xH003a5f00=5_0xH003a5f0b=5_0xH003a5f16=5_0xH003a5f21=5_0xH003a5f2c=5_A:0xH003a5ed4_A:0xH003a5edf_A:0xH003a5eea_A:0xH003a5ef5_A:0xH003a5f00_A:0xH003a5f0b_A:0xH003a5f16_A:0xH003a5f21_A:0xH003a5f2c_B:d0xH003a5ed4_B:d0xH003a5edf_B:d0xH003a5eea_B:d0xH003a5ef5_B:d0xH003a5f00_B:d0xH003a5f0b_B:d0xH003a5f16_B:d0xH003a5f21_B:d0xH003a5f2c_0=1_A:d0xH003a5ec4_B:0xH003a5ec4_0=1_A:0xH003a5ed4/5_A:0xH003a5edf/5_A:0xH003a5eea/5_A:0xH003a5ef5/5_A:0xH003a5f00/5_A:0xH003a5f0b/5_A:0xH003a5f16/5_A:0xH003a5f21/5_A:0xH003a5f2c/5_M:0=9"
+  },
+  {
+    "id": 66,
+    "event": "the-emerald-guardian",
+    "title": "The Emerald Guardian",
+    "description": "Max out every power upgrade for any Green Lantern",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48S0xH003a5f3b=d0xH003a5f3b_0xH003a5f4c=5_0xH003a5f57=5_0xH003a5f62=5_0xH003a5f6d=5_0xH003a5f78=5_0xH003a5f83=5_0xH003a5f8e=5_0xH003a5f99=5_0xH003a5fa4=5_A:0xH003a5f4c_A:0xH003a5f57_A:0xH003a5f62_A:0xH003a5f6d_A:0xH003a5f78_A:0xH003a5f83_A:0xH003a5f8e_A:0xH003a5f99_A:0xH003a5fa4_B:d0xH003a5f4c_B:d0xH003a5f57_B:d0xH003a5f62_B:d0xH003a5f6d_B:d0xH003a5f78_B:d0xH003a5f83_B:d0xH003a5f8e_B:d0xH003a5f99_B:d0xH003a5fa4_0=1_A:d0xH003a5f3c_B:0xH003a5f3c_0=1_A:0xH003a5f4c/5_A:0xH003a5f57/5_A:0xH003a5f62/5_A:0xH003a5f6d/5_A:0xH003a5f78/5_A:0xH003a5f83/5_A:0xH003a5f8e/5_A:0xH003a5f99/5_A:0xH003a5fa4/5_M:0=9S0xH003a602b=d0xH003a602b_0xH003a603c=5_0xH003a6047=5_0xH003a6052=5_0xH003a605d=5_0xH003a6068=5_0xH003a6073=5_0xH003a607e=5_0xH003a6089=5_0xH003a6094=5_A:0xH003a603c_A:0xH003a6047_A:0xH003a6052_A:0xH003a605d_A:0xH003a6068_A:0xH003a6073_A:0xH003a607e_A:0xH003a6089_A:0xH003a6094_B:d0xH003a603c_B:d0xH003a6047_B:d0xH003a6052_B:d0xH003a605d_B:d0xH003a6068_B:d0xH003a6073_B:d0xH003a607e_B:d0xH003a6089_B:d0xH003a6094_0=1_A:d0xH003a602c_B:0xH003a602c_0=1_A:0xH003a603c/5_A:0xH003a6047/5_A:0xH003a6052/5_A:0xH003a605d/5_A:0xH003a6068/5_A:0xH003a6073/5_A:0xH003a607e/5_A:0xH003a6089/5_A:0xH003a6094/5_M:0=9S0xH003a60a3=d0xH003a60a3_0xH003a60b4=5_0xH003a60bf=5_0xH003a60ca=5_0xH003a60d5=5_0xH003a60e0=5_0xH003a60eb=5_0xH003a60f6=5_0xH003a6101=5_0xH003a610c=5_A:0xH003a60b4_A:0xH003a60bf_A:0xH003a60ca_A:0xH003a60d5_A:0xH003a60e0_A:0xH003a60eb_A:0xH003a60f6_A:0xH003a6101_A:0xH003a610c_B:d0xH003a60b4_B:d0xH003a60bf_B:d0xH003a60ca_B:d0xH003a60d5_B:d0xH003a60e0_B:d0xH003a60eb_B:d0xH003a60f6_B:d0xH003a6101_B:d0xH003a610c_0=1_A:d0xH003a60a4_B:0xH003a60a4_0=1_A:0xH003a60b4/5_A:0xH003a60bf/5_A:0xH003a60ca/5_A:0xH003a60d5/5_A:0xH003a60e0/5_A:0xH003a60eb/5_A:0xH003a60f6/5_A:0xH003a6101/5_A:0xH003a610c/5_M:0=9"
+  },
+  {
+    "id": 67,
+    "event": "the-last-son-of-mars",
+    "title": "The Last Son of Mars",
+    "description": "Max out every power upgrade for Martian Manhunter",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a5d5b=d0xH003a5d5b_0xH003a5d6c=5_0xH003a5d77=5_0xH003a5d82=5_0xH003a5d8d=5_0xH003a5d98=5_0xH003a5da3=5_0xH003a5dae=5_0xH003a5db9=5_0xH003a5dc4=5_A:0xH003a5d6c_A:0xH003a5d77_A:0xH003a5d82_A:0xH003a5d8d_A:0xH003a5d98_A:0xH003a5da3_A:0xH003a5dae_A:0xH003a5db9_A:0xH003a5dc4_B:d0xH003a5d6c_B:d0xH003a5d77_B:d0xH003a5d82_B:d0xH003a5d8d_B:d0xH003a5d98_B:d0xH003a5da3_B:d0xH003a5dae_B:d0xH003a5db9_B:d0xH003a5dc4_0=1_A:d0xH003a5d5c_B:0xH003a5d5c_0=1_A:0xH003a5d6c/5_A:0xH003a5d77/5_A:0xH003a5d82/5_A:0xH003a5d8d/5_A:0xH003a5d98/5_A:0xH003a5da3/5_A:0xH003a5dae/5_A:0xH003a5db9/5_A:0xH003a5dc4/5_M:0=9"
+  },
+  {
+    "id": 68,
+    "event": "mistress-of-magic",
+    "title": "Mistress of Magic",
+    "description": "Max out every power upgrade for Zatanna",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a5fb3=d0xH003a5fb3_0xH003a5fc4=5_0xH003a5fcf=5_0xH003a5fda=5_0xH003a5fe5=5_0xH003a5ff0=5_0xH003a5ffb=5_0xH003a6006=5_0xH003a6011=5_0xH003a601c=5_A:0xH003a5fc4_A:0xH003a5fcf_A:0xH003a5fda_A:0xH003a5fe5_A:0xH003a5ff0_A:0xH003a5ffb_A:0xH003a6006_A:0xH003a6011_A:0xH003a601c_B:d0xH003a5fc4_B:d0xH003a5fcf_B:d0xH003a5fda_B:d0xH003a5fe5_B:d0xH003a5ff0_B:d0xH003a5ffb_B:d0xH003a6006_B:d0xH003a6011_B:d0xH003a601c_0=1_A:d0xH003a5fb4_B:0xH003a5fb4_0=1_A:0xH003a5fc4/5_A:0xH003a5fcf/5_A:0xH003a5fda/5_A:0xH003a5fe5/5_A:0xH003a5ff0/5_A:0xH003a5ffb/5_A:0xH003a6006/5_A:0xH003a6011/5_A:0xH003a601c/5_M:0=9"
+  },
+  {
+    "id": 69,
+    "event": "king-of-the-seven-seas",
+    "title": "King of the Seven Seas",
+    "description": "Max out every power upgrade for Aquaman",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a6193=d0xH003a6193_0xH003a61a4=5_0xH003a61af=5_0xH003a61ba=5_0xH003a61c5=5_0xH003a61d0=5_0xH003a61db=5_0xH003a61e6=5_0xH003a61f1=5_A:0xH003a61a4_A:0xH003a61af_A:0xH003a61ba_A:0xH003a61c5_A:0xH003a61d0_A:0xH003a61db_A:0xH003a61e6_A:0xH003a61f1_B:d0xH003a61a4_B:d0xH003a61af_B:d0xH003a61ba_B:d0xH003a61c5_B:d0xH003a61d0_B:d0xH003a61db_B:d0xH003a61e6_B:d0xH003a61f1_0=1_A:d0xH003a6194_B:0xH003a6194_0=1_A:0xH003a61a4/5_A:0xH003a61af/5_A:0xH003a61ba/5_A:0xH003a61c5/5_A:0xH003a61d0/5_A:0xH003a61db/5_A:0xH003a61e6/5_A:0xH003a61f1/5_M:0=8"
+  },
+  {
+    "id": 70,
+    "event": "the-emerald-archer",
+    "title": "The Emerald Archer",
+    "description": "Max out every power upgrade for Green Arrow",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a611b=d0xH003a611b_0xH003a612c=5_0xH003a6137=5_0xH003a6142=5_0xH003a614d=5_0xH003a6158=5_0xH003a6163=5_0xH003a616e=5_0xH003a6179=5_0xH003a6184=5_A:0xH003a612c_A:0xH003a6137_A:0xH003a6142_A:0xH003a614d_A:0xH003a6158_A:0xH003a6163_A:0xH003a616e_A:0xH003a6179_A:0xH003a6184_B:d0xH003a612c_B:d0xH003a6137_B:d0xH003a6142_B:d0xH003a614d_B:d0xH003a6158_B:d0xH003a6163_B:d0xH003a616e_B:d0xH003a6179_B:d0xH003a6184_0=1_A:d0xH003a611c_B:0xH003a611c_0=1_A:0xH003a612c/5_A:0xH003a6137/5_A:0xH003a6142/5_A:0xH003a614d/5_A:0xH003a6158/5_A:0xH003a6163/5_A:0xH003a616e/5_A:0xH003a6179/5_A:0xH003a6184/5_M:0=9"
+  },
+  {
+    "id": 71,
+    "event": "the-winged-warrior",
+    "title": "The Winged Warrior",
+    "description": "Max out every power upgrade for Hawkgirl",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a620b=d0xH003a620b_0xH003a621c=5_0xH003a6227=5_0xH003a6232=5_0xH003a623d=5_0xH003a6248=5_0xH003a6253=5_0xH003a625e=5_0xH003a6269=5_A:0xH003a621c_A:0xH003a6227_A:0xH003a6232_A:0xH003a623d_A:0xH003a6248_A:0xH003a6253_A:0xH003a625e_A:0xH003a6269_B:d0xH003a621c_B:d0xH003a6227_B:d0xH003a6232_B:d0xH003a623d_B:d0xH003a6248_B:d0xH003a6253_B:d0xH003a625e_B:d0xH003a6269_0=1_A:d0xH003a620c_B:0xH003a620c_0=1_A:0xH003a621c/5_A:0xH003a6227/5_A:0xH003a6232/5_A:0xH003a623d/5_A:0xH003a6248/5_A:0xH003a6253/5_A:0xH003a625e/5_A:0xH003a6269/5_M:0=8"
+  },
+  {
+    "id": 72,
+    "event": "the-relentless-huntress",
+    "title": "The Relentless Huntress",
+    "description": "Max out every power upgrade for Huntress",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003a6283=d0xH003a6283_0xH003a6294=5_0xH003a629f=5_0xH003a62aa=5_0xH003a62b5=5_0xH003a62c0=5_0xH003a62cb=5_0xH003a62d6=5_0xH003a62e1=5_A:0xH003a6294_A:0xH003a629f_A:0xH003a62aa_A:0xH003a62b5_A:0xH003a62c0_A:0xH003a62cb_A:0xH003a62d6_A:0xH003a62e1_B:d0xH003a6294_B:d0xH003a629f_B:d0xH003a62aa_B:d0xH003a62b5_B:d0xH003a62c0_B:d0xH003a62cb_B:d0xH003a62d6_B:d0xH003a62e1_0=1_A:d0xH003a6284_B:0xH003a6284_0=1_A:0xH003a6294/5_A:0xH003a629f/5_A:0xH003a62aa/5_A:0xH003a62b5/5_A:0xH003a62c0/5_A:0xH003a62cb/5_A:0xH003a62d6/5_A:0xH003a62e1/5_M:0=8"
+  },
+  {
+    "id": 78,
+    "event": "un-limited-potential",
+    "title": "(Un)limited Potential",
+    "description": "Raise any hero to the maximum level (20)",
+    "points": 25,
+    "category": "heroes",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48Sd0xH003a5ce3=19_d0xH003a5ce4<0xH003a5ce4_dfF003a5cf0<fF003a5cf0_M:0xH003a5ce3=20Sd0xH003a5d5b=19_d0xH003a5d5c<0xH003a5d5c_dfF003a5d68<fF003a5d68_M:0xH003a5d5b=20Sd0xH003a5dd3=19_d0xH003a5dd4<0xH003a5dd4_dfF003a5de0<fF003a5de0_M:0xH003a5dd3=20Sd0xH003a5e4b=19_d0xH003a5e4c<0xH003a5e4c_dfF003a5e58<fF003a5e58_M:0xH003a5e4b=20Sd0xH003a5ec3=19_d0xH003a5ec4<0xH003a5ec4_dfF003a5ed0<fF003a5ed0_M:0xH003a5ec3=20Sd0xH003a5f3b=19_d0xH003a5f3c<0xH003a5f3c_dfF003a5f48<fF003a5f48_M:0xH003a5f3b=20Sd0xH003a5fb3=19_d0xH003a5fb4<0xH003a5fb4_dfF003a5fc0<fF003a5fc0_M:0xH003a5fb3=20Sd0xH003a602b=19_d0xH003a602c<0xH003a602c_dfF003a6038<fF003a6038_M:0xH003a602b=20Sd0xH003a60a3=19_d0xH003a60a4<0xH003a60a4_dfF003a60b0<fF003a60b0_M:0xH003a60a3=20Sd0xH003a611b=19_d0xH003a611c<0xH003a611c_dfF003a6128<fF003a6128_M:0xH003a611b=20Sd0xH003a6193=19_d0xH003a6194<0xH003a6194_dfF003a61a0<fF003a61a0_M:0xH003a6193=20Sd0xH003a620b=19_d0xH003a620c<0xH003a620c_dfF003a6218<fF003a6218_M:0xH003a620b=20Sd0xH003a6283=19_d0xH003a6284<0xH003a6284_dfF003a6290<fF003a6290_M:0xH003a6283=20"
+  },
+  {
+    "id": 73,
+    "event": "calling-for-backup",
+    "title": "Calling for Backup",
+    "description": "Unlock a new playable hero in the shop",
+    "points": 5,
+    "category": "shop",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003f786c=1_A:0xH003a63ec_A:0xH003a63f3_A:0xH003a63f4_A:0xH003a63f8_A:0xH003a63fa_A:0xH003a63fb_B:d0xH003a63ec_B:d0xH003a63f3_B:d0xH003a63f4_B:d0xH003a63f8_B:d0xH003a63fa_B:d0xH003a63fb_0>0"
+  },
+  {
+    "id": 74,
+    "event": "variant-cover",
+    "title": "Variant Cover",
+    "description": "Unlock an alternate costume in the shop",
+    "points": 5,
+    "category": "shop",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003f786c=1_A:0xH003a63e8_A:0xH003a63e9_A:0xH003a63ea_A:0xH003a63eb_A:0xH003a63ed_A:0xH003a63ee_A:0xH003a63ef_A:0xH003a63f0_A:0xH003a63f1_A:0xH003a63f2_A:0xH003a63f5_A:0xH003a63f6_A:0xH003a63f7_A:0xH003a63f9_A:0xH003a63fc_B:d0xH003a63e8_B:d0xH003a63e9_B:d0xH003a63ea_B:d0xH003a63eb_B:d0xH003a63ed_B:d0xH003a63ee_B:d0xH003a63ef_B:d0xH003a63f0_B:d0xH003a63f1_B:d0xH003a63f2_B:d0xH003a63f5_B:d0xH003a63f6_B:d0xH003a63f7_B:d0xH003a63f9_B:d0xH003a63fc_0>0"
+  },
+  {
+    "id": 75,
+    "event": "full-roster",
+    "title": "Full Roster",
+    "description": "Buy every hero and alternate costume in the shop",
+    "points": 25,
+    "category": "shop",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003f786c=1_A:0xH003a63e8_A:0xH003a63e9_A:0xH003a63ea_A:0xH003a63eb_A:0xH003a63ec_A:0xH003a63ed_A:0xH003a63ee_A:0xH003a63ef_A:0xH003a63f0_A:0xH003a63f1_A:0xH003a63f2_A:0xH003a63f3_A:0xH003a63f4_A:0xH003a63f5_A:0xH003a63f6_A:0xH003a63f7_A:0xH003a63f8_A:0xH003a63f9_A:0xH003a63fa_A:0xH003a63fb_A:0xH003a63fc_B:d0xH003a63e8_B:d0xH003a63e9_B:d0xH003a63ea_B:d0xH003a63eb_B:d0xH003a63ec_B:d0xH003a63ed_B:d0xH003a63ee_B:d0xH003a63ef_B:d0xH003a63f0_B:d0xH003a63f1_B:d0xH003a63f2_B:d0xH003a63f3_B:d0xH003a63f4_B:d0xH003a63f5_B:d0xH003a63f6_B:d0xH003a63f7_B:d0xH003a63f8_B:d0xH003a63f9_B:d0xH003a63fa_B:d0xH003a63fb_B:d0xH003a63fc_0>0_A:0xH003a63e8_A:0xH003a63e9_A:0xH003a63ea_A:0xH003a63eb_A:0xH003a63ec_A:0xH003a63ed_A:0xH003a63ee_A:0xH003a63ef_A:0xH003a63f0_A:0xH003a63f1_A:0xH003a63f2_A:0xH003a63f3_A:0xH003a63f4_A:0xH003a63f5_A:0xH003a63f6_A:0xH003a63f7_A:0xH003a63f8_A:0xH003a63f9_A:0xH003a63fa_A:0xH003a63fb_M:0xH003a63fc=21"
+  },
+  {
+    "id": 79,
+    "event": "heroic-alchemy",
+    "title": "Heroic Alchemy",
+    "description": "Combine three Boosts into a Boost of higher quality",
+    "points": 10,
+    "category": "boosts",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003f786c=1_A:d0x 00575dd2_A:d0x 00575dd6_A:d0x 00575dda_A:d0x 00575dde_A:d0x 00575de2_A:d0x 00575de6_A:d0x 00575dea_A:d0x 00575dee_A:d0x 00575df2_A:d0x 00575df6_A:d0x 00575dfa_A:d0x 00575dfe_A:d0x 00575e02_A:d0x 00575e06_A:d0x 00575e0a_A:d0x 00575e0e_A:d0x 00575e12_A:d0x 00575e16_A:d0x 00575e1a_A:d0x 00575e1e_A:d0x 00575e22_A:d0x 00575e26_A:d0x 00575e2a_A:d0x 00575e2e_A:d0x 00575e32_A:d0x 00575e36_A:d0x 00575e3a_A:d0x 00575e3e_A:d0x 00575e42_A:d0x 00575e46_A:d0x 00575e4a_A:d0x 00575e4e_A:d0x 00575e52_B:0x 00575dd2_B:0x 00575dd6_B:0x 00575dda_B:0x 00575dde_B:0x 00575de2_B:0x 00575de6_B:0x 00575dea_B:0x 00575dee_B:0x 00575df2_B:0x 00575df6_B:0x 00575dfa_B:0x 00575dfe_B:0x 00575e02_B:0x 00575e06_B:0x 00575e0a_B:0x 00575e0e_B:0x 00575e12_B:0x 00575e16_B:0x 00575e1a_B:0x 00575e1e_B:0x 00575e22_B:0x 00575e26_B:0x 00575e2a_B:0x 00575e2e_B:0x 00575e32_B:0x 00575e36_B:0x 00575e3a_B:0x 00575e3e_B:0x 00575e42_B:0x 00575e46_B:0x 00575e4a_B:0x 00575e4e_B:0x 00575e52_0=2"
+  },
+  {
+    "id": 81,
+    "event": "seven-times-stronger",
+    "title": "Seven Times Stronger",
+    "description": "Equip quality 7 Boosts in all five slots of a single power",
+    "points": 25,
+    "category": "boosts",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003f786c=1_A:d0x 00575dd2_A:d0x 00575dd6_A:d0x 00575dda_A:d0x 00575dde_A:d0x 00575de2_A:d0x 00575de6_A:d0x 00575dea_A:d0x 00575dee_A:d0x 00575df2_A:d0x 00575df6_A:d0x 00575dfa_A:d0x 00575dfe_A:d0x 00575e02_A:d0x 00575e06_A:d0x 00575e0a_A:d0x 00575e0e_A:d0x 00575e12_A:d0x 00575e16_A:d0x 00575e1a_A:d0x 00575e1e_A:d0x 00575e22_A:d0x 00575e26_A:d0x 00575e2a_A:d0x 00575e2e_A:d0x 00575e32_A:d0x 00575e36_A:d0x 00575e3a_A:d0x 00575e3e_A:d0x 00575e42_A:d0x 00575e46_A:d0x 00575e4a_A:d0x 00575e4e_A:d0x 00575e52_B:0x 00575dd2_B:0x 00575dd6_B:0x 00575dda_B:0x 00575dde_B:0x 00575de2_B:0x 00575de6_B:0x 00575dea_B:0x 00575dee_B:0x 00575df2_B:0x 00575df6_B:0x 00575dfa_B:0x 00575dfe_B:0x 00575e02_B:0x 00575e06_B:0x 00575e0a_B:0x 00575e0e_B:0x 00575e12_B:0x 00575e16_B:0x 00575e1a_B:0x 00575e1e_B:0x 00575e22_B:0x 00575e26_B:0x 00575e2a_B:0x 00575e2e_B:0x 00575e32_B:0x 00575e36_B:0x 00575e3a_B:0x 00575e3e_B:0x 00575e42_B:0x 00575e46_B:0x 00575e4a_B:0x 00575e4e_B:0x 00575e52_0=1SI:0xH006c2d60*120_0xH003a5cf6=7_I:0xH006c2d60*120_0xH003a5cf8=7_I:0xH006c2d60*120_0xH003a5cfa=7_I:0xH006c2d60*120_0xH003a5cfc=7_I:0xH006c2d60*120_0xH003a5cfe=7SI:0xH006c2d60*120_0xH003a5d01=7_I:0xH006c2d60*120_0xH003a5d03=7_I:0xH006c2d60*120_0xH003a5d05=7_I:0xH006c2d60*120_0xH003a5d07=7_I:0xH006c2d60*120_0xH003a5d09=7SI:0xH006c2d60*120_0xH003a5d0c=7_I:0xH006c2d60*120_0xH003a5d0e=7_I:0xH006c2d60*120_0xH003a5d10=7_I:0xH006c2d60*120_0xH003a5d12=7_I:0xH006c2d60*120_0xH003a5d14=7SI:0xH006c2d60*120_0xH003a5d17=7_I:0xH006c2d60*120_0xH003a5d19=7_I:0xH006c2d60*120_0xH003a5d1b=7_I:0xH006c2d60*120_0xH003a5d1d=7_I:0xH006c2d60*120_0xH003a5d1f=7SI:0xH006c2d60*120_0xH003a5d22=7_I:0xH006c2d60*120_0xH003a5d24=7_I:0xH006c2d60*120_0xH003a5d26=7_I:0xH006c2d60*120_0xH003a5d28=7_I:0xH006c2d60*120_0xH003a5d2a=7SI:0xH006c2d60*120_0xH003a5d2d=7_I:0xH006c2d60*120_0xH003a5d2f=7_I:0xH006c2d60*120_0xH003a5d31=7_I:0xH006c2d60*120_0xH003a5d33=7_I:0xH006c2d60*120_0xH003a5d35=7SI:0xH006c2d60*120_0xH003a5d38=7_I:0xH006c2d60*120_0xH003a5d3a=7_I:0xH006c2d60*120_0xH003a5d3c=7_I:0xH006c2d60*120_0xH003a5d3e=7_I:0xH006c2d60*120_0xH003a5d40=7SI:0xH006c2d60*120_0xH003a5d43=7_I:0xH006c2d60*120_0xH003a5d45=7_I:0xH006c2d60*120_0xH003a5d47=7_I:0xH006c2d60*120_0xH003a5d49=7_I:0xH006c2d60*120_0xH003a5d4b=7SI:0xH006c2d60*120_0xH003a5d4e=7_I:0xH006c2d60*120_0xH003a5d50=7_I:0xH006c2d60*120_0xH003a5d52=7_I:0xH006c2d60*120_0xH003a5d54=7_I:0xH006c2d60*120_0xH003a5d56=7SI:0xH006c2e18*120_0xH003a5cf6=7_I:0xH006c2e18*120_0xH003a5cf8=7_I:0xH006c2e18*120_0xH003a5cfa=7_I:0xH006c2e18*120_0xH003a5cfc=7_I:0xH006c2e18*120_0xH003a5cfe=7SI:0xH006c2e18*120_0xH003a5d01=7_I:0xH006c2e18*120_0xH003a5d03=7_I:0xH006c2e18*120_0xH003a5d05=7_I:0xH006c2e18*120_0xH003a5d07=7_I:0xH006c2e18*120_0xH003a5d09=7SI:0xH006c2e18*120_0xH003a5d0c=7_I:0xH006c2e18*120_0xH003a5d0e=7_I:0xH006c2e18*120_0xH003a5d10=7_I:0xH006c2e18*120_0xH003a5d12=7_I:0xH006c2e18*120_0xH003a5d14=7SI:0xH006c2e18*120_0xH003a5d17=7_I:0xH006c2e18*120_0xH003a5d19=7_I:0xH006c2e18*120_0xH003a5d1b=7_I:0xH006c2e18*120_0xH003a5d1d=7_I:0xH006c2e18*120_0xH003a5d1f=7SI:0xH006c2e18*120_0xH003a5d22=7_I:0xH006c2e18*120_0xH003a5d24=7_I:0xH006c2e18*120_0xH003a5d26=7_I:0xH006c2e18*120_0xH003a5d28=7_I:0xH006c2e18*120_0xH003a5d2a=7SI:0xH006c2e18*120_0xH003a5d2d=7_I:0xH006c2e18*120_0xH003a5d2f=7_I:0xH006c2e18*120_0xH003a5d31=7_I:0xH006c2e18*120_0xH003a5d33=7_I:0xH006c2e18*120_0xH003a5d35=7SI:0xH006c2e18*120_0xH003a5d38=7_I:0xH006c2e18*120_0xH003a5d3a=7_I:0xH006c2e18*120_0xH003a5d3c=7_I:0xH006c2e18*120_0xH003a5d3e=7_I:0xH006c2e18*120_0xH003a5d40=7SI:0xH006c2e18*120_0xH003a5d43=7_I:0xH006c2e18*120_0xH003a5d45=7_I:0xH006c2e18*120_0xH003a5d47=7_I:0xH006c2e18*120_0xH003a5d49=7_I:0xH006c2e18*120_0xH003a5d4b=7SI:0xH006c2e18*120_0xH003a5d4e=7_I:0xH006c2e18*120_0xH003a5d50=7_I:0xH006c2e18*120_0xH003a5d52=7_I:0xH006c2e18*120_0xH003a5d54=7_I:0xH006c2e18*120_0xH003a5d56=7"
+  },
+  {
+    "id": 82,
+    "event": "enhancement-specialist",
+    "title": "Enhancement Specialist",
+    "description": "Fill every Boost slot of every power of a single hero",
+    "points": 25,
+    "category": "boosts",
+    "rule": "0xX005add48!=1920233065_0xX005add48=d0xX005add48_0xH003f786c=1_A:d0x 00575dd2_A:d0x 00575dd6_A:d0x 00575dda_A:d0x 00575dde_A:d0x 00575de2_A:d0x 00575de6_A:d0x 00575dea_A:d0x 00575dee_A:d0x 00575df2_A:d0x 00575df6_A:d0x 00575dfa_A:d0x 00575dfe_A:d0x 00575e02_A:d0x 00575e06_A:d0x 00575e0a_A:d0x 00575e0e_A:d0x 00575e12_A:d0x 00575e16_A:d0x 00575e1a_A:d0x 00575e1e_A:d0x 00575e22_A:d0x 00575e26_A:d0x 00575e2a_A:d0x 00575e2e_A:d0x 00575e32_A:d0x 00575e36_A:d0x 00575e3a_A:d0x 00575e3e_A:d0x 00575e42_A:d0x 00575e46_A:d0x 00575e4a_A:d0x 00575e4e_A:d0x 00575e52_B:0x 00575dd2_B:0x 00575dd6_B:0x 00575dda_B:0x 00575dde_B:0x 00575de2_B:0x 00575de6_B:0x 00575dea_B:0x 00575dee_B:0x 00575df2_B:0x 00575df6_B:0x 00575dfa_B:0x 00575dfe_B:0x 00575e02_B:0x 00575e06_B:0x 00575e0a_B:0x 00575e0e_B:0x 00575e12_B:0x 00575e16_B:0x 00575e1a_B:0x 00575e1e_B:0x 00575e22_B:0x 00575e26_B:0x 00575e2a_B:0x 00575e2e_B:0x 00575e32_B:0x 00575e36_B:0x 00575e3a_B:0x 00575e3e_B:0x 00575e42_B:0x 00575e46_B:0x 00575e4a_B:0x 00575e4e_B:0x 00575e52_0=1SI:0xH006c2d60*120_0xH003a5cf6!=0_I:0xH006c2d60*120_0xH003a5cf8!=0_I:0xH006c2d60*120_0xH003a5cfa!=0_I:0xH006c2d60*120_0xH003a5cfc!=0_I:0xH006c2d60*120_0xH003a5cfe!=0_I:0xH006c2d60*120_0xH003a5d01!=0_I:0xH006c2d60*120_0xH003a5d03!=0_I:0xH006c2d60*120_0xH003a5d05!=0_I:0xH006c2d60*120_0xH003a5d07!=0_I:0xH006c2d60*120_0xH003a5d09!=0_I:0xH006c2d60*120_0xH003a5d0c!=0_I:0xH006c2d60*120_0xH003a5d0e!=0_I:0xH006c2d60*120_0xH003a5d10!=0_I:0xH006c2d60*120_0xH003a5d12!=0_I:0xH006c2d60*120_0xH003a5d14!=0_I:0xH006c2d60*120_0xH003a5d17!=0_I:0xH006c2d60*120_0xH003a5d19!=0_I:0xH006c2d60*120_0xH003a5d1b!=0_I:0xH006c2d60*120_0xH003a5d1d!=0_I:0xH006c2d60*120_0xH003a5d1f!=0_I:0xH006c2d60*120_0xH003a5d22!=0_I:0xH006c2d60*120_0xH003a5d24!=0_I:0xH006c2d60*120_0xH003a5d26!=0_I:0xH006c2d60*120_0xH003a5d28!=0_I:0xH006c2d60*120_0xH003a5d2a!=0_I:0xH006c2d60*120_0xH003a5d2d!=0_I:0xH006c2d60*120_0xH003a5d2f!=0_I:0xH006c2d60*120_0xH003a5d31!=0_I:0xH006c2d60*120_0xH003a5d33!=0_I:0xH006c2d60*120_0xH003a5d35!=0_I:0xH006c2d60*120_0xH003a5d38!=0_I:0xH006c2d60*120_0xH003a5d3a!=0_I:0xH006c2d60*120_0xH003a5d3c!=0_I:0xH006c2d60*120_0xH003a5d3e!=0_I:0xH006c2d60*120_0xH003a5d40!=0_I:0xH006c2d60*120_0xH003a5d43!=0_I:0xH006c2d60*120_0xH003a5d45!=0_I:0xH006c2d60*120_0xH003a5d47!=0_I:0xH006c2d60*120_0xH003a5d49!=0_I:0xH006c2d60*120_0xH003a5d4b!=0_I:0xH006c2d60*120_0xH003a5d4e!=0_I:0xH006c2d60*120_0xH003a5d50!=0_I:0xH006c2d60*120_0xH003a5d52!=0_I:0xH006c2d60*120_0xH003a5d54!=0_I:0xH006c2d60*120_0xH003a5d56!=0S0xH006c2d60>=10_I:0xH006c2d60*120_0xH003a5cf6!=0_I:0xH006c2d60*120_0xH003a5cf8!=0_I:0xH006c2d60*120_0xH003a5cfa!=0_I:0xH006c2d60*120_0xH003a5cfc!=0_I:0xH006c2d60*120_0xH003a5cfe!=0_I:0xH006c2d60*120_0xH003a5d01!=0_I:0xH006c2d60*120_0xH003a5d03!=0_I:0xH006c2d60*120_0xH003a5d05!=0_I:0xH006c2d60*120_0xH003a5d07!=0_I:0xH006c2d60*120_0xH003a5d09!=0_I:0xH006c2d60*120_0xH003a5d0c!=0_I:0xH006c2d60*120_0xH003a5d0e!=0_I:0xH006c2d60*120_0xH003a5d10!=0_I:0xH006c2d60*120_0xH003a5d12!=0_I:0xH006c2d60*120_0xH003a5d14!=0_I:0xH006c2d60*120_0xH003a5d17!=0_I:0xH006c2d60*120_0xH003a5d19!=0_I:0xH006c2d60*120_0xH003a5d1b!=0_I:0xH006c2d60*120_0xH003a5d1d!=0_I:0xH006c2d60*120_0xH003a5d1f!=0_I:0xH006c2d60*120_0xH003a5d22!=0_I:0xH006c2d60*120_0xH003a5d24!=0_I:0xH006c2d60*120_0xH003a5d26!=0_I:0xH006c2d60*120_0xH003a5d28!=0_I:0xH006c2d60*120_0xH003a5d2a!=0_I:0xH006c2d60*120_0xH003a5d2d!=0_I:0xH006c2d60*120_0xH003a5d2f!=0_I:0xH006c2d60*120_0xH003a5d31!=0_I:0xH006c2d60*120_0xH003a5d33!=0_I:0xH006c2d60*120_0xH003a5d35!=0_I:0xH006c2d60*120_0xH003a5d38!=0_I:0xH006c2d60*120_0xH003a5d3a!=0_I:0xH006c2d60*120_0xH003a5d3c!=0_I:0xH006c2d60*120_0xH003a5d3e!=0_I:0xH006c2d60*120_0xH003a5d40!=0_I:0xH006c2d60*120_0xH003a5d43!=0_I:0xH006c2d60*120_0xH003a5d45!=0_I:0xH006c2d60*120_0xH003a5d47!=0_I:0xH006c2d60*120_0xH003a5d49!=0_I:0xH006c2d60*120_0xH003a5d4b!=0SI:0xH006c2e18*120_0xH003a5cf6!=0_I:0xH006c2e18*120_0xH003a5cf8!=0_I:0xH006c2e18*120_0xH003a5cfa!=0_I:0xH006c2e18*120_0xH003a5cfc!=0_I:0xH006c2e18*120_0xH003a5cfe!=0_I:0xH006c2e18*120_0xH003a5d01!=0_I:0xH006c2e18*120_0xH003a5d03!=0_I:0xH006c2e18*120_0xH003a5d05!=0_I:0xH006c2e18*120_0xH003a5d07!=0_I:0xH006c2e18*120_0xH003a5d09!=0_I:0xH006c2e18*120_0xH003a5d0c!=0_I:0xH006c2e18*120_0xH003a5d0e!=0_I:0xH006c2e18*120_0xH003a5d10!=0_I:0xH006c2e18*120_0xH003a5d12!=0_I:0xH006c2e18*120_0xH003a5d14!=0_I:0xH006c2e18*120_0xH003a5d17!=0_I:0xH006c2e18*120_0xH003a5d19!=0_I:0xH006c2e18*120_0xH003a5d1b!=0_I:0xH006c2e18*120_0xH003a5d1d!=0_I:0xH006c2e18*120_0xH003a5d1f!=0_I:0xH006c2e18*120_0xH003a5d22!=0_I:0xH006c2e18*120_0xH003a5d24!=0_I:0xH006c2e18*120_0xH003a5d26!=0_I:0xH006c2e18*120_0xH003a5d28!=0_I:0xH006c2e18*120_0xH003a5d2a!=0_I:0xH006c2e18*120_0xH003a5d2d!=0_I:0xH006c2e18*120_0xH003a5d2f!=0_I:0xH006c2e18*120_0xH003a5d31!=0_I:0xH006c2e18*120_0xH003a5d33!=0_I:0xH006c2e18*120_0xH003a5d35!=0_I:0xH006c2e18*120_0xH003a5d38!=0_I:0xH006c2e18*120_0xH003a5d3a!=0_I:0xH006c2e18*120_0xH003a5d3c!=0_I:0xH006c2e18*120_0xH003a5d3e!=0_I:0xH006c2e18*120_0xH003a5d40!=0_I:0xH006c2e18*120_0xH003a5d43!=0_I:0xH006c2e18*120_0xH003a5d45!=0_I:0xH006c2e18*120_0xH003a5d47!=0_I:0xH006c2e18*120_0xH003a5d49!=0_I:0xH006c2e18*120_0xH003a5d4b!=0_I:0xH006c2e18*120_0xH003a5d4e!=0_I:0xH006c2e18*120_0xH003a5d50!=0_I:0xH006c2e18*120_0xH003a5d52!=0_I:0xH006c2e18*120_0xH003a5d54!=0_I:0xH006c2e18*120_0xH003a5d56!=0S0xH006c2e18>=10_I:0xH006c2e18*120_0xH003a5cf6!=0_I:0xH006c2e18*120_0xH003a5cf8!=0_I:0xH006c2e18*120_0xH003a5cfa!=0_I:0xH006c2e18*120_0xH003a5cfc!=0_I:0xH006c2e18*120_0xH003a5cfe!=0_I:0xH006c2e18*120_0xH003a5d01!=0_I:0xH006c2e18*120_0xH003a5d03!=0_I:0xH006c2e18*120_0xH003a5d05!=0_I:0xH006c2e18*120_0xH003a5d07!=0_I:0xH006c2e18*120_0xH003a5d09!=0_I:0xH006c2e18*120_0xH003a5d0c!=0_I:0xH006c2e18*120_0xH003a5d0e!=0_I:0xH006c2e18*120_0xH003a5d10!=0_I:0xH006c2e18*120_0xH003a5d12!=0_I:0xH006c2e18*120_0xH003a5d14!=0_I:0xH006c2e18*120_0xH003a5d17!=0_I:0xH006c2e18*120_0xH003a5d19!=0_I:0xH006c2e18*120_0xH003a5d1b!=0_I:0xH006c2e18*120_0xH003a5d1d!=0_I:0xH006c2e18*120_0xH003a5d1f!=0_I:0xH006c2e18*120_0xH003a5d22!=0_I:0xH006c2e18*120_0xH003a5d24!=0_I:0xH006c2e18*120_0xH003a5d26!=0_I:0xH006c2e18*120_0xH003a5d28!=0_I:0xH006c2e18*120_0xH003a5d2a!=0_I:0xH006c2e18*120_0xH003a5d2d!=0_I:0xH006c2e18*120_0xH003a5d2f!=0_I:0xH006c2e18*120_0xH003a5d31!=0_I:0xH006c2e18*120_0xH003a5d33!=0_I:0xH006c2e18*120_0xH003a5d35!=0_I:0xH006c2e18*120_0xH003a5d38!=0_I:0xH006c2e18*120_0xH003a5d3a!=0_I:0xH006c2e18*120_0xH003a5d3c!=0_I:0xH006c2e18*120_0xH003a5d3e!=0_I:0xH006c2e18*120_0xH003a5d40!=0_I:0xH006c2e18*120_0xH003a5d43!=0_I:0xH006c2e18*120_0xH003a5d45!=0_I:0xH006c2e18*120_0xH003a5d47!=0_I:0xH006c2e18*120_0xH003a5d49!=0_I:0xH006c2e18*120_0xH003a5d4b!=0"
+  },
+  {
+    "id": 90,
+    "event": "undefeated-league",
+    "title": "Undefeated League",
+    "description": "Defeat Darkseid without any of the eight heroes being knocked out during the final battle",
+    "points": 50,
+    "category": "challenges",
+    "type": "missable",
+    "rule": "N:0xX005add48=1815163237_N:0xH005add4c=53_N:d0x 003a5472=14387_0x 003a5472=14643.1._R:0xX005add48=1920233065_R:0xH004c0120!=0_N:0xX005add48=1815163237_N:0xH005add4c=53_N:0x 003a5472=14643_R:0xX003fabcc<d0xX003fabcc_0xX005add48=1815163237_0xH005add4c=53_0xT003a5459=1_d0x 003a5472=14643_0x 003a5472=12340"
+  },
+  {
+    "id": 96,
+    "event": "who-needs-explosives",
+    "title": "Who Needs Explosives?",
+    "description": "Break down the Control Room Doors in the Comm. Facility Storage Area without holding anything",
+    "points": 10,
+    "category": "challenges",
+    "type": "missable",
+    "rule": "0xX005add48=879506277.1._R:0xX005add48=1920233065_N:0xX005add48=879506277_I:0xX006c2dcc_R:0xX000007a4=1_N:0xX005add48=879506277_I:0xX006c2e84_R:0xX000007a4=1_d0xX005add48!=896283493_0xX005add48=896283493"
+  },
+  {
+    "id": 104,
+    "event": "in-brightest-day",
+    "title": "In Brightest Day",
+    "description": "Complete a stage with two Green Lanterns on the team",
+    "points": 10,
+    "category": "challenges",
+    "type": "missable",
+    "rule": "d0xH005add48=101_0xH005add48=108_d0xX003fabcc>0_d0xH006c2d60>=5_d0xH006c2d60<=8_d0xH006c2d60!=6_d0xH006c2e18>=5_d0xH006c2e18<=8_d0xH006c2e18!=6"
+  },
+  {
+    "id": 23,
+    "event": "pest-control",
+    "title": "Pest Control",
+    "description": "Turn five enemies into rabbits in a single stage",
+    "points": 10,
+    "category": "combat"
+  },
+  {
+    "id": 24,
+    "event": "rabbit-season",
+    "title": "Rabbit Season",
+    "description": "Turn 25 enemies into rabbits",
+    "points": 10,
+    "category": "combat",
+    "count": 25
+  },
+  {
+    "id": 36,
+    "event": "out-of-this-world-punch",
+    "title": "Out-of-This-World Punch",
+    "description": "Defeat ten enemies with Superman's Super Punch",
+    "points": 10,
+    "category": "combat",
+    "count": 10
+  },
+  {
+    "id": 40,
+    "event": "human-tornado",
+    "title": "Human Tornado",
+    "description": "Defeat five enemies with a single use of The Flash's Whirlwind",
+    "points": 10,
+    "category": "combat"
+  },
+  {
+    "id": 44,
+    "event": "clean-cut",
+    "title": "Clean Cut",
+    "description": "Defeat five enemies with Green Lantern's Grinder in a single stage",
+    "points": 10,
+    "category": "combat"
+  },
+  {
+    "id": 47,
+    "event": "true-form",
+    "title": "True Form",
+    "description": "Defeat ten enemies while transformed by Martian Manhunter's Shape Shift",
+    "points": 10,
+    "category": "combat",
+    "count": 10
+  },
+  {
+    "id": 50,
+    "event": "lasso-of-truth",
+    "title": "Lasso of Truth",
+    "description": "Defeat five enemies caught by Wonder Woman's Lasso Capture",
+    "points": 10,
+    "category": "combat",
+    "count": 5
+  },
+  {
+    "id": 98,
+    "event": "fire-against-fire",
+    "title": "Fire Against Fire",
+    "description": "Destroy a Fire Bot with Superman's Heat Vision or Zatanna's Fire Bolt",
+    "points": 10,
+    "category": "challenges",
+    "type": "missable"
+  },
+  {
+    "id": 103,
+    "event": "melting-point",
+    "title": "Melting Point",
+    "description": "Destroy an Ice Robot with Zatanna's Fire Bolt",
+    "points": 10,
+    "category": "challenges",
+    "type": "missable"
+  },
+  {
+    "id": 89,
+    "event": "snap-out-of-it",
+    "title": "Snap Out of It!",
+    "description": "Free every mind-controlled civilian in The Park",
+    "points": 25,
+    "category": "challenges",
+    "type": "missable"
+  },
+  {
+    "id": 97,
+    "event": "key-priority",
+    "title": "Key Priority",
+    "description": "Defeat The Key in the Comm. Facility Control Room before rescuing the scientists",
+    "points": 10,
+    "category": "challenges",
+    "type": "missable"
+  },
+  {
+    "id": 99,
+    "event": "green-rush",
+    "title": "Green Rush",
+    "description": "Defeat every enemy in Another Dimension as Martian Manhunter and Green Lantern within 1:30",
+    "points": 25,
+    "category": "challenges",
+    "type": "missable"
+  },
+  {
+    "id": 105,
+    "event": "fusion-ignition",
+    "title": "Fusion Ignition",
+    "description": "Activate the reactor in the Fusion Engine Room during the fight with the White Martian Leader",
+    "points": 10,
+    "category": "challenges",
+    "type": "missable"
+  }
+]

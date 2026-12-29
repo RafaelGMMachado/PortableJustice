@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern char D_003F5A81[];
-extern int FUN_003751d8(char *);
-extern int FUN_003754d8(char *, char *, int);
+extern int lib_strlen(char *);
+extern int lib_strncmp(char *, char *, int);
 
 char *FUN_00185588(char **env, char *name, int idx)
 {
@@ -21,9 +22,9 @@ char *FUN_00185588(char **env, char *name, int idx)
             i++;
         }
         buf[i] = 0;
-        len = FUN_003751d8(buf);
+        len = lib_strlen(buf);
         if (*env != 0) do {
-            if (FUN_003754d8(*env, buf, len) == 0 && (*env)[len] == 61) {
+            if (lib_strncmp(*env, buf, len) == 0 && (*env)[len] == 61) {
                 idx--;
                 if (idx == -1) return *env + len + 1;
             }

@@ -1,3 +1,4 @@
-void func_00384038(void)
+#include "../include/function_names.h"
+void EffectAquamanBlock_v1(void)
 {
 }

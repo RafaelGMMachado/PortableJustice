@@ -1,8 +1,9 @@
+#include "../include/function_names.h"
 typedef unsigned int u16;
 
 struct Q { char p[0x60]; u16 f5C; };
 
-extern void *FUN_0025a298(void *);
+extern void *handle_target(void *);
 extern struct Q **D_006CA758[];
 
 u16 FUN_002a0ee8(int i)
@@ -13,6 +14,6 @@ u16 FUN_002a0ee8(int i)
     if (!*h)
         q = 0;
     else
-        q = FUN_0025a298(h);
+        q = handle_target(h);
     return (*(u16 *)(q + 0x60)) & 0x7;
 }

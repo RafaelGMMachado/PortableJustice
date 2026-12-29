@@ -1,7 +1,8 @@
 /* Clears two words; returns the object. */
+#include "../include/function_names.h"
 struct P { int a, b; };
 
-struct P *func_00278EC0(struct P *p)
+struct P *DummyCreature_v15(struct P *p)
 {
     p->a = 0;
     p->b = 0;

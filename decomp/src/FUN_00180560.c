@@ -1,10 +1,12 @@
 /* FUN_00180560: monta o pacote DMA/VIF/GIF de registradores do GS (pkt na pilha = cursor do pacote,
  * copiado de D_003FAA68 e devolvido no fim) e envia com FUN_0011a3e0. Métodos inline = classe do g++. */
+#include "../include/function_names.h"
 asm(".extern D_003F7D20, 4");
 asm(".extern D_003F7D28, 1");
 asm(".extern D_003F7D2C, 4");
 asm(".extern D_003F7D30, 4");
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -32,14 +34,22 @@ extern s32 D_003FAF24;
 extern s32 D_003FAF28;
 extern char D_006BC8B0[];
 
-extern void FUN_00374bec(void *, s32, s32);
+extern void lib_memset(void *, s32, s32);
 extern void FUN_00141430(void *, s32, void *);
+#ifdef __mips__
 extern void FUN_0017e3e8(Pkt *, void *, V3, struct Obj *, s32);
+#else
+extern void FUN_0017e3e8(Pkt *, void *, BYREF(V3), struct Obj *, s32);
+#endif
 extern void FUN_00107fc8(Pkt *, s32);
 extern void FUN_0017da88(Pkt *, struct Obj *, s32, s32, s32);
 extern void FUN_0017e7f8(struct Obj *, s32, s32);
+#ifdef __mips__
 extern void FUN_0017d720(Pkt *, struct Obj *, s32, s32);
-extern void FUN_0011a3e0(u8 *, s32, s32, s32, s32);
+#else
+extern void FUN_0017d720(Pkt *, struct Obj *, long long, s32);
+#endif
+extern s32 dma_list_add(u8 *, s32, s32, s32, s32);
 
 static inline void pkt_ad(Pkt *k, u64 v, u64 r)
 {
@@ -64,7 +74,7 @@ static inline u64 gs_test(s32 ate, s32 atst, s32 aref, s32 afail, s32 date, s32 
 }
 #define AD(v, r) pkt_ad(&pkt, v, r)
 
-static inline void mzero(void *m) { FUN_00374bec(m, 0, 0x40); }
+static inline void mzero(void *m) { lib_memset(m, 0, 0x40); }
 static inline void pkt_align(Pkt *k)
 {
     u8 *q = k->p;
@@ -97,8 +107,16 @@ static inline void pkt_close(Pkt *k)
     *k->tag = ((((u64 *)k->p - k->tag) - 2) >> 1) | 0x10000000;
 }
 
-void FUN_00180560(struct Obj *obj, s32 a1, s32 a2, V3 v, s32 t0, s32 t1, s32 t2, s32 t3, s32 st)
+#ifdef __mips__
+s32 gs_send_registers(struct Obj *obj, s32 a1, s32 a2, V3 v, s32 t0, s32 t1, s32 t2, s32 t3, s32 st)
+#else
+s32 gs_send_registers(struct Obj *obj, s32 a1, s32 a2, BYREF_PARAM(V3, v), s32 t0, s32 t1, s32 t2, s32 t3, s32 st)
+#endif
+#ifdef __mips__
 {
+#else
+{ BYREF_LOCAL(V3, v)
+#endif
     V3 gap; /* slot de temporário do g++ (sp+0x10), nunca usado; acerta o frame */
     char buf[0x40];
     Pkt pkt;
@@ -107,7 +125,11 @@ void FUN_00180560(struct Obj *obj, s32 a1, s32 a2, V3 v, s32 t0, s32 t1, s32 t2,
     mzero(buf);
     pkt.p = D_003FAA68;
     FUN_00141430(buf, t0, D_006BC8B0);
+#ifdef __mips__
     FUN_0017e3e8(&pkt, buf, v, obj, D_003F7D28);
+#else
+    FUN_0017e3e8(&pkt, buf, BYREF_ARG(v), obj, D_003F7D28);
+#endif
     if (D_003F7D20) {
         pkt.tag = (u64 *)pkt.p;
         pkt.p += 8;
@@ -193,5 +215,5 @@ void FUN_00180560(struct Obj *obj, s32 a1, s32 a2, V3 v, s32 t0, s32 t1, s32 t2,
         asm("" : "=r"(p) : "0"(p));
         D_003FAA68 = p;
     }
-    FUN_0011a3e0(old, a2, a1, t3, 0);
+    return dma_list_add(old, a2, a1, t3, 0);
 }

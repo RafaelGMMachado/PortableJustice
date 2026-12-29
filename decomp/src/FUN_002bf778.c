@@ -1,2 +1,3 @@
-extern void FUN_0019d0c0(char *);
-void FUN_002bf778(char *p) { FUN_0019d0c0(p + 0x14); }
+#include "../include/function_names.h"
+extern void FUN_0019d0c0(char *, void *);
+void StandardScripting_v5(char *p, void *src) { FUN_0019d0c0(p + 0x14, src); }

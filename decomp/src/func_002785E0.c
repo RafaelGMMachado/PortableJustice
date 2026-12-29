@@ -1,3 +1,4 @@
-void func_002785E0(void)
+#include "../include/function_names.h"
+void DummyMaster_v5(void)
 {
 }

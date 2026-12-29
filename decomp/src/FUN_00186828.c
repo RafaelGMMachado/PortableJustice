@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003F7D88, 8");
 asm(".extern D_003F7DC8, 4");
 asm(".extern D_003F7D98, 4");
@@ -36,10 +37,14 @@ typedef void (*PFV1)(void *, void *);
 typedef void (*PFV2)(void *, s32, void *);
 typedef void (*PFVF)(void *, f32);
 
-extern s64 FUN_00188fc8(void *);
-extern void *FUN_0025a298(void *);
-extern void *FUN_00346850(void *, void *, s32, void *, void *, void *);
+extern s64 actor_get_flags(void *);
+extern void *handle_target(void *);
+extern void *lib_dynamic_cast(void *, void *, s32, void *, void *, void *);
+#ifdef __mips__
 extern s32 FUN_00188228(f32, V3 *, V3 *, s32, s32, s32);
+#else
+extern s32 FUN_00188228(V3 *, V3 *, s32, s32, s32, f32);
+#endif
 extern void FUN_00182890(V3 *, V3 *, void **, s32);
 extern s32 FUN_001865c8(void *, void *, f32 *);
 extern s32 FUN_00186538(void *, void *, f32 *);
@@ -47,12 +52,12 @@ extern s32 FUN_001864b8(void *, void *, f32 *, s32);
 extern s32 FUN_00186448(void *, void *, f32 *);
 extern f32 FUN_001b59c8(s32, void *);
 extern f32 FUN_001b5610(s32, V3 *, f32);
-extern f32 FUN_001b5ec0(s32, V3 *, f32);
-extern void FUN_00380ec0(s32, ...);
+extern f32 world_ground_height(s32, V3 *, f32);
+extern void debug_print(s32, ...);
 extern void FUN_00182110(void *);
 
-extern char FUN_00386e40[];
-extern char FUN_003887f0[];
+extern char Player_type[];
+extern char GameObject_type[];
 extern char D_003D1CA8[];
 extern struct Tab D_006C2D60[];
 extern s8 D_003F758D;
@@ -70,13 +75,17 @@ extern f32 D_003F7D98;
 static inline f32 fmax_s(f32 a, f32 b)
 {
     f32 r;
+#ifdef __mips__
     asm("max.s %0,%1,%2" : "=f"(r) : "f"(a), "f"(b));
+#else
+    r = a < b ? b : a;
+#endif
     return r;
 }
 
 static inline void *hget(void *h)
 {
-    return FUN_0025a298(h);
+    return handle_target(h);
 }
 
 static inline void v3set(V3 *v, f32 x, f32 y, f32 z)
@@ -93,7 +102,7 @@ static inline struct Obj *dcast(char *p)
     if (!p)
         return 0;
     vt = *(struct VT0 **)p;
-    return FUN_00346850(vt->ti, FUN_00386e40, 1, p + vt->off, FUN_003887f0, p);
+    return lib_dynamic_cast(vt->ti, Player_type, 1, p + vt->off, GameObject_type, p);
 }
 
 s32 FUN_00186828(struct Obj *self, V3 *vel, struct Obj *other, s32 flag, struct Obj **outHit, s32 dry)
@@ -155,7 +164,11 @@ s32 FUN_00186828(struct Obj *self, V3 *vel, struct Obj *other, s32 flag, struct 
         {
             V3 *p = VCALL(PFP, self, 0x8);
             w = *p;
+#ifdef __mips__
             if (FUN_00188228(VCALL(PFF, self, 0x28), &w, &v, fl, 0, 0)) {
+#else
+            if (FUN_00188228(&w, &v, fl, 0, 0, VCALL(PFF, self, 0x28))) {
+#endif
                 res = 1;
                 if (!dry)
                     VCALL2(PFV2, self, 0xD0, 1, 0);
@@ -233,7 +246,7 @@ s32 FUN_00186828(struct Obj *self, V3 *vel, struct Obj *other, s32 flag, struct 
                 VCALLF(PFVF, VCALL(PFP, self, 0x138), 0x88, ({ lo = *(V3 *)VCALL(PFP, self, 0x8); FUN_001b5610(D_003F7368, &lo, f20); }));
             }
             if (VCALL(PFF, VCALL(PFP, self, 0x138), 0x80) < NEG) {
-                VCALLF(PFVF, VCALL(PFP, self, 0x138), 0x88, ({ lo = *(V3 *)VCALL(PFP, self, 0x8); FUN_001b5ec0(D_003F7368, &lo, f20); }));
+                VCALLF(PFVF, VCALL(PFP, self, 0x138), 0x88, ({ lo = *(V3 *)VCALL(PFP, self, 0x8); world_ground_height(D_003F7368, &lo, f20); }));
             }
         }
     }
@@ -252,7 +265,7 @@ s32 FUN_00186828(struct Obj *self, V3 *vel, struct Obj *other, s32 flag, struct 
     }
     if (!dry && !(FL(self) & 0x100000)) {
         if (((V3 *)VCALL(PFP, self, 0x8))->z < D_003F7D98) {
-            FUN_00380ec0(0x80, D_003D1CA8, self->f2C);
+            debug_print(0x80, D_003D1CA8, self->f2C);
             FUN_00182110(self);
         }
     }

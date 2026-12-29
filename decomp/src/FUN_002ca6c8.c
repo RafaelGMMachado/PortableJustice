@@ -1,4 +1,5 @@
 
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -14,12 +15,12 @@ struct Q__FUN_0025a298
     int fC;
 };
 
-int FUN_0025a298(struct Q__FUN_0025a298 **a0);
+int handle_target(struct Q__FUN_0025a298 **a0);
 
 typedef void **(*MethodFn)(void **);
 typedef struct Q__FUN_0025a298 **(*FinalMethodFn)(void **);
 
-void FUN_002ca6c8(void **arg0)
+int FUN_002ca6c8(void **arg0)
 {
     void **temp_v0_2;
     void **temp_v0_3;
@@ -56,7 +57,7 @@ void FUN_002ca6c8(void **arg0)
 
     temp_v1_3 = *temp_v0_4;
 
-    FUN_0025a298(
+    return handle_target(
         (*(FinalMethodFn *)((char *)temp_v1_3 + 0x34))(
             (void **)((char *)temp_v0_4 +
                 *(s16 *)((char *)temp_v1_3 + 0x30))

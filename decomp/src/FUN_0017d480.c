@@ -1,10 +1,11 @@
+#include "../include/function_names.h"
 struct O { char pad[0x24]; int f24; char pad2[0x20]; int f48, f4c, f50; };
 extern int D_003F7CD8;
 asm(".extern D_003F7CD8, 4");
 extern int FUN_0017b478(int, int *);
 extern void FlushCache(int);
 
-int FUN_0017d480(struct O *o, int size)
+int ScratchPadMemPool_v2(struct O *o, int size)
 {
     int p;
 

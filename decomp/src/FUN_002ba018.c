@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 struct V3 { float x, y, z; };
 struct O {
     char *vt;
@@ -6,11 +7,11 @@ struct O {
     char b18, b19, b1A, b1B, b1C;
 };
 extern char D_003C34E8[];
-extern void FUN_00395588(struct O *);
+extern void IActivityMetrics_construct(struct O *);
 
-struct O *FUN_002ba018(struct O *o, struct V3 *v)
+struct O *StandardActivityMetrics_construct(struct O *o, struct V3 *v)
 {
-    FUN_00395588(o);
+    IActivityMetrics_construct(o);
     o->vt = D_003C34E8;
     o->s4 = 0x48;
     o->s8 = 0x4000;

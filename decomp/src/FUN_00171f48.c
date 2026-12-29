@@ -1,8 +1,9 @@
+#include "../include/function_names.h"
 extern void FUN_0019d108(char *, int);
 extern int FUN_0019d150(char *);
 
 /* Soma um quadro ao tempo do script e, com c != 0, roda o script; devolve a próxima espera. */
-int FUN_00171f48(int a, char *o, int c)
+int LevelScriptThreads_v2(int a, char *o, int c)
 {
     int n = *(unsigned short *)(o + 0xC);
 

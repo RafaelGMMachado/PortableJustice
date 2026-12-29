@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 asm(".extern D_003FA1A4, 4");
@@ -23,10 +24,10 @@ extern char D_003ED4B0[];
 extern char D_003ED4D0[];
 extern char D_003ED510[];
 
-extern s32 FUN_00376cc0(const char *);
+extern s32 lib_atoi(const char *);
 extern s32 FUN_0032ee78(List32eee0 *, s32);
 extern void FUN_0032f160(List32eee0 *, s32);
-extern void FUN_00380ec0(s32, const char *, ...);
+extern void debug_print(s32, const char *, ...);
 extern s32 FUN_0017b418(void);
 extern s32 FUN_0017b4e0(void);
 /* operator new: o ee-gcc reconhece o nome `__nw` e trata o retorno como ponteiro sem alias. */
@@ -40,27 +41,27 @@ extern void *FUN_0032a868(void *);
 extern s32 FUN_0032ead8(void *, const char *, void *);
 extern void FUN_003283a8(void *);
 extern void FUN_00328358(void *);
-extern char *FUN_003750c0(char *, const char *);
+extern char *lib_strcpy(char *, const char *);
 extern void FUN_0032a900(void *, s32);
-extern void FUN_0017c618(void);
+extern void heap_shutdown_all(void);
 
-s32 FUN_0032eee0(List32eee0 *list, const char *name, void *data, const char *group) {
-    s32 prio = FUN_00376cc0(group + 6);
+s32 lib_operator_new(List32eee0 *list, const char *name, void *data, const char *group) {
+    s32 prio = lib_atoi(group + 6);
     void *song;
     Node32eee0 *n;
 
     if (prio > 0 && FUN_0032ee78(list, prio) != 0) {
         FUN_0032f160(list, prio);
     }
-    FUN_00380ec0(0x40000, D_003ED448, name);
-    FUN_00380ec0(0x40000, D_003ED460, FUN_0017b418(), FUN_0017b4e0());
+    debug_print(0x40000, D_003ED448, name);
+    debug_print(0x40000, D_003ED460, FUN_0017b418(), FUN_0017b4e0());
     song = FUN_0032a868(__nw(0x4D0));
     if (song == 0) {
-        FUN_00380ec0(0x40000, D_003ED480);
+        debug_print(0x40000, D_003ED480);
         return 0;
     }
     if (FUN_0032ead8(song, name, data) == 0) {
-        FUN_00380ec0(0x40000, D_003ED4B0, name);
+        debug_print(0x40000, D_003ED4B0, name);
         FUN_0032a900(song, 3);
         return 0;
     }
@@ -69,14 +70,14 @@ s32 FUN_0032eee0(List32eee0 *list, const char *name, void *data, const char *gro
     n = __nw(0x50);
     if (n != 0) {
         n->song = song;
-        FUN_003750c0(n->name, name);
-        FUN_003750c0(n->group, group);
+        lib_strcpy(n->name, name);
+        lib_strcpy(n->group, group);
         n->prio = prio;
         n->next = 0;
         n->prev = 0;
     }
     if (n == 0) {
-        FUN_00380ec0(0x40000, D_003ED4D0);
+        debug_print(0x40000, D_003ED4D0);
         FUN_0032a900(song, 3);
         return 0;
     }
@@ -105,8 +106,8 @@ s32 FUN_0032eee0(List32eee0 *list, const char *name, void *data, const char *gro
         list->head = n;
     }
     D_003FA1A4 = 1;
-    FUN_0017c618();
-    FUN_00380ec0(0x40000, D_003ED510, name);
-    FUN_00380ec0(0x40000, D_003ED460, FUN_0017b418(), FUN_0017b4e0());
+    heap_shutdown_all();
+    debug_print(0x40000, D_003ED510, name);
+    debug_print(0x40000, D_003ED460, FUN_0017b418(), FUN_0017b4e0());
     return 8;
 }

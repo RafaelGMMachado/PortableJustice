@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Obj {
@@ -8,17 +9,17 @@ typedef struct Obj {
 } Obj;
 
 extern char D_003B4B90[];
-extern void FUN_0011b358(Obj *, void *);
-extern void FUN_00127500(Obj *, s32);
+extern void Effect_construct(Obj *, void *);
+extern void EffectHyperCube_destroy(Obj *, s32);
 
-Obj *FUN_00127388(Obj *self, void *actor)
+Obj *EffectHyperCube_construct(Obj *self, void *actor)
 {
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->actor = actor;
     self->vt = D_003B4B90;
     if (actor == 0) {
         if (self != 0)
-            FUN_00127500(self, 3);
+            EffectHyperCube_destroy(self, 3);
     } else {
         self->table[0] = 14;
         self->table[1] = 3;

@@ -1,3 +1,4 @@
-void func_00243AF0(void)
+#include "../include/function_names.h"
+void SpellGothamGirl_v5(void)
 {
 }

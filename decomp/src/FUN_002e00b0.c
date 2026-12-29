@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 /* Construtor derivado de FUN_002a3c38: posiciona o objeto, registra-o e toca dois sons (hipótese). */
 typedef struct V3 {
@@ -36,11 +38,11 @@ extern char D_003E7E28[];
 extern char D_003E7E40[];
 extern Global *D_003F9AB0;
 
-extern void FUN_002a3c38(Obj *, char *, char *, char *, char *, V3 *);
-extern void FUN_00188e30(Obj *, V3 *);
-extern s64 FUN_00188fc8(void *);
+extern void SimpleAnimatedObject_construct_002a3c38(Obj *, char *, char *, char *, char *, V3 *);
+extern void GameObject_v2(Obj *, V3 *);
+extern s64 actor_get_flags(void *);
 extern void FUN_00188fd0(void *, s64);
-extern void *FUN_00176f38(char *, char *, s32);
+extern void *lump_get_entry(char *, char *, s32);
 extern s32 FUN_001a4640(void *, V3 *, f32);
 extern void FUN_001a36b8(s32);
 
@@ -51,11 +53,11 @@ static inline void v3_set(V3 *v, f32 x, f32 y, f32 z)
     v->z = z;
 }
 
-Obj *FUN_002e00b0(Obj *self, V3 pos)
-{
+Obj *boss_Portal_construct(Obj *self, BYREF_PARAM(V3, pos))
+{ BYREF_LOCAL(V3, pos)
     V3 t;
 
-    FUN_002a3c38(self, D_003E7DC8, D_003E7E08, D_003E7E18, D_003E7DB8, &pos);
+    SimpleAnimatedObject_construct_002a3c38(self, D_003E7DC8, D_003E7E08, D_003E7E18, D_003E7DB8, &pos);
     self->vt = D_003C4620;
     self->f180 = 0;
     self->f184 = 0;
@@ -64,21 +66,21 @@ Obj *FUN_002e00b0(Obj *self, V3 pos)
     self->f190 = 0;
     self->f194 = 0;
     v3_set(&t, self->pos.x, self->pos.y, -8.0f);
-    FUN_00188e30(self, &t);
+    GameObject_v2(self, &t);
     FUN_00188fd0(self, 0x200);
     D_003F9AB0->f508 = self;
     D_003F9AB0->f504 = 0;
-    FUN_00188fd0(self, FUN_00188fc8(self) | ((s64)0x8010 << 22));
+    FUN_00188fd0(self, actor_get_flags(self) | ((s64)0x8010 << 22));
     self->f168 = 0;
     {
-        void *s = FUN_00176f38(D_003E7DC8, D_003E7E28, 1);
+        void *s = lump_get_entry(D_003E7DC8, D_003E7E28, 1);
 
         t = self->pos;
         self->som = FUN_001a4640(s, &t, 1.0f);
     }
     FUN_001a36b8(self->som);
     {
-        void *s = FUN_00176f38(D_003E7DC8, D_003E7E40, 1);
+        void *s = lump_get_entry(D_003E7DC8, D_003E7E40, 1);
 
         t = self->pos;
         FUN_001a4640(s, &t, 1.0f);

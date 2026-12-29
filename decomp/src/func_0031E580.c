@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern float D_003FAC5C;
 
-int func_0031E580(int a, float *p)
+int Player1_v27(int a, float *p)
 {
     float *q = p;
     p++;

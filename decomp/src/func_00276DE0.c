@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern float D_003F75D8;
 
-int func_00276DE0(void)
+int Creature_v54(void)
 {
     return (int)(D_003F75D8 * 0.3f);
 }

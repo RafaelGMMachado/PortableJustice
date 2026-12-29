@@ -1,3 +1,4 @@
-void func_00283068(void)
+#include "../include/function_names.h"
+void TBoySporeEffect_v2(void)
 {
 }

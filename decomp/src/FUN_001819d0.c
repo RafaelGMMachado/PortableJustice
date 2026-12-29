@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -22,7 +23,7 @@ extern u8 D_005EAD70[];
 extern u8 D_003FAF70;
 extern char D_003D1BB8[];
 extern s32 D_003F7370;
-extern void FUN_00380ec0(s32, void *, ...);
+extern void debug_print(s32, void *, ...);
 
 static inline void *vcall(Base *o, s32 n)
 {
@@ -35,7 +36,7 @@ void FUN_001819d0(Base *obj, s32 layer)
     char pad[16];
 
     if (D_003FAF70 >= 250) {
-        FUN_00380ec0(2, D_003D1BB8, D_003F7370);
+        debug_print(2, D_003D1BB8, D_003F7370);
         return;
     }
     key = vcall((Base *)vcall(obj, 39), 2);

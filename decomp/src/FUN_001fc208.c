@@ -1,7 +1,9 @@
 /* FUN_001fc208: atualização por quadro do sopro contínuo (cone de dano): liga animação e sons, refaz o
  * cone a partir do osso, e a cada 6 quadros aplica dano em quem está dentro. Nomes são hipóteses. */
+#include "../include/function_names.h"
 asm(".extern D_003F8988, 8");
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -85,24 +87,32 @@ extern char D_003DACA0[], D_003DACD8[], D_003DAD00[], D_003DAD18[];
 
 extern f32 FUN_001ac028(s32, s32, Info *, char *, s32);
 extern s32 FUN_001f4ba0(void *, char *, char *, s32, s32, s32, f32);
-extern Res *FUN_00176f38(char *, char *, s32);
+extern Res *lump_get_entry(char *, char *, s32);
 extern void FUN_00106a88(f32, void *, Res *, s32);
 extern void FUN_00137280(void *, s32, s32, f32);
 extern s32 FUN_001a43f8(Res *, void *, f32);
 extern void FUN_001a36b8(s32);
+#ifdef __mips__
 extern void FUN_0017e2c0(void *, V3, s32, void *, s32, V3 *, V3 *, f32);
+#else
+extern void FUN_0017e2c0(void *, BYREF(V3), s32, void *, s32, V3 *, V3 *, f32);
+#endif
 extern f32 FUN_001fb8c0(Cone *, V3 *, V3 *, V3 *, V3 *);
 extern void FUN_001fbc68(Cone *);
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
+#ifdef __mips__
 extern void FUN_00322300(V3, s32, f32, f32, s64, List *, f32, s32, s32);
+#else
+extern void FUN_00322300(BYREF(V3), s32, int, List *, s32, s32, f32, f32, f32);
+#endif
 extern float sqrtf(float);
-extern void FUN_00380ec0(s32, char *, ...);
-extern s64 FUN_00188fc8(void *);
+extern void debug_print(s32, char *, ...);
+extern s64 actor_get_flags(void *);
 extern s32 FUN_0011c960(Target *, s32, s32, f32);
-extern void FUN_00174b78(List *);
+extern void list_free_all(List *);
 extern s32 FUN_0019f710(Cone *, s32);
-extern void *FUN_00382ef0(void);
+extern void *EffectFootShuffle_type(void);
 extern void FUN_00137490(void *);
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
@@ -128,21 +138,29 @@ static inline f32 power(Cone *self, char *name)
     return FUN_001ac028(0, i->kind, i, name, D_003A9DE8[(u8)level(self)]);
 }
 
-static inline void list_free(List *l) { FUN_00174b78(l); }
+static inline void list_free(List *l) { list_free_all(l); }
 static inline s32 inside(Cone *self, Target *t, f32 d) { return d <= self->range * 1.25f + o_rad(t); }
 
-void FUN_001fc208(Cone *self, V3 pos)
+#ifdef __mips__
+void SpellColdBreath_v4(Cone *self, V3 pos)
+#else
+void SpellColdBreath_v4(Cone *self, BYREF_PARAM(V3, pos))
+#endif
+#ifdef __mips__
 {
+#else
+{ BYREF_LOCAL(V3, pos)
+#endif
     Slot u;
 
     *&self->angle = power(self, D_003F8988);
     if (D_003F736C == self->tStart) {
         FUN_001f4ba0(self->o, D_003DAE00, D_003DAE30, 1, 0x803, 0, 0.1f);
-        FUN_001a43f8(FUN_00176f38(self->o->names[0], D_003DAC70, 1), self->o, 1.0f);
-        self->snd = FUN_001a43f8(FUN_00176f38(self->o->names[0], D_003DAC88, 1), self->o, 1.0f);
+        FUN_001a43f8(lump_get_entry(self->o->names[0], D_003DAC70, 1), self->o, 1.0f);
+        self->snd = FUN_001a43f8(lump_get_entry(self->o->names[0], D_003DAC88, 1), self->o, 1.0f);
         FUN_001a36b8(self->snd);
         if (!self->o->f3DC) {
-            Res *r = FUN_00176f38(self->o->names[0], D_003DAE48, 1);
+            Res *r = lump_get_entry(self->o->names[0], D_003DAE48, 1);
 
             FUN_00106a88(0.1f, self->o->pool, r, 0x3801);
             FUN_00137280(self->o, self->o->fAC - 2, 0, 0.1f);
@@ -154,7 +172,11 @@ void FUN_001fc208(Cone *self, V3 pos)
         void *m = m_10(o_138(self->o));
 
         u.a = *o_pos(self->o);
+#ifdef __mips__
         FUN_0017e2c0(m, u.a, o_yaw(self->o), self->o->pool, 8, &self->org, 0, 1.0f);
+#else
+        FUN_0017e2c0(m, BYREF_ARG(u.a), o_yaw(self->o), self->o->pool, 8, &self->org, 0, 1.0f);
+#endif
     }
     self->f78 = FUN_001fb8c0(self, &self->org, &self->a, &self->b, &self->c);
     FUN_001fbc68(self);
@@ -169,7 +191,11 @@ void FUN_001fc208(Cone *self, V3 pos)
         mask = ((s64)0x8002 << 22) | 0x200;
         FUN_00181bb8(&mask);
         v = *o_pos(self->o);
+#ifdef __mips__
         FUN_00322300(v, o_yaw(self->o), self->range * 1.25f, self->angle, ((s64)0x9000 << 21) | 0x400, &u.list, 0.0f, 0, 1);
+#else
+        FUN_00322300(BYREF_ARG(v), o_yaw(self->o), ((s64)0x9000 << 21) | 0x400, &u.list, 0, 1, self->range * 1.25f, self->angle, 0.0f);
+#endif
         FUN_00181bd0();
         for (n = u.list.head; n; n = n->next) {
             Target *t = n->o;
@@ -186,7 +212,7 @@ void FUN_001fc208(Cone *self, V3 pos)
                 if (D_003F736C % 20 == 0) {
                     VE *e;
 
-                    FUN_00380ec0(0x800000, D_003DACA0, t->id, t, D_003F736C);
+                    debug_print(0x800000, D_003DACA0, t->id, t, D_003F736C);
                     e = (VE *)(self->vt + 0x38);
                     ((PFHit)e->f)((char *)self + e->d, 2, t);
                 }
@@ -194,7 +220,7 @@ void FUN_001fc208(Cone *self, V3 pos)
                     s32 stun = power(self, D_003F89B8) * 60.0f;
                     s32 dur = power(self, D_003D8ED0) * 60.0f;
 
-                    if (FUN_00188fc8(t) & B36) {
+                    if (actor_get_flags(t) & B36) {
                         s32 k = 60;
 
                         FUN_0011c960(t, *imax(&k, &dur), stun, 0.0f);
@@ -207,7 +233,7 @@ void FUN_001fc208(Cone *self, V3 pos)
                 }
             }
         }
-        FUN_00380ec0(0x40, D_003DACD8, cnt);
+        debug_print(0x40, D_003DACD8, cnt);
         list_free(&u.list);
     }
     self->count++;
@@ -216,7 +242,7 @@ void FUN_001fc208(Cone *self, V3 pos)
     } else if (self->count >= 60 && FUN_0019f710(self, 60)) {
         char *m = o_150(self->o);
         VE *e = VENT(m, 0x20);
-        void *r = ((PFPP)e->f)(m + e->d, FUN_00382ef0());
+        void *r = ((PFPP)e->f)(m + e->d, EffectFootShuffle_type());
 
         if (r)
             FUN_00137490(r);

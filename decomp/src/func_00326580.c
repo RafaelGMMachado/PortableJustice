@@ -1,4 +1,5 @@
-int func_00326580(int a, float *p)
+#include "../include/function_names.h"
+int script_floatcmp(int a, float *p)
 {
     float x = p[1];
     float y = p[2];

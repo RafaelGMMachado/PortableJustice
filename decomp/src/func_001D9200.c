@@ -1,4 +1,5 @@
-int func_001D9200(int a, int b)
+#include "../include/function_names.h"
+int PlayerStateKnockBack_v5(int a, int b)
 {
     if (b == 0 || b == 5)
         return 1;

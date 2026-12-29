@@ -1,3 +1,4 @@
-void func_00383B28(void)
+#include "../include/function_names.h"
+void EffectVelocity_v4(void)
 {
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Sub18 { s32 a; s32 b; u8 c; u8 d; } Sub18;
@@ -20,7 +21,7 @@ typedef struct Obj {
 } Obj;
 
 extern char D_003BBFA8[];
-extern void FUN_0011b358(Obj *, Actor *);
+extern void Effect_construct(Obj *, Actor *);
 extern void FUN_00265a00(Obj *);
 
 static inline void Members_init(Sub18 *p, Sub48 *q)
@@ -34,9 +35,9 @@ static inline void Members_init(Sub18 *p, Sub48 *q)
     p->d = 0;
 }
 
-Obj *FUN_00265540(Obj *self, Actor *actor, s32 kind)
+Obj *EffectLightHalo_construct(Obj *self, Actor *actor, s32 kind)
 {
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->bC = kind;
     self->vt = D_003BBFA8;
     self->f10 = 0;

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 extern int D_003F7870;
 extern int D_003F7368;
 extern char D_003F6F38;
@@ -7,7 +8,7 @@ extern void FUN_001bb878(int);
 extern void FUN_00162c70(void);
 extern void FUN_00166b60(void);
 
-void FUN_00160430(void)
+void task_gameDrawWorld(void)
 {
     if (!D_003F7870) {
         FUN_001bc0a0();

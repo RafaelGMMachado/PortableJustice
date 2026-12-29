@@ -1,3 +1,4 @@
-void func_0033D060(void)
+#include "../include/function_names.h"
+void FSprite_v28(void)
 {
 }

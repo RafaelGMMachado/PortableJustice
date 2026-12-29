@@ -1,3 +1,4 @@
-void func_00293AA0(void)
+#include "../include/function_names.h"
+void GuardianLauncherEffect_v3(void)
 {
 }

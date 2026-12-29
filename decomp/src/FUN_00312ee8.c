@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 asm(".extern D_003F9DF0, 4");
 asm(".extern D_003F9E18, 4");
@@ -57,10 +59,10 @@ extern Tune312ee8 D_003F9DF0;
 extern f32 D_003F9E18;
 extern Tune312ee8 D_003F9E38;
 
-extern void *FUN_002c0190(Obj312ee8 *, const char *, Vec312ee8, s16, void *);
+extern void *ScriptActor_construct(Obj312ee8 *, const char *, BYREF(Vec312ee8), s16, void *);
 extern void *FUN_00310a40(void *);
 extern void *FUN_0017c778(s32);
-extern void *FUN_001f5fc0(void *, Obj312ee8 *, f32, s32, s32, s32, s32, s32);
+extern void *Power_GlowOscillator_construct(void *, Obj312ee8 *, s32, s32, s32, s32, s32, f32);
 extern void FUN_00181ce8(Obj312ee8 *);
 extern void FUN_0013bc30(Obj312ee8 *, s32, s32, s32);
 
@@ -76,8 +78,8 @@ static inline f32 get_value(Sub312ee8 *p) {
     return ((f32 (*)(void *)) e->fn)((char *) p + e->delta);
 }
 
-Obj312ee8 *FUN_00312ee8(Obj312ee8 *self, const char *name, Vec312ee8 pos, s16 angle, void *owner) {
-    FUN_002c0190(self, name, pos, angle, owner);
+Obj312ee8 *boss_Doomsday_construct(Obj312ee8 *self, const char *name, BYREF_PARAM(Vec312ee8, pos), s16 angle, void *owner) { BYREF_LOCAL(Vec312ee8, pos)
+    ScriptActor_construct(self, name, BYREF_ARG(pos), angle, owner);
     self->vtable = D_003C6980;
     self->unk488 = 1;
     self->unk48C = 0;
@@ -99,7 +101,7 @@ Obj312ee8 *FUN_00312ee8(Obj312ee8 *self, const char *name, Vec312ee8 pos, s16 an
     self->unk4CC = 0;
     FUN_00310a40(self->unk4E0);
     self->unk4D0.x = self->unk4D0.y = self->unk4D0.z = 0.0f;
-    self->unk4DC = FUN_001f5fc0(FUN_0017c778(0x34), self, 2.2f, 0x200DC00, 10, 50, 1, 1);
+    self->unk4DC = Power_GlowOscillator_construct(FUN_0017c778(0x34), self, 0x200DC00, 10, 50, 1, 1, 2.2f);
     D_003F9DF0.v = 0x12E;
     D_003F9E38.f = 0.03f;
     D_003F9E18 = get_value(&self->unk428) * 0.08f;

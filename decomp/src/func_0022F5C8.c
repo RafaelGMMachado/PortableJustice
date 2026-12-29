@@ -1,3 +1,4 @@
-void func_0022F5C8(void)
+#include "../include/function_names.h"
+void SpellCreateCreature_v5(void)
 {
 }

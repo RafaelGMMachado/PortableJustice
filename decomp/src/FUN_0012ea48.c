@@ -1,4 +1,5 @@
 /* FUN_0012ea48: fabrica: se a lista do ator ainda nao tem o item, cria um (FUN_0012e5d8, 56 bytes) e o adiciona. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry {
@@ -21,9 +22,13 @@ typedef struct Item {
     VEntry *vt;
 } Item;
 
-extern void *FUN_00382778(void);
+extern void *EffectPlayerRegenerate_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_0012e5d8(void *, Actor *, f32, f32, s16, s16, f32, f32, s16, s16, f32);
+#ifdef __mips__
+extern Item *EffectPlayerRegenerate_construct(void *, Actor *, f32, f32, s16, s16, f32, f32, s16, s16, f32);
+#else
+extern Item *EffectPlayerRegenerate_construct(void *, Actor *, s16, s16, s16, s16, f32, f32, f32, f32, f32);
+#endif
 
 typedef List *(*GetListFn)(void *);
 typedef s32 (*FindFn)(void *, void *);
@@ -49,11 +54,15 @@ s32 FUN_0012ea48(Actor *self, s16 a, s16 b, s16 c, s16 d, f32 x, f32 y, f32 u, f
         VEntry *e = VENT(l, 0x20);
         char *o = (char *)l + e->d;
 
-        r = ((FindFn)e->f)(o, FUN_00382778());
+        r = ((FindFn)e->f)(o, EffectPlayerRegenerate_type());
     }
     if (r)
         return 0;
-    p = FUN_0012e5d8(FUN_0017b380(0x38), self, x, y, a, b, u, v, c, d, z);
+#ifdef __mips__
+    p = EffectPlayerRegenerate_construct(FUN_0017b380(0x38), self, x, y, a, b, u, v, c, d, z);
+#else
+    p = EffectPlayerRegenerate_construct(FUN_0017b380(0x38), self, a, b, c, d, x, y, u, v, z);
+#endif
     if (List_add(GETLIST(self), p))
         return 1;
     if (p != 0)

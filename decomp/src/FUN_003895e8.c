@@ -4,6 +4,7 @@
  *
  * Forma que imita o C++ (compilado como C): vetores e molas em `static inline`. Os blocos `{}`
  * em volta das somas e os temporários passados por valor definem os slots de pilha. */
+#include "../include/function_names.h"
 typedef int s32; typedef unsigned int u32; typedef float f32;
 
 typedef struct { f32 x, y, z; } V3;
@@ -23,13 +24,13 @@ typedef struct {
 } Rope;
 
 extern f32 D_003F737C;          /* gravidade, subtraída de z */
-extern u32 FUN_003459c0(f32);   /* conversão float -> u32 */
+extern u32 lib_fixunssfsi(f32);   /* conversão float -> u32 */
 
 /* inverso da raiz quadrada aproximado pelos bits do float, sem iteração de Newton */
 static inline f32 rsqrt_fast(f32 x) {
     union { f32 f; u32 u; } v;
     v.f = x;
-    v.u = FUN_003459c0((f32)v.u * -0.5f + 1597358720.0f);
+    v.u = lib_fixunssfsi((f32)v.u * -0.5f + 1597358720.0f);
     return v.f;
 }
 

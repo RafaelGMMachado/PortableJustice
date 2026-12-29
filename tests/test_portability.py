@@ -5,6 +5,7 @@ import io
 import re
 import shutil
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 
@@ -12,6 +13,8 @@ from decomp.tools import check_portability as gate
 from decomp.tools import permute
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from function_names import plain  # noqa: E402
 ZIG = shutil.which("zig")
 COMPILERS = permute.DEFAULTS["compilers"]
 HAS_EE = (COMPILERS / "ee-gcc2.95.3-136/bin/ee-gcc.exe").is_file()
@@ -52,6 +55,12 @@ class LintTests(unittest.TestCase):
     def test_long_ignores_comments_strings_and_long_long(self):
         found = gate.lint('/* long */ // long\nlong long a; char *s = "long"; unsigned long b; long c; int long_name;\n')
         self.assertEqual(found["lint:long"], 2)
+
+    def test_long_widened_on_pc_is_not_a_violation(self):
+        define = "#ifndef __mips__\n#define long long long /* 64 bits */\n#endif\n"
+        self.assertEqual(gate.lint(define)["lint:long"], 0)
+        self.assertEqual(gate.lint(define + "long a;\n")["lint:long"], 1)
+        self.assertEqual(gate.lint("#define word long\n")["lint:long"], 1)
 
     def test_literal_pointer(self):
         for code in ("*(s32 *)0x3F0000 = 1;", "p = (char *)(0x70000000);", "((void (*)(int))0x100000)(1);",
@@ -155,7 +164,9 @@ class EeNeutralityTests(unittest.TestCase):
         tree = Tree(self)
         for name in self.SAMPLES:
             original = ROOT / "decomp/src" / f"{name}.c"
-            converted = tree.write(f"{name}.c", convert(original.read_text(encoding="utf-8")))
+            text = plain(original.read_text(encoding="utf-8"))
+            original, converted = tree.root / f"{name}.c", tree.write(f"{name}.c", convert(text))
+            original.write_text(text, encoding="utf-8")
             before, after = tree.root / f"{name}.a.o", tree.root / f"{name}.b.o"
             for source, obj in ((original, before), (converted, after)):
                 ok, err = self.compile(source, obj)

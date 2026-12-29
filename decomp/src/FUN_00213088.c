@@ -1,5 +1,6 @@
 /* FUN_00213088 (irmã de FUN_00211758): posiciona os rastros de partículas do raio no ator: na mão, na ponta e no alvo, conforme o
  * estado (carregando, disparando, acertando). Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -46,11 +47,11 @@ extern s32 D_003FB1C4;
 extern void FUN_00189318(Mat *, void *, s32);
 extern void FUN_00197358(Emit *, Mat *, f32);
 extern void FUN_00199b30(Emit *, s32, s32, f32);
-extern void *FUN_0025a298(void *);
-extern s32 FUN_003459c0(f32);
-extern void *FUN_00374bec(void *, s32, u32);
+extern void *handle_target(void *);
+extern s32 lib_fixunssfsi(f32);
+extern void *lib_memset(void *, s32, u32);
 
-static inline void *h_get(void **h) { return FUN_0025a298(h); }
+static inline void *h_get(void **h) { return handle_target(h); }
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
 static inline void v3_scale(V3 *v, f32 s) { v->x *= s; v->y *= s; v->z *= s; }
 static inline void v3_add3(V3 *r, V3 *a, V3 *b) { v3_set(r, a->x + b->x, a->y + b->y, a->z + b->z); }
@@ -65,7 +66,7 @@ static inline void v3_cross(V3 *r, V3 *a, V3 *b)
 static inline f32 invsqrt(f32 x)
 {
     u32 bits = *(u32 *)&x;
-    s32 k = FUN_003459c0((f32)bits * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi((f32)bits * -0.5f + 1.5973587e9f);
 
     return *(f32 *)&k;
 }
@@ -79,13 +80,13 @@ static inline void v3_norm(V3 *out, V3 *v)
 }
 
 static inline void mat_pos(V3 *out, Mat *m) { v3_set(out, m->p.x, m->p.y, m->p.z); }
-static inline void mat_zero(Mat *m) { FUN_00374bec(m, 0, sizeof(Mat)); }
+static inline void mat_zero(Mat *m) { lib_memset(m, 0, sizeof(Mat)); }
 #define step(e, m) FUN_00197358(e, m, 1.0f / 60.0f)
 static inline void draw(Emit *e) { FUN_00199b30(e, D_003FB1C4, 1, -1.0f); }
 
 typedef union V3S { V3 v; s32 pad[4]; } V3S;
 
-void FUN_00213088(Fx *self)
+void SpellLassoSpin_v5(Fx *self)
 {
     Mat hand;
     Mat tip;

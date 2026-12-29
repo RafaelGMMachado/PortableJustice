@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct {
     char pad_000[0xE8];
     int state;
@@ -10,7 +11,7 @@ extern void FUN_00300c78(Obj *self);
 extern void FUN_002fe9c0(Obj *self);
 extern void FUN_002fe828(Obj *self);
 
-void FUN_002fe558(Obj *self)
+void boss_TheKeyPortal_v23(Obj *self)
 {
     if (self->state == 4) {
         if (!FUN_00181f50(self, 600)) {

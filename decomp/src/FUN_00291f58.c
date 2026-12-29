@@ -1,4 +1,5 @@
 /* Aplica o efeito no ator: soma no item já existente (com som na posição do alvo) ou cria um novo. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { f32 x, y, z; } Vec3;
@@ -47,14 +48,14 @@ extern char D_006C9CB0[];
 extern char D_006C9C58[];
 extern char D_006C9D08[];
 
-extern s64 FUN_00188fc8(Ent *);
-extern void *FUN_00382f40(void);
-extern void *FUN_00176f38(char *name, char *sub, s32 warn);
+extern s64 actor_get_flags(Ent *);
+extern void *EffectWhirlpool_type(void);
+extern void *lump_get_entry(char *name, char *sub, s32 warn);
 extern void FUN_001a4640(void *, Vec3 *, f32);
-extern void FUN_0025a200(void **h, void *v);
-extern void *FUN_0025a298(void *h);
-extern void FUN_00174b78(void **h);
-extern void *FUN_00137908(f32, Ent *, void *, s32, s32, char *, char *, char *, s32);
+extern void handle_set(void **h, void *v);
+extern void *handle_target(void *h);
+extern void list_free_all(void **h);
+extern void *FUN_00137908(Ent *, void *, s32, s32, char *, char *, char *, s32, f32);
 
 #define VENT(o, k) (&(o)->vtbl[k])
 
@@ -70,14 +71,14 @@ static inline Vec3 *getpos(Ent *o)
     return ((Vec3 *(*)(void *))e->f)((char *)o + e->d);
 }
 
-void FUN_00291f58(Obj *self, Src *src, Ent *actor, s32 unused, s32 *done)
+void WhirlpoolEffect_v6(Obj *self, Src *src, Ent *actor, s32 unused, s32 *done)
 {
     union {
         Vec3 pos;
         void *h;
     } u;
 
-    if (FUN_00188fc8(actor) & ((s64)0xC000 << 21)) {
+    if (actor_get_flags(actor) & ((s64)0xC000 << 21)) {
         Item *item;
         Ent *l;
 
@@ -86,10 +87,10 @@ void FUN_00291f58(Obj *self, Src *src, Ent *actor, s32 unused, s32 *done)
             VE *e = VENT(l, 4);
             char *o = (char *)l + e->d;
 
-            item = ((Item *(*)(void *, void *))e->f)(o, FUN_00382f40());
+            item = ((Item *(*)(void *, void *))e->f)(o, EffectWhirlpool_type());
         }
         if (item) {
-            void *snd = FUN_00176f38(D_003E4778, D_003F9834, 1);
+            void *snd = lump_get_entry(D_003E4778, D_003F9834, 1);
 
             u.pos = *getpos(&src->ent);
             FUN_001a4640(snd, &u.pos, 1.0f);
@@ -98,11 +99,10 @@ void FUN_00291f58(Obj *self, Src *src, Ent *actor, s32 unused, s32 *done)
             void *v;
 
             u.h = 0;
-            FUN_0025a200(&u.h, FUN_0025a298(src->target));
-            v = FUN_0025a298(&u.h);
-            self->effect = FUN_00137908(self->params->time, actor, v, self->amount, self->f14,
-                                        D_006C9CB0, D_006C9C58, D_006C9D08, self->f144);
-            FUN_00174b78(&u.h);
+            handle_set(&u.h, handle_target(src->target));
+            v = handle_target(&u.h);
+            self->effect = FUN_00137908(actor, v, self->amount, self->f14, D_006C9CB0, D_006C9C58, D_006C9D08, self->f144, self->params->time);
+            list_free_all(&u.h);
         }
     }
     *done = 1;

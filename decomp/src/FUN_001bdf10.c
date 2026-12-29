@@ -1,4 +1,5 @@
 /* Inicializador estatico do g++: __static_initialization_and_destruction_0 (feito a mao). */
+#include "../include/function_names.h"
 asm(".extern D_003FB148, 4");
 asm(".extern D_003FB14C, 4");
 asm(".extern D_003FB150, 4");
@@ -33,7 +34,7 @@ extern EA0 D_006BC910[0x10];
 extern E44 D_006BD310[0x10];
 extern E30 D_006BD750[0x80], D_006BF160[0x40];
 extern E10 D_006BEF60[6], D_006BF008[6];
-extern void *FUN_00374bec(void *, int, int);
+extern void *lib_memset(void *, int, int);
 extern void FUN_001bde48(EA0 *);
 extern void FUN_001bde78(E44 *);
 extern void FUN_001bdea8(E44 *, int);
@@ -50,10 +51,10 @@ void FUN_001bdf10(int init, int priority)
             FUN_0017c720(&D_003FB148);
             D_003FB14C = 48.0f;
             D_003FB150 = 84.0f;
-            FUN_00374bec(D_006BC800, 0, 0x30);
-            FUN_00374bec(D_006BC830, 0, 0x40);
-            FUN_00374bec(D_006BC870, 0, 0x40);
-            FUN_00374bec(D_006BC8B0, 0, 0x40);
+            lib_memset(D_006BC800, 0, 0x30);
+            lib_memset(D_006BC830, 0, 0x40);
+            lib_memset(D_006BC870, 0, 0x40);
+            lib_memset(D_006BC8B0, 0, 0x40);
             i3_ctor(&D_006BC8F0);
             i3_ctor(&D_006BC900);
             CTORS(EA0, D_006BC910, 0x10, FUN_001bde48)

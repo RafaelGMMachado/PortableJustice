@@ -1,2 +1,3 @@
+#include "../include/function_names.h"
 struct S { char pad[4]; unsigned short s4, s6, s8, sa; };
-float FUN_002ba180(struct S *o) { return o->sa; }
+float StandardActivityMetrics_v9(struct S *o) { return o->sa; }

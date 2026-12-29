@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Point {
@@ -33,20 +34,20 @@ typedef struct {
 } Obj;
 
 typedef struct {
-    s64 x;
-    s64 y;
+    f64 x;
+    f64 y;
 } DPoint;
 
 extern DPoint D_006D42D0[];
 
 void FUN_00329d50(Obj *, s32, s32, s32);
-s64 FUN_00345a88(f32);
+f64 lib_fptodp(f32);
 
-static inline void put(s64 *out, f32 v) {
-    *out = FUN_00345a88(v);
+static inline void put(f64 *out, f32 v) {
+    *out = lib_fptodp(v);
 }
 
-void FUN_0032a398(Obj *self, s32 unused, s32 arg2, s32 arg3) {
+void FMorph_v24(Obj *self, s32 unused, s32 arg2, s32 arg3) {
     Group *a;
     Group *b;
 

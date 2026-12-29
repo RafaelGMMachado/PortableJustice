@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -26,7 +27,7 @@ extern f32 D_003FAC08;
 extern s32 D_003FABF4;
 extern s32 D_003FABE8[2];
 extern Player D_006C2D60[];
-extern s32 FUN_001cce68(s32);
+extern signed char player_pad_index(s32);
 extern void FUN_00189ff8(s32, f32, f32);
 
 s32 FUN_00196a78(Shake *self)
@@ -58,7 +59,7 @@ s32 FUN_00196a78(Shake *self)
         s32 n = D_003FABE8[i];
 
         if (D_006C2D60[n].actor != 0 && D_006C2D60[n].health > 0.0f && D_006C2D60[n].f70 == 0) {
-            FUN_00189ff8(FUN_001cce68(n), 1.0f, self->strength * 3.0f / 60.0f);
+            FUN_00189ff8(player_pad_index(n), 1.0f, self->strength * 3.0f / 60.0f);
         }
     }
     if (self->frame >= (s32)(self->seconds * 60.0f)) {

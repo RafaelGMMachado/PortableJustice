@@ -1,3 +1,4 @@
-void func_00384078(void)
+#include "../include/function_names.h"
+void EffectZatannaFly_v1(void)
 {
 }

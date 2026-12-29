@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 asm(".extern D_003F7B28, 4");
@@ -34,25 +35,25 @@ extern char D_003D04A0[];
 extern char D_005ADA00[];
 extern Slot5ada50 D_005ADA50[];
 
-extern s32 FUN_0034bfd0(s32);
-extern s32 FUN_0034c860(void);
+extern s32 sceCdSync(s32);
+extern s32 sceCdGetError(void);
 extern void FUN_00175df0(void);
-extern s32 FUN_0034cb60(s32, s32, s32, s32 *);
+extern s32 sceCdStRead(s32, s32, s32, s32 *);
 extern s32 FUN_001a2eb8(void);
-extern void FUN_00380ec0(s32, const char *, ...);
+extern void debug_print(s32, const char *, ...);
 extern s32 FUN_00175520(void *);
 extern void FUN_00350a48(const char *, ...);
 extern void FUN_00174ff0(void *, s32);
-extern char *FUN_003750c0(char *, const char *);
+extern char *lib_strcpy(char *, const char *);
 
 void FUN_00176878(s32 unused) {
     void *p;
 
     if (D_003F7BC0 == 1) {
         if (D_003F7BC1 == 0) {
-            if (FUN_0034bfd0(1) == 0) {
-                if (FUN_0034c860() != 0) {
-                    FUN_00380ec0(2, D_003D0478);
+            if (sceCdSync(1) == 0) {
+                if (sceCdGetError() != 0) {
+                    debug_print(2, D_003D0478);
                     FUN_00175df0();
                 } else {
                     *D_003FADFC = 1;
@@ -61,7 +62,7 @@ void FUN_00176878(s32 unused) {
             }
         } else if (D_003F7BD4 > 0) {
             s32 mode = 0;
-            s32 n = FUN_0034cb60(D_003F7BD4 >> 11, D_003F7BD0, 0, &mode) << 11;
+            s32 n = sceCdStRead(D_003F7BD4 >> 11, D_003F7BD0, 0, &mode) << 11;
 
             D_003F7BD4 -= n;
             D_003F7BD0 += n;
@@ -79,7 +80,7 @@ void FUN_00176878(s32 unused) {
         s32 used;
         s32 rest;
 
-        FUN_00380ec0(2, D_003D0490, name);
+        debug_print(2, D_003D0490, name);
         used = FUN_00175520(p);
         FUN_00350a48(D_003D04A0, name);
         rest = used - 0x100;
@@ -90,7 +91,7 @@ void FUN_00176878(s32 unused) {
         D_005ADA50[D_003F7B28].unk1C = t;
         D_005ADA50[D_003F7B28].unk14 = 0;
         D_005ADA50[D_003F7B28].unk20 = 0;
-        FUN_003750c0(D_005ADA50[D_003F7B28].name, name);
+        lib_strcpy(D_005ADA50[D_003F7B28].name, name);
         D_003F7BE8 = 0;
         D_003F7BE7 = 0;
         D_005ADA50[D_003F7B28].unk10 = p;

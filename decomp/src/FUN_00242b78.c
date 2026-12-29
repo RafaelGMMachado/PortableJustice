@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -31,10 +32,10 @@ typedef struct Obj {
 } Obj;
 
 extern char D_003BB630[];
-extern s32 FUN_00382ef0(void);
+extern s32 EffectFootShuffle_type(void);
 extern void FUN_00137490(void *);
 extern void FUN_0038d260(void *, s32);
-extern void FUN_0019f3d0(Obj *, s32);
+extern void Spell_destroy(Obj *, s32);
 extern void FUN_0017b3b0(Obj *);
 
 static inline Comp *mgr_get(Mgr *m)
@@ -46,10 +47,10 @@ static inline void *comp_query(Comp *c)
 {
     VQuery *e = &c->vt[4];
     u8 *p = (u8 *)c + e->d;
-    return e->f(p, FUN_00382ef0());
+    return e->f(p, EffectFootShuffle_type());
 }
 
-void FUN_00242b78(Obj *self, s32 flags)
+void SpellBullseye_destroy(Obj *self, s32 flags)
 {
     void *x;
 
@@ -57,7 +58,7 @@ void FUN_00242b78(Obj *self, s32 flags)
     x = comp_query(mgr_get(self->mgr));
     if (x)
         FUN_00137490(x);
-    FUN_0019f3d0(self, 0);
+    Spell_destroy(self, 0);
     if (flags & 1)
         FUN_0017b3b0(self);
 }

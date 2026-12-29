@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct Out__FUN_001a74d8 {
@@ -81,27 +82,27 @@ extern struct Q__FUN_0025a298 *D_003FAD48;
 /* External functions */
 
 void FUN_00148630(char *, unsigned short *);
-void FUN_0015e4c0(void);
+void gads_manager_create(void);
 
-int *FUN_00175c30(int, char *, int);
+int *lump_find_entry(int, char *, int);
 
-s64 FUN_00188fc8(struct Obj__FUN_00188fc8 *);
+s64 actor_get_flags(struct Obj__FUN_00188fc8 *);
 
 struct Out__FUN_001a74d8 *
-FUN_001a74d8(struct Out__FUN_001a74d8 *, char *);
+string_key_make(struct Out__FUN_001a74d8 *, char *);
 
 u16 *FUN_001aea70(char *);
-s32 FUN_00176f38(char *, char *, int);
+s32 lump_get_entry(char *, char *, int);
 
-void FUN_0025a200(H__FUN_0025a200 **, char *);
+void handle_set(H__FUN_0025a200 **, char *);
 
 struct Obj__FUN_00188fc8 *
-FUN_0025a298(struct Q__FUN_0025a298 **);
+handle_target(struct Q__FUN_0025a298 **);
 
 /* Declaração sem protótipo fixo: os call sites fornecidos usam dois argumentos. */
-s32 FUN_00375cc8();
+s32 lib_sprintf();
 
-void FUN_00380ec0(int, const char *, ...);
+void debug_print(int, const char *, ...);
 
 /* Callback localizado no offset 0x44 do objeto. */
 
@@ -140,47 +141,47 @@ void FUN_0016a1e8(void *arg0, struct Obj__FUN_00188fc8 *arg1, s32 arg2)
     struct VEntry__FUN_0016a1e8 *ent2;
 
     if ((arg1 != 0) &&
-        (!(FUN_00188fc8(arg1) & (0x8000LL << 0x17)) ||
-         (FUN_00188fc8(arg1) & (0x8000LL << 0x1D)))) {
+        (!(actor_get_flags(arg1) & (0x8000LL << 0x17)) ||
+         (actor_get_flags(arg1) & (0x8000LL << 0x1D)))) {
 
         if ((arg2 == 0) || (D_003FABF4 == 1)) {
 
-            if (FUN_0025a298(
+            if (handle_target(
                     (struct Q__FUN_0025a298 **)&D_003FAD40
                 ) != arg1) {
 
                 sp70 = 0;
 
                 if (D_003F7540 == 0) {
-                    FUN_0015e4c0();
+                    gads_manager_create();
                 }
 
                 temp_s1 = (void **)D_003F7540;
                 ent = (struct VEntry__FUN_0016a1e8 *)(*(u8 **)temp_s1 + 0x40);
                 temp_s1 = (void **)((u8 *)temp_s1 + ent->delta);
 
-                FUN_001a74d8(&sp, D_003CF228);
+                string_key_make(&sp, D_003CF228);
 
-                FUN_001a74d8(
+                string_key_make(
                     &sp10,
                     arg1->unk2C
                 );
 
-                FUN_001a74d8(
+                string_key_make(
                     &sp20,
                     D_003CF238
                 );
 
                 if (ent->pfn(temp_s1, &sp, &sp10, &sp20, &sp70) != 0) {
 
-                    FUN_00375cc8(
+                    lib_sprintf(
                         sp30,
                         D_003F79B8,
                         sp70,
                         D_003F79C0
                     );
 
-                    temp_v0 = FUN_00176f38(
+                    temp_v0 = lump_get_entry(
                         sp30,
                         D_003CEB20,
                         1
@@ -190,29 +191,29 @@ void FUN_0016a1e8(void *arg0, struct Obj__FUN_00188fc8 *arg1, s32 arg2)
 
                     if (temp_v0 == 0) {
                         D_003F7914 =
-                            *(s32 *)((u8 *)FUN_00175c30(
+                            *(s32 *)((u8 *)lump_find_entry(
                                 D_003F78CC,
                                 D_003CEB20,
                                 1
                             ) + 4);
                     }
 
-                    FUN_0025a200(
+                    handle_set(
                         (H__FUN_0025a200 **)&D_003FAD40,
                         (char *)arg1
                     );
 
                     temp_v0_2 = FUN_001aea70(
-                        FUN_0025a298(
+                        handle_target(
                             (struct Q__FUN_0025a298 **)&D_003FAD40
                         )->unk2C
                     );
 
                     if (temp_v0_2 == 0) {
 
-                        FUN_00375cc8(
+                        lib_sprintf(
                             (u8 *)arg0 + 4,
-                            FUN_0025a298(
+                            handle_target(
                                 (struct Q__FUN_0025a298 **)&D_003FAD40
                             )->unk2C
                         );
@@ -227,7 +228,7 @@ void FUN_0016a1e8(void *arg0, struct Obj__FUN_00188fc8 *arg1, s32 arg2)
 
                 } else {
 
-                    FUN_00380ec0(
+                    debug_print(
                         0x800,
                         D_003CF248,
                         arg1->unk2C
@@ -243,40 +244,40 @@ void FUN_0016a1e8(void *arg0, struct Obj__FUN_00188fc8 *arg1, s32 arg2)
 
         if (arg2 == 1) {
 
-            if (FUN_0025a298(&D_003FAD48) != arg1) {
+            if (handle_target(&D_003FAD48) != arg1) {
 
                 sp74 = 0;
 
                 if (D_003F7540 == 0) {
-                    FUN_0015e4c0();
+                    gads_manager_create();
                 }
 
                 temp_s1_2 = (void **)D_003F7540;
                 ent2 = (struct VEntry__FUN_0016a1e8 *)(*(u8 **)temp_s1_2 + 0x40);
                 temp_s1_2 = (void **)((u8 *)temp_s1_2 + ent2->delta);
 
-                FUN_001a74d8(&sp, D_003CF228);
+                string_key_make(&sp, D_003CF228);
 
-                FUN_001a74d8(
+                string_key_make(
                     &sp10,
                     arg1->unk2C
                 );
 
-                FUN_001a74d8(
+                string_key_make(
                     &sp20,
                     D_003CF238
                 );
 
                 if (ent2->pfn(temp_s1_2, &sp, &sp10, &sp20, &sp74) != 0) {
 
-                    FUN_00375cc8(
+                    lib_sprintf(
                         sp50,
                         D_003F79B8,
                         sp74,
                         D_003F79C0
                     );
 
-                    temp_v0_3 = FUN_00176f38(
+                    temp_v0_3 = lump_get_entry(
                         sp50,
                         D_003CEB20,
                         1
@@ -286,27 +287,27 @@ void FUN_0016a1e8(void *arg0, struct Obj__FUN_00188fc8 *arg1, s32 arg2)
 
                     if (temp_v0_3 == 0) {
                         D_003F7918 =
-                            *(s32 *)((u8 *)FUN_00175c30(
+                            *(s32 *)((u8 *)lump_find_entry(
                                 D_003F78CC,
                                 D_003CEB20,
                                 1
                             ) + 4);
                     }
 
-                    FUN_0025a200(
+                    handle_set(
                         (H__FUN_0025a200 **)&D_003FAD48,
                         (char *)arg1
                     );
 
                     temp_v0_4 = FUN_001aea70(
-                        FUN_0025a298(&D_003FAD48)->unk2C
+                        handle_target(&D_003FAD48)->unk2C
                     );
 
                     if (temp_v0_4 == 0) {
 
-                        FUN_00375cc8(
+                        lib_sprintf(
                             (u8 *)arg0 + 0x24,
-                            FUN_0025a298(&D_003FAD48)->unk2C
+                            handle_target(&D_003FAD48)->unk2C
                         );
 
                     } else {
@@ -319,7 +320,7 @@ void FUN_0016a1e8(void *arg0, struct Obj__FUN_00188fc8 *arg1, s32 arg2)
 
                 } else {
 
-                    FUN_00380ec0(
+                    debug_print(
                         0x800,
                         D_003CF248,
                         arg1->unk2C

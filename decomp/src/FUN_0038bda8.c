@@ -1,4 +1,5 @@
 /* Construtor de tabela com nome. Nomes são hipóteses. */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -11,10 +12,10 @@ typedef struct {
 } Self;
 
 extern const u8 D_003B74D0[];
-extern char *FUN_003756a0(char *dst, const char *src, s32 n); /* strncpy */
+extern char *lib_strncpy(char *dst, const char *src, s32 n); /* strncpy */
 extern void FUN_0038bb88(Self *self, u32 n, s32 keep);
 
-Self *FUN_0038bda8(Self *self, u32 n, const char *name)
+Self *HashTable_AnsiHashKey_SharedString_construct(Self *self, u32 n, const char *name)
 {
     self->f0 = 0;
     self->f4 = 0;
@@ -24,7 +25,7 @@ Self *FUN_0038bda8(Self *self, u32 n, const char *name)
     self->f30 = 0;
     self->f34 = 0;
     self->vtbl = D_003B74D0;
-    FUN_003756a0(self->name, name, 0x19);
+    lib_strncpy(self->name, name, 0x19);
     self->name[0x19] = 0;
     FUN_0038bb88(self, n, 1);
     return self;

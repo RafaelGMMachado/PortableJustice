@@ -1,3 +1,5 @@
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef struct V3 {
     float x, y, z;
 } V3;
@@ -20,12 +22,12 @@ typedef struct Obj {
 
 extern char D_003B4D00[];
 /* O construtor base ignora o segundo argumento (já está em a1; não gera código). */
-extern void FUN_0011b358(void *, int);
+extern void Effect_construct(void *, int);
 extern void FUN_003837c8(Timer *, float);
 
-Obj *FUN_00125490(Obj *self, int a1, V3 a, V3 b)
-{
-    FUN_0011b358(self, a1);
+Obj *EffectHydrantWaterSpray_construct(Obj *self, int a1, BYREF_PARAM(V3, a), BYREF_PARAM(V3, b))
+{ BYREF_LOCAL(V3, a) BYREF_LOCAL(V3, b)
+    Effect_construct(self, a1);
     self->vt = D_003B4D00;
     self->fC = 6.0f;
     FUN_003837c8(&self->timer, 0.0f);

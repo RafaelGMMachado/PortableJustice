@@ -1,3 +1,4 @@
-void func_0038DB48(void)
+#include "../include/function_names.h"
+void PlayerStateKnockDown_v2(void)
 {
 }

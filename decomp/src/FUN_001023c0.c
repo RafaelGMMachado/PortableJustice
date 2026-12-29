@@ -1,8 +1,12 @@
+#include "../include/function_names.h"
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 extern unsigned long D_003F7D88;
 extern char D_003FA8F9;
 extern void func_001023B8(void);
 extern void FUN_00182700(void (*)(void));
-int FUN_001023c0(void)
+int script_checkMonstersLeft(void)
 {
     unsigned long old = D_003F7D88;
     D_003FA8F9 = 1;

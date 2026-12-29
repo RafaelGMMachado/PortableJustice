@@ -1,4 +1,5 @@
-int func_003839D0(void)
+#include "../include/function_names.h"
+int EffectFunctionallyStunned_v18(void)
 {
     return 0;
 }

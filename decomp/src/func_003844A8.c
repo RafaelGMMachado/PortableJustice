@@ -1,3 +1,4 @@
-void func_003844A8(void)
+#include "../include/function_names.h"
+void EffectGrodd_v1(void)
 {
 }

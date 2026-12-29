@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct Slot {
     int a;
     int b;
@@ -25,7 +26,7 @@ typedef struct Item {
 
 extern char D_003B20F8[];
 /* O construtor base ignora o segundo argumento; passá-lo é o que ordena o prólogo como no original. */
-extern void FUN_0011b358(void *, Actor *);
+extern void Effect_construct(void *, Actor *);
 
 static inline void SlotInit(Slot *s)
 {
@@ -34,9 +35,9 @@ static inline void SlotInit(Slot *s)
     s->c = 0;
 }
 
-Item *FUN_0013c9c8(Item *self, Actor *actor)
+Item *EffectConsoleScreen_construct(Item *self, Actor *actor)
 {
-    FUN_0011b358(self, actor);
+    Effect_construct(self, actor);
     self->vt = D_003B20F8;
     SlotInit(&self->s0);
     SlotInit(&self->s1);

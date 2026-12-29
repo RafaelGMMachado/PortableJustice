@@ -2,7 +2,8 @@
 """Closure metric: how much of the call tree of each game subsystem is already in C.
 
 Reads the splat assembly (decomp/asm), the census, the list of C functions and
-docs/progress/roots.tsv; writes closure.tsv, blockers.tsv and CLOSURE.md under
+docs/progress/roots.tsv, and the port boundaries in docs/progress/replaced.tsv;
+writes closure.tsv, blockers.tsv and CLOSURE.md under
 docs/progress/. Nothing here takes part in the build.
 """
 from __future__ import annotations
@@ -15,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # Origins that the native port replaces: counted apart and never descended into.
-REPLACED = frozenset({"sdk", "middleware", "libc", "cxx_runtime"})
+REPLACED = frozenset({"sdk", "middleware", "libc", "cxx_runtime", "port"})
 TOP = 20
 
 CALL = re.compile(r"\*/\s+(?:jal|j)\s+([A-Za-z_]\w*)\s*(?:/\*.*)?$")
@@ -207,6 +208,31 @@ def load_funcs(census: Path, c_list: Path):
                         "c": f["name"] in in_c} for f in entries}
 
 
+def load_replaced(path: Path, funcs):
+    """Mark the functions of replaced.tsv as origin `port`; return system -> [functions].
+
+    The port rewrites them, so the walk stops there, as it does for the SDK. The
+    file is optional.
+    """
+    systems: dict[str, list] = {}
+    if not path.exists():
+        return systems
+    for line_no, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        if not raw.strip() or raw.startswith("#"):
+            continue
+        cols = [c.strip() for c in raw.split("\t")]
+        if len(cols) != 4 or not all(cols):
+            raise SystemExit(f"{path}:{line_no}: esperado sistema, função, papel e evidência separados por TAB")
+        system, func = cols[:2]
+        if func not in funcs:
+            raise SystemExit(f"{path}:{line_no}: função fora do censo: {func}")
+        if funcs[func]["origin"] in REPLACED:
+            raise SystemExit(f"{path}:{line_no}: função repetida ou já substituída ({funcs[func]['origin']}): {func}")
+        funcs[func]["origin"] = "port"
+        systems.setdefault(system, []).append(func)
+    return systems
+
+
 def load_roots(path: Path, funcs):
     """name -> {functions, descriptions, evidence}; rows with the same name are joined."""
     roots: dict[str, dict] = {}
@@ -219,7 +245,8 @@ def load_roots(path: Path, funcs):
         name, func, description, evidence = (c.strip() for c in cols)
         if func not in funcs:
             raise SystemExit(f"{path}:{line_no}: função fora do censo: {func}")
-        if funcs[func]["origin"] in REPLACED:
+        # A root may itself be a port boundary: it is then only counted as replaced.
+        if funcs[func]["origin"] in REPLACED - {"port"}:
             raise SystemExit(f"{path}:{line_no}: raiz substituída pelo port ({funcs[func]['origin']}): {func}")
         entry = roots.setdefault(name, {"functions": [], "descriptions": [], "evidence": []})
         entry["functions"].append(func)
@@ -265,7 +292,7 @@ def blockers_tsv(blockers) -> str:
     return "\n".join(lines) + "\n"
 
 
-def closure_md(roots, results, funcs) -> str:
+def closure_md(roots, results, funcs, replaced=None) -> str:
     out = [
         "# Fechamento por subsistema",
         "",
@@ -281,12 +308,24 @@ def closure_md(roots, results, funcs) -> str:
         "excesso (a tabela inteira conta, mesmo que só uma entrada seja usada). `jalr` com ponteiro que não "
         "aparece como símbolo no código nem nos dados (montado em execução) não gera aresta.",
         f"- **Substituídas**: origem {', '.join(sorted(REPLACED))}; o port troca por outra coisa. Ficam fora "
-        "dos totais e a busca não desce nelas. Origem `unknown` conta como código a decompilar.",
+        "dos totais e a busca não desce nelas. `port` são as fronteiras de [`replaced.tsv`](replaced.tsv). Origem `unknown` conta como código a decompilar.",
         "- **Bytes desbloqueados**: bytes em asm da subárvore exclusiva da função (árvore de dominadores): "
         "ela mesma mais o que só se alcança passando por ela. Converter a função não converte essa subárvore; "
         "o número mede quanto do fechamento depende dela. Em `blockers.tsv` vale o maior valor entre as raízes.",
         "- Percentuais arredondados para baixo.",
         "",
+        *([] if not replaced else [
+            "## Fronteiras do port",
+            "",
+            "O port reescreve estas funções e o que só elas usam; papel e evidência de cada uma em "
+            "[`replaced.tsv`](replaced.tsv).",
+            "",
+            "| Sistema | Funções de entrada | Delas em asm |",
+            "|---|---:|---:|",
+            *(f"| {name} | {len(names)} | {sum(not funcs[n]['c'] for n in names)} |"
+              for name, names in replaced.items()),
+            "",
+        ]),
         "## Resumo",
         "",
         "| Raiz | Funções | Bytes | % C (funções) | % C (bytes) | Diretas (% C bytes) | Só indiretas "
@@ -330,6 +369,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     progress = a.repo / "docs/progress"
     funcs = load_funcs(a.repo / "docs/census/functions.json", a.repo / "decomp/src/functions.tsv")
+    replaced = load_replaced(progress / "replaced.tsv", funcs)
     direct, indirect = build_graph(a.repo / "decomp/asm")
     missing = sorted(set(funcs) - set(direct))
     if missing:
@@ -348,7 +388,7 @@ def main(argv=None) -> int:
         out_dir.mkdir(parents=True, exist_ok=True)
         for filename, text in (("closure.tsv", closure_tsv(roots, results)),
                                ("blockers.tsv", blockers_tsv(global_blockers(results, funcs))),
-                               ("CLOSURE.md", closure_md(roots, results, funcs))):
+                               ("CLOSURE.md", closure_md(roots, results, funcs, replaced))):
             (out_dir / filename).write_text(text, encoding="utf-8", newline="\n")
 
     if a.json:

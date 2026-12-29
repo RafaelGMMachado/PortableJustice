@@ -1,4 +1,5 @@
-char *func_0039BE00(char *o)
+#include "../include/function_names.h"
+char *boss_Guardian_v36(char *o)
 {
     return o + 0x238;
 }

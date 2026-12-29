@@ -1,6 +1,8 @@
 /* FUN_002038c0: efeito de carga da arma de feixe: luz pulsante no osso da mão e duas nuvens de partículas
  * que crescem com a carga. Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -37,9 +39,9 @@ extern CheatLevel D_003F7F60;
 extern s32 D_003FAC0C;
 extern char D_006C4EE8[], D_006C4E90[];
 
-extern void FUN_0017e2c0(void *, V3, s32, void *, s32, V3 *, V3 *, f32);
-extern void FUN_0018c218(V3, f32, f32, s32, s32, s32, s32, s32, s16, s32);
-extern void FUN_0018b7e0(char *, V3 *, V3 *, f32);
+extern void FUN_0017e2c0(void *, BYREF(V3), s32, void *, s32, V3 *, V3 *, f32);
+extern void face_sprite_add(BYREF(V3), f32, f32, s32, s32, s32, s32, s32, s16, s32);
+extern void particle_add(char *, V3 *, V3 *, f32);
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
 static inline void v3_add3(V3 *r, V3 *a, V3 *b) { v3_set(r, a->x + b->x, a->y + b->y, a->z + b->z); }
@@ -94,19 +96,19 @@ void FUN_002038c0(Charge *self, f32 amount)
         void *m = m_10(o_138(self->o));
 
         a = *o_pos(self->o);
-        FUN_0017e2c0(m, a, o_yaw(self->o), self->o->pool, 1, &org, 0, 1.0f);
+        FUN_0017e2c0(m, BYREF_ARG(a), o_yaw(self->o), self->o->pool, 1, &org, 0, 1.0f);
     }
     self->pulse++;
     if (self->pulse > 50)
         self->pulse = -self->pulse;
-    FUN_0018c218(org, 10.0f, iabs(self->pulse) / 50.0f * 12024.0f + 0.0f, 128, 128, 128, 128, D_003FAC0C, 0, 2);
+    face_sprite_add(BYREF_ARG(org), 10.0f, iabs(self->pulse) / 50.0f * 12024.0f + 0.0f, 128, 128, 128, 128, D_003FAC0C, 0, 2);
     for (i = 0; i < 7; i++) {
         sphere(&b, &t30, self);
         v3_mul(&a, &b, 3.0f);
         t50 = a;
         v3_mul(&t40, &t50, 7.0f);
         v3_sub3(&b, &org, &t40);
-        FUN_0018b7e0(D_006C4EE8, &b, &a, 0.0f);
+        particle_add(D_006C4EE8, &b, &a, 0.0f);
     }
     n = (lv * 10 + 20.0f) * amount + 0.5f;
     for (i = 0; i < n; i++) {
@@ -118,6 +120,6 @@ void FUN_002038c0(Charge *self, f32 amount)
         v3_add3(&a, o, &b);
         sphere(&t30, &t40, self);
         v3_mul(&b, &t30, 5.0f);
-        FUN_0018b7e0(D_006C4E90, &a, &b, 0.0f);
+        particle_add(D_006C4E90, &a, &b, 0.0f);
     }
 }

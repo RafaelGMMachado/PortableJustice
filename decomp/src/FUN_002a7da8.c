@@ -1,5 +1,6 @@
+#include "../include/function_names.h"
 extern void FUN_002a8330(void *, int);
-int FUN_002a7da8(void *o, int *buf)
+int PlanerForceField_v27(void *o, int *buf)
 {
     int *start = buf;
     buf++;

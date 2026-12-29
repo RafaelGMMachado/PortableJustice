@@ -1,2 +1,3 @@
-extern void FUN_002c04b8(void);
-void FUN_002c5370(void) { FUN_002c04b8(); }
+#include "../include/function_names.h"
+extern void ScriptActor_v24(void *);
+void boss_BigBrainiac_v24(void *o) { ScriptActor_v24(o); }

@@ -1,11 +1,12 @@
 /* Constructor: base constructor, then the vtable of this class; returns this. */
+#include "../include/function_names.h"
 struct Obj { char pad[8]; void *vt; };
 extern char D_003B1E18[];
-extern void FUN_0011b358(struct Obj *);
+extern void Effect_construct(struct Obj *, char *);
 
-struct Obj *FUN_0013e748(struct Obj *self)
+struct Obj *EffectResurrectActor_construct(struct Obj *self, char *actor)
 {
-    FUN_0011b358(self);
+    Effect_construct(self, actor);
     self->vt = D_003B1E18;
     return self;
 }

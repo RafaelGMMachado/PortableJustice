@@ -1,4 +1,5 @@
-int func_00386B78(void)
+#include "../include/function_names.h"
+int HUDTipMessage_v4(void)
 {
     return 0;
 }

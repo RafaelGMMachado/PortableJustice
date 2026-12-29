@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct Sub32e650 {
@@ -26,7 +27,7 @@ typedef struct Obj32e650 {
 
 extern void FUN_0032aea8(Obj32e650 *);
 extern void *FUN_0017c778(s32);
-extern Node33ce60 *FUN_0033ce60(void *, u16, u16);
+extern Node33ce60 *FSprite_construct_0033ce60(void *, u16, u16);
 extern void FUN_003282c8(Obj32e650 *, Node33ce60 *);
 extern void FUN_0032e748(Obj32e650 *);
 
@@ -45,7 +46,7 @@ void FUN_0032e650(Obj32e650 *self) {
     a = read16(self);
     b = read16(self);
     if (b != 0) {
-        Node33ce60 *n = FUN_0033ce60(FUN_0017c778(0x50), a, b);
+        Node33ce60 *n = FSprite_construct_0033ce60(FUN_0017c778(0x50), a, b);
         Sub32e650 *s;
 
         self->unk10 = n;

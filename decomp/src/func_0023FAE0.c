@@ -1,3 +1,4 @@
-void func_0023FAE0(void)
+#include "../include/function_names.h"
+void SpellThanaStrike_v5(void)
 {
 }

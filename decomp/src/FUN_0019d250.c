@@ -1,9 +1,10 @@
-extern int FUN_003751d8(char *);
-extern void FUN_00374ca4(char *, char *);
+#include "../include/function_names.h"
+extern int lib_strlen(char *);
+extern void lib_strcat(char *, char *);
 
 void FUN_0019d250(char *dst, char *src)
 {
-    int n = FUN_003751d8(dst);
-    if ((unsigned int)(n + FUN_003751d8(src)) < 0x100)
-        FUN_00374ca4(dst, src);
+    int n = lib_strlen(dst);
+    if ((unsigned int)(n + lib_strlen(src)) < 0x100)
+        lib_strcat(dst, src);
 }

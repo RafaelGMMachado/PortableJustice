@@ -56,12 +56,11 @@ _LOWER_MAIN = {0x00: "LQ", 0x01: "SQ", 0x04: "ILW", 0x05: "ISW", 0x08: "IADDIU",
 _LOWER_ALU = {0x30: "IADD", 0x31: "ISUB", 0x32: "IADDI", 0x34: "IAND", 0x35: "IOR"}
 # Lower especial (op6 = 0x3C..0x3F): chave (bits 10:6, bits 1:0).
 _LOWER_SPECIAL = {
-    (0x07, 0): "MOVE", (0x07, 1): "MR32",
+    (0x0C, 0): "MOVE", (0x0C, 1): "MR32",  # MOVE sem componentes (0x8000033C) e o NOP do montador
     (0x0D, 0): "LQI", (0x0D, 1): "SQI", (0x0D, 2): "LQD", (0x0D, 3): "SQD",
     (0x0E, 0): "DIV", (0x0E, 1): "SQRT", (0x0E, 2): "RSQRT", (0x0E, 3): "WAITQ",
     (0x0F, 0): "MTIR", (0x0F, 1): "MFIR", (0x0F, 2): "ILWR", (0x0F, 3): "ISWR",
     (0x10, 0): "RNEXT", (0x10, 1): "RGET", (0x10, 2): "RINIT", (0x10, 3): "RXOR",
-    (0x0C, 0): "NOP",
     (0x19, 0): "MFP", (0x1A, 0): "XTOP", (0x1A, 1): "XITOP", (0x1B, 0): "XGKICK",
     (0x1C, 0): "ESADD", (0x1C, 1): "ERSADD", (0x1C, 2): "ELENG", (0x1C, 3): "ERLENG",
     (0x1D, 0): "EATANxy", (0x1D, 1): "EATANxz", (0x1D, 2): "ESUM",
@@ -133,6 +132,8 @@ def decode_lower(word: int) -> Lower:
             imm = _sext(fd, 5) if name == "IADDI" else 0
         elif op6 >= 0x3C:
             name = _LOWER_SPECIAL.get(((word >> 6) & 31, op6 & 3), "?")
+            if name == "MOVE" and dest == 0:
+                name = "NOP"
         else:
             name = "?"
     else:

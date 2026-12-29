@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern void *FUN_0017b380(int);
-extern void *FUN_002288b0(void *, int, int, int, int, int);
+extern void *SpellSpeedBoost_construct(void *, int, int, int, int, int);
 
-void *FUN_00228838(int a, int b, int c, int d, short e)
+void *SkillSpeedBoost_v5(int a, int b, int c, int d, short e)
 {
-    return FUN_002288b0(FUN_0017b380(0x4C), e, d, b, c, a);
+    return SpellSpeedBoost_construct(FUN_0017b380(0x4C), e, d, b, c, a);
 }

@@ -1,3 +1,4 @@
-void func_00278AF8(void)
+#include "../include/function_names.h"
+void DummyBehaviorThread_v9(void)
 {
 }

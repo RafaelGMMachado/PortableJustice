@@ -48,6 +48,13 @@ class PadFdivTests(unittest.TestCase):
         out = probe.pad_short_loops("$L4:\n" + DIV + "\tbne\t$2,$0,$L4\n")
         self.assertEqual(out.count("\tnop\n"), 2 + 1)  # 2 do div.s + 1 para o laço chegar a 6
 
+    def test_wide_dli_counts_two_words_for_the_short_loop_rule(self):
+        loop = "$L7:\n\tsll\t$3,$3,8\n\tdli\t$2,{}\n\tand\t$2,$3,$2\n\tbne\t$2,$0,$L7\n"
+        wide = loop.format("0xffffffff000000")
+        self.assertEqual(probe.pad_short_loops(wide), wide)
+        for narrow in ("0xff0000", "0xffffffffffff8000"):
+            self.assertEqual(probe.pad_short_loops(loop.format(narrow)).count("\tnop\n"), 1)
+
 
 @unittest.skipUnless(ASM.is_file(), "asm não gerado (python tools/setup.py)")
 class OriginalAssemblyTests(unittest.TestCase):

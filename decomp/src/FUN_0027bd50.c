@@ -1,0 +1,130 @@
+#include "../include/function_names.h"
+#include "../include/common.h"
+#include "../include/ee_abi.h"
+
+typedef struct V3 { f32 x, y, z; } V3;
+struct VEnt { s16 delta; s16 index; void (*fn)(); };
+struct Sub { struct VEnt *vt; char pad[0x2C]; };
+struct Mover { s32 w[6]; };
+struct Params { f32 speed; f32 spread; };
+struct Weapon { s32 f0; struct Params *params; char pad[8]; struct VEnt *vt; };
+
+typedef struct Proj {
+    char *vt;               /* 0x00 */
+    char pad04[0x54];
+    struct Weapon *weapon;  /* 0x58 */
+    void *owner;            /* 0x5C */
+    struct Mover mover;     /* 0x60 */
+    struct Sub sub;         /* 0x78 */
+    char padA8[0xC];
+    s16 life;               /* 0xB4 */
+    s16 fB6;                /* 0xB6 */
+    f32 fB8;                /* 0xB8 */
+    s32 padBC;
+    s64 fC0;                /* 0xC0 */
+    s32 fC8;                /* 0xC8 */
+} Proj;
+
+union FloatBits { f32 f; u32 u; };
+
+extern char D_003BE6A8[];
+struct Rng { u32 seed; };
+extern struct Rng D_003F7278;
+extern void GameObject_construct_00188550(Proj *, void *, V3 *, s32);
+extern void handle_set(void **, void *);
+extern void StandardExternalForce_construct_002b6ba8(struct Mover *);
+extern void StandardModel_construct_002bf378(struct Sub *);
+extern void StandardEffects_construct_002bf958(void *);
+extern s64 actor_get_flags(void *);
+extern void FUN_00188fd0(Proj *, s64);
+extern void *FUN_00294700(void);
+extern struct Weapon *FUN_002947c8(void *, Proj *, s32);
+extern u32 lib_fixunssfsi(f32);
+extern void StandardExternalForce_v6(struct Mover *, Proj *, V3 *);
+extern void StandardExternalForce_v10(struct Mover *, f32);
+#ifdef __mips__
+extern V3 StandardExternalForce_v5(struct Mover *);
+#define MOVER_VEL(v, m) ((v) = FUN_002b7a50(m), &(v))
+#else /* o retorno de struct do EE é o ponteiro de saída como 1º argumento */
+extern V3 *StandardExternalForce_v5(V3 *, struct Mover *);
+#define MOVER_VEL(v, m) FUN_002b7a50(&(v), m)
+#endif
+extern void FUN_00181ce8(Proj *);
+extern void GameObject_v6(Proj *, f32);
+
+
+static inline f32 randf(void)
+{
+    D_003F7278.seed = D_003F7278.seed * 0x19660D + 0x3C6EF35F;
+    return (f32)(s32)(D_003F7278.seed >> 16) * 0.0000152587890625f;
+}
+
+static inline f32 randrange(f32 lo, f32 hi)
+{
+    return lo + randf() * (hi - lo);
+}
+
+/* "Quake" inverse square root without the Newton step; the bits are converted
+   through (f32)u32 and __fixunssfsi (FUN_003459c0). */
+static inline f32 invsqrt(f32 x)
+{
+    union FloatBits in, out;
+
+    in.f = x;
+    out.u = lib_fixunssfsi((f32)in.u * -0.5f + 1597358720.0f);
+    return out.f;
+}
+
+/* Projectile constructor (returns `self`): places it at `pos`, adds a random
+   spread to `aim`, normalises it and gives it the weapon speed. Names are hypotheses. */
+Proj *ActorProjectile_construct_0027bd50(Proj *self, void *owner, BYREF_PARAM(V3, pos), BYREF_PARAM(V3, aim), s32 weaponId, void *parent)
+{ BYREF_LOCAL(V3, pos) BYREF_LOCAL(V3, aim)
+    V3 dir;
+    V3 vel;
+    f32 spread;
+    f32 len;
+    struct Mover *mover = &self->mover;
+
+    GameObject_construct_00188550(self, parent, &pos, 0);
+    self->owner = 0;
+    self->vt = D_003BE6A8;
+    handle_set(&self->owner, owner);
+    StandardExternalForce_construct_002b6ba8(mover);
+    StandardModel_construct_002bf378(&self->sub);
+    StandardEffects_construct_002bf958(self->padA8);
+    self->fB6 = 0;
+    self->fC0 = 0;
+    self->fC8 = 0;
+    self->fB8 = 1.0f;
+    FUN_00188fd0(self, actor_get_flags(self) | (actor_get_flags(owner) & ((u64)0xF000 << 21)) | 0x44000200);
+    self->weapon = FUN_002947c8(FUN_00294700(), self, weaponId);
+
+    spread = self->weapon->params->spread * 0.02f;
+    dir = aim;
+    dir.x += randrange(-spread, spread);
+    dir.y += randrange(-spread, spread);
+    len = invsqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    dir.x *= len;
+    dir.y *= len;
+    dir.z *= len;
+
+    {
+        f32 speed;
+        vel = dir;
+        speed = self->weapon->params->speed;
+        vel.x = dir.x * speed;
+        vel.y = dir.y * speed;
+        vel.z = dir.z * speed;
+    }
+    StandardExternalForce_v6(mover, self, &vel);
+    StandardExternalForce_v10(mover, 0.0f);
+    {
+        struct Weapon *w = self->weapon;
+        struct VEnt *e = &w->vt[2];
+        e->fn((char *)w + e->delta, &pos, MOVER_VEL(vel, mover), &self->fB6);
+    }
+    FUN_00181ce8(self);
+    GameObject_v6(self, 6.0f);
+    self->life = 300;
+    return self;
+}

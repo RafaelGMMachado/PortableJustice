@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,7 +8,7 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-s32 FUN_002bcde8(void *arg0)
+s32 StandardAction_v11(void *arg0)
 {
     register s32 result asm("$5") = 0;
 

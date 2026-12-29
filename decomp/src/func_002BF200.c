@@ -1,3 +1,4 @@
-void func_002BF200(void)
+#include "../include/function_names.h"
+void SimpleBehavior_v2(void)
 {
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -36,8 +37,8 @@ typedef struct {
 } Alvo;
 
 extern char D_003BB170[];
-extern s32 FUN_003820e8(void);
-extern void FUN_0019f3d0(Obj *, s32);
+extern s32 EffectSwoosh_type(void);
+extern void Spell_destroy(Obj *, s32);
 extern void FUN_0017b3b0(Obj *);
 
 static inline Comp *mgr_get(Mgr *m)
@@ -49,7 +50,7 @@ static inline void *comp_query(Comp *c)
 {
     VQuery *e = &c->vt[4];
     u8 *p = (u8 *)c + e->d;
-    return e->f(p, FUN_003820e8());
+    return e->f(p, EffectSwoosh_type());
 }
 
 static inline Comp *mgr_get39(Mgr *m)
@@ -67,7 +68,7 @@ static inline void comp_call9(Comp *c, s32 a)
     c->vt[9].f((u8 *)c + c->vt[9].d, a);
 }
 
-void FUN_0023b3e0(Obj *self, s32 flags)
+void SpellSwordOfAtlantis_destroy(Obj *self, s32 flags)
 {
     Alvo *x;
 
@@ -76,7 +77,7 @@ void FUN_0023b3e0(Obj *self, s32 flags)
     x = comp_query(mgr_get(self->mgr));
     if (x && alvo_tipo(x) == 18)
         x->vt[21].f((u8 *)x + x->vt[21].d, 3);
-    FUN_0019f3d0(self, 0);
+    Spell_destroy(self, 0);
     if (flags & 1)
         FUN_0017b3b0(self);
 }

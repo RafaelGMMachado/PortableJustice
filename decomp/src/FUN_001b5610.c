@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 asm(".extern D_003F8578, 4");
 #include "../include/common.h"
 
@@ -28,14 +29,18 @@ struct Cell {
 };
 
 extern s32 D_003F8578;
-extern void FUN_001b5360(s32, f32, f32, f32, f32, struct Cell **, s32);
-extern f32 FUN_0036d090(f32);
-extern f32 FUN_0036d250(f32);
+extern void world_find_in_rect(s32, struct Cell **, s32, f32, f32, f32, f32);
+extern f32 lib_ceilf(f32);
+extern f32 lib_floorf(f32);
 
 static inline f32 fmax_s(f32 a, f32 b)
 {
     f32 r;
+#ifdef __mips__
     asm("max.s %0,%1,%2" : "=f"(r) : "f"(a), "f"(b));
+#else
+    r = a < b ? b : a;
+#endif
     return r;
 }
 
@@ -58,10 +63,10 @@ f32 FUN_001b5610(s32 a0, V3 *pos, f32 r)
 
     p = *pos;
     D_003F8578++;
-    FUN_001b5360(a0, p.x - r, p.y - r, p.x + r, p.y + r, list, 64);
+    world_find_in_rect(a0, list, 64, p.x - r, p.y - r, p.x + r, p.y + r);
     r *= 0.25f;
     r2 = r * r;
-    n = FUN_0036d090(r);
+    n = lib_ceilf(r);
 
     for (k = 0; list[k]; k++) {
         struct Cell *c = list[k];
@@ -86,8 +91,8 @@ f32 FUN_001b5610(s32 a0, V3 *pos, f32 r)
         }
         loc.x *= 0.25f;
         loc.y *= 0.25f;
-        gx = FUN_0036d250(loc.x);
-        gy = FUN_0036d250(loc.y);
+        gx = lib_floorf(loc.x);
+        gy = lib_floorf(loc.y);
         x0 = gx - n;
         x1 = gx + n + 1;
         y0 = gy - n;

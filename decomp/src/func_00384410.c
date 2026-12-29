@@ -1,3 +1,4 @@
-void func_00384410(void)
+#include "../include/function_names.h"
+void ElectricShockwave_v4(void)
 {
 }

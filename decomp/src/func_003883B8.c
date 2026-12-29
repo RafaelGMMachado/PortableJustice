@@ -1,3 +1,4 @@
-void func_003883B8(void)
+#include "../include/function_names.h"
+void PlayerStateTemp_v1(void)
 {
 }

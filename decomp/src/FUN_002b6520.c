@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -32,7 +33,7 @@ static inline void v2set(V2 *o, f32 x, f32 y) {
     o->y = y;
 }
 
-void FUN_002b6520(Obj *self, Target **ref, s32 arg2) {
+void StandardSteering_v4(Obj *self, Target **ref, s32 arg2) {
     V3 pos;
     V2 p;
     Target *t;

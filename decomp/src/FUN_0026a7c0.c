@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -13,7 +14,7 @@ typedef void **(*FUN_0026a7c0_Method1)(void *);
 
 /* Segunda função indireta:
    recebe um float em $f12 e um ponteiro em $a0. */
-typedef void (*FUN_0026a7c0_Method2)(f32, void *);
+typedef void (*FUN_0026a7c0_Method2)(void *, f32);
 
 /* Objeto que contém a primeira função indireta. */
 struct FUN_0026a7c0_Object1
@@ -33,7 +34,7 @@ struct FUN_0026a7c0_Object2
     FUN_0026a7c0_Method2 method;
 };
 
-void FUN_0026a7c0(void **arg0)
+void Barrier_v45(void **arg0)
 {
     struct FUN_0026a7c0_Object1 *object1;
     struct FUN_0026a7c0_Object2 *object2;
@@ -58,5 +59,5 @@ void FUN_0026a7c0(void **arg0)
     offset2 = object2->offset;
     method2 = object2->method;
 
-    method2(0.0f, (u8 *)result + offset2);
+    method2((u8 *)result + offset2, 0.0f);
 }

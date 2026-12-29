@@ -1,3 +1,4 @@
-void func_0039A4E8(void)
+#include "../include/function_names.h"
+void StandardExternalForce_v8(void)
 {
 }

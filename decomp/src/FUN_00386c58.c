@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32;
 
@@ -24,7 +25,7 @@ typedef struct Obj {
 extern const char D_003B66E0[];
 extern void FUN_0017c7e8(void *p);
 
-void FUN_00386c58(Obj *self, s32 flags) {
+void ThreadSystem_LevelScriptFunction_22_destroy(Obj *self, s32 flags) {
     Elem *p;
 
     self->vtbl = D_003B66E0;

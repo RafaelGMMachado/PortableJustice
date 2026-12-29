@@ -1,7 +1,8 @@
 /* Destrutor do g++ 2.95 (hipótese): marca +0x24 se o dono tem +0x3DC, chama o destrutor da base e, com o bit 0 de flags, libera o
  * objeto. Mesma família da FUN_00252010. */
+#include "../include/function_names.h"
 extern char D_003B9550[];
-extern void FUN_0019f3d0(void *, int);
+extern void Spell_destroy(void *, int);
 extern void FUN_0017b3b0(void *);
 
 struct Dono {
@@ -18,12 +19,12 @@ struct Self {
     char *vtbl; /* 0x2C */
 };
 
-void FUN_00208fa0(struct Self *self, int flags)
+void SpellFlashBang_destroy(struct Self *self, int flags)
 {
     self->vtbl = D_003B9550;
     if (self->dono->x3DC != 0)
         self->x24 = 10;
-    FUN_0019f3d0(self, 0);
+    Spell_destroy(self, 0);
     if (flags & 1)
         FUN_0017b3b0(self);
 }

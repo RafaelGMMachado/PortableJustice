@@ -1,3 +1,4 @@
-void func_0033C0A0(void)
+#include "../include/function_names.h"
+void FShape_v28(void)
 {
 }

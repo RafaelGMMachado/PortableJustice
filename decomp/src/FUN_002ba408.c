@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { s16 d; s16 i; void *(*f)(); } VE;
@@ -23,8 +24,8 @@ typedef struct Self {
 asm(".extern D_003F736C, 4");
 extern s32 D_003F736C;
 
-void *FUN_0025a298(H **h);
-void FUN_0025a200(H **h, char *s);
+void *handle_target(H **h);
+void handle_set(H **h, char *s);
 V3 FUN_00254d60(void *a, void *b);
 void FUN_002baa78(Self *self, void *a, s32 on);
 void FUN_002bad78(Self *self, void *a);
@@ -37,13 +38,13 @@ static inline s32 hvalid(H **h)
     return *h && (*h)->w != 0;
 }
 
-void FUN_002ba408(Self *self, void **who, s32 on)
+void StandardTarget_v2(Self *self, void **who, s32 on)
 {
     if ((self->flags & 4) && hvalid(&self->target)) {
-        void *t = FUN_0025a298(&self->target);
+        void *t = handle_target(&self->target);
         void *a = VCALL(t, 0x130);
         if (VCALL(a, 0x50))
-            FUN_0025a200(&self->target, 0);
+            handle_set(&self->target, 0);
     }
     switch (self->type) {
     case 0:
@@ -73,7 +74,7 @@ void FUN_002ba408(Self *self, void **who, s32 on)
     }
     if (self->state == 8) {
         if (hvalid(&self->target) && (D_003F736C + (s32)((__PTRDIFF_TYPE__)self >> 4)) % 15 == 0) {
-            self->pos = FUN_00254d60(*who, FUN_0025a298(&self->target));
+            self->pos = FUN_00254d60(*who, handle_target(&self->target));
             self->posValid = 1;
         }
     }

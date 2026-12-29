@@ -1,4 +1,5 @@
-int func_0013BFA8(void)
+#include "../include/function_names.h"
+int EffectDarkseid_v14(void)
 {
     return 0;
 }

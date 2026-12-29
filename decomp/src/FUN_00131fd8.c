@@ -1,6 +1,8 @@
 /* FUN_00131fd8: desenho de um efeito à frente do ator dono, recuado meio passo na direção dele, com a cor
  * do ator pela metade (hipótese). Mesmo trecho de cor da FUN_0011f5a0. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Mat34 { f32 m[12]; } Mat34;
@@ -31,16 +33,16 @@ struct Self {
     void *tex;       /* 0x14 */
 };
 
-extern Ator *FUN_0025a298(void *);
+extern Ator *handle_target(void *);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern V3 FUN_001894d0(void *, s32);
-extern void *FUN_00374bec(void *, s32, s32);
+extern void *lib_memset(void *, s32, s32);
 extern void FUN_00143508(Mat34 *, V3 *);
 extern void FUN_00141bf0(void *, s32, s32);
 extern void FUN_00172608(C4 *);
 extern void FUN_0017e9c8(s32);
-extern void FUN_00180560(void *, void *, s32, V3, Mat34 *, void *, s32, s32, s32);
+extern void gs_send_registers(void *, void *, s32, BYREF(V3), Mat34 *, void *, s32, s32, s32);
 extern void FUN_00172898(void);
 extern void FUN_0017ea50(void);
 
@@ -62,15 +64,15 @@ static inline void v3_set(V3 *v, f32 x, f32 y, f32 z)
     v->z = z;
 }
 
-static inline void mzero(Mat34 *m) { FUN_00374bec(m, 0, sizeof(Mat34)); }
+static inline void mzero(Mat34 *m) { lib_memset(m, 0, sizeof(Mat34)); }
 
 static inline void v3_mul(V3 *r, V3 a, f32 k) { v3_set(r, a.x * k, a.y * k, a.z * k); }
 
 static inline void v3_sub(V3 *r, V3 *a, V3 *b) { v3_set(r, a->x - b->x, a->y - b->y, a->z - b->z); }
 
-void FUN_00131fd8(struct Self *self)
+void EffectGlanternBlock_v1(struct Self *self)
 {
-    Ator *at = FUN_0025a298(&self->h);
+    Ator *at = handle_target(&self->h);
     V3 dir;
     V3 org;
     Mat34 mtx;
@@ -108,7 +110,7 @@ void FUN_00131fd8(struct Self *self)
 
         /* só registrador (C23): mais um uso de self desempata s2/s3 com os endereços de a e b; não gera instrução */
         __asm__("" : "+m"(b) : "r"(self));
-        FUN_00180560(self->anim, self->tex, 1, b.v, &mtx, 0, -1, 0, 0);
+        gs_send_registers(self->anim, self->tex, 1, BYREF_ARG(b.v), &mtx, 0, -1, 0, 0);
     }
     FUN_00172898();
     FUN_0017ea50();

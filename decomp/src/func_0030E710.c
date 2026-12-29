@@ -1,3 +1,4 @@
-void func_0030E710(void)
+#include "../include/function_names.h"
+void WMLeaderStateHeal_v1(void)
 {
 }

@@ -1,3 +1,4 @@
+#include "../../decomp/include/function_names.h"
 #include "water.hpp"
 
 #include <algorithm>
@@ -57,7 +58,7 @@ void water_step(int16_t (*height)[kWaterHeightStride], int16_t (*velocity)[kWate
 
 }  // namespace jlh::game
 
-extern "C" void FUN_00100000(void* height, void* velocity, void* mask) {
+extern "C" void water_grid_step(void* height, void* velocity, void* mask) {
     using namespace jlh::game;
     water_step(static_cast<int16_t (*)[kWaterHeightStride]>(height),
                static_cast<int16_t (*)[kWaterSize]>(velocity),

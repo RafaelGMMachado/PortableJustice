@@ -1,3 +1,4 @@
-void func_0012D750(void)
+#include "../include/function_names.h"
+void EffectPickupBoost_v1(void)
 {
 }

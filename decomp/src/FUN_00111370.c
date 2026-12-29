@@ -1,7 +1,8 @@
-extern void FUN_00374bec(void *, int, int);
+#include "../include/function_names.h"
+extern void lib_memset(void *, int, int);
 
 void FUN_00111370(char *p)
 {
-    FUN_00374bec(p + 4, 0, 0x20);
+    lib_memset(p + 4, 0, 0x20);
     p[1] = 0;
 }

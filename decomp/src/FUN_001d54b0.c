@@ -1,11 +1,12 @@
+#include "../include/function_names.h"
 extern int D_003F736C;
-extern void FUN_001c8be8(float, char *);
+extern void FUN_001c8be8(char *, float);
 typedef struct { char *p; int x4; int x8; } Obj;
 typedef struct { char pad[0x72C]; int items[22]; int cur; char pad2[4]; int x78C; } Inner;
 
-void FUN_001d54b0(Obj *o)
+void PlayerStateGetUp_v3(Obj *o)
 {
-    FUN_001c8be8(1.0f, o->p);
+    FUN_001c8be8(o->p, 1.0f);
     if (D_003F736C >= o->x8) {
         Inner *p = (Inner *)o->p;
         int it = p->items[p->cur];

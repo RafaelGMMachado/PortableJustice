@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern int D_003F759C;
 
-int func_001019F0(void)
+int script_explodePotionsOnly(void)
 {
     D_003F759C = 1;
     return 0;

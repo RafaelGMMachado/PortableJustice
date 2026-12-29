@@ -1,10 +1,12 @@
-extern int FUN_0025a298(int *);
-extern unsigned long FUN_00188fc8(int);
+#include "../include/function_names.h"
+#include "../include/common.h"
+extern int handle_target(int *);
+extern u64 actor_get_flags(int);
 extern void FUN_001df2f0(char *, int);
 
-void FUN_001e1338(char *o)
+void StandardPlayerBot_v7(char *o)
 {
     int *h = (int *)(o + 0x14C);
-    if (*h && (FUN_00188fc8(FUN_0025a298(h)) & 0x8000000000UL))
+    if (*h && (actor_get_flags(handle_target(h)) & ((u64)0x8000000000)))
         FUN_001df2f0(o, 0);
 }

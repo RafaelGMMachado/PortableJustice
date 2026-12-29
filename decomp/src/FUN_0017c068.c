@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Heap do jogo (lista livre + lista usada). Nomes de campos são hipóteses. */
@@ -24,7 +25,7 @@ typedef struct Heap {
 } Heap;               /* 0x48 */
 
 extern char D_003D1560[];
-extern void FUN_00380ec0(s32, char *, ...);
+extern void debug_print(s32, char *, ...);
 extern void FUN_0017bf38(Heap *, Node **);
 extern void FUN_0017c1a0(Heap *, Node *, Node **, s32 *);
 
@@ -36,7 +37,7 @@ void FUN_0017c068(Heap *heap)
     Node *prev;
 
     if (heap->freeList == 0) {
-        FUN_00380ec0(0x20, D_003D1560);
+        debug_print(0x20, D_003D1560);
         return;
     }
     FUN_0017bf38(heap, &heap->freeList);

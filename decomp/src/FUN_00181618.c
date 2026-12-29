@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern int FUN_0017b380(int);
-extern int FUN_00386e98(int, int);
+extern int Player_construct_00386e98(int, int);
 
-int FUN_00181618(int a)
+int Player_v56(int a)
 {
-    return FUN_00386e98(FUN_0017b380(0x838), a);
+    return Player_construct_00386e98(FUN_0017b380(0x838), a);
 }

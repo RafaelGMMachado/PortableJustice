@@ -1,10 +1,11 @@
+#include "../include/function_names.h"
 extern char D_003F8534;
 extern int D_003F7D90;
-extern int FUN_003194b8(void);
+extern int movie_open(const char *name);
 
-void FUN_0031c5a8(void)
+void menu_movie_play(const char *name)
 {
-    if (FUN_003194b8()) {
+    if (movie_open(name)) {
         D_003F8534 = 0;
         D_003F7D90 = 0;
     }

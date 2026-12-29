@@ -1,3 +1,4 @@
-void func_003844D8(void)
+#include "../include/function_names.h"
+void EffectNoLasso_v1(void)
 {
 }

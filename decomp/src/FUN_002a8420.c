@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
@@ -24,33 +25,33 @@ typedef struct Obj {
 extern char D_003C1EF8[];
 extern char D_003F9900[];
 extern char D_006C7400[];
-extern void FUN_00188550(Obj *, char *, V3 *, s32);
-extern void FUN_002bf378(char *);
-extern void FUN_00188e30(Obj *, V3 *);
+extern void GameObject_construct_00188550(Obj *, char *, V3 *, s32);
+extern void StandardModel_construct_002bf378(char *);
+extern void GameObject_v2(Obj *, V3 *);
 extern void FUN_00181ce8(Obj *);
-extern Mgr *FUN_00279090(char *);
-extern s64 FUN_00188fc8(Obj *);
+extern Mgr *DummyActor_v41(char *);
+extern s64 actor_get_flags(Obj *);
 extern void FUN_00188fd0(Obj *, s64);
 
 typedef void (*SetFn)(void *, f32);
 
 #define VENT(o, off) ((VEntry *)((char *)(o)->vt + (off)))
 
-Obj *FUN_002a8420(Obj *self, V3 *pos)
+Obj *CylindricalForceField_construct(Obj *self, V3 *pos)
 {
     V3 p = *pos;
     Mgr *m;
 
-    FUN_00188550(self, D_003F9900, &p, 0);
+    GameObject_construct_00188550(self, D_003F9900, &p, 0);
     self->vt = D_003C1EF8;
-    FUN_002bf378(self->f58);
+    StandardModel_construct_002bf378(self->f58);
     self->f8C = 0;
     self->f90 = 0;
     self->f88 = -1;
-    FUN_00188e30(self, pos);
+    GameObject_v2(self, pos);
     FUN_00181ce8(self);
-    m = FUN_00279090(D_006C7400);
+    m = DummyActor_v41(D_006C7400);
     ((SetFn)VENT(m, 0x50)->f)((char *)m + VENT(m, 0x50)->d, 0.0f);
-    FUN_00188fd0(self, FUN_00188fc8(self) | (((s64)0x8000 << 24) | 0x1000));
+    FUN_00188fd0(self, actor_get_flags(self) | (((s64)0x8000 << 24) | 0x1000));
     return self;
 }

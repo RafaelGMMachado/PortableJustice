@@ -1,10 +1,11 @@
 /* g++ 2.95 constructor shape (hypothesis). */
+#include "../include/function_names.h"
 extern char D_003B43A8[];
-extern void FUN_0011b358(char *);
+extern void Effect_construct(char *, char *);
 
-char *FUN_0012caa8(char *self)
+char *EffectTeleport_construct(char *self, char *actor)
 {
-    FUN_0011b358(self);
+    Effect_construct(self, actor);
     *(char * *)(self + 8) = D_003B43A8;
     *(int *)(self + 0xC) = 60;
     *(int *)(self + 0x10) = 0;

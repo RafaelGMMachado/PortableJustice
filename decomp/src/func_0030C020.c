@@ -1,3 +1,4 @@
-void func_0030C020(void)
+#include "../include/function_names.h"
+void boss_WMLeaderFusionGenerator_v30(void)
 {
 }

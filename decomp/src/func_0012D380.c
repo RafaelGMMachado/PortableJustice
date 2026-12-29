@@ -1,3 +1,4 @@
-void func_0012D380(void)
+#include "../include/function_names.h"
+void EffectPowerUp_v1(void)
 {
 }

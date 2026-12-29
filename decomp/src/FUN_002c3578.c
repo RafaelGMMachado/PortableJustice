@@ -1,10 +1,11 @@
 /* g++ 2.95 deleting destructor shape (hypothesis). */
+#include "../include/function_names.h"
 extern char D_003C3AC0[];
-extern void FUN_002c0388(void *, int);
+extern void ScriptActor_destroy(void *, int);
 extern void FUN_0017b3b0(void *);
 struct VEnt { short delta; short index; void (*fn)(); };
 
-void FUN_002c3578(char *self, int flags)
+void MMPrison_destroy(char *self, int flags)
 {
     char *o;
 
@@ -15,7 +16,7 @@ void FUN_002c3578(char *self, int flags)
         vt[2].fn(o + vt[2].delta, 3);
     *(int *)((char *)self + 0x488) = 0;
     }
-    FUN_002c0388(self, 0);
+    ScriptActor_destroy(self, 0);
     if (flags & 1)
         FUN_0017b3b0(self);
 }

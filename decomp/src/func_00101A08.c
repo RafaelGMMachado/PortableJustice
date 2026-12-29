@@ -1,4 +1,5 @@
-int func_00101A08(void)
+#include "../include/function_names.h"
+int script_addQuest(void)
 {
     return 0;
 }

@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
-void FUN_002b6fb8(void *arg0, void *arg1) {
+void StandardExternalForce_v3(void *arg0, void *arg1) {
     void *temp_a1;
     void *temp_v0;
 

@@ -1,9 +1,10 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 s32 FUN_0016b870(void *, s32, s32, s32);                    /* extern */
 s32 FUN_0016ba20(void *, s32);                          /* extern */
 
-s32 FUN_0016eb30(void *arg0, u32 arg1) {
+s32 HUDTipMessage_v7(void *arg0, u32 arg1) {
     if (arg1 >= 8U) {
         return 0;
     }

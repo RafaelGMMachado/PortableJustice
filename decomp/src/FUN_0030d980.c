@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern char D_003C6658[];
 extern char D_003C6748[];
-extern void FUN_0025a200(char *, int);
+extern void handle_set(char *, int);
 
-char *FUN_0030d980(char *self)
+char *WMLeaderStateAttack_SlashAttack_construct(char *self)
 {
     *(int *)self = 0;
     *(int *)(self + 4) = 0;
     *(char **)(self + 0x14) = D_003C6748;
-    FUN_0025a200(self + 4, 0);
+    handle_set(self + 4, 0);
     *(char **)(self + 0x14) = D_003C6658;
     return self;
 }

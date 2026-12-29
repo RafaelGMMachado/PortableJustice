@@ -1,3 +1,4 @@
-void func_00383A38(void)
+#include "../include/function_names.h"
+void EffectHydrantWaterSpray_v3(void)
 {
 }

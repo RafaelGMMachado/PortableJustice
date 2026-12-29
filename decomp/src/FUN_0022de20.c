@@ -1,7 +1,8 @@
 /* Hypothesis: wrapper. */
-extern void FUN_0022db48(void);
+#include "../include/function_names.h"
+extern void FUN_0022db48(void *);
 
-void FUN_0022de20(void)
+void BarrierWall_v24(void *self)
 {
-    FUN_0022db48();
+    FUN_0022db48(self);
 }

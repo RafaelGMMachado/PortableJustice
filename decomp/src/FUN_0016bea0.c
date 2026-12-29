@@ -1,10 +1,11 @@
+#include "../include/function_names.h"
 extern char D_003B6580[];
-extern void FUN_00174b78(char *);
-extern void FUN_0016b7a0(char *, int);
+extern void list_free_all(char *);
+extern void HUDMessage_destroy(char *, int);
 
-void FUN_0016bea0(char *self, int flags)
+void HUDCounterMessage_destroy(char *self, int flags)
 {
     *(char **)(self + 0x64C) = D_003B6580;
-    FUN_00174b78(self + 0x7AC);
-    FUN_0016b7a0(self, flags);
+    list_free_all(self + 0x7AC);
+    HUDMessage_destroy(self, flags);
 }

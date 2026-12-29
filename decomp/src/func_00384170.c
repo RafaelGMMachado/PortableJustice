@@ -1,3 +1,4 @@
-void func_00384170(void)
+#include "../include/function_names.h"
+void EffectBrainiacSpiderMines_v4(void)
 {
 }

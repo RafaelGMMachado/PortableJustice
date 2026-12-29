@@ -1,4 +1,5 @@
 /* FUN_0011eb58: fabrica: se a lista do ator ainda nao tem o item, cria um (FUN_0011ec78, 48 bytes) e o adiciona. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry {
@@ -21,9 +22,13 @@ typedef struct Item {
     VEntry *vt;
 } Item;
 
-extern void *FUN_00381f58(void);
+extern void *EffectCharmed_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_0011ec78(void *, Actor *, s32, s32, s32);
+#ifdef __mips__
+extern Item *EffectCharmed_construct(void *, Actor *, s32, s32, s32);
+#else
+extern Item *EffectCharmed_construct(void *, Actor *, long long, s32, s32);
+#endif
 
 typedef List *(*GetListFn)(void *);
 typedef s32 (*FindFn)(void *, void *);
@@ -49,10 +54,10 @@ s32 FUN_0011eb58(Actor *self, s32 a, s32 b, s32 c)
         VEntry *e = VENT(l, 0x20);
         char *o = (char *)l + e->d;
 
-        r = ((FindFn)e->f)(o, FUN_00381f58());
+        r = ((FindFn)e->f)(o, EffectCharmed_type());
     }
     if (!r) {
-        p = FUN_0011ec78(FUN_0017b380(0x30), self, a, b, c);
+        p = EffectCharmed_construct(FUN_0017b380(0x30), self, a, b, c);
         if (List_add(GETLIST(self), p))
             return 1;
     }

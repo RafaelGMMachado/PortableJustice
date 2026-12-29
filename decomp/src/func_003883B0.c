@@ -1,4 +1,5 @@
-int func_003883B0(void)
+#include "../include/function_names.h"
+int PlayerState_v5(void)
 {
     return 1;
 }

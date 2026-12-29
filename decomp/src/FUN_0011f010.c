@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry {
@@ -26,13 +27,13 @@ typedef struct Item {
     VHead *vt;
 } Item;
 
-extern s64 FUN_00188fc8(Actor *);
-extern void *FUN_00381fa8(void);
-extern void FUN_00381d38(void);
+extern s64 actor_get_flags(Actor *);
+extern void *EffectStunned_type(void);
+extern void Effect_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_0011f1f8(void *, Actor *, s32);
+extern Item *EffectStunned_construct(void *, Actor *, s32);
 extern void FUN_0011f1f0(void *, s32);
-extern void *FUN_00346850(void *, void *, s32, void *, void *, void *);
+extern void *lib_dynamic_cast(void *, void *, s32, void *, void *, void *);
 
 typedef List *(*GetListFn)(void *);
 typedef Item *(*FindFn)(void *, void *);
@@ -54,7 +55,7 @@ static inline Item *Find(Actor *a)
     VEntry *e = VENT(l, 0x20);
     char *o = (char *)l + e->d;
 
-    return ((FindFn)e->f)(o, FUN_00381fa8());
+    return ((FindFn)e->f)(o, EffectStunned_type());
 }
 
 static inline s32 List_add(List *l, Item *p)
@@ -67,7 +68,7 @@ static inline void *Cast(Item *p)
     void *r = 0;
 
     if (p)
-        r = FUN_00346850(p->vt->ti, (void *)FUN_00381fa8, 1, (char *)p + p->vt->d, (void *)FUN_00381d38, p);
+        r = lib_dynamic_cast(p->vt->ti, (void *)EffectStunned_type, 1, (char *)p + p->vt->d, (void *)Effect_type, p);
     return r;
 }
 
@@ -75,15 +76,15 @@ s32 FUN_0011f010(Actor *self, s32 arg)
 {
     Item *p;
 
-    if (FUN_00188fc8(self) & 0x200000000)
+    if (actor_get_flags(self) & 0x200000000)
         return 0;
-    if (FUN_00188fc8(self) & 0x4000000000)
+    if (actor_get_flags(self) & 0x4000000000)
         return 0;
     if ((CanUse(self) ^ 1) & 1)
         return 0;
     p = 0;
     if (!Find(self)) {
-        p = FUN_0011f1f8(FUN_0017b380(0x78), self, arg);
+        p = EffectStunned_construct(FUN_0017b380(0x78), self, arg);
         if (List_add(GETLIST(self), p))
             return 1;
     } else {

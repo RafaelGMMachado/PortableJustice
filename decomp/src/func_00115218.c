@@ -1,3 +1,4 @@
-void func_00115218(void)
+#include "../include/function_names.h"
+void ClothBase_v1(void)
 {
 }

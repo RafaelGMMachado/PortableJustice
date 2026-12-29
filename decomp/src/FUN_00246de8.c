@@ -1,5 +1,6 @@
 /* FUN_00246de8: solta 40 partículas num leque à frente do dono; a velocidade é um ponto sorteado
  * no plano lateral, normalizado, mais o avanço na direção do dono. Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V3 {
@@ -39,20 +40,28 @@ extern V3 FUN_001894d0(void *, s32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern f32 FUN_001ac028(s32, s32, Info *, void *, s32);
-extern s32 FUN_003459c0(f32);
-extern void FUN_0018b7e0(char *, V3 *, V3 *, f32);
+extern s32 lib_fixunssfsi(f32);
+extern void particle_add(char *, V3 *, V3 *, f32);
 
 static inline f32 fmin_s(f32 a, f32 b)
 {
     f32 r;
+#ifdef __mips__
     asm("min.s %0,%1,%2" : "=f"(r) : "f"(a), "f"(b));
+#else
+    r = b < a ? b : a;
+#endif
     return r;
 }
 
 static inline f32 fmax_s(f32 a, f32 b)
 {
     f32 r;
+#ifdef __mips__
     asm("max.s %0,%1,%2" : "=f"(r) : "f"(a), "f"(b));
+#else
+    r = a < b ? b : a;
+#endif
     return r;
 }
 
@@ -92,7 +101,7 @@ static inline f32 invsqrt(f32 x)
     } in, out;
 
     in.f = x;
-    out.s = FUN_003459c0((f32)in.u * -0.5f + 1.5973587e9f);
+    out.s = lib_fixunssfsi((f32)in.u * -0.5f + 1.5973587e9f);
     return out.f;
 }
 
@@ -164,7 +173,7 @@ void FUN_00246de8(Self *self)
         v3_mul(&t40, &t50, fmax_s(range - 50.0f, 100.0f));
         v3_add(&v, &t40);
         if (i & 1)
-            FUN_0018b7e0(D_006C6A60, &pos, p, 0.0f);
-        FUN_0018b7e0(D_006C6A08, &pos, p, 0.0f);
+            particle_add(D_006C6A60, &pos, p, 0.0f);
+        particle_add(D_006C6A08, &pos, p, 0.0f);
     }
 }

@@ -1,3 +1,6 @@
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 extern unsigned long D_003A5450[];
 extern void FUN_001197e0(int);
 

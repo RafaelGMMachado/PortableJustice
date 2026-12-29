@@ -1,3 +1,4 @@
-void func_00278510(void)
+#include "../include/function_names.h"
+void DummySlave_v3(void)
 {
 }

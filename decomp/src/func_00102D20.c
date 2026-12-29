@@ -1,4 +1,5 @@
-int func_00102D20(void)
+#include "../include/function_names.h"
+int script_checkPlayerGold(void)
 {
     return 0;
 }

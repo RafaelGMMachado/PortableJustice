@@ -1,12 +1,17 @@
+#include "../include/function_names.h"
 struct E { short delta; short index; void (*fn)(void *); };
 struct Obj { int a; int b; struct E *vt; };
 struct Node { int a, b, c; struct Obj *obj; };
 struct It { int a; struct Node *cur; int c[6]; };
+#ifdef __mips__
 extern void FUN_00174ce0(struct It *, void *, int);
+#else
+extern void FUN_00174ce0(struct It *, void *, long long);
+#endif
 extern void FUN_00174dc8(struct It *);
 extern void FUN_00174d78(struct It *, int);
 
-void FUN_002bfd98(char *self)
+void StandardEffects_v7(char *self)
 {
     struct It it;
     struct Node *n;

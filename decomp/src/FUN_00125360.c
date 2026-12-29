@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 {
     f32 x, y, z;
@@ -31,9 +33,9 @@ typedef struct {
     /* 0x08 */ char *vtbl;
 } Item;
 
-extern void *FUN_00382188(void);
+extern void *EffectHydrantWaterSpray_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_00125490(void *, VObj *, V3, V3);
+extern Item *EffectHydrantWaterSpray_construct(void *, VObj *, BYREF(V3), BYREF(V3));
 
 static inline VObj *get_owner(VObj *self)
 {
@@ -49,18 +51,18 @@ static inline void delete_item(Item *item)
     }
 }
 
-s32 FUN_00125360(VObj *self, V3 pos, V3 dir)
-{
+s32 FUN_00125360(VObj *self, BYREF_PARAM(V3, pos), BYREF_PARAM(V3, dir))
+{ BYREF_LOCAL(V3, pos) BYREF_LOCAL(V3, dir)
     Item *item = 0;
     VObj *o = get_owner(self);
     VQ *e = (VQ *)(o->vtbl + 0x20);
     char *thisp = (char *)o + e->d;
 
-    if (!e->call(thisp, FUN_00382188())) {
+    if (!e->call(thisp, EffectHydrantWaterSpray_type())) {
         VObj *p;
         VQ *q;
 
-        item = FUN_00125490(FUN_0017b380(0x38), self, pos, dir);
+        item = EffectHydrantWaterSpray_construct(FUN_0017b380(0x38), self, BYREF_ARG(pos), BYREF_ARG(dir));
         p = get_owner(self);
         q = (VQ *)(p->vtbl + 0x10);
         if (q->call((char *)p + q->d, item)) {

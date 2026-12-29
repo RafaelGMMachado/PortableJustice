@@ -1,6 +1,8 @@
 /* FUN_0024ef18 (irmã de FUN_00200198): desenha o raio carregado: duas luzes nas laterais da origem, feixes coloridos sorteados e
  * luzes ao longo do caminho até a primeira parede. Nomes são hipóteses. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -27,10 +29,18 @@ extern s32 D_003FAC0C;
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern float sqrtf(float);
-extern s32 FUN_003459c0(f32);
+extern s32 lib_fixunssfsi(f32);
 extern s32 FUN_001c5090(V3 *, f32);
-extern void FUN_0018c218(V3, f32, f32, s32, s32, s32, s32, s32, s16, s32);
+#ifdef __mips__
+extern void face_sprite_add(V3, f32, f32, s32, s32, s32, s32, s32, s16, s32);
+#else
+extern void face_sprite_add(BYREF(V3), f32, f32, s32, s32, s32, s32, s32, s16, s32);
+#endif
+#ifdef __mips__
 extern void FUN_0018c398(V3, V3, u8, u8, u8, u8, u8, u8, u8, u8, f32);
+#else
+extern void FUN_0018c398(BYREF(V3), BYREF(V3), f32, u8, u8, u8, u8, u8, u8, u8, u8);
+#endif
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
 static inline void v3_scale(V3 *v, f32 s) { v->x *= s; v->y *= s; v->z *= s; }
@@ -43,7 +53,7 @@ static inline f32 v3_len(V3 *v) { return sqrtf(v->x * v->x + v->y * v->y + v->z 
 static inline f32 invsqrt(f32 x)
 {
     u32 bits = *(u32 *)&x;
-    s32 k = FUN_003459c0((f32)bits * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi((f32)bits * -0.5f + 1.5973587e9f);
 
     return *(f32 *)&k;
 }
@@ -64,7 +74,7 @@ static inline s32 irand(Beam *r)
 
 static inline f32 frand(Beam *r) { return irand(r) * (1.0f / 65536.0f); }
 
-void FUN_0024ef18(Beam *self)
+void SpellSGHeatVision_v5(Beam *self)
 {
     V3 side;
     V3 dir;
@@ -86,9 +96,17 @@ void FUN_0024ef18(Beam *self)
         v3_set(&side, -c, FUN_00142c98(ang), 0.0f);
     }
     v3_add3(&dir, &self->org, &side);
-    FUN_0018c218(dir, 0.0f, 1689.6f, 196, 16, 8, 128, D_003FAC0C, 0, 0);
+#ifdef __mips__
+    face_sprite_add(dir, 0.0f, 1689.6f, 196, 16, 8, 128, D_003FAC0C, 0, 0);
+#else
+    face_sprite_add(BYREF_ARG(dir), 0.0f, 1689.6f, 196, 16, 8, 128, D_003FAC0C, 0, 0);
+#endif
     v3_sub3(&dir, &self->org, &side);
-    FUN_0018c218(dir, 0.0f, 1689.6f, 196, 16, 8, 128, D_003FAC0C, 0, 0);
+#ifdef __mips__
+    face_sprite_add(dir, 0.0f, 1689.6f, 196, 16, 8, 128, D_003FAC0C, 0, 0);
+#else
+    face_sprite_add(BYREF_ARG(dir), 0.0f, 1689.6f, 196, 16, 8, 128, D_003FAC0C, 0, 0);
+#endif
     len = v3_len(&self->ray);
     dir = self->ray;
     v3_norm(&t30, &dir);
@@ -118,9 +136,17 @@ void FUN_0024ef18(Beam *self)
         b = irand(self) & 0xF;
         a = (u32)irand(self) % 15 + 15;
         v3_add3(&t50, &t30, &dir);
+#ifdef __mips__
         FUN_0018c398(t30, t50, r, g, b, a, r, g, b, a, 10.0f);
+#else
+        FUN_0018c398(BYREF_ARG(t30), BYREF_ARG(t50), 10.0f, r, g, b, a, r, g, b, a);
+#endif
         v3_add3(&t50, &t40, &dir);
+#ifdef __mips__
         FUN_0018c398(t40, t50, r, g, b, a, r, g, b, a, 10.0f);
+#else
+        FUN_0018c398(BYREF_ARG(t40), BYREF_ARG(t50), 10.0f, r, g, b, a, r, g, b, a);
+#endif
     }
     {
         s32 j;
@@ -135,9 +161,17 @@ void FUN_0024ef18(Beam *self)
             v3_mul(&t50, &t80, f);
             v3_sub3(&t40, &self->org, &t50);
             v3_add3(&t50, &t30, &dir);
+#ifdef __mips__
             FUN_0018c398(t30, t50, 255, 255, 255, 128, 255, 255, 255, 128, 10.0f);
+#else
+            FUN_0018c398(BYREF_ARG(t30), BYREF_ARG(t50), 10.0f, 255, 255, 255, 128, 255, 255, 255, 128);
+#endif
             v3_add3(&t50, &t40, &dir);
+#ifdef __mips__
             FUN_0018c398(t40, t50, 255, 255, 255, 128, 255, 255, 255, 128, 10.0f);
+#else
+            FUN_0018c398(BYREF_ARG(t40), BYREF_ARG(t50), 10.0f, 255, 255, 255, 128, 255, 255, 255, 128);
+#endif
         }
     }
     {
@@ -149,7 +183,11 @@ void FUN_0024ef18(Beam *self)
         for (d = 0.0f; d < dist; d += 10.0f) {
             v3_mul(&t50, &t30, d);
             v3_add3(&t40, &self->org, &t50);
-            FUN_0018c218(t40, 20.0f, 8000.0f, 200, 0, 0, 55, D_003FAC0C, 0, 6);
+#ifdef __mips__
+            face_sprite_add(t40, 20.0f, 8000.0f, 200, 0, 0, 55, D_003FAC0C, 0, 6);
+#else
+            face_sprite_add(BYREF_ARG(t40), 20.0f, 8000.0f, 200, 0, 0, 55, D_003FAC0C, 0, 6);
+#endif
         }
     }
 }

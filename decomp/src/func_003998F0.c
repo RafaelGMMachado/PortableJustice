@@ -1,4 +1,5 @@
-char *func_003998F0(char *o)
+#include "../include/function_names.h"
+char *StasisField_v39(char *o)
 {
     return o + 0x78;
 }

@@ -1,3 +1,4 @@
-void func_00394538(void)
+#include "../include/function_names.h"
+void TileActor_v33(void)
 {
 }

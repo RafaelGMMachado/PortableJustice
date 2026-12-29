@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,14 +8,14 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-void FUN_0039a428(void);
-s32 FUN_00345c10(void *, char *, char *);
+void ModelEffectActor_type(void);
+s32 __si_type_info_construct(void *, char *, char *);
 
 extern char D_003E5E10[];
 extern char D_006EC490[];
 extern char D_006EC520[];
 
-void *FUN_00398c08(void)
+void *CaveFireTrap_type(void)
 {
     char *new_var2;
     char *new_var;
@@ -23,11 +24,11 @@ void *FUN_00398c08(void)
 
     if (*(int *)D_006EC490 == 0)
     {
-        FUN_0039a428();
+        ModelEffectActor_type();
 
         new_var = D_003E5E10;
 
-        FUN_00345c10(
+        __si_type_info_construct(
             new_var2,
             new_var,
             D_006EC520

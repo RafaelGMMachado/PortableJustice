@@ -1,3 +1,4 @@
-void func_00290830(void)
+#include "../include/function_names.h"
+void HomingBatarangEffect_v2(void)
 {
 }

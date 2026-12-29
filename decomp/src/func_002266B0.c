@@ -1,3 +1,4 @@
-void func_002266B0(void)
+#include "../include/function_names.h"
+void SpellTimestop_v5(void)
 {
 }

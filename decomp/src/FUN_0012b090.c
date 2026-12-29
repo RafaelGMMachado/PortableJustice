@@ -1,10 +1,14 @@
 /* g++ 2.95 constructor shape (hypothesis). */
+#include "../include/function_names.h"
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 extern char D_003B45D0[];
-extern void FUN_0011b358(char *);
+extern void Effect_construct(char *, char *);
 
-char *FUN_0012b090(char *self, int a1, int a, long b, float x, float y)
+char *EffectExplodeOnDeath_construct(char *self, char *actor, int a, long b, float x, float y)
 {
-    FUN_0011b358(self);
+    Effect_construct(self, actor);
     *(char * *)(self + 8) = D_003B45D0;
     *(float *)(self + 0xC) = x;
     *(float *)(self + 0x10) = y;

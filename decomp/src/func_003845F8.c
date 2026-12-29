@@ -1,3 +1,4 @@
-void func_003845F8(void)
+#include "../include/function_names.h"
+void EffectHideAndSwitchToAction_v1(void)
 {
 }

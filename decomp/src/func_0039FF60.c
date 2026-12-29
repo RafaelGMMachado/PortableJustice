@@ -1,14 +1,15 @@
+#include "../include/function_names.h"
 extern char D_006ECB88[];
 extern char D_003EF2B0[];
 extern char D_003FC290;
-void FUN_0039fbd0(void);
-void FUN_00345c10(void *, char *, void *);
+void FCharacter_type(void);
+void __si_type_info_construct(void *, char *, void *);
 
-void *func_0039FF60(void)
+void *FTextField_type(void)
 {
     if (*(int *)D_006ECB88 == 0) {
-        FUN_0039fbd0();
-        FUN_00345c10(D_006ECB88, D_003EF2B0, &D_003FC290);
+        FCharacter_type();
+        __si_type_info_construct(D_006ECB88, D_003EF2B0, &D_003FC290);
     }
     return D_006ECB88;
 }

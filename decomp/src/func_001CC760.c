@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct func_001CC760_Entry {
@@ -14,7 +15,7 @@ extern struct func_001CC760_Entry D_006C2D60[];
 
 static inline f32 min_(f32 a, f32 b) { return a < b ? a : b; }
 
-void func_001CC760(struct func_001CC760_Object *arg0, f32 arg1)
+void Player_v10(struct func_001CC760_Object *arg0, f32 arg1)
 {
     D_006C2D60[arg0->idx].output = min_(arg1, D_006C2D60[arg0->idx].current);
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { s16 d; s16 i; void *(*f)(); } VE;
@@ -27,7 +28,7 @@ s32 FUN_00167d10(void);
 s32 FUN_0021a938(void);
 void FUN_00122d40(Actor *a, s32 n, s32 v);
 void FUN_00122e00(void *t, s32 n, s32 a, s32 b);
-void *FUN_0025a298(void **h);
+void *handle_target(void **h);
 void FUN_0012f060(Actor *a, s32 n, s32 b);
 
 static inline s32 hero_of(Actor *a)
@@ -66,7 +67,7 @@ void FUN_001d1130(Self *self, void *arg, s32 slot)
     FUN_00122d40(self->actor, n, self->actor->table[slot].v);
     if (self->type == 6) {
         if (*target_of(self->actor))
-            FUN_00122e00(FUN_0025a298(target_of(self->actor)), n, 0, 1);
+            FUN_00122e00(handle_target(target_of(self->actor)), n, 0, 1);
     }
     if (hero_of(self->actor) == 6)
         FUN_0012f060(self->actor, n, 0);

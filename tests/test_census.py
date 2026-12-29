@@ -142,7 +142,7 @@ class RepositoryDeadCodeTests(unittest.TestCase):
             if raw.strip() and not raw.startswith("#"):
                 start, size, _note = raw.split("\t")
                 entries.append((int(start, 16), int(size, 16)))
-        self.assertEqual(len(entries), 350)  # 70 (1st task) + 205 (2nd task) + 75 (3rd task)
+        self.assertEqual(len(entries), 365)  # 70 (1st task) + 205 (2nd task) + 75 (3rd task) + 15 (4th task)
         census = json.loads((ROOT / "docs/census/functions.json").read_text(encoding="utf-8"))
         dead = {(int(g["start"], 16), g["size"]) for g in census["gaps"] if g["kind"] == "dead_code"}
         self.assertEqual(dead, set(entries))
@@ -187,7 +187,7 @@ class RepositoryDeadCodeTests(unittest.TestCase):
         skipped = (ROOT / "docs/matching/skipped.tsv").read_text(encoding="utf-8")
         rows = [r.split("\t") for r in (ROOT / "docs/matching/trimmed_starts.tsv").read_text(encoding="utf-8").splitlines()
                 if r.strip() and not r.startswith("#")]
-        self.assertEqual(len(rows), 69)
+        self.assertEqual(len(rows), 83)
         for old, new, start, proof in rows:
             with self.subTest(old=old):
                 begin, entry = int(old.split("_")[1], 16), int(start, 16)

@@ -1,3 +1,4 @@
-void func_0021BDF0(void)
+#include "../include/function_names.h"
+void SpellMindControl_v5(void)
 {
 }

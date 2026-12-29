@@ -1,3 +1,4 @@
-void func_00383B88(void)
+#include "../include/function_names.h"
+void EffectBlinkingLight_v1(void)
 {
 }

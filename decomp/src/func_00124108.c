@@ -1,3 +1,4 @@
-void func_00124108(void)
+#include "../include/function_names.h"
+void EffectPowSprite_v1(void)
 {
 }

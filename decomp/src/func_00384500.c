@@ -1,4 +1,5 @@
-int func_00384500(void)
+#include "../include/function_names.h"
+int EffectDarkseid_v2(void)
 {
     return 1;
 }

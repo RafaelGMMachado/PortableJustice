@@ -1,3 +1,4 @@
-void func_00383F60(void)
+#include "../include/function_names.h"
+void EffectSparkles_v1(void)
 {
 }

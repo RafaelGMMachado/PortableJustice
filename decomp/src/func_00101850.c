@@ -1,4 +1,5 @@
-int func_00101850(void)
+#include "../include/function_names.h"
+int script_getPlayerVPosition(void)
 {
     return 0;
 }

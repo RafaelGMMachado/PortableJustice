@@ -1,3 +1,4 @@
-void func_0039D110(void)
+#include "../include/function_names.h"
+void boss_EffectSuperNova_v3(void)
 {
 }

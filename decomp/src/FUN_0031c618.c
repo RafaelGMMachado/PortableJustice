@@ -1,7 +1,8 @@
 /* Hypothesis: wrapper. */
-extern void FUN_00319b10(void);
+#include "../include/function_names.h"
+extern void audio_movie_open(const char *name);
 
-void FUN_0031c618(void)
+void menu_audio_play(const char *name)
 {
-    FUN_00319b10();
+    audio_movie_open(name);
 }

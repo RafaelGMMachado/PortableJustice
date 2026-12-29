@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 struct VEnt { short delta; short index; void *(*fn)(void *); };
 typedef struct Obj { struct VEnt *vt; } Obj;
 typedef struct V3 { int x; int y; int z; } V3;
 typedef struct M { int m[9]; V3 t; } M;
 extern void FUN_0017e1f0(Obj *, Obj *, unsigned, V3 *, V3 *);
-extern void *FUN_00374bec(void *, int, int); /* memset */
+extern void *lib_memset(void *, int, int); /* memset */
 extern void FUN_00259510(Obj *, M *);
 extern void FUN_00142640(V3 *, M *, V3 *);
 
-static inline void clear_m(M *m) { FUN_00374bec(m, 0, 0x30); }
+static inline void clear_m(M *m) { lib_memset(m, 0, 0x30); }
 static inline void *vcall(Obj *o, int i) { return o->vt[i].fn((char *) o + o->vt[i].delta); }
 
 void FUN_00259790(Obj *self, unsigned i, V3 *a, V3 *b) {

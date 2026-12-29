@@ -1,13 +1,14 @@
 /* g++ 2.95 constructor shape (hypothesis). */
+#include "../include/function_names.h"
 extern char D_003B2828[];
-extern void FUN_0011b358(char *);
-extern void FUN_0019d028(void *, int);
+extern void Effect_construct(char *, char *);
+extern void ScriptFunction_construct_0019d028(void *, int);
 
-char *FUN_00139a78(char *self, int a1, int a2)
+char *EffectScriptMsgRun_construct(char *self, char *actor, int a2)
 {
-    FUN_0011b358(self);
+    Effect_construct(self, actor);
     *(char **)(self + 8) = D_003B2828;
-    FUN_0019d028(self + 0xC, a2);
+    ScriptFunction_construct_0019d028(self + 0xC, a2);
     *(int *)(self + 0x18) = 0;
     return self;
 }

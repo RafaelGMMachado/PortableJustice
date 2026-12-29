@@ -1,4 +1,5 @@
 /* FUN_00103928: comando de script com 4 argumentos: cria ou atualiza o objeto (tempo em minutos:segundos) e devolve seu id. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -20,7 +21,7 @@ typedef struct {
 
 typedef void (*SetFn)(void *, char *);
 
-extern void FUN_00380ec0(s32 level, char *fmt, ...);
+extern void debug_print(s32 level, char *fmt, ...);
 extern void FUN_0019d198(Tmp *tmp, void *ctx, s32 value);
 extern char *FUN_0019d248(Tmp *tmp);
 extern Obj *FUN_001712d8(void *mgr, char *name);
@@ -40,7 +41,7 @@ static inline void set_extra(Obj *o, Tmp *t) {
     ((SetFn)e->f)(self, FUN_0019d248(t));
 }
 
-s32 FUN_00103928(void *ctx, u32 *args) {
+s32 script_timerMsg(void *ctx, u32 *args) {
     Tmp name;
     Tmp extra;
     s32 min;
@@ -48,7 +49,7 @@ s32 FUN_00103928(void *ctx, u32 *args) {
     Obj *o;
 
     if (args[0] >> 2 != 4) {
-        FUN_00380ec0(4, D_003C8430);
+        debug_print(4, D_003C8430);
         return -1;
     }
     min = args[1];

@@ -1,7 +1,8 @@
 /* Hypothesis: wrapper. */
-extern void FUN_0031de08(void);
+#include "../include/function_names.h"
+extern void card_slots_clear(void);
 
 void FUN_0031ce30(void)
 {
-    FUN_0031de08();
+    card_slots_clear();
 }

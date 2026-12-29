@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct O { char *p; };
-extern void FUN_001d8b28(char *);
+extern void PlayerStateKnockBack_v2(char *);
 
-void FUN_001e4b60(struct O *o)
+void PlayerBotStateKnockBack_v2(struct O *o)
 {
-    FUN_001d8b28(o->p + 0x568);
+    PlayerStateKnockBack_v2(o->p + 0x568);
 }

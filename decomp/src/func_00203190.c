@@ -1,3 +1,4 @@
-void func_00203190(void)
+#include "../include/function_names.h"
+void SpellStanceOfSteel_v5(void)
 {
 }

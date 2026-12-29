@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef int s32;
 
 typedef struct Entry {
@@ -12,13 +13,13 @@ extern s32 D_003F7338;
 extern Entry D_00561580[];
 extern const char D_003CBB08[];
 extern const char D_003F7340[];
-extern void FUN_00380ec0(s32 level, const char *fmt, ...);
+extern void debug_print(s32 level, const char *fmt, ...);
 
 void FUN_001484b0(void) {
     s32 i;
 
-    FUN_00380ec0(2, D_003CBB08);
+    debug_print(2, D_003CBB08);
     for (i = 0; i < D_003F7338; i++) {
-        FUN_00380ec0(2, D_003F7340, D_00561580[i].b, D_00561580[i].name);
+        debug_print(2, D_003F7340, D_00561580[i].b, D_00561580[i].name);
     }
 }

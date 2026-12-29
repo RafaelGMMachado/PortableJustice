@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct V { float x; float y; float z; };
 struct O { int p; struct V v; };
 
-void func_00266090(struct O *o)
+void CritterSteering_v2(struct O *o)
 {
     struct V f;
     f.x = -1.0f;

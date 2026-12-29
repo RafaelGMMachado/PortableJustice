@@ -1,4 +1,5 @@
 /* FUN_0033cb80: desenha um elemento: tipo 0x40 = objeto unico transformado; senao percorre a lista de partes com uma cor. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct {
@@ -31,8 +32,15 @@ typedef struct {
 } Self;
 
 extern s32 D_003FAA68;
-extern void FUN_0033f9d0(Draw *d, s32 a, void *b);
+extern void flash_set_scissor(Draw *d, s32 a, void *b);
+#ifdef __mips__
 extern void FUN_003296c0(Xform *out, Xform *a, Xform *b);
+#else
+/* no PC vale o retorno por valor da definição */
+typedef struct { float m[6]; } Matrix23;
+extern Matrix23 FUN_003296c0(const void *, const void *);
+#define FUN_003296c0(out, a, b) (*(Matrix23 *)(out) = FUN_003296c0(a, b))
+#endif
 extern void FUN_00329810(Xform *x);
 extern void FUN_00326fb8(char *model, Draw *d, void *ctx);
 extern s64 FUN_003280d8(void *ctx, char *data, s32 flag);
@@ -45,7 +53,7 @@ void FUN_0033cb80(Self *self, Elem *elem, Xform *xf, void *ctx)
     Xform tmp;
 
     draw.f0 = D_003FAA68;
-    FUN_0033f9d0(&draw, self->f28, self->f18);
+    flash_set_scissor(&draw, self->f28, self->f18);
     if (elem->type == 0x40) {
         FUN_003296c0(&tmp, xf, &elem->xform);
         FUN_00329810(&tmp);

@@ -1,4 +1,5 @@
 /* Fábrica: se o tipo do ator permite, cria o item e o põe na lista; se não entrar, apaga. */
+#include "../include/function_names.h"
 typedef struct VEntry {
     short d;
     short pad;
@@ -29,7 +30,7 @@ typedef struct Def {
 
 extern Def D_006C2D60[];
 extern void *FUN_0017b380(int);
-extern Item *FUN_00131ec0(void *, Actor *);
+extern Item *EffectGlanternBlock_construct(void *, Actor *);
 
 typedef List *(*GetListFn)(void *);
 typedef int (*AddFn)(void *, Item *);
@@ -56,7 +57,7 @@ int FUN_00132420(Actor *self)
 
     if (kind_ok(D_006C2D60[self->f368].kind) && self->f784 == 0xF) {
         List *l;
-        p = FUN_00131ec0(FUN_0017b380(0x18), self);
+        p = EffectGlanternBlock_construct(FUN_0017b380(0x18), self);
         l = ((GetListFn)VENT(self, 0x150)->f)((char *)self + VENT(self, 0x150)->d);
         if (((AddFn)VENT(l, 0x10)->f)((char *)l + VENT(l, 0x10)->d, p)) {
             return 1;

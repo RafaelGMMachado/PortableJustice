@@ -1,3 +1,4 @@
-void func_00221758(void)
+#include "../include/function_names.h"
+void SpellHeal_v5(void)
 {
 }

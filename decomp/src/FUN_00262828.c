@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -30,16 +31,16 @@ extern void FUN_0019d198(Name *out, void *ctx, s32 id);
 extern char *FUN_0019d248(Name *n);
 extern char *FUN_0019d240(Name *n);
 extern void FUN_0019d250(Name *n, char *suffix);
-extern char *FUN_00374dd4(char *s, s32 c);
-extern void *FUN_00176f38(char *group, char *name, s32 warn);
+extern char *lib_strchr(char *s, s32 c);
+extern void *lump_get_entry(char *group, char *name, s32 warn);
 extern s32 FUN_001a43f8(void *res, void *self, f32 vol);
-extern void FUN_00380ec0(s32 level, char *fmt, ...);
+extern void debug_print(s32 level, char *fmt, ...);
 
 static inline void name_make(Name *n, void *ctx, s32 id, char *suffix) {
     char *dot;
 
     FUN_0019d198(n, ctx, id);
-    dot = FUN_00374dd4(n->s, 0x2E);
+    dot = lib_strchr(n->s, 0x2E);
     if (dot != 0) {
         *dot = 0;
     }
@@ -59,13 +60,13 @@ s32 FUN_00262828(void *ctx, Desc *d) {
     if (h.p != 0) {
         name_make(&group, ctx, d->group, D_003F9208);
         name_make(&name, ctx, d->name, D_003F9230);
-        res = FUN_00176f38(FUN_0019d248(&group), FUN_0019d248(&name), 1);
+        res = lump_get_entry(FUN_0019d248(&group), FUN_0019d248(&name), 1);
         if (res != 0) {
             FUN_001a43f8(res, 0, 1.0f);
         } else {
             fmt = D_003E1F90;
             title = FUN_00393d48(&h)->title;
-            FUN_00380ec0(4, fmt, title, FUN_0019d240(&group), FUN_0019d240(&name));
+            debug_print(4, fmt, title, FUN_0019d240(&group), FUN_0019d240(&name));
         }
     }
     return 0;

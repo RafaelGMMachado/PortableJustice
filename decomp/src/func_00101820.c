@@ -1,4 +1,5 @@
-int func_00101820(void)
+#include "../include/function_names.h"
+int script_playerSelRunning(void)
 {
     return 0;
 }

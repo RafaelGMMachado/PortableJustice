@@ -1,11 +1,12 @@
 /* g++ 2.95 deleting destructor shape (hypothesis). */
+#include "../include/function_names.h"
 extern char D_003C4A80[];
-extern void FUN_002c0388(void *, int);
+extern void ScriptActor_destroy(void *, int);
 extern void FUN_0017b3b0(void *);
 struct VEnt { short delta; short index; void (*fn)(); };
 
-extern void FUN_00174b78(void *);
-void FUN_002e62b8(char *self, int flags)
+extern void list_free_all(void *);
+void boss_GorillaGrodd_destroy(char *self, int flags)
 {
     char *o;
 
@@ -16,10 +17,10 @@ void FUN_002e62b8(char *self, int flags)
         vt[2].fn(o + vt[2].delta, 3);
     *(int *)((char *)self + 0x6BC) = 0;
     }
-    FUN_00174b78((void *)((char *)self + 0x50C));
-    FUN_00174b78((void *)((char *)self + 0x508));
-    FUN_00174b78((void *)((char *)self + 0x504));
-    FUN_002c0388(self, 0);
+    list_free_all((void *)((char *)self + 0x50C));
+    list_free_all((void *)((char *)self + 0x508));
+    list_free_all((void *)((char *)self + 0x504));
+    ScriptActor_destroy(self, 0);
     if (flags & 1)
         FUN_0017b3b0(self);
 }

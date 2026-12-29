@@ -1,3 +1,4 @@
-void func_00383FE8(void)
+#include "../include/function_names.h"
+void EffectManhunterBlock_v5(void)
 {
 }

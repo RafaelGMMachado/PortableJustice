@@ -1,11 +1,14 @@
 """Tabelas do lote 20261207-144320-001-fase8-001abf78 (não lê o ELF de referência)."""
 import re
+import sys
 import unittest
 from pathlib import Path
 
 from tests.asm_support import ensure_asm as setUpModule  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from function_names import plain  # noqa: E402
 BATCH = "20261207-144320-001-fase8-001abf78"
 START, END = 0x001ABF78, 0x001CD518
 # Casadas à mão depois do lote, com asm de propósito (docs/CODEGEN_MAP.md): (função, modelos de asm aceitos).
@@ -31,7 +34,7 @@ class Batch001abf78Tables(unittest.TestCase):
         self.assertTrue(rows)
         for row in rows:
             with self.subTest(name=row[0]):
-                source = (ROOT / "decomp/src" / row[3]).read_text(encoding="utf-8")
+                source = plain((ROOT / "decomp/src" / row[3]).read_text(encoding="utf-8"))
                 allowed = LATER_ASM.get(row[0], set())
                 for statement in re.findall(r'\b(?:asm|__asm__)\s*(?:volatile\s*)?\(\s*"([^"]*)"', source):
                     if statement not in allowed:
@@ -67,7 +70,7 @@ class Batch001abf78Tables(unittest.TestCase):
                 sources[path.stem] = path
         loop = re.compile(r"\bfor\s*\(|\bgoto\b|\bwhile\s*\((?!\s*0\s*\))")
         for name, end in ends.items():
-            if loop.search(sources[name].read_text(encoding="utf-8")):
+            if loop.search(plain(sources[name].read_text(encoding="utf-8"))):
                 with self.subTest(name=name):
                     self.assertFalse(end % 8 == 4 and end + 4 in dead)
 

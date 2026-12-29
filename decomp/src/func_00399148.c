@@ -1,7 +1,8 @@
 /* Returns the address of a small global object. */
+#include "../include/function_names.h"
 extern char D_003FB9D0[8];
 
-char *func_00399148(void)
+char *ModelActor_v37(void)
 {
     return D_003FB9D0;
 }

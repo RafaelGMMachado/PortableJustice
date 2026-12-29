@@ -1,4 +1,5 @@
 
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -15,33 +16,33 @@ struct O__FUN_003941d8
 
 extern char D_003C31B8;
 
-struct O__FUN_003941d8 *FUN_003941d8(
+struct O__FUN_003941d8 *IBehavior_construct_003941d8(
     struct O__FUN_003941d8 *a0
 );
 
-s32 FUN_002b63a0(
+s32 StandardSteering_construct_002b63a0(
     struct O__FUN_003941d8 *a0,
     s32 a1
 );
 
-s32 FUN_002b99f8(
+s32 StandardAnimation_construct(
     struct O__FUN_003941d8 *a0
 );
 
-struct O__FUN_003941d8 *FUN_002bf138(
+struct O__FUN_003941d8 *SimpleBehavior_construct(
     struct O__FUN_003941d8 *arg0,
     s32 arg1
 )
 {
-    FUN_003941d8(arg0);
+    IBehavior_construct_003941d8(arg0);
 
     arg0->vt = &D_003C31B8;
 
-    FUN_002b99f8(
+    StandardAnimation_construct(
         (struct O__FUN_003941d8 *)((char *)arg0 + 8)
     );
 
-    FUN_002b63a0(
+    StandardSteering_construct_002b63a0(
         (struct O__FUN_003941d8 *)((char *)arg0 + 0x124),
         arg1
     );

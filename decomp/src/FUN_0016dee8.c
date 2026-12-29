@@ -1,7 +1,8 @@
 /* Forwards to the base update. */
-extern void FUN_0016b950(void *);
+#include "../include/function_names.h"
+extern void HUDMessage_v9(void *, const unsigned short *);
 
-void FUN_0016dee8(void *o)
+void HUDBriefMessage_v9(void *o, const unsigned short *src)
 {
-    FUN_0016b950(o);
+    HUDMessage_v9(o, src);
 }

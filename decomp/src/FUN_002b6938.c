@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct { s16 d; s16 i; void *(*f)(); } VE;
@@ -16,9 +17,9 @@ typedef struct Self {
 
 typedef struct Obj { char *vt; } Obj;
 
-void *FUN_0025a298(void *h);
-s32 FUN_00196028(void *a, V3 *pos, u16 c, u8 d);
-s32 FUN_00196070(void *a, void *target, u16 c, u8 d);
+void *handle_target(void *h);
+s32 pathfinding_go_to_point(void *a, V3 *pos, u16 c, u8 d);
+s32 pathfinding_go_to_actor(void *a, void *target, u16 c, u8 d);
 
 static inline s32 v3_equal(V3 *a, V3 *b)
 {
@@ -32,7 +33,7 @@ static inline s32 flags_of(Obj *o) { VE *e = VENT(o, 0x88); return ((PFI)e->f)((
 static inline void set_mask(Obj *o, s32 *m) { if (flags_of(o) & 4) *m = 0x1C; }
 static inline void *get_target(Obj *o)
 {
-    return FUN_0025a298(VCALL(o, 0x30));
+    return handle_target(VCALL(o, 0x30));
 }
 
 static inline V3 *target_pos(Obj *o)
@@ -51,8 +52,8 @@ void FUN_002b6938(Self *self, Obj *o)
     self->done = 0xFF;
     set_mask(o, &mask);
     if (v3_equal(target_pos(o), (V3 *)VCALL(o, 0x48))) {
-        FUN_00196070(self->owner, get_target(o), mask, 2);
+        pathfinding_go_to_actor(self->owner, get_target(o), mask, 2);
     } else {
-        FUN_00196028(self->owner, (V3 *)VCALL(o, 0x48), mask, 2);
+        pathfinding_go_to_point(self->owner, (V3 *)VCALL(o, 0x48), mask, 2);
     }
 }

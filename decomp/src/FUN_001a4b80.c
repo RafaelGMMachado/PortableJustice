@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 asm(".extern D_003F7F80, 4");
@@ -24,10 +25,10 @@ extern f32 D_003F7F80;
 extern s32 D_0069B284;
 extern Group69b340 D_0069B340[];
 
-extern s32 FUN_001a1cb8(s32);
-extern s32 FUN_001a1c38(s32);
+extern s32 stream_state(s32);
+extern s32 stream_flags(s32);
 extern f32 FUN_00106e20(s32, s32);
-extern void FUN_001a2f00(s32, f32);
+extern void stream_set_volume(s32, f32);
 extern void FUN_001a1318(s32, const char *, s32);
 
 static inline s32 rand16(void) {
@@ -51,7 +52,7 @@ JLH_ASSERT_SIZE(Group69b340, 0x2A8);
 void FUN_001a4b80(void) {
     s32 g;
 
-    if ((FUN_001a1cb8(1) & 0x20) != 0 || (FUN_001a1c38(2) & 0x20) != 0 || (FUN_001a1c38(2) & 0x20) != 0) {
+    if ((stream_state(1) & 0x20) != 0 || (stream_flags(2) & 0x20) != 0 || (stream_flags(2) & 0x20) != 0) {
         return;
     }
     if (D_0069B284 > 0) {
@@ -83,7 +84,7 @@ void FUN_001a4b80(void) {
                     }
                 }
                 vol = FUN_00106e20(D_0069B340[g].unk10, D_0069B340[g].unk14);
-                FUN_001a2f00(2, vol * min_f(1.0f, D_003F7F80 + D_003F7F80) * 0.6f);
+                stream_set_volume(2, vol * min_f(1.0f, D_003F7F80 + D_003F7F80) * 0.6f);
                 FUN_001a1318(2, D_0069B340[g].voices[k].name, 0x80);
                 if (avail < 2) {
                     s32 j;

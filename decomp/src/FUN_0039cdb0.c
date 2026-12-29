@@ -1,4 +1,5 @@
 /* FUN_0039cdb0 (casou 31/31): construtor de um temporizador (base FUN_0011b358): início, fim = início + segundos*60. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef float f32;
 
@@ -11,12 +12,12 @@ typedef struct {
     void *owner;  /* 0x18 */
 } Timer;
 
-extern void FUN_0011b358(Timer *self, void *owner);
+extern void Effect_construct(Timer *self, void *owner);
 extern char D_003C6530[];
 extern struct { s32 now; } D_003F736C;
 
-Timer *FUN_0039cdb0(Timer *self, void *owner, f32 seconds) {
-    FUN_0011b358(self, owner);
+Timer *boss_EffectSuperNova_construct(Timer *self, void *owner, f32 seconds) {
+    Effect_construct(self, owner);
     self->vtbl = D_003C6530;
     self->start = D_003F736C.now;
     self->owner = owner;

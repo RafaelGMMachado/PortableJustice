@@ -1,4 +1,5 @@
 /* Construtor derivado: base FUN_001f5fc0 e um membro em +0x40 (emissor com dois vetores). */
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -21,8 +22,8 @@ typedef struct {
     /* 0x40 */ Member1F6468 m;
 } Obj1F6468;
 
-void FUN_001f5fc0(Obj1F6468 *self, void *arg1, u32 color, s32 a3, s32 a4, s32 a5, s32 a6, f32 f);  /* extern */
-void *FUN_00374bec(void *dst, s32 value, s32 size);                                            /* extern */
+void Power_GlowOscillator_construct(Obj1F6468 *self, void *arg1, u32 color, s32 a3, s32 a4, s32 a5, s32 a6, f32 f);  /* extern */
+void *lib_memset(void *dst, s32 value, s32 size);                                            /* extern */
 void FUN_00383760(Member1F6468 *m, const Vec1F6468 *pos, const Vec1F6468 *dir);                /* extern */
 s32 FUN_0018ac88(void);                                                                        /* extern */
 extern s32 D_003B8EA8[];
@@ -36,7 +37,7 @@ static inline void vec_set(Vec1F6468 *v, f32 x, f32 y, f32 z) {
 static inline void member_ctor(Member1F6468 *m) {
     m->active = 0;
     m->id = 0;
-    FUN_00374bec(m->data, 0, sizeof(m->data));
+    lib_memset(m->data, 0, sizeof(m->data));
 }
 
 static inline void member_start(Member1F6468 *m, const Vec1F6468 *pos, const Vec1F6468 *dir) {
@@ -45,11 +46,11 @@ static inline void member_start(Member1F6468 *m, const Vec1F6468 *pos, const Vec
     m->active = 1;
 }
 
-Obj1F6468 *FUN_001f6468(Obj1F6468 *self, void *arg1) {
+Obj1F6468 *Power_GLGlowOscillator_construct(Obj1F6468 *self, void *arg1) {
     Vec1F6468 pos;
     Vec1F6468 dir;
 
-    FUN_001f5fc0(self, arg1, 0x0832FA32, 8, 0x20, 1, 1, 0.3f);
+    Power_GlowOscillator_construct(self, arg1, 0x0832FA32, 8, 0x20, 1, 1, 0.3f);
     self->unk34 = 1;
     self->unk38 = 1;
     self->unk3C = 1;

@@ -1,3 +1,6 @@
+#ifndef __mips__
+#define long long long /* o do console tem 64 bits */
+#endif
 asm(".extern D_003F7D48, 4");
 struct Ent { long a; int b; void *o; };
 struct Obj { char pad[0x60]; unsigned short f60; };

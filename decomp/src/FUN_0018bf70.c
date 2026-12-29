@@ -1,4 +1,5 @@
 /* FUN_0018bf70: tick por quadro: avanca um contador de 16 bits e envelhece 16 entradas; libera a que passar de 31 ticks. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 asm(".extern D_003F7E90, 1");
@@ -17,18 +18,18 @@ extern s16 D_003FAFA8;
 extern Entry D_005ECC60;
 extern Entry D_005F4558[];
 
-extern s32 FUN_00162de0(void);
+extern s32 game_is_paused(void);
 extern s32 FUN_0018bcd8(Entry *e);
 extern void FUN_0018e2d0(void);
 extern void FUN_0018c1b0(void);
 extern void FUN_0018ae58(void *handle);
 
-void FUN_0018bf70(void)
+void task_updateParticles(void)
 {
     s32 n;
     s32 i;
 
-    if (D_003F7E90 != 0 || D_003F7D90 == 0 || FUN_00162de0() != 0) {
+    if (D_003F7E90 != 0 || D_003F7D90 == 0 || game_is_paused() != 0) {
         return;
     }
     D_003F7EA4 = 0;

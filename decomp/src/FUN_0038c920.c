@@ -1,4 +1,5 @@
 /* Hash de Thomas Wang da chave de 64 bits em +8, truncado para 32 bits. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef unsigned int u64 __attribute__((mode(DI)));
 
@@ -7,7 +8,7 @@ typedef struct {
     u64 key;
 } Item;
 
-s32 FUN_0038c920(Item *self)
+s32 LongHashKey_v1(Item *self)
 {
     u64 key = self->key;
 

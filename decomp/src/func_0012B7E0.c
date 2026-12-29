@@ -1,3 +1,4 @@
-void func_0012B7E0(void)
+#include "../include/function_names.h"
+void EffectSteadyParticleStream_v1(void)
 {
 }

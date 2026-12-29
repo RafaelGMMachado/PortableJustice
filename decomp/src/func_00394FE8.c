@@ -1,4 +1,5 @@
-int func_00394FE8(void)
+#include "../include/function_names.h"
+int Creature_v13(void)
 {
     return 0;
 }

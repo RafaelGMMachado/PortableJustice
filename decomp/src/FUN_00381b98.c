@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -21,7 +22,7 @@ extern s32 D_003CB0B8;
 
 extern s32 FUN_0017b478(s32, s32 *);
 
-struct S__FUN_00381b98 *FUN_00381b98(
+struct S__FUN_00381b98 *DArray_EffectProjectileRemnant_Remnant_construct(
     struct S__FUN_00381b98 *arg0,
     s32 arg1
 ) {

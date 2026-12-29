@@ -1,4 +1,5 @@
 /* Loga o nome do objeto e o texto do handle; devolve 1. */
+#include "../include/function_names.h"
 typedef int s32; typedef short s16;
 
 typedef struct {
@@ -24,7 +25,7 @@ typedef struct {
     Rep *rep;
 } Handle;
 
-extern void FUN_00380ec0(s32 level, const char *fmt, ...);
+extern void debug_print(s32 level, const char *fmt, ...);
 extern const char D_003D4748[];
 extern char D_003F81C0[];
 extern char D_003F81C8[];
@@ -47,6 +48,6 @@ s32 FUN_001a9f90(Object *self, Handle *h)
     const char *name = e->fn((char *)self + e->delta);
     const char *text = cstr(h);
 
-    FUN_00380ec0(0x20, fmt, name, h->rep, text);
+    debug_print(0x20, fmt, name, h->rep, text);
     return 1;
 }

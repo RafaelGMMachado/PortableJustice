@@ -1,4 +1,5 @@
 /* Fábrica condicionada (tipo 6, estado 0xF): marca o item já existente ou cria e adiciona um novo. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry {
@@ -31,9 +32,9 @@ typedef struct Def {
 } Def;
 
 extern Def D_006C2D60[];
-extern void *FUN_003828c0(void);
+extern void *EffectZatannaBlock_type(void);
 extern void *FUN_0017b380(s32);
-extern Item *FUN_00130858(void *, Actor *);
+extern Item *EffectZatannaBlock_construct(void *, Actor *);
 
 typedef List *(*GetListFn)(void *);
 typedef Item *(*FindFn)(void *, void *);
@@ -61,13 +62,13 @@ s32 FUN_00131028(Actor *self)
             VEntry *e = VENT(l, 0x20);
             char *o = (char *)l + e->d;
 
-            old = ((FindFn)e->f)(o, FUN_003828c0());
+            old = ((FindFn)e->f)(o, EffectZatannaBlock_type());
         }
         if (old) {
             old->fC |= 1;
             return 0;
         }
-        p = FUN_00130858(FUN_0017b380(0x48), self);
+        p = EffectZatannaBlock_construct(FUN_0017b380(0x48), self);
         if (List_add(GETLIST(self), p))
             return 1;
     }

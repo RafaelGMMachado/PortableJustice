@@ -1,3 +1,4 @@
-void func_002FC008(void)
+#include "../include/function_names.h"
+void boss_TheKeyGrenade_v30(void)
 {
 }

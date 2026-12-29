@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 extern char D_003B5978[];
@@ -5,10 +6,10 @@ extern s32 D_003F736C;
 #ifdef __mips__
 asm(".extern D_003F736C, 4");
 #endif
-extern void FUN_00188550(void *, s32, void *, s32);
+extern void GameObject_construct_00188550(void *, s32, void *, s32);
 extern void FUN_00173128(void *);
-extern void FUN_0025a200(void *, s32);
-extern s64 FUN_00188fc8(void *);
+extern void handle_set(void *, s32);
+extern s64 actor_get_flags(void *);
 extern void FUN_00188fd0(void *, s64);
 extern void FUN_00181ce8(void *);
 
@@ -46,7 +47,7 @@ static inline V3 *v3zero(V3 *v)
     return v;
 }
 
-void *FUN_00150380(char *self, V3 *a1, s32 a2, s32 a3,
+void *LightEffect_construct(char *self, V3 *a1, s32 a2, s32 a3,
                    f32 f12, f32 f13, f32 f14, f32 f15,
                    f32 f16, f32 f17, f32 f18, f32 f19,
                    f32 f208, f32 f216, f32 f224, f32 f232)
@@ -64,7 +65,7 @@ void *FUN_00150380(char *self, V3 *a1, s32 a2, s32 a3,
     s32 m;
 
     tmp = *a1;
-    FUN_00188550(self, 0, &tmp, 0);
+    GameObject_construct_00188550(self, 0, &tmp, 0);
     *(void **)self = D_003B5978;
     k = 1.0f / (f208 * f208);
     sub = (Sub *)(self + 88);
@@ -94,10 +95,10 @@ void *FUN_00150380(char *self, V3 *a1, s32 a2, s32 a3,
     sub->w4 = 0;
     FUN_00173128(sub);
     *(s32 *)(self + 148) = 0;
-    FUN_0025a200(self + 148, 0);
-    FUN_00188fd0(self, FUN_00188fc8(self) | 0x200200);
+    handle_set(self + 148, 0);
+    FUN_00188fd0(self, actor_get_flags(self) | 0x200200);
     if (a2 != 0)
-        FUN_0025a200(self + 148, a2);
+        handle_set(self + 148, a2);
 
     m = (s32)(60.0f * f232);
     n = m > 0 ? m : 1;

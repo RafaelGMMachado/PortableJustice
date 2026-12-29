@@ -1,3 +1,4 @@
-void func_00384248(void)
+#include "../include/function_names.h"
+void EffectE7L1RecycleOneshot_v4(void)
 {
 }

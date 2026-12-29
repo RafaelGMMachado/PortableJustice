@@ -1,4 +1,5 @@
 /* Local typedefs: the table tests of earlier batches reject include directives in this range. */
+#include "../include/function_names.h"
 typedef short s16;
 typedef int s32;
 typedef float f32;
@@ -22,17 +23,17 @@ struct PlayerSlot { s32 character; char pad[0xB4]; };
 extern struct PlayerSlot D_006C2D60[];
 
 extern s32 FUN_001ca4f0(struct Hero *);
-extern struct VObj *FUN_0025a298(struct Handle *);
-extern void FUN_0025a200(struct Handle *, void *);
-extern void FUN_00374bec(void *, s32, s32);
+extern struct VObj *handle_target(struct Handle *);
+extern void handle_set(struct Handle *, void *);
+extern void lib_memset(void *, s32, s32);
 extern void FUN_00259510(void *, void *);
 extern void *FUN_0017b380(s32);
-extern void FUN_0029e5e0(void *, V3 *, void *, void *, void *, void *, s32, f32);
+extern void PhProp_construct_0029e5e0(void *, V3 *, f32, void *, void *, void *, void *, s32);
 extern void FUN_00182110(void *);
 extern void FUN_001ca648(struct Hero *);
 extern void FUN_001ca4e8(struct Hero *, s32);
 extern s32 FUN_00167d10(void);
-extern void FUN_00174b78(struct Handle *);
+extern void list_free_all(struct Handle *);
 
 static inline void *vcall(void *obj, s32 slot)
 {
@@ -43,7 +44,7 @@ static inline void *vcall(void *obj, s32 slot)
 
 static inline void clear_mtx(struct Mtx *m)
 {
-    FUN_00374bec(m, 0, sizeof(*m));
+    lib_memset(m, 0, sizeof(*m));
 }
 
 static inline s32 valid(struct Handle *h)
@@ -85,23 +86,19 @@ void FUN_001caf90(struct Hero *self)
         struct VObj *o = vcall(self, 37);
         struct Handle *src = vcall(o, 3);
         h.c = 0;
-        FUN_0025a200(&h, FUN_0025a298(src));
+        handle_set(&h, handle_target(src));
     }
     if (valid(&h)) {
         void *effect;
         clear_mtx(&mtx);
-        FUN_00259510(FUN_0025a298(&h), &mtx);
+        FUN_00259510(handle_target(&h), &mtx);
         effect = FUN_0017b380(0x248);
         {
-            struct VObj *t = FUN_0025a298(&h);
+            struct VObj *t = handle_target(&h);
             pos = *(V3 *)vcall(t, 1);
         }
-        FUN_0029e5e0(effect, &pos, &mtx,
-                     vcall(vcall(FUN_0025a298(&h), 39), 2),
-                     vcall(vcall(FUN_0025a298(&h), 39), 4),
-                     vcall(vcall(FUN_0025a298(&h), 39), 6),
-                     0x8306, 1.0f);
-        FUN_00182110(FUN_0025a298(&h));
+        PhProp_construct_0029e5e0(effect, &pos, 1.0f, &mtx, vcall(vcall(handle_target(&h), 39), 2), vcall(vcall(handle_target(&h), 39), 4), vcall(vcall(handle_target(&h), 39), 6), 0x8306);
+        FUN_00182110(handle_target(&h));
     }
     {
         struct VObj *o = vcall(self, 37);
@@ -118,5 +115,5 @@ void FUN_001caf90(struct Hero *self)
         if (FUN_00167d10() == 11)
             SET_FLAGS(~1)
     }
-    FUN_00174b78(&h);
+    list_free_all(&h);
 }

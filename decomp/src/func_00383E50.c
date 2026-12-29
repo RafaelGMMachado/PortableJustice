@@ -1,3 +1,4 @@
-void func_00383E50(void)
+#include "../include/function_names.h"
+void EffectPowerUp_v3(void)
 {
 }

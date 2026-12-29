@@ -1,3 +1,4 @@
-void func_002178C8(void)
+#include "../include/function_names.h"
+void SpellPowerKick_v5(void)
 {
 }

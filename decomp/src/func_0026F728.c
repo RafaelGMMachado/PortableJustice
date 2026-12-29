@@ -1,4 +1,5 @@
-int func_0026F728(void)
+#include "../include/function_names.h"
+int Breakable_v45(void)
 {
     return 0;
 }

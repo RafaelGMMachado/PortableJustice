@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef struct { char data[0x1C]; } A;   /* 0x008 */
 typedef struct { char data[0x18]; } B;
 
@@ -17,24 +18,24 @@ typedef struct {
 
 extern char D_003C65E8[];
 
-extern void FUN_0039c6c8(Self *self);
-extern void FUN_0039d410(A *a);
-extern void FUN_0039d480(B *b);
-extern void FUN_0039d4f0(B *b);
-extern void FUN_0039d560(B *b);
-extern void FUN_0030d980(B *b);
-extern void FUN_0039d5d0(B *b);
+extern void WMLeaderState_construct(Self *self);
+extern void WMLeaderStateAttack_EyeBeamAttack_construct(A *a);
+extern void WMLeaderStateAttack_TailFlickAttack_construct(B *b);
+extern void WMLeaderStateAttack_TailSpinAttack_construct(B *b);
+extern void WMLeaderStateAttack_TailWhipAttack_construct(B *b);
+extern void WMLeaderStateAttack_SlashAttack_construct(B *b);
+extern void WMLeaderStateAttack_LeapAttack_construct(B *b);
 
-Self *FUN_0030d430(Self *self)
+Self *WMLeaderStateAttack_construct(Self *self)
 {
-    FUN_0039c6c8(self);
+    WMLeaderState_construct(self);
     self->vtable = D_003C65E8;
-    FUN_0039d410(&self->a);
-    FUN_0039d480(&self->b);
-    FUN_0039d4f0(&self->c);
-    FUN_0039d560(&self->d);
-    FUN_0030d980(&self->e);
-    FUN_0039d5d0(&self->f);
+    WMLeaderStateAttack_EyeBeamAttack_construct(&self->a);
+    WMLeaderStateAttack_TailFlickAttack_construct(&self->b);
+    WMLeaderStateAttack_TailSpinAttack_construct(&self->c);
+    WMLeaderStateAttack_TailWhipAttack_construct(&self->d);
+    WMLeaderStateAttack_SlashAttack_construct(&self->e);
+    WMLeaderStateAttack_LeapAttack_construct(&self->f);
     self->current = -1;
     self->list[4] = &self->e;
     self->list[3] = &self->d;

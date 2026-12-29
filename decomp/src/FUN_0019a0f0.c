@@ -1,6 +1,7 @@
-extern void FUN_0031c4c0(int, int, int);
+#include "../include/function_names.h"
+extern void card_command(int, int, int);
 
 void FUN_0019a0f0(void)
 {
-    FUN_0031c4c0(5, 0, 0);
+    card_command(5, 0, 0);
 }

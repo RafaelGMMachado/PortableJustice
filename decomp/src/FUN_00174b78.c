@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern void FUN_00174ae0(int *);
 
-void FUN_00174b78(int **head)
+void list_free_all(int **head)
 {
     int *n = *head;
     int *cur;

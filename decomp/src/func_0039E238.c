@@ -1,3 +1,4 @@
-void func_0039E238(void)
+#include "../include/function_names.h"
+void EffectLaserVision_v3(void)
 {
 }

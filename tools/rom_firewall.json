@@ -16,5 +16,13 @@
     ".rom", ".dump", ".raw", ".img", ".lmp", ".gob", ".tex", ".vat",
     ".bik", ".vag", ".pss", ".tm2", ".adp"
   ],
-  "require_utf8_text_blobs": true
+  "require_utf8_text_blobs": true,
+  "own_images": {
+    "port/achievements/icons/boosts.png": "c5edc1418fa8bd86caf32ffd74e35ea2de67e3d6",
+    "port/achievements/icons/challenges.png": "e7668bdd304586a0925a64ba4037c7a65920c76e",
+    "port/achievements/icons/combat.png": "da36507e7bd4e55cf77f2552aa689f70e07a83f2",
+    "port/achievements/icons/heroes.png": "e45856cf4bfc3093a22c725dd5bf980e61b67339",
+    "port/achievements/icons/shop.png": "8ea1562b1499186a19284e7f749f17329034fe7b",
+    "port/achievements/icons/story.png": "ea98ba60a3a6042add229057ae7042a4c8df3e6c"
+  }
 }

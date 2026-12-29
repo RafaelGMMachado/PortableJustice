@@ -1,7 +1,8 @@
 /* Hypothesis: getter. */
+#include "../include/function_names.h"
 struct O { char p[8]; int f8; };
 
-int FUN_002b8210(struct O *o)
+int StandardSlave_v10(struct O *o)
 {
     return o->f8;
 }

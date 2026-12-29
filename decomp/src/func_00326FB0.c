@@ -1,3 +1,4 @@
-void func_00326FB0(void)
+#include "../include/function_names.h"
+void FBitmap_v28(void)
 {
 }

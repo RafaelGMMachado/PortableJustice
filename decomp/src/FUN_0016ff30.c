@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Fabrica de um objeto de 0x670 bytes (projetil ou efeito), registrado na lista D_003F7AE0 (hipotese). */
@@ -12,7 +13,7 @@ struct Obj__FUN_0016ff30 {
 };
 extern s32 D_003F7AE0;
 extern void *FUN_0017c778(s32 size);
-extern struct Obj__FUN_0016ff30 *FUN_0016fdb8(void *mem);
+extern struct Obj__FUN_0016ff30 *HUDTimerMessage_construct(void *mem);
 extern void FUN_0016fe40(struct Obj__FUN_0016ff30 *o, s32 a, s32 b, s32 c);
 extern void FUN_0016fe68(struct Obj__FUN_0016ff30 *o, void *owner, s32 v);
 extern void FUN_0016b8c8(struct Obj__FUN_0016ff30 *o, void *v);
@@ -24,7 +25,7 @@ struct Obj__FUN_0016ff30 *FUN_0016ff30(void *owner, void *pos, void *arg)
     struct Obj__FUN_0016ff30 *o;
     struct VEnt__FUN_0016ff30 *e;
 
-    o = FUN_0016fdb8(FUN_0017c778(0x670));
+    o = HUDTimerMessage_construct(FUN_0017c778(0x670));
     FUN_0016fe40(o, 0x5F, 0x54, 0x26);
     FUN_0016fe68(o, owner, 1);
     FUN_0016b8c8(o, pos);

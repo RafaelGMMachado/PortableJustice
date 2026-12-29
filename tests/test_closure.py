@@ -116,6 +116,29 @@ class ClosureTest(unittest.TestCase):
         self.assertIn("a: 1/2", self.run_tool("--root", "a"))
         self.assertFalse((self.repo / "docs/progress/closure.tsv").exists())
 
+    def test_port_boundary_stops_the_walk(self):
+        self.write("docs/progress/replaced.tsv", "# comment\nsave\ta\trole\tsynthetic\n")
+        result = json.loads(self.run_tool("--json"))["game"]
+        # main, cb, taken; a is now a boundary, so b and lib are no longer reached.
+        self.assertEqual(result["total"]["functions"], 3)
+        self.assertEqual(result["total"]["bytes"], 16 + 96 + 112)
+        self.assertEqual(result["replaced"], {"functions": 1, "bytes": 32})
+        self.assertNotIn("a", [b["function"] for b in result["blockers"]])
+        self.assertIn("| save | 1 | 1 |",
+                      (self.repo / "docs/progress/CLOSURE.md").read_text(encoding="utf-8"))
+
+    def test_replaced_root_is_only_a_boundary(self):
+        self.write("docs/progress/replaced.tsv", "save\tmain\trole\tsynthetic\n")
+        result = json.loads(self.run_tool("--json"))["game"]
+        self.assertEqual(result["total"]["functions"], 0)
+        self.assertEqual(result["replaced"]["functions"], 1)
+
+    def test_invalid_replaced_rows_are_rejected(self):
+        for rows in ("s\tnope\tr\te\n", "s\tlib\tr\te\n", "s\ta\tr\n", "s\ta\tr\te\ns\ta\tr\te\n"):
+            self.write("docs/progress/replaced.tsv", rows)
+            with self.assertRaises(SystemExit):
+                self.run_tool()
+
     def test_invalid_roots_are_rejected(self):
         for row in ("x\tnope\td\te\n", "x\tlib\td\te\n", "x\tmain\td\n"):
             self.write("docs/progress/roots.tsv", row)

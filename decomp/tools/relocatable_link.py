@@ -397,6 +397,21 @@ def load_split_lo(path: Path) -> list[tuple[int, int]]:
     return result
 
 
+C_LIST = ROOT / "decomp/src/functions.tsv"
+
+
+def load_c_ranges(path: Path) -> list[tuple[int, int]]:
+    """Read the [start, end) address ranges of the functions already built from C."""
+    result = []
+    if not path.exists():
+        return result
+    for line in path.read_text(encoding="utf-8").splitlines():
+        fields = line.split("#", 1)[0].split("\t")
+        if len(fields) >= 3 and fields[1].startswith("0x"):
+            result.append((int(fields[1], 16), int(fields[2], 16)))
+    return result
+
+
 def symbolize_code_addresses(source: Path, output: Path) -> None:
     """Replace explicit high/low address expressions with relocatable symbols."""
     text = source.read_text(encoding="utf-8")
@@ -426,7 +441,10 @@ def symbolize_code_addresses(source: Path, output: Path) -> None:
         match = ADDRESS_COMMENT.match(line)
         if match:
             by_address[int(match.group(1), 16)] = index
+    c_ranges = load_c_ranges(C_LIST)
     for hi_address, lo_address, target in split_pairs:
+        if hi_address not in by_address and any(start <= hi_address < end for start, end in c_ranges):
+            continue  # built from C: the compiler emits the relocation
         hi_value = (target + 0x8000) >> 16
         lo_value = target - (hi_value << 16)
         hi_old = f", (0x{hi_value << 16:X} >> 16)"
@@ -446,6 +464,10 @@ def symbolize_code_addresses(source: Path, output: Path) -> None:
         lo_value = target - (hi_value << 16)
         raw = f"-0x{-lo_value:X}" if lo_value < 0 else f"0x{lo_value:X}"
         if index is None:
+            # The function is now built from C, so the compiler emits the relocation.
+            # The entry stays for the asm-only build.
+            if any(start <= lo_address < end for start, end in c_ranges):
+                continue
             raise SystemExit(f"split low half at 0x{lo_address:08X}: instruction not found")
         line = lines[index].rstrip()
         pattern = re.compile(r", " + re.escape(raw) + r"(\(\$\w+\))?$")

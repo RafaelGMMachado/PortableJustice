@@ -1,3 +1,4 @@
-void func_00384008(void)
+#include "../include/function_names.h"
+void EffectBatmanBlock_v5(void)
 {
 }

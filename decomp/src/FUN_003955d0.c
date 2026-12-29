@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct O { char *vt; };
 extern char D_003BDFB8[];
 
-struct O *FUN_003955d0(struct O *o)
+struct O *IScripting_construct(struct O *o)
 {
     o->vt = D_003BDFB8;
     return o;

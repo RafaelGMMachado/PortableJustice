@@ -1,3 +1,4 @@
-void func_00384438(void)
+#include "../include/function_names.h"
+void EffectScriptMsgRun_v1(void)
 {
 }

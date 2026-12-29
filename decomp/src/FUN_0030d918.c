@@ -1,6 +1,7 @@
-extern int FUN_0039d398(void);
+#include "../include/function_names.h"
+extern int EffectLaserVision_type(void);
 
-int FUN_0030d918(int a, int o)
+int WMLeaderStateAttack_EyeBeamAttack_v4(int a, int o)
 {
     int t = *(int *)o;
     int delta = *(short *)(t + 0x150);
@@ -9,6 +10,6 @@ int FUN_0030d918(int a, int o)
     r = ((int (*)())t)(o + delta);
     e = *(int *)r + 0x20;
     r += *(short *)e;
-    x = FUN_0039d398();
+    x = EffectLaserVision_type();
     return (*(int (**)(int, int))(e + 4))(r, x) != 0;
 }

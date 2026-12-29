@@ -1,3 +1,4 @@
-void func_0039CCE0(void)
+#include "../include/function_names.h"
+void boss_EffectPersistantLightningBolt_v1(void)
 {
 }

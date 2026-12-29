@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 {
     f32 x, y, z;
@@ -23,21 +25,21 @@ extern char D_003FA090[];
 extern char D_003FA098[];
 extern char D_003FA0A0[];
 extern char D_003EC780[];
-extern void FUN_00188550(Obj *, s32, V3, void *);
-extern s64 FUN_00188fc8(Obj *);
+extern void GameObject_construct_00188550(Obj *, s32, BYREF(V3), void *);
+extern s64 actor_get_flags(Obj *);
 extern void FUN_00188fd0(Obj *, s64);
 extern s32 FUN_00185330(void *, char *, s32);
 extern char *FUN_00185588(void *, char *, s32);
-extern s32 FUN_00375d50(const char *, const char *, ...);
+extern s32 lib_sscanf(const char *, const char *, ...);
 extern void FUN_00181ce8(Obj *);
 
-Obj *FUN_003214c0(Obj *self, V3 pos, void *env)
-{
+Obj *SteamVent_construct(Obj *self, BYREF_PARAM(V3, pos), void *env)
+{ BYREF_LOCAL(V3, pos)
     char *s;
 
-    FUN_00188550(self, 0, pos, env);
+    GameObject_construct_00188550(self, 0, BYREF_ARG(pos), env);
     self->vt = D_003C70F0;
-    FUN_00188fd0(self, FUN_00188fc8(self) | (s64)0x204220200);
+    FUN_00188fd0(self, actor_get_flags(self) | (s64)0x204220200);
     self->f5C = 0.0f;
     self->f6C = 0;
     self->f60 = 3.0f;
@@ -45,7 +47,7 @@ Obj *FUN_003214c0(Obj *self, V3 pos, void *env)
     self->f6C = FUN_00185330(env, D_003FA090, 0) != 0;
     s = FUN_00185588(env, D_003FA098, 0);
     if (s)
-        FUN_00375d50(s, D_003FA0A0, &self->f60);
+        lib_sscanf(s, D_003FA0A0, &self->f60);
     if (self->f5C == 0.0f)
         self->f5C = 50.0f;
     self->f74 = FUN_00185330(env, D_003EC780, 0) != 0;

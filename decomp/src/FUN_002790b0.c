@@ -1,4 +1,5 @@
 /* Inicializador estatico do g++: __static_initialization_and_destruction_0 (feito a mao). */
+#include "../include/function_names.h"
 asm(".extern D_003FB9C0, 4");
 asm(".extern D_003FB9C8, 4");
 asm(".extern D_003FB9D0, 4");
@@ -39,87 +40,87 @@ extern L1 D_006C79C8;
 extern L2 D_006C79E0;
 extern V3 D_006C79F8;
 extern char D_003B57F0[], D_003B57D8[];
-extern void FUN_002783b0(struct P *);
-extern void FUN_00278558(struct P *);
-extern void FUN_002784a0(struct P *);
-extern void FUN_00278cc8(struct P *);
-extern void FUN_00278c08(struct P *);
-extern void FUN_00278dd8(struct P *);
-extern void FUN_00278ed0(struct P *);
-extern void FUN_00278b00(struct P *);
-extern void FUN_00278a38(struct P *);
-extern void FUN_00278948(struct P *);
-extern void FUN_00278620(struct P *);
-extern void FUN_00278848(struct P *);
-extern void FUN_00278300(struct P *);
-extern void FUN_00278700(struct P *);
-extern void FUN_002783e8(struct P *, int);
-extern void FUN_00278590(struct P *, int);
-extern void FUN_002784d8(struct P *, int);
-extern void FUN_00278d00(struct P *, int);
-extern void FUN_00278c40(struct P *, int);
-extern void FUN_00278e10(struct P *, int);
-extern void FUN_00278f08(struct P *, int);
-extern void FUN_00278b38(struct P *, int);
-extern void FUN_00278a70(struct P *, int);
-extern void FUN_00278980(struct P *, int);
-extern void FUN_00278658(struct P *, int);
-extern void FUN_00278880(struct P *, int);
-extern void FUN_00278338(struct P *, int);
-extern void FUN_00278738(struct P *, int);
-extern Base *FUN_0019d000(Base *);
-extern void FUN_0019d090(Base *, int);
-extern void FUN_0025a200(int **, int);
-extern void FUN_00174b78(int **);
+extern void DummyExternalForce_construct(struct P *);
+extern void DummyMaster_construct(struct P *);
+extern void DummySlave_construct(struct P *);
+extern void DummyModel_construct(struct P *);
+extern void DummyScripting_construct(struct P *);
+extern void DummyCreature_construct(struct P *);
+extern void DummyEffects_construct(struct P *);
+extern void DummyBehavior_construct(struct P *);
+extern void DummyBehaviorThread_construct(struct P *);
+extern void DummyAction_construct(struct P *);
+extern void DummyAnimation_construct(struct P *);
+extern void DummyTarget_construct(struct P *);
+extern void DummySteering_construct(struct P *);
+extern void DummyActivityMetrics_construct(struct P *);
+extern void DummyExternalForce_destroy(struct P *, int);
+extern void DummyMaster_destroy(struct P *, int);
+extern void DummySlave_destroy(struct P *, int);
+extern void DummyModel_destroy(struct P *, int);
+extern void DummyScripting_destroy(struct P *, int);
+extern void DummyCreature_destroy(struct P *, int);
+extern void DummyEffects_destroy(struct P *, int);
+extern void DummyBehavior_destroy(struct P *, int);
+extern void DummyBehaviorThread_destroy(struct P *, int);
+extern void DummyAction_destroy(struct P *, int);
+extern void DummyAnimation_destroy(struct P *, int);
+extern void DummyTarget_destroy(struct P *, int);
+extern void DummySteering_destroy(struct P *, int);
+extern void DummyActivityMetrics_destroy(struct P *, int);
+extern Base *ScriptFunction_construct_0019d000(Base *);
+extern void ScriptFunction_destroy(Base *, int);
+extern void handle_set(int **, int);
+extern void list_free_all(int **);
 
-static inline void l1_ctor(L1 *p) { FUN_0019d000(&p->b); p->b.vt = D_003B57F0; p->c = 0; p->e = 0; p->f = 0; }
-static inline void l2_ctor(L2 *p) { FUN_0019d000(&p->b); p->b.vt = D_003B57D8; p->c = 0; p->e = 0; }
-static inline void l1_dtor(L1 *p) { p->b.vt = D_003B57F0; FUN_0019d090(&p->b, 2); }
-static inline void l2_dtor(L2 *p) { p->b.vt = D_003B57D8; FUN_0019d090(&p->b, 2); }
+static inline void l1_ctor(L1 *p) { ScriptFunction_construct_0019d000(&p->b); p->b.vt = D_003B57F0; p->c = 0; p->e = 0; p->f = 0; }
+static inline void l2_ctor(L2 *p) { ScriptFunction_construct_0019d000(&p->b); p->b.vt = D_003B57D8; p->c = 0; p->e = 0; }
+static inline void l1_dtor(L1 *p) { p->b.vt = D_003B57F0; ScriptFunction_destroy(&p->b, 2); }
+static inline void l2_dtor(L2 *p) { p->b.vt = D_003B57D8; ScriptFunction_destroy(&p->b, 2); }
 
 void FUN_002790b0(int init, int priority)
 {
     if (priority == 0xFFFF) {
         if (init) {
             FUN_0017c720(&D_003FB9C0);
-            FUN_002783b0(&D_003FB9C8);
-            FUN_00278558(&D_003FB9D0);
-            FUN_002784a0(&D_003FB9D8);
-            FUN_00278cc8(&D_003FB9E0);
-            FUN_00278c08(&D_003FB9E8);
-            FUN_00278dd8(&D_003FB9F0);
-            FUN_00278ed0(&D_003FB9F8);
-            FUN_00278b00(&D_003FBA00);
-            FUN_00278a38(&D_003FBA08);
-            FUN_00278948(&D_003FBA10);
-            FUN_00278620(&D_003FBA18);
-            FUN_00278848(&D_003FBA20);
-            FUN_00278300(&D_003FBA28);
-            FUN_00278700(&D_003FBA30);
+            DummyExternalForce_construct(&D_003FB9C8);
+            DummyMaster_construct(&D_003FB9D0);
+            DummySlave_construct(&D_003FB9D8);
+            DummyModel_construct(&D_003FB9E0);
+            DummyScripting_construct(&D_003FB9E8);
+            DummyCreature_construct(&D_003FB9F0);
+            DummyEffects_construct(&D_003FB9F8);
+            DummyBehavior_construct(&D_003FBA00);
+            DummyBehaviorThread_construct(&D_003FBA08);
+            DummyAction_construct(&D_003FBA10);
+            DummyAnimation_construct(&D_003FBA18);
+            DummyTarget_construct(&D_003FBA20);
+            DummySteering_construct(&D_003FBA28);
+            DummyActivityMetrics_construct(&D_003FBA30);
             l1_ctor(&D_006C79C8);
             D_003FBA38 = 0;
-            FUN_0025a200(&D_003FBA38, 0);
+            handle_set(&D_003FBA38, 0);
             l2_ctor(&D_006C79E0);
             D_003FBA40 = 0;
             v3_set(&D_006C79F8, 0.0f, 0.0f, 0.0f);
         } else {
             l2_dtor(&D_006C79E0);
-            FUN_00174b78(&D_003FBA38);
+            list_free_all(&D_003FBA38);
             l1_dtor(&D_006C79C8);
-            FUN_00278738(&D_003FBA30, 2);
-            FUN_00278338(&D_003FBA28, 2);
-            FUN_00278880(&D_003FBA20, 2);
-            FUN_00278658(&D_003FBA18, 2);
-            FUN_00278980(&D_003FBA10, 2);
-            FUN_00278a70(&D_003FBA08, 2);
-            FUN_00278b38(&D_003FBA00, 2);
-            FUN_00278f08(&D_003FB9F8, 2);
-            FUN_00278e10(&D_003FB9F0, 2);
-            FUN_00278c40(&D_003FB9E8, 2);
-            FUN_00278d00(&D_003FB9E0, 2);
-            FUN_002784d8(&D_003FB9D8, 2);
-            FUN_00278590(&D_003FB9D0, 2);
-            FUN_002783e8(&D_003FB9C8, 2);
+            DummyActivityMetrics_destroy(&D_003FBA30, 2);
+            DummySteering_destroy(&D_003FBA28, 2);
+            DummyTarget_destroy(&D_003FBA20, 2);
+            DummyAnimation_destroy(&D_003FBA18, 2);
+            DummyAction_destroy(&D_003FBA10, 2);
+            DummyBehaviorThread_destroy(&D_003FBA08, 2);
+            DummyBehavior_destroy(&D_003FBA00, 2);
+            DummyEffects_destroy(&D_003FB9F8, 2);
+            DummyCreature_destroy(&D_003FB9F0, 2);
+            DummyScripting_destroy(&D_003FB9E8, 2);
+            DummyModel_destroy(&D_003FB9E0, 2);
+            DummySlave_destroy(&D_003FB9D8, 2);
+            DummyMaster_destroy(&D_003FB9D0, 2);
+            DummyExternalForce_destroy(&D_003FB9C8, 2);
             FUN_0017c738(&D_003FB9C0, 2);
         }
     }

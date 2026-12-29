@@ -1,6 +1,7 @@
 /* FUN_002804f8: efeito de partículas em pos (-Os -G8). Irmã da FUN_00282690 (ver as notas de codegen lá), com
  * escala 3.0, 44 faíscas na primeira leva e uma chamada no fim sobre self + 0x14.
  * 0 diferenças na bancada (604/604); falta o build. */
+#include "../include/function_names.h"
 typedef int s32;
 typedef unsigned int u32;
 typedef float f32;
@@ -14,7 +15,7 @@ typedef struct {
 typedef struct Emitter Emitter;
 
 extern float sqrtf(float);
-void FUN_0018b7e0(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age);
+void particle_add(Emitter *e, Vec3 *pos, Vec3 *vel, f32 age);
 
 typedef struct { u32 s; } Seed;
 extern Seed D_003F7278;
@@ -98,7 +99,7 @@ static inline void VAdd(Vec3 *dst, Vec3 *src)
 }
 
 extern void FUN_00173278(void *);
-void FUN_002804f8(void *self, Vec3 *pos)
+void DarkSeidSoldierProjectileEffect_v5(void *self, Vec3 *pos)
 {
     Vec3 a, b, c, d, e, f, g, h, i3;
     f32 scale;
@@ -118,7 +119,7 @@ void FUN_002804f8(void *self, Vec3 *pos)
             VScale(&c, &b, scale * 2.06f);
             VAdd(&a, pos);
             age = Rand1f() * 0.19f;
-            FUN_0018b7e0(&D_006C8188, &a, &c, age);
+            particle_add(&D_006C8188, &a, &c, age);
         }
     }
 
@@ -141,7 +142,7 @@ void FUN_002804f8(void *self, Vec3 *pos)
             VScale(&d, &e, scale * 3.0f);
             b = d;
             if (b.z < 0.0f) b.z = -b.z;
-            FUN_0018b7e0(&D_00573640, &a, &b, 0.0f);
+            particle_add(&D_00573640, &a, &b, 0.0f);
         }
     }
 
@@ -162,7 +163,7 @@ void FUN_002804f8(void *self, Vec3 *pos)
             VScale(&d, &e, Rand2f() * 20.0f + 30.0f);
             b = d;
             if (b.z < 0.0f) b.z = -b.z;
-            FUN_0018b7e0(&D_006C81E0, &a, &b, 0.0f);
+            particle_add(&D_006C81E0, &a, &b, 0.0f);
         }
     }
     FUN_00173278((void *)((char *)self + 0x14));

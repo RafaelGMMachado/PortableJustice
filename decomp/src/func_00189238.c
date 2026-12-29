@@ -1,6 +1,8 @@
-struct Obj { char pad[0x40]; unsigned long f40; };
+#include "../include/function_names.h"
+#include "../include/common.h"
+struct Obj { char pad[0x40]; u64 f40; };
 
-void func_00189238(struct Obj *o, int v)
+void GameObject_v10(struct Obj *o, int v)
 {
-    o->f40 = (o->f40 & ~(3UL << 48)) | ((unsigned long)(v & 3) << 48);
+    o->f40 = (o->f40 & ~(((u64)3) << 48)) | ((u64)(v & 3) << 48);
 }

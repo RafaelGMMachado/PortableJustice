@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern char D_003A5480[];
-extern void FUN_003750c0(char *, void *);
+extern void lib_strcpy(char *, void *);
 
 void FUN_001193f0(void *p)
 {
-    FUN_003750c0(D_003A5480, p);
+    lib_strcpy(D_003A5480, p);
 }

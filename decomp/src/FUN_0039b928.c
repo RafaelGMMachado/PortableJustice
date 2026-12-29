@@ -1,6 +1,7 @@
-extern void FUN_0039ba10(void);
+#include "../include/function_names.h"
+extern void TheKeyStateAttack_Attack_destroy(char *, int);
 
-void FUN_0039b928(void)
+void TheKeyStateAttack_StreamAttack_v1(char *self, int flags)
 {
-    FUN_0039ba10();
+    TheKeyStateAttack_Attack_destroy(self, flags);
 }

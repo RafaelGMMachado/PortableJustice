@@ -31,8 +31,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "tools")]
 import data_context  # noqa: E402
+import function_names  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_SRC = REPO / "decomp" / "src"
@@ -414,7 +415,7 @@ class FileInfo:
 
 
 def parse_file(path: Path) -> FileInfo:
-    text = strip_preproc(strip_comments(path.read_text(encoding="utf-8", errors="replace")))
+    text = strip_preproc(strip_comments(function_names.plain(path.read_text(encoding="utf-8", errors="replace"))))
     toks = tokenize(text)
     fi = FileInfo(path.stem)
     items = top_items(toks)

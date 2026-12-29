@@ -1,3 +1,4 @@
-void func_002BF360(void)
+#include "../include/function_names.h"
+void AnimationOnlyBehavior_v4(void)
 {
 }

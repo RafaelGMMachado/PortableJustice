@@ -1,3 +1,4 @@
-void func_0028DEB8(void)
+#include "../include/function_names.h"
+void RainingArrowEffect_v2(void)
 {
 }

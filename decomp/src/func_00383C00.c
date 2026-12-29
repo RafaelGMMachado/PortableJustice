@@ -1,3 +1,4 @@
-void func_00383C00(void)
+#include "../include/function_names.h"
+void EffectSupermanStuckInKrypto_v4(void)
 {
 }

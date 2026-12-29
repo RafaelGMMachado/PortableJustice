@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct S {
@@ -17,7 +18,7 @@ typedef struct {
 extern char D_003B8EE8[];
 extern Relogio D_003F736C;
 
-S *FUN_001f5e48(S *s)
+S *Power_StateManager_construct(S *s)
 {
     s->f14 = D_003B8EE8;
     s->b0 = 0x7F;

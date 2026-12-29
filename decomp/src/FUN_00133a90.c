@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct VEntry {
@@ -33,7 +34,7 @@ typedef struct Blink {
 
 extern s32 FUN_00133d80(Blink *);
 extern void FUN_00133e90(Blink *);
-extern void *FUN_0025a298(void *);
+extern void *handle_target(void *);
 
 static inline Obj *GetObj(Actor *a)
 {
@@ -55,14 +56,14 @@ static inline void DeleteSelf(Blink *p)
     }
 }
 
-s32 FUN_00133a90(Blink *self)
+s32 EffectFlashIdle_v2(Blink *self)
 {
     if (self->u.raw & 0x100) {
         Actor *a;
 
         if (!FUN_00133d80(self))
             return 1;
-        a = (Actor *)FUN_0025a298(&self->handle);
+        a = (Actor *)handle_target(&self->handle);
         SetVisible(GetObj(a), 0);
         a->f3E0 = 0;
         self->u.b.hidden = 0;
@@ -70,7 +71,7 @@ s32 FUN_00133a90(Blink *self)
         return 0;
     }
     if (FUN_00133d80(self)) {
-        ((Actor *)FUN_0025a298(&self->handle))->f3E0 = 0;
+        ((Actor *)handle_target(&self->handle))->f3E0 = 0;
         DeleteSelf(self);
         return 0;
     }
@@ -87,7 +88,7 @@ s32 FUN_00133a90(Blink *self)
         return 1;
     }
     {
-        Actor *a = (Actor *)FUN_0025a298(&self->handle);
+        Actor *a = (Actor *)handle_target(&self->handle);
         u32 f = self->u.raw;
 
         if ((f & 0x1E) == 0x1E) {

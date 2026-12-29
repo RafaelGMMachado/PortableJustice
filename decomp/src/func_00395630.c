@@ -1,3 +1,4 @@
-void func_00395630(void)
+#include "../include/function_names.h"
+void DummySteering_v1(void)
 {
 }

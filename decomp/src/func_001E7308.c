@@ -1,3 +1,4 @@
-void func_001E7308(void)
+#include "../include/function_names.h"
+void Power_EffectPolymorph_v1(void)
 {
 }

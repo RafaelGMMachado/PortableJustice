@@ -1,4 +1,5 @@
-int func_00383850(void)
+#include "../include/function_names.h"
+int Effect_v9(void)
 {
     return 1;
 }

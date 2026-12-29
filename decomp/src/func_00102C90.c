@@ -1,4 +1,5 @@
-int func_00102C90(void)
+#include "../include/function_names.h"
+int script_giveOnePlayerItem(void)
 {
     return 0;
 }

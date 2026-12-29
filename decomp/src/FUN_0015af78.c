@@ -1,9 +1,10 @@
 /* Two calls. */
-extern void FUN_001aa2a0(void);
-extern void FUN_0015e4c0(void);
+#include "../include/function_names.h"
+extern void string_manager_create(void);
+extern void gads_manager_create(void);
 
 void FUN_0015af78(void)
 {
-    FUN_001aa2a0();
-    FUN_0015e4c0();
+    string_manager_create();
+    gads_manager_create();
 }

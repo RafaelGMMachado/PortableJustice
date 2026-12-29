@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -24,7 +25,7 @@ typedef struct Obj {
     s32 f50;            /* 0x50 */
 } Obj;
 
-extern void FUN_0027e0d8(Obj *);
+extern void ProjectileEffect_construct(Obj *, s32, s32);
 extern s8 D_003BF628[];
 
 static inline void members_ctor(MemberA *m, MemberB *n) {
@@ -37,8 +38,8 @@ static inline void members_ctor(MemberA *m, MemberB *n) {
     m->d = 0;
 }
 
-Obj *FUN_0027f8a0(Obj *self, s32 a1, s32 a2, s32 a3) {
-    FUN_0027e0d8(self);
+Obj *DarkSeidSoldierProjectileEffect_construct(Obj *self, s32 a1, s32 a2, s32 a3) {
+    ProjectileEffect_construct(self, a1, a2);
     self->vt = D_003BF628;
     members_ctor(&self->m14, &self->m44);
     self->f50 = a3;

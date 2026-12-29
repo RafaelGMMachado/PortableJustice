@@ -17,16 +17,27 @@ struct RawGamepad { WORD buttons; BYTE lt, rt; SHORT lx, ly, rx, ry; };
 struct RawState { DWORD packet; RawGamepad gamepad; };
 using GetStateFn = DWORD(WINAPI*)(DWORD, RawState*);
 
-GetStateFn load_xinput() {
-    static GetStateFn fn = [] {
+struct Motors { WORD big, small; };
+using SetStateFn = DWORD(WINAPI*)(DWORD, Motors*);
+
+struct XInput {
+    GetStateFn get = nullptr;
+    SetStateFn set = nullptr;
+};
+
+const XInput& load_xinput() {
+    static const XInput functions = [] {
+        XInput x;
         for (const char* dll : {"xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll"}) {
             if (HMODULE m = LoadLibraryA(dll)) {
-                if (auto f = reinterpret_cast<GetStateFn>(reinterpret_cast<void*>(GetProcAddress(m, "XInputGetState")))) return f;
+                x.get = reinterpret_cast<GetStateFn>(reinterpret_cast<void*>(GetProcAddress(m, "XInputGetState")));
+                x.set = reinterpret_cast<SetStateFn>(reinterpret_cast<void*>(GetProcAddress(m, "XInputSetState")));
+                if (x.get) break;
             }
         }
-        return GetStateFn(nullptr);
+        return x;
     }();
-    return fn;
+    return functions;
 }
 
 }  // namespace
@@ -39,9 +50,14 @@ void poll_keyboard(std::vector<int>& keys_down) {
     }
 }
 
+void vibrate_xinput(int user, bool small, uint8_t big) {
+    Motors motors{static_cast<WORD>(big * 257), static_cast<WORD>(small ? 0xFFFF : 0)};
+    if (const SetStateFn fn = load_xinput().set) fn(DWORD(user), &motors);
+}
+
 bool poll_xinput(int user, XInputPad& out) {
     out = XInputPad{};
-    GetStateFn fn = load_xinput();
+    const GetStateFn fn = load_xinput().get;
     if (!fn) return false;
     RawState raw{};
     if (fn(DWORD(user), &raw) != ERROR_SUCCESS) return false;
@@ -57,6 +73,7 @@ bool poll_xinput(int user, XInputPad& out) {
 #else
 
 void poll_keyboard(std::vector<int>& keys_down) { keys_down.clear(); }
+void vibrate_xinput(int, bool, uint8_t) {}
 bool poll_xinput(int, XInputPad& out) {
     out = XInputPad{};
     return false;

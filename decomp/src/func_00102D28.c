@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 extern int D_003F85F8;
 
-int func_00102D28(void)
+int script_checkPlayerMinGold(void)
 {
     int n = D_003F85F8;
     int i = 1;

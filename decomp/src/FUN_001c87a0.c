@@ -1,5 +1,6 @@
 /* Plays a voice line of a player's hero for the event `event`, unless the same
    event is still on cooldown. */
+#include "../include/function_names.h"
 typedef unsigned char u8;
 typedef short s16;
 typedef int s32;
@@ -28,18 +29,18 @@ extern char D_003D77F8[], D_003D7808[], D_003D7818[], D_003D7828[], D_003D7838[]
 extern char D_003F8848[], D_003F8858[];
 extern s64 D_003F8850;
 
-extern s32 FUN_00181650(s32);
-extern void FUN_00375cc8(char *, char *, s32);
-extern void FUN_0015e4c0(void);
-extern void FUN_001a74d8(struct Key *, char *);
-extern void FUN_003750c0(char *, char *);
-extern void FUN_00374ca4(char *, char *);
+extern s32 player_is_present(s32);
+extern void lib_sprintf(char *, char *, s32);
+extern void gads_manager_create(void);
+extern void string_key_make(struct Key *, char *);
+extern void lib_strcpy(char *, char *);
+extern void lib_strcat(char *, char *);
 extern void FUN_001a0ed0(s32, char *, s32);
 
 static inline struct Db *get_db(void)
 {
     if (D_003F7540 == 0)
-        FUN_0015e4c0();
+        gads_manager_create();
     return D_003F7540;
 }
 
@@ -55,7 +56,7 @@ void FUN_001c87a0(s32 player, s16 event)
     s32 character;
     char name[0x10];
 
-    if (!FUN_00181650(player))
+    if (!player_is_present(player))
         return;
     if (!D_003F7D52 && D_003F789E)
         return;
@@ -68,34 +69,34 @@ void FUN_001c87a0(s32 player, s16 event)
     character = D_006C2D60[player].character;
     switch (event) {
     case 1:
-        FUN_00375cc8(name, D_003D77A8, rand16() % 3 + 1);
+        lib_sprintf(name, D_003D77A8, rand16() % 3 + 1);
         break;
     case 2:
-        FUN_00375cc8(name, D_003D77B8, rand16() % 6 + 1);
+        lib_sprintf(name, D_003D77B8, rand16() % 6 + 1);
         break;
     case 3:
-        FUN_00375cc8(name, D_003D77C8, (D_003F736C & 1) + 1);
+        lib_sprintf(name, D_003D77C8, (D_003F736C & 1) + 1);
         break;
     case 4:
-        FUN_00375cc8(name, D_003D77D8, rand16() % 3 + 1);
+        lib_sprintf(name, D_003D77D8, rand16() % 3 + 1);
         break;
     case 5:
-        FUN_00375cc8(name, D_003D77E8, (rand16() & 3) + 1);
+        lib_sprintf(name, D_003D77E8, (rand16() & 3) + 1);
         break;
     case 8:
-        FUN_00375cc8(name, D_003D77F8, (D_003F736C & 1) + 1);
+        lib_sprintf(name, D_003D77F8, (D_003F736C & 1) + 1);
         break;
     case 12:
-        FUN_00375cc8(name, D_003D7808, (D_003F736C & 1) + 1);
+        lib_sprintf(name, D_003D7808, (D_003F736C & 1) + 1);
         break;
     case 13:
-        FUN_00375cc8(name, D_003D7818, (D_003F736C & 1) + 1);
+        lib_sprintf(name, D_003D7818, (D_003F736C & 1) + 1);
         break;
     case 14:
-        FUN_00375cc8(name, D_003D7828, (D_003F736C & 1) + 1);
+        lib_sprintf(name, D_003D7828, (D_003F736C & 1) + 1);
         break;
     case 19:
-        FUN_00375cc8(name, D_003F8848, (D_003F736C & 1) + 1);
+        lib_sprintf(name, D_003F8848, (D_003F736C & 1) + 1);
         break;
     case 20:
         *(s64 *)name = D_003F8850;
@@ -122,12 +123,12 @@ void FUN_001c87a0(s32 player, s16 event)
         char path[0x20];
         struct Key keys[3];
 
-        FUN_001a74d8(&keys[0], D_003D7838);
-        FUN_001a74d8(&keys[1], name);
-        FUN_001a74d8(&keys[2], D_003A68A8[character]);
+        string_key_make(&keys[0], D_003D7838);
+        string_key_make(&keys[1], name);
+        string_key_make(&keys[2], D_003A68A8[character]);
         if (((FindStrFn)e->fn)(self, &keys[0], &keys[1], &keys[2], &found)) {
-            FUN_003750c0(path, found);
-            FUN_00374ca4(path, D_003F8858);
+            lib_strcpy(path, found);
+            lib_strcat(path, D_003F8858);
             FUN_001a0ed0(1, path, 0x24);
             if (hero) {
                 hero->lastEvent = event;

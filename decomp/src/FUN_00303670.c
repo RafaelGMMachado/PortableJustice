@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 typedef int s64 __attribute__((mode(DI)));
@@ -42,9 +43,13 @@ typedef struct Self {
 
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
+#ifdef __mips__
 extern void FUN_00322300(V3 *, s32, f32, f32, s64, Hit *, s32, f32, s32);
-extern void FUN_0025a200(void **, void *);
-extern void FUN_00174b78(void *);
+#else
+extern void FUN_00322300(V3 *, s32, int, Hit *, s32, s32, f32, f32, f32);
+#endif
+extern void handle_set(void **, void *);
+extern void list_free_all(void *);
 
 static inline V3 *obj_pos(Obj *o)
 {
@@ -67,10 +72,14 @@ void FUN_00303670(Self *self, Obj *obj)
         FUN_00181bb8(&cor);
     }
     pos = *obj_pos(obj);
+#ifdef __mips__
     FUN_00322300(&pos, obj_ang(obj), 500.0f, -1.0f, (s64)0x8000 << 20, &h, 0, 0.0f, 1);
+#else
+    FUN_00322300(&pos, obj_ang(obj), (s64)0x8000 << 20, &h, 0, 1, 500.0f, -1.0f, 0.0f);
+#endif
     FUN_00181bd0();
     if (h.p != 0) {
-        FUN_0025a200(&self->h, h.p->obj);
+        handle_set(&self->h, h.p->obj);
     }
-    FUN_00174b78(&h);
+    list_free_all(&h);
 }

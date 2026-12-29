@@ -1,4 +1,5 @@
 /* amx_GetPublic (Small/Pawn, amx.c): copia o nome do public de índice `index`. */
+#include "../include/function_names.h"
 typedef short s16;
 typedef int s32;
 
@@ -29,7 +30,7 @@ typedef struct {
     s32 nameofs PACKED;
 } PACKED AMX_FUNCSTUB;
 
-extern char *FUN_003750c0(char *dst, const char *src); /* strcpy */
+extern char *lib_strcpy(char *dst, const char *src); /* strcpy */
 
 #define AMX_ERR_NONE 0
 #define AMX_ERR_INDEX 20
@@ -45,7 +46,7 @@ s32 FUN_003234e8(AMX *amx, s32 index, char *funcname)
         return AMX_ERR_INDEX;
 
     func = (AMX_FUNCSTUB *)(amx->base + hdr->publics + index * hdr->defsize);
-    FUN_003750c0(funcname, hdr->defsize == sizeof(AMX_FUNCSTUB)
+    lib_strcpy(funcname, hdr->defsize == sizeof(AMX_FUNCSTUB)
                               ? (char *)amx->base + func->nameofs
                               : (char *)&func->nameofs);
     return AMX_ERR_NONE;

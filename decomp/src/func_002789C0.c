@@ -1,3 +1,4 @@
-void func_002789C0(void)
+#include "../include/function_names.h"
+void DummyAction_v3(void)
 {
 }

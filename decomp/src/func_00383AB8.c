@@ -1,3 +1,4 @@
-void func_00383AB8(void)
+#include "../include/function_names.h"
+void EffectDropIceChunk_v4(void)
 {
 }

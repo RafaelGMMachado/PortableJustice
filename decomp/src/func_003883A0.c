@@ -1,6 +1,7 @@
+#include "../include/function_names.h"
 struct Obj { int a, b, c; };
 
-void func_003883A0(struct Obj *o, int v)
+void PlayerState_v4(struct Obj *o, int v)
 {
     o->a = v;
     o->b = 0;

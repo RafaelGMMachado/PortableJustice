@@ -1,1 +1,2 @@
-char *FUN_002ba1a8(void *o) { return (char *)o + 12; }
+#include "../include/function_names.h"
+char *StandardActivityMetrics_v11(void *o) { return (char *)o + 12; }

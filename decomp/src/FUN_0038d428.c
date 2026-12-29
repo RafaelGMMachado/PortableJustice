@@ -1,12 +1,13 @@
+#include "../include/function_names.h"
 extern char D_003B7E18[];
-extern void FUN_0038d2a8(char *);
-extern void FUN_0025a200(char *, int);
+extern void PlayerState_construct_0038d2a8(char *);
+extern void handle_set(char *, int);
 
-char *FUN_0038d428(char *o)
+char *PlayerStateJumpAutoHit_construct_0038d428(char *o)
 {
-    FUN_0038d2a8(o);
+    PlayerState_construct_0038d2a8(o);
     *(int *)(o + 0x10) = 0;
     *(char **)(o + 0xC) = D_003B7E18;
-    FUN_0025a200(o + 0x10, 0);
+    handle_set(o + 0x10, 0);
     return o;
 }

@@ -1,4 +1,5 @@
-int func_00101840(void)
+#include "../include/function_names.h"
+int script_putPlayersInVehicle(void)
 {
     return 0;
 }

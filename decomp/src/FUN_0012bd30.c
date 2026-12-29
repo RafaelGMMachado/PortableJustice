@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Cria o componente de 0x74 bytes e o adiciona à lista do ator, se ainda não houver (hipótese). */
@@ -21,10 +22,10 @@ typedef struct Item {
     VEntry *vt;
 } Item;
 
-extern void *FUN_00382548(void);
+extern void *EffectLevelUp_type(void);
 extern void *FUN_0017b380(s32);
-extern s64 FUN_00188fc8(void *);
-extern Item *FUN_0012be40(void *, Actor *, s32);
+extern s64 actor_get_flags(void *);
+extern Item *EffectLevelUp_construct(void *, Actor *, s32);
 
 typedef List *(*GetListFn)(void *);
 typedef s32 (*FindFn)(void *, void *);
@@ -45,17 +46,17 @@ s32 FUN_0012bd30(Actor *self, s32 arg)
     List *l;
     s32 r;
 
-    if (FUN_00188fc8(self) & 0x800000)
+    if (actor_get_flags(self) & 0x800000)
         return 0;
     l = GETLIST(self);
     {
         VEntry *e = VENT(l, 0x20);
         char *o = (char *)l + e->d;
 
-        r = ((FindFn)e->f)(o, FUN_00382548());
+        r = ((FindFn)e->f)(o, EffectLevelUp_type());
     }
     if (!r) {
-        p = FUN_0012be40(FUN_0017b380(0x74), self, arg);
+        p = EffectLevelUp_construct(FUN_0017b380(0x74), self, arg);
         if (List_add(GETLIST(self), p))
             return 1;
     }

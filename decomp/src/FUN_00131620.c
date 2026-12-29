@@ -1,4 +1,5 @@
 /* FUN_00131620: se o personagem é o herói 1 no estado 15, cria o objeto e o entrega à lista; senão recusa. */
+#include "../include/function_names.h"
 typedef short s16;
 typedef int s32;
 
@@ -51,7 +52,7 @@ typedef void (*DtorFn)(void *, s32);
 
 extern Player D_006C2D60[];
 extern void *FUN_0017b380(s32 size);
-extern Obj *FUN_00131158(void *mem, Self *owner);
+extern Obj *EffectManhunterBlock_construct(void *mem, Self *owner);
 
 s32 FUN_00131620(Self *self) {
     Obj *obj = 0;
@@ -61,7 +62,7 @@ s32 FUN_00131620(Self *self) {
         List *list;
         VEntry *e2;
 
-        obj = FUN_00131158(FUN_0017b380(0x10), self);
+        obj = EffectManhunterBlock_construct(FUN_0017b380(0x10), self);
         e = &self->vtbl->getList;
         list = ((GetListFn)e->pfn)((char *)self + e->delta);
         e2 = &list->vtbl->add;

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -8,10 +9,10 @@ typedef unsigned int u32;
 extern char D_003B74B8[];
 
 void FUN_0038c1e0(void *);
-void FUN_0017b458(void *);
+void heap_free(void *);
 void FUN_0017c7e8(void *);
 
-void FUN_0038c280(void *arg0, s32 arg1)
+void HashTable_UnicodeHashKey_SharedString_destroy(void *arg0, s32 arg1)
 {
     char *obj;
     char *vt;
@@ -20,7 +21,7 @@ void FUN_0038c280(void *arg0, s32 arg1)
 
     FUN_0038c1e0(arg0);
 
-    FUN_0017b458(*(void **)arg0);
+    heap_free(*(void **)arg0);
 
     obj = *(char **)((u8 *)arg0 + 0x28);
     if (obj != 0) {

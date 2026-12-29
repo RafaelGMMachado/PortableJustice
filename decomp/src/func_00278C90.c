@@ -1,3 +1,4 @@
-void func_00278C90(void)
+#include "../include/function_names.h"
+void DummyScripting_v5(void)
 {
 }

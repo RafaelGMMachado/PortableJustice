@@ -1,4 +1,5 @@
-int func_00101838(void)
+#include "../include/function_names.h"
+int script_controlVehicle(void)
 {
     return 0;
 }

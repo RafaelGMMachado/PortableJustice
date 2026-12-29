@@ -1,3 +1,4 @@
-void func_00383938(void)
+#include "../include/function_names.h"
+void EffectTakeExtraFireDamage_v4(void)
 {
 }

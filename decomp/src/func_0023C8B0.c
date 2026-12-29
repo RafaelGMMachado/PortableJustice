@@ -1,3 +1,4 @@
-void func_0023C8B0(void)
+#include "../include/function_names.h"
+void SpellWaterbolt_v5(void)
 {
 }

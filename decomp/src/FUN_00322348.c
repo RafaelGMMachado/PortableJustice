@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* Busca de entidades numa caixa em volta de `pos` (raio `r`), filtradas por flags, por um cone de visão
@@ -26,7 +27,7 @@ struct List { struct Node *head; };
 typedef V3 *(*PFV3)(void *);
 typedef s32 (*PFI1)(void *, void *);
 
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern void FUN_00182890(V3 *, V3 *, void **, s32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
@@ -96,9 +97,9 @@ void FUN_00322348(V3 *pos, f32 r, s16 ang, f32 fov, f32 dist, s32 mask, struct L
     for (i = 0; arr[i] != 0; i++) {
         void *o;
 
-        if (mask != 0 && !(mask & FUN_00188fc8(arr[i])))
+        if (mask != 0 && !(mask & actor_get_flags(arr[i])))
             continue;
-        if (FUN_00188fc8(arr[i]) & (flag ? 0x20000 : 0x820000))
+        if (actor_get_flags(arr[i]) & (flag ? 0x20000 : 0x820000))
             continue;
         o = arr[i];
         if (filt != 0 && !VCALL1(PFI1, filt, 0x158, o))

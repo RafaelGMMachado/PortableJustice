@@ -1,13 +1,14 @@
+#include "../include/function_names.h"
 extern char D_003B9888[];
 extern char D_003DC300[];
 extern char D_003DC310[];
 extern char D_003DC328[];
 typedef struct { char pad[0x360]; int x360, x364, x368, x36C, x370, x374; char *vt; } Obj;
-extern void FUN_0019e3d8(Obj *, int, int, char *, char *, char *);
+extern void Skill_construct(Obj *, int, int, char *, char *, char *);
 
-Obj *FUN_00211318(Obj *o)
+Obj *SkillLassoCapture_construct(Obj *o)
 {
-    FUN_0019e3d8(o, 25, 3, D_003DC300, D_003DC310, D_003DC328);
+    Skill_construct(o, 25, 3, D_003DC300, D_003DC310, D_003DC328);
     o->vt = D_003B9888;
     o->x368 = 0;
     o->x368 = 0;

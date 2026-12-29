@@ -1,4 +1,5 @@
 /* Inicializador estatico do g++: __static_initialization_and_destruction_0 (feito a mao). */
+#include "../include/function_names.h"
 asm(".extern D_003FAD30, 4");
 asm(".extern D_003FAD34, 4");
 asm(".extern D_003FAD38, 4");
@@ -18,8 +19,8 @@ extern int *D_003FAD40, *D_003FAD48;
 extern H6 D_00575AB8[2];
 extern I3 D_00575AC8;
 extern void FUN_00167e40(H6 *);
-extern void FUN_0025a200(int **, int);
-extern void FUN_00174b78(int **);
+extern void handle_set(int **, int);
+extern void list_free_all(int **);
 
 static inline void i3_ctor(I3 *p) { p->a = 0; p->b = 0; p->c = 0; }
 
@@ -41,12 +42,12 @@ void FUN_0016b488(int init, int priority)
             }
             i3_ctor(&D_00575AC8);
             D_003FAD40 = 0;
-            FUN_0025a200(&D_003FAD40, 0);
+            handle_set(&D_003FAD40, 0);
             D_003FAD48 = 0;
-            FUN_0025a200(&D_003FAD48, 0);
+            handle_set(&D_003FAD48, 0);
         } else {
-            FUN_00174b78(&D_003FAD48);
-            FUN_00174b78(&D_003FAD40);
+            list_free_all(&D_003FAD48);
+            list_free_all(&D_003FAD40);
             FUN_0017c738(&D_003FAD30, 2);
         }
     }

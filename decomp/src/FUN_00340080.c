@@ -9,7 +9,11 @@ extern int FUN_0017c7e8(void *);
 void FUN_00340080(struct N **head)
 {
   struct N *next = *head;
+#ifdef __mips__
   struct N *cur;
+#else
+  struct N *cur = 0;
+#endif
   if (next)
   {
     do

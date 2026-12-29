@@ -1,5 +1,7 @@
 /* Construtor derivado de FUN_002c0018 (entidade com 4 pontos V3 em +0x98). */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 {
     f32 x;
@@ -37,9 +39,9 @@ extern char D_003C2250[];
 extern u8 D_003F9940;
 extern u8 D_003F9941;
 
-void FUN_002c0018(Obj__FUN_002a5f80 *, s32, V3, s32);
-void FUN_00180f88(void *o, void *model, V3 pos, s16 angle, s32 frame, V3 *out, f32 *outY, void *mat, f32 scale);
-s64 FUN_00188fc8(Obj__FUN_002a5f80 *);
+void ModelEffectActor_construct(Obj__FUN_002a5f80 *, s32, BYREF(V3), s32);
+void FUN_00180f88(void *o, void *model, BYREF(V3) pos, s16 angle, s32 frame, V3 *out, f32 *outY, void *mat, f32 scale);
+s64 actor_get_flags(Obj__FUN_002a5f80 *);
 void FUN_00188fd0(Obj__FUN_002a5f80 *, s64);
 void FUN_00181ce8(Obj__FUN_002a5f80 *);
 
@@ -58,13 +60,13 @@ static inline void v3_zero(V3 *v) {
     v->z = 0.0f;
 }
 
-Obj__FUN_002a5f80 *FUN_002a5f80(Obj__FUN_002a5f80 *self, s32 kind, V3 pos, s32 extra) {
+Obj__FUN_002a5f80 *AltDimensionPortal_construct(Obj__FUN_002a5f80 *self, s32 kind, BYREF_PARAM(V3, pos), s32 extra) { BYREF_LOCAL(V3, pos)
     V3 *p;
     s32 n;
     s32 i;
     f32 h;
 
-    FUN_002c0018(self, kind, pos, extra);
+    ModelEffectActor_construct(self, kind, BYREF_ARG(pos), extra);
     self->vt = D_003C2250;
     p = self->point;
     n = 3;
@@ -75,11 +77,11 @@ Obj__FUN_002a5f80 *FUN_002a5f80(Obj__FUN_002a5f80 *self, s32 kind, V3 pos, s32 e
     } while (n != -1);
     self->fC8 = 1;
     for (i = 0; i < 4; i++) {
-        FUN_00180f88(get_model(&self->sub), 0, get_pos(self), self->angle, i, &self->point[i], &h, 0, self->scale);
+        FUN_00180f88(get_model(&self->sub), 0, BYREF_ARG(get_pos(self)), self->angle, i, &self->point[i], &h, 0, self->scale);
     }
     D_003F9941 = 0;
     D_003F9940 = 0;
-    FUN_00188fd0(self, FUN_00188fc8(self) | 0x200);
+    FUN_00188fd0(self, actor_get_flags(self) | 0x200);
     FUN_00181ce8(self);
     return self;
 }

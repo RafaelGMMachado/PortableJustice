@@ -1,3 +1,4 @@
-void func_00399CB8(void)
+#include "../include/function_names.h"
+void PoisonChamber_v30(void)
 {
 }

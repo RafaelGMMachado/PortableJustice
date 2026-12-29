@@ -1,7 +1,8 @@
 /* Plain forwarding wrapper. */
+#include "../include/function_names.h"
 extern int FUN_0013a658();
 
-int FUN_0013a638(void *a)
+int EffectQueenBee_v9(void *a)
 {
     return FUN_0013a658(a);
 }

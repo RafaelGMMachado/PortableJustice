@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 extern void *FUN_0017b380(int);
-extern void *FUN_002367e8(void *, int, int, int, int, int);
+extern void *SpellFireBowShot_construct(void *, int, int, int, int, int);
 
-void *FUN_00236770(int a, int b, int c, int d, short e)
+void *SkillFireBowShot_v5(int a, int b, int c, int d, short e)
 {
-    return FUN_002367e8(FUN_0017b380(0x188), e, d, b, c, a);
+    return SpellFireBowShot_construct(FUN_0017b380(0x188), e, d, b, c, a);
 }

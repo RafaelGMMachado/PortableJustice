@@ -1,3 +1,4 @@
-void func_001F1438(void)
+#include "../include/function_names.h"
+void Power_EffectTimestop_v4(void)
 {
 }

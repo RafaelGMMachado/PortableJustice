@@ -1,4 +1,5 @@
-int func_00394318(void)
+#include "../include/function_names.h"
+int HitPointOnlyCreature_v5(void)
 {
     return 0;
 }

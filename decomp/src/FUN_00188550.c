@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Obj {
@@ -30,7 +32,7 @@ extern char D_003F7DD0[];
 extern char D_003F7DD8[];
 extern char D_003F7DE0[];
 extern u32 D_003F7280;
-extern void FUN_00388848(Obj *);
+extern void IBody_construct_00388848(Obj *);
 extern void FUN_00195fe8(Obj *);
 extern void FUN_00182440(Obj *);
 extern s32 FUN_00188b10(Obj *, char *, s32);
@@ -38,11 +40,11 @@ extern void FUN_00258c58(Obj *);
 extern s32 FUN_001889d8(Obj *, char *, s32);
 extern void FUN_00183e88(Obj *, s32);
 
-Obj *FUN_00188550(Obj *this, void *p2C, V3 pos, s32 i30)
-{
+Obj *GameObject_construct_00188550(Obj *this, void *p2C, BYREF_PARAM(V3, pos), s32 i30)
+{ BYREF_LOCAL(V3, pos)
     s32 i;
 
-    FUN_00388848(this);
+    IBody_construct_00388848(this);
     this->vt = D_003B6EB0;
     this->p2C = p2C;
     this->f8 = 24.0f;

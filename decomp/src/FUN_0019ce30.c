@@ -1,9 +1,10 @@
 /* Deleting destructor: reset the vtable, free when bit 0 is set. */
+#include "../include/function_names.h"
 struct Obj { void *vt; };
 extern char D_003B7068[];
 extern void FUN_0017c7e8(struct Obj *);
 
-void FUN_0019ce30(struct Obj *self, int flags)
+void ScriptDummy_destroy(struct Obj *self, int flags)
 {
     self->vt = D_003B7068;
     if (flags & 1)

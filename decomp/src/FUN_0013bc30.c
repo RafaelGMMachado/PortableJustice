@@ -1,9 +1,10 @@
+#include "../include/function_names.h"
 typedef struct V { short d; short i; void *(*f)(); } V;
 typedef struct O { V *vt; } O;
 typedef struct P { char pad[8]; V *vt; int a; int b; int c; } P;
 extern void *FUN_0017b380(int);
-extern P *FUN_0013bd50(void *, O *);
-extern void *FUN_003833a0(void);
+extern P *EffectNoLasso_construct(void *, O *);
+extern void *EffectNoLasso_type(void);
 
 int FUN_0013bc30(O *o, int a, int b, int c)
 {
@@ -15,8 +16,8 @@ int FUN_0013bc30(O *o, int a, int b, int c)
     p = o->vt[42].f((char *)o + o->vt[42].d);
     v = p->vt + 4;
     x = (char *)p + v->d;
-    if (v->f(x, FUN_003833a0()) == 0) {
-        s3 = FUN_0013bd50(FUN_0017b380(24), o);
+    if (v->f(x, EffectNoLasso_type()) == 0) {
+        s3 = EffectNoLasso_construct(FUN_0017b380(24), o);
         s3->a = a;
         s3->b = b;
         s3->c = c;

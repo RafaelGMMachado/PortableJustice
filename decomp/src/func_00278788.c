@@ -1,5 +1,6 @@
 /* Returns a float constant. */
-float func_00278788(void)
+#include "../include/function_names.h"
+float DummyActivityMetrics_v5(void)
 {
     return 480.0f;
 }

@@ -1,3 +1,4 @@
-void func_00396AB0(void)
+#include "../include/function_names.h"
+void ProjectileEffect_v4(void)
 {
 }

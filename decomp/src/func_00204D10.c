@@ -1,3 +1,4 @@
-void func_00204D10(void)
+#include "../include/function_names.h"
+void SpellBatarang_v5(void)
 {
 }

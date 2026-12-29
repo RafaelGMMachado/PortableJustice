@@ -1,22 +1,23 @@
+#include "../include/function_names.h"
 extern char D_003B5F38[];
 extern char D_003CCE68[];
 
-extern void FUN_0015e478(void *);
-extern void FUN_003857a8(void *);
-extern void FUN_00385a78(void *, int, char *);
-extern void FUN_00385c10(void *);
+extern void GadsManager_construct(void *);
+extern void DArray_DataTable_construct(void *);
+extern void HashTable_CellHashKey_GadsQueryResult_construct(void *, int, char *);
+extern void DArray_GadsManagerImpl_LoadData_construct(void *);
 
-char *FUN_0015dca0(char *self)
+char *GadsManagerImpl_construct(char *self)
 {
     int none;
 
-    FUN_0015e478(self);
+    GadsManager_construct(self);
 
     *(char **)self = D_003B5F38;
 
-    FUN_003857a8(self + 4);
+    DArray_DataTable_construct(self + 4);
 
-    FUN_00385a78(
+    HashTable_CellHashKey_GadsQueryResult_construct(
         self + 0x18,
         0x2CEC,
         D_003CCE68
@@ -29,7 +30,7 @@ char *FUN_0015dca0(char *self)
     asm("" : "=r"(none) : "0"(none));
     *(int *)(self + 0x54) = none;
 
-    FUN_00385c10(self + 0x5C);
+    DArray_GadsManagerImpl_LoadData_construct(self + 0x5C);
 
     *(int *)(self + 0x70) = 0;
 

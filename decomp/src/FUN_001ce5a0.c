@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 asm(".extern D_003F8870, 4");
 
@@ -113,7 +115,7 @@ typedef void (*PFR)(V3 *, void *);
 
 extern f32 sqrtf(f32);
 extern void FUN_00106938(void *, void *, s32, f32, f32);
-extern void FUN_00106f48(void *, void *, f32);
+extern void FUN_00106f48(f32, void *, void *);
 extern s32 FUN_001085f8(void *);
 extern s32 FUN_00108660(void *, s32, f32);
 extern s32 FUN_00108860(void *, void *, s32, s32);
@@ -122,19 +124,19 @@ extern void FUN_0011f010(void *, s32);
 extern void FUN_001252a0(void *, void *, void *, s32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
-extern void FUN_0015e4c0(void);
+extern void gads_manager_create(void);
 extern void FUN_0015ead0(s32, f32);
 extern s32 FUN_00167d10(void);
 extern void FUN_00174ae0(void *);
 extern void *FUN_0017b380(s32);
 extern void FUN_0017e2c0(s32, V3 *, s16, void *, s32, V3 *, V3 *, f32);
-extern s32 FUN_00181650(s32);
-extern s64 FUN_00188fc8(void *);
+extern s32 player_is_present(s32);
+extern s64 actor_get_flags(void *);
 extern void FUN_00188fd0(void *, s64);
-extern void FUN_0018c218(V3, f32, f32, s32, s32, s32, s32, s32, s16, s32);
-extern Key *FUN_001a74d8(Key *, char *);
+extern void face_sprite_add(BYREF(V3), f32, f32, s32, s32, s32, s32, s32, s16, s32);
+extern Key *string_key_make(Key *, char *);
 extern void FUN_001ad6f8(V3 *, s32, s32, s32, s32, u32, f32);
-extern void FUN_001adf40(void *, s32, s32, f32, s32, s32);
+extern void FUN_001adf40(void *, s32, s32, s32, s32, f32);
 extern f32 FUN_001b6210(s32, V3 *, s32, f32);
 extern f32 FUN_001bc138(s32, V3 *, V3 *, s32, f32);
 extern s8 FUN_001be480(void *, s16 *, s32);
@@ -147,7 +149,7 @@ extern s16 FUN_001bf778(s32);
 extern void FUN_001c4c88(void *, s16);
 extern void FUN_001c4df8(void *);
 extern s32 FUN_001c5478(struct Obj *, s32, struct In *, V3 *);
-extern s32 FUN_001c7b58(void *, void *, s32, V3 *, f32);
+extern s32 FUN_001c7b58(void *, void *, s32, f32, V3 *);
 extern s32 FUN_001c8be8(void *, f32);
 extern void FUN_001c8d38(void *, struct In *);
 extern s32 FUN_001c98d8(void *, struct In *);
@@ -170,13 +172,13 @@ extern void FUN_001d12f0(struct Self *);
 extern void FUN_001d15b0(struct Self *);
 extern void FUN_001f7c10(void *, void *, void *, char *, char *, s32, s32, s32);
 extern void FUN_001f8018(void *, s32, V3 *, V3 *);
-extern void FUN_0025a200(H **, char *);
-extern char *FUN_0025a298(H **);
-extern char *FUN_0027c0a8(void *, void *, V3 *, s32, V3 *, void *, void *, s32, char *);
+extern void handle_set(H **, char *);
+extern char *handle_target(H **);
+extern char *ActorProjectile_construct_0027c0a8(void *, void *, V3 *, s32, V3 *, void *, void *, s32, char *);
 extern void FUN_0027d468(void *, f32);
-extern s32 FUN_003459c0(f32);
-extern void *FUN_00381fa8(void);
-extern void *FUN_0038e448(void);
+extern s32 lib_fixunssfsi(f32);
+extern void *EffectStunned_type(void);
+extern void *Power_BuffSpeedBurst_type(void);
 
 extern s32 D_003F736C;
 extern s32 D_003F7368;
@@ -247,7 +249,7 @@ static inline V3 v3fastnorm(V3 *v)
 {
     f32 sum = v->x * v->x + v->y * v->y + v->z * v->z;
     u32 bits = *(u32 *)&sum;
-    s32 k = FUN_003459c0((f32)bits * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi((f32)bits * -0.5f + 1.5973587e9f);
     f32 s = *(f32 *)&k;
 
     v3mul(v, s);
@@ -292,7 +294,7 @@ static inline s32 setstate(struct Obj *o, s32 n)
 static inline char **mgr(void)
 {
     if (!D_003F7540)
-        FUN_0015e4c0();
+        gads_manager_create();
     return D_003F7540;
 }
 
@@ -303,9 +305,9 @@ static inline s32 query(s32 off, Key *a, char *x, char *y, char *z)
     char *self = (char *)m + e->d;
     Key b, c;
 
-    FUN_001a74d8(a, x);
-    FUN_001a74d8(&b, y);
-    FUN_001a74d8(&c, z);
+    string_key_make(a, x);
+    string_key_make(&b, y);
+    string_key_make(&c, z);
     return ((PFM)e->f)(self, a, &b, &c);
 }
 
@@ -366,7 +368,7 @@ static inline void first(struct Self *s)
 {
     FUN_001ca228(s->obj, 0.0f);
     s->f10 = s->obj->f1B4;
-    FUN_0025a200(&s->h14, s->obj->f1B4 ? s->obj->f1B4->fC : 0);
+    handle_set(&s->h14, s->obj->f1B4 ? s->obj->f1B4->fC : 0);
 }
 
 #define GET14 FUN_0025a298(&s->h14)
@@ -374,7 +376,7 @@ static inline void first(struct Self *s)
 #define TARGET FUN_0025a298((H **)VCALL(PFP, VCALL(PFP, s->obj, 0x128), 0x18))
 #define ST FUN_001ca4f0(s->obj)
 
-void FUN_001ce5a0(struct Self *s, struct In *in)
+void PlayerStateAttack_v3(struct Self *s, struct In *in)
 {
     V3 t10;
     VK u20, u30, u40;
@@ -461,7 +463,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
     if (hok(&s->h14)) {
         if (FL(GET14) & 0x800000) {
             s->f10 = 0;
-            FUN_0025a200(&s->h14, 0);
+            handle_set(&s->h14, 0);
         }
         if (hok(&s->h14) && el < s->f4C)
             FUN_001cdf40(s);
@@ -470,7 +472,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
         hold = el == s->f4C;
     else {
         hold = el == 0;
-        if (FUN_00181650(idx))
+        if (player_is_present(idx))
             FL(s->obj);
     }
     if (s->b50 == 1)
@@ -492,8 +494,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
 
                 t30 = *POS(s->obj);
                 FUN_0017e2c0(n, &t30, s->obj->ang, s->obj->fA8, 1, &t10, 0, 1.0f);
-                FUN_0018c218(t10, 50.0f, 6000.0f, s->obj->f830->r, s->obj->f830->g, s->obj->f830->b,
-                             0x80 - el, D_003FAC0C, D_003F736C << 6, 7);
+                face_sprite_add(BYREF_ARG(t10), 50.0f, 6000.0f, s->obj->f830->r, s->obj->f830->g, s->obj->f830->b, 0x80 - el, D_003FAC0C, D_003F736C << 6, 7);
             }
         } else if (type == 9) {
             s32 i = 0x40;
@@ -520,7 +521,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
                     {
                         V3 u = v3fastnorm(&t40);
                     }
-                    shot = FUN_0027c0a8(FUN_0017b380(0xD0), s->obj, &t30, -1, &t40, D_006C2ED0.f138,
+                    shot = ActorProjectile_construct_0027c0a8(FUN_0017b380(0xD0), s->obj, &t30, -1, &t40, D_006C2ED0.f138,
                                         D_006C2ED0.f13C, 0x2C, D_003D7C68);
                     FUN_0027d468(shot, pw);
                     q = VCALL(PFP, shot, 0x118);
@@ -547,10 +548,10 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
                 s32 x = VCALL(PFI, TARGET, 0x58);
                 s32 y = VCALL(PFI, TARGET, 0x48);
 
-                FUN_001adf40(p, x, y, 12.0f, 1, 0);
+                FUN_001adf40(p, x, y, 1, 0, 12.0f);
             }
         } else {
-            FUN_0025a200(&s->h14, FUN_001c9c40(s->obj, s->b30));
+            handle_set(&s->h14, FUN_001c9c40(s->obj, s->b30));
             s->f10 = s->obj->f1B4;
         }
         if (hok(&s->h14)) {
@@ -593,10 +594,10 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
                             char *h;
 
                             fl = 0x20000000;
-                            FUN_0025a200(&s->h1C, GET14);
+                            handle_set(&s->h1C, GET14);
                             dirset = 1;
-                            h = FUN_0025a298(&s->h1C);
-                            FUN_00188fd0(h, FL(FUN_0025a298(&s->h1C)) | 0x200);
+                            h = handle_target(&s->h1C);
+                            FUN_00188fd0(h, FL(handle_target(&s->h1C)) | 0x200);
                             t10.x = 0;
                             t10.y = 0;
                             t10.z = 380.0f;
@@ -668,12 +669,12 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
                     H **q = &s->h18;
 
                     if (!s->h18 || s->b42 != 1 || hne(&s->h14, q)) {
-                        FUN_0025a200(q, GET14);
+                        handle_set(q, GET14);
                         s->b47 = 1;
                     } else if (++s->b47 >= 5) {
                         s->b47 = 0;
                         again = 1;
-                        FUN_0025a200(q, 0);
+                        handle_set(q, 0);
                     }
                     }
                 }
@@ -683,7 +684,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
                 char *p = VCALL(PFP, GET14, 0x150);
                 struct VE *e = VENT(p, 0x20);
                 p += e->d;
-                ((PFIP)e->f)(p, FUN_00381fa8());
+                ((PFIP)e->f)(p, EffectStunned_type());
             })) {
                 crit = 1;
                 fl |= 0x800;
@@ -713,7 +714,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
 
                 for (n = s->obj->f1B4; n; n = n->next) {
                     if (n->fC) {
-                        FUN_001c7b58(s->obj, n->fC, fl, 0, 0.0f);
+                        FUN_001c7b58(s->obj, n->fC, fl, 0.0f, 0);
                         if (again)
                             FUN_0011f010(n->fC, FUN_001bf748(idx));
                         if (s->b50 == 6 || s->b50 == 7)
@@ -735,9 +736,9 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
                 s32 hit;
 
                 if (dirset)
-                    hit = FUN_001c7b58(s->obj, GET14, fl, &t10, 0.0f);
+                    hit = FUN_001c7b58(s->obj, GET14, fl, 0.0f, &t10);
                 else
-                    hit = FUN_001c7b58(s->obj, GET14, fl, 0, 0.0f);
+                    hit = FUN_001c7b58(s->obj, GET14, fl, 0.0f, 0);
                 if (!s->obj->f3CC && (FL(GET14) & BIT36) && hit) {
                     s16 ang;
 
@@ -770,7 +771,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
             if (FL(GET14) & 0x800000) {
                 FUN_00174ae0(s->f10);
                 s->f10 = 0;
-                FUN_0025a200(&s->h14, 0);
+                handle_set(&s->h14, 0);
             }
         } else {
             f32 reach = 36.0f;
@@ -870,14 +871,14 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
             s->b46 = 0;
             s->obj->f374 = 0;
             if (s->b50 == 2 && !(D_003FAA60 & 0x400) && hok(&s->h1C)) {
-                if (!(FL(FUN_0025a298(&s->h1C)) & 0x800000)) {
-                    char *t = FUN_0025a298(&s->h1C);
+                if (!(FL(handle_target(&s->h1C)) & 0x800000)) {
+                    char *t = handle_target(&s->h1C);
 
-                    FUN_0025a200(&s->obj->f5EC, t);
+                    handle_set(&s->obj->f5EC, t);
                     setstate(s->obj, 7);
                     return;
                 }
-                FUN_0025a200(&s->h1C, 0);
+                handle_set(&s->h1C, 0);
             }
             s->f20 = 0;
             if (s->b45 == 3) {
@@ -979,7 +980,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
             FUN_001d15b0(s);
             FUN_001d1130(s, p, s1);
             if (s->b50 == 2) {
-                FUN_0025a200(&s->h14, FUN_001cdf00(s));
+                handle_set(&s->h14, FUN_001cdf00(s));
                 if (!hok(&s->h14))
                     first(s);
             } else
@@ -1005,7 +1006,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
         struct VE *e = VENT(q, 0x20);
 
         q += e->d;
-        if (!((PFIP)e->f)(q, FUN_0038e448())) {
+        if (!((PFIP)e->f)(q, Power_BuffSpeedBurst_type())) {
             if (ST == 4 || ST == 1)
                 s->f58 *= 1.5f;
         } else {
@@ -1071,7 +1072,7 @@ void FUN_001ce5a0(struct Self *s, struct In *in)
             } else if (mv && D_003F736C < s->f8) {
                 *&s->f5C = 1;
                 s->f8 = D_003F736C + 0x12;
-                FUN_00106f48(s->obj->fA8, s->obj->slot[s->obj->bAC - 1].res, 0.3f);
+                FUN_00106f48(0.3f, s->obj->fA8, s->obj->slot[s->obj->bAC - 1].res);
                 return;
             }
             if (s->obj->f3DC) {

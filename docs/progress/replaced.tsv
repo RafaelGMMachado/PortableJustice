@@ -1,0 +1,93 @@
+# Fronteiras do port (decomp/tools/closure.py): sistema, função, papel, evidência (TAB).
+# O port reescreve estas funções e tudo o que só elas usam; a busca do fechamento para nelas.
+# Papéis são HIPÓTESES lidas do código; a evidência é o fato observado. Nomes sce* foram reconhecidos por hash das funções do SDK.
+# Só entram as funções que o resto do jogo chama. O desenho 2D/3D e o player Flash ainda não estão aqui.
+save	FUN_0031cf28	Serviço dos pedidos MU_* (criar, ler, gravar, apagar, formatar); os resultados lidos pelos menus ficam em globais	chama sceMcInit; referencia "MU CMD %d args=%d %d", "Justice League Heroes"
+save	FUN_0031ce30	Zera o estado do serviço do memory card	chamada por FUN_0031c410
+save	FUN_0017a2e0	Abre, lê, grava e fecha arquivos no memory card	chama sceMcChdir, sceMcClose, sceMcDelete, sceMcFormat, sceMcGetDir; referencia "OPEN %s", "WRITE: %x %d"
+save	FUN_0017a760	Testa se a operação do memory card terminou	chama sceMcSync; chamada por FUN_00179d48, FUN_0031cf28
+save	FUN_0017a800	Enfileira uma operação do memory card	referencia "------------------------- QUEUE CRASH -----------------", "%d %d %d %d %d"; chamada por FUN_00179dc0, FUN_0031cf28
+audio	FUN_001a0c90	Acrescenta um comando da SPU2 ao buffer	chamada por FUN_001a0cd8, FUN_001a23c8, FUN_001a3750 e mais 1
+audio	FUN_001a0cd8	Envia o buffer de comandos da SPU2 ao IOP	referencia "soundFlushCommandBuffer(): Failed to transfer to IOP"; chamada por FUN_001a2690, FUN_001a52d8
+audio	FUN_001a0e20	Pedido RPC ao módulo de som do IOP	chama sceSifCallRpc; chamada por FUN_001a1800, FUN_001a1828, FUN_001a1850 e mais 9
+audio	FUN_001a1c38	Estado de um stream, pelo lado do EE	chamada por FUN_001a2690, FUN_001a4b80, FUN_001a7138
+audio	FUN_001a1e68	Para um stream	chamada por FUN_001a23c8, FUN_001a5210
+audio	FUN_001a1f20	Abastece os streams com dados do disco	referencia "sound.cpp: add data %d", "sound.cpp dialog stream(%d): load up! %d kbytes from '%s'@%d"; chamada por FUN_001a2690
+audio	FUN_001a2820	Inicializa o IOP e a SPU2	referencia "Error Initialising IOP"; chamada por FUN_001a2cc8, FUN_001a5540
+audio	FUN_001a29d0	Reserva os buffers de stream no IOP	chama sceSifAllocIopHeap, sceSifQueryMaxFreeMemSize; referencia "sound.cpp: maxSize=%dk", "PS2 sound.cpp: made %d allocations"
+audio	FUN_001a2f90	Envia o volume dos streams	chamada por FUN_001a2690, FUN_001a2cc8, FUN_001a2f00
+audio	FUN_001a4180	Envia um banco de sons à memória da SPU2	referencia "Temp Aligned Vag", "Couldn't allocate aligned VAG body copy."; chamada por FUN_001a31b8
+video	FUN_00319460	Inicializa o Bink	chama sceSifAllocIopHeap; chamada por FUN_00147768
+video	FUN_003194b8	Abre um vídeo; pausa o som e devolve a memória de texturas	referencia "Bink buff", "cdrom0:\GAME\CUTS\%s.BIK;1"; chamada por FUN_0031c5a8
+video	FUN_003197c0	Decodifica e mostra um quadro	chama sceDmaGetChan, sceDmaSend; referencia "BINK Error, audio falling behind (dropping a frame now) %d!", "Bink Read error, bailing!"
+video	FUN_00319a38	Diz se há vídeo tocando	chamada por FUN_0031c578
+video	FUN_00319a40	Fecha o vídeo; grava D_003F72B4 = 10, lida fora daqui	chamada por FUN_003194b8, FUN_003197c0, FUN_0031c540
+video	FUN_00319ad8	Volume do vídeo	chamada por FUN_0031c5f8
+video	FUN_00319b10	Abre o vídeo de fundo dos menus	referencia "frontbik.lmp", "WARN: Failed to load Bink SOUND movie '%s'; Bink claims: '%s"; chamada por FUN_0031c618
+video	FUN_00319ba8	Decodifica um quadro do vídeo de fundo	referencia "Bink Read error, bailing!"; chamada por FUN_0031c638
+video	FUN_00319c60	Fecha o vídeo de fundo	chamada por FUN_00319ba8, FUN_0031c658
+controle	FUN_0031c810	Inicializa os controles e abre as portas	chama scePadInit, scePadPortOpen; chamada por FUN_00189ea0
+controle	FUN_0031c8c8	Desliga a vibração dos dois jogadores	chama scePadSetActDirect; chamada por FUN_0018a0a8
+controle	FUN_0031c978	Nome da porta de cada jogador (multitap)	referencia "%d-%c"; chamada por FUN_0018a390
+controle	FUN_0031ca48	Lê o estado do controle e pede o modo DualShock 2	chama scePadEnterPressMode, scePadInfoPressMode, scePadRead, scePadSetActAlign, scePadSetMainMode; chamada por FUN_00116370, FUN_00119418, FUN_0018a390
+leitura	FUN_00175df0	Dispara a leitura assíncrona pendente	chama sceCdRead, sceCdReadIOPm; chamada por FUN_00176558, FUN_00176630, FUN_00176878
+leitura	FUN_00176110	Monta o índice de \GAME\DATA	chama sceCdReadDvdDualInfo, sceCdSearchFile, sceCdStInit, sceSifAllocIopHeap; referencia "\GAME\DATA", "found the data directory"
+leitura	FUN_00176280	Procura um arquivo no índice: setor e tamanho	referencia "%s;1"; chamada por FUN_00176378, FUN_00176558, FUN_00176630 e mais 3
+leitura	FUN_00176630	Pede a leitura assíncrona de um arquivo; avisa o fim por um ponteiro	referencia "'%s' not found"; chamada por FUN_00176720, FUN_00176c10, FUN_0031cf28
+leitura	FUN_00176780	Para o stream do disco	chama sceCdStStop; chamada por FUN_00160488
+leitura	FUN_00176ec0	Entrega um pacote (.lmp) pelo nome; se não está carregado, lê do disco	chama FUN_00176d48, FUN_00380ec0, FUN_00350a48; chamada por FUN_001b9ac8, FUN_00176f38, FUN_00147768 e outras
+alocador	FUN_0017b350	Marca arquivo e linha (função vazia abaixo)	referencia "f:/jla/src/game/MemoryManager.cpp"; chamada por FUN_0015dd88, FUN_0017d000, FUN_001a7770
+alocador	FUN_0017b3f0	Marca arquivo e linha e imprime o heap	referencia "f:/jla/src/game/MemoryManager.cpp"; chamada por FUN_001b3270, FUN_001b35b8, FUN_001b4b48
+alocador	FUN_0017b418	Maior bloco livre	chamada por FUN_00110808, FUN_00160488, FUN_00160988 e mais 10
+alocador	FUN_0017b438	Confere o heap (sempre 1)	chamada por FUN_00160488, FUN_00160d58, FUN_00175520
+alocador	FUN_0017b458	Libera memória	chamada por FUN_00112d00, FUN_00148fa0, FUN_0014a180 e mais 31
+alocador	FUN_0017b478	Aloca memória	chamada por FUN_00112988, FUN_00148e00, FUN_0014a200 e mais 31
+alocador	FUN_0017b498	Cria o heap geral e os pools	chamada por FUN_00147768
+alocador	FUN_0017b4b8	Muda o tamanho; encolher mantém o endereço	chamada por FUN_00174ff0, FUN_00381a28, FUN_00384f30 e mais 4
+alocador	FUN_0017b4e0	Total de memória livre	chamada por FUN_00110808, FUN_0015ec98, FUN_00160488 e mais 13
+alocador	FUN_0017c388	Troca o gancho externo do alocador	chamada por FUN_00174f88, FUN_00174ff0, FUN_00175058
+alocador	FUN_0017c390	Aloca: gancho, pool de tamanho fixo ou heap geral; só o heap geral zera o bloco	chamada por FUN_001168a0, FUN_0017b380, FUN_0017b478 e mais 3
+alocador	FUN_0017c548	Libera no pool ou heap dono do ponteiro	chamada por FUN_00116370, FUN_0017b3b0, FUN_0017b458 e mais 3
+alocador	FUN_0017c618	Compacta os pools e o heap geral	chamada por FUN_00160d58, FUN_001b35b8, FUN_0032eee0 e mais 4
+alocador	FUN_0017c690	Imprime o heap	chamada por FUN_00160d58, FUN_0017b3f0, FUN_0017b670
+alocador	FUN_0017c6b8	Estatística dos blocos do heap por nome, usada na depuração de strings	chamada por FUN_001a75b0
+alocador	FUN_0017ca68	Constrói um pool	referencia "%s_%p"; chamada por FUN_0017c838, FUN_0017d2d0, FUN_001965a8 e mais 6
+alocador	FUN_0017cb00	Destrói um pool	chamada por FUN_001965a8, FUN_001a9ec0, FUN_00328548 e mais 1
+alocador	FUN_0017cb98	Redefine o tamanho dos itens do pool	chamada por FUN_00385858, FUN_0038bb88, FUN_0038bf40 e mais 1
+alocador	FUN_0017cbf8	Aloca um item do pool; não zera	chamada por FUN_0017c390, FUN_00192d98, FUN_00193290 e mais 7
+alocador	FUN_0017cc70	Devolve um item ao pool	chamada por FUN_0017c548, FUN_00192a10, FUN_00192e50 e mais 14
+alocador	FUN_0017cc90	Libera todos os blocos do pool	chamada por FUN_0017c2a8, FUN_0017cb00, FUN_0017cb98 e mais 6
+alocador	FUN_0017ce48	Devolve os blocos do pool que ficaram livres	chamada por FUN_0015c5d0, FUN_0017c618, FUN_00193cc0 e mais 2
+alocador	FUN_0017d000	Imprime o uso do pool	referencia "============================================================", "MemPool Dump (name = %s):"; chamada por FUN_001a7770, FUN_00385cc0, FUN_0038b0f0 e mais 2
+amx	FUN_00322c10	Reloca o código do script (hipótese: amx_BrowseRelocate)	chamada só por amx_Init (FUN_003230d0); chama o interpretador FUN_00323c80; chamada por FUN_003230d0
+amx	FUN_00323308	Tamanho máximo dos nomes (hipótese: amx_NameLength)	lê defsize e nametable do cabeçalho AMX; chamada por FUN_0019de28, FUN_0019df60, FUN_0019e118
+amx	FUN_00323368	Quantidade de funções nativas do script (amx_NumNatives)	chamada por FUN_0019c868 (RegisterNativeFunctions); chamada por FUN_0019c868
+amx	FUN_003233d0	Nome de uma função nativa do script (amx_GetNative)	chamada por FUN_0019c868 (RegisterNativeFunctions); chamada por FUN_0019c868
+amx	FUN_00325d18	Endereço do script para ponteiro, com verificação de limites (amx_GetAddr)	compara o endereço com hea, stk e stp do AMX e devolve 5 (AMX_ERR_MEMACCESS) fora deles; chamada por FUN_00101d10, FUN_0019d198, FUN_0019dee8 e mais 2
+amx	FUN_003260b0	Cópia de string do script (hipótese: amx_GetString)	chamada pelos leitores de string de script; chamada por FUN_0019d198, FUN_00326368
+amx	FUN_00326478	Nativa floatround	está na tabela de nativas D_003AA428 (float); casos 1 a 3 escolhem piso ou teto; endereço tomado por FUN_00326920
+amx	FUN_00326770	Converte graus ou grados em radianos para seno, cosseno e tangente	multiplica por pi e divide por 180 ou 200 (constantes double); chamada por FUN_00326838, FUN_00326878, FUN_003268b8
+quadro	FUN_0011a580	Espera o semáforo do fim do desenho	chamada por FUN_00147e60
+quadro	FUN_0011afd0	Entrega a lista de desenho do quadro	chamada por FUN_00119418, FUN_00147c80, FUN_0014fa38
+quadro	FUN_0011b000	Inicializa os canais de DMA e as interrupções do desenho	chama sceDmaGetChan; chamada por FUN_00147768
+quadro	FUN_00145d40	Interrupção de vblank: conta quadros e troca a imagem	endereço tomado por FUN_00147768
+quadro	FUN_001460b8	Carrega os módulos do IOP	chama sceCdInit, sceCdMmode, sceFsReset, sceSifInitIopHeap, sceSifInitRpc; referencia "cdrom0:\GAME\0MOD\DNAS300.IMG;1", "sio2man.irx"
+quadro	FUN_00146208	Configura os canais de DMA do desenho	chama sceDmaGetChan; chamada por FUN_00147768
+quadro	FUN_00146298	Grava as constantes na memória da VU1	chama sceDmaSend, sceDmaSync, sceGsSyncV; chamada por FUN_00147768
+quadro	FUN_00146b28	Cria os buffers de imagem e os pacotes de exibição	chama sceDmaSend; chamada por FUN_00147768
+quadro	FUN_00146e50	Início do quadro: limpa e seleciona o buffer	chama sceDmaSend; chamada por FUN_00147c80
+quadro	FUN_001472a8	Fim do quadro: pacote de exibição	chama sceDmaSend; chamada por FUN_00147e60
+quadro	FUN_00147d38	Reinicia as listas de desenho do quadro	chamada por FUN_00147c80
+quadro	FUN_001481d8	Espera e reenvia pelo canal do GIF	chama sceDmaGetChan, sceDmaSendN; chamada por FUN_001171a8
+quadro	FUN_001af2d0	Cria a thread de envio de texturas	chamada por FUN_00147768
+quadro	FUN_001af518	Fecha a lista de texturas do quadro (hipótese)	chamada por FUN_00147e60
+quadro	FUN_001b1788	Acorda a thread de texturas	chamada por FUN_001171a8
+quadro	FUN_001b2410	Carrega uma página de textura sempre presente	referencia "(texture) always loaded page", "%s.tex"; chamada por FUN_001b4b48
+quadro	FUN_001b25d0	Cache de texturas do mundo: escolhe as páginas mais próximas da câmera e as lê do disco	referencia "%s.tex"; chamada por FUN_001171a8, FUN_003194b8
+quadro	FUN_001b2fe8	Encerra e limpa o cache de texturas	chamada por FUN_00160488
+quadro	FUN_001b3390	Aloca o buffer do cache de texturas	referencia "textureCacheBuffer"; chamada por FUN_001171a8, FUN_00147768
+quadro	FUN_001b35b8	Devolve o buffer do cache de texturas	referencia "textureCacheBuffer", "*** Releasing PS2 Texture Cache Buffer.."; chamada por FUN_001a6068, FUN_00319a40
+quadro	FUN_001b36c0	Toma o buffer do cache de texturas para outro uso	chamada por FUN_001a6068, FUN_003194b8
+quadro	FUN_001aed90	Prepara uma textura carregada: ponteiros relativos viram absolutos	referencia "Texture: Width = %d, Height = %d"; chamada por FUN_001171a8, FUN_0014d3c0, FUN_001752c0 e mais 2
+quadro	FUN_001b3560	Descarta as páginas de uma textura	chamada por FUN_00175880, FUN_001b25d0, FUN_001b4de0 e mais 1
+agua	FUN_00100000	simulação da superfície da água (MMI à mão; usa sp, gp e ra como registradores comuns, sem forma em C compilado)	versão nativa em port/game/water.cpp; tests/test_port_water.py compara com os bytes do ELF (24 grades aleatórias e 6 superfícies do savestate 06), tudo igual

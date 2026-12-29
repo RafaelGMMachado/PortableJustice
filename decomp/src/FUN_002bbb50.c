@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 struct VEntry {
     short delta;
     short index;
@@ -6,12 +7,12 @@ struct VEntry {
 struct Obj { struct VEntry *vt; };
 struct Z { char pad[0xC]; int fC; };
 struct Q { char pad[4]; struct Z *f4; char pad2[8]; unsigned flags; };
-extern void *FUN_0025a298(void *);
+extern void *handle_target(void *);
 #define CALL(c) self->vt[5].fn((char *)self + self->vt[5].delta, r, c)
 
-void FUN_002bbb50(struct Obj *self, struct Q *q)
+void StandardAction_v3(struct Obj *self, struct Q *q)
 {
-    void *r = FUN_0025a298(q);
+    void *r = handle_target(q);
     unsigned f = q->flags;
     if (f & 0x7C000000) {
         int has = 0;

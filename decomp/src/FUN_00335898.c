@@ -1,5 +1,6 @@
 /* Responde aos comandos "get" da interface (filmes Flash): compara o nome do comando e grava as variáveis e os
  * textos do filme `self`. Nomes e papéis são hipóteses; os textos vêm dos próprios dados. */
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 /* tamanhos conhecidos: o montador usa gp nesses dois */
@@ -198,16 +199,16 @@ extern const char D_003FA4E8[]; /* "_bio" */
 extern const char D_003FA4F0[]; /* "bio" */
 extern const char D_003FA4F8[]; /* "TEAMS" */
 
-extern s32 FUN_00374f74(const char *, const char *);           /* strcmp */
-extern s32 FUN_00378d18(const char *, const char *);           /* strcasecmp */
-extern s32 FUN_003754d8(const char *, const char *, u32);      /* strncmp */
-extern s32 FUN_00375cc8(char *, const char *, ...);            /* sprintf */
-extern char *FUN_003750c0(char *, const char *);               /* strcpy */
-extern char *FUN_00374ca4(char *, const char *);               /* strcat */
-extern u32 FUN_003751d8(const char *);                         /* strlen */
-extern s32 FUN_00376cc0(const char *);                         /* atoi */
-extern void FUN_00380ec0(s32, const char *, ...);              /* log */
-extern void FUN_00333fb0(void *, const char *, const char *, s32); /* grava a variável */
+extern s32 lib_strcmp(const char *, const char *);           /* strcmp */
+extern s32 lib_strcasecmp(const char *, const char *);           /* strcasecmp */
+extern s32 lib_strncmp(const char *, const char *, u32);      /* strncmp */
+extern s32 lib_sprintf(char *, const char *, ...);            /* sprintf */
+extern char *lib_strcpy(char *, const char *);               /* strcpy */
+extern char *lib_strcat(char *, const char *);               /* strcat */
+extern u32 lib_strlen(const char *);                         /* strlen */
+extern s32 lib_atoi(const char *);                         /* atoi */
+extern void debug_print(s32, const char *, ...);              /* log */
+extern void flash_set_variable(void *, const char *, const char *, s32); /* grava a variável */
 extern void FUN_00331e50(void *, const char *, const char *);  /* grava o texto */
 extern void FUN_00331ef0(void *, const char *, u16 *);         /* grava o texto em 16 bits */
 extern void *FUN_00331ad0(void *, const char *, s32);          /* procura o filho */
@@ -215,18 +216,18 @@ extern void FUN_001485d0(u16 *, u16 *);
 extern void FUN_00148600(u16 *, const char *);
 extern void FUN_001486b0(u16 *, u16 *);
 extern void FUN_00148708(u16 *, const char *);
-extern void FUN_0015e4c0(void);
-extern void FUN_001aa2a0(void);
-extern Key *FUN_001a74d8(Key *, const char *);
+extern void gads_manager_create(void);
+extern void string_manager_create(void);
+extern Key *string_key_make(Key *, const char *);
 extern s32 FUN_00335778(char *);
 extern s32 FUN_001105a0(void);
 extern s32 FUN_001105c0(s32);
 extern s32 FUN_00110560(void);
 extern char *FUN_00110580(void);
 extern s32 FUN_00110340(void);
-extern s32 FUN_001cce68(s32);
+extern signed char player_pad_index(s32);
 extern s32 FUN_001ccca8(s32);
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 extern s32 FUN_001aa800(s32);
 extern s32 FUN_001cd0c0(Slot *);
 extern s32 FUN_001aa6a8(s32, s32);
@@ -249,7 +250,7 @@ extern f32 FUN_001abd20(s32);
 static inline Obj *bank(void)
 {
     if (D_003F7540 == 0)
-        FUN_0015e4c0();
+        gads_manager_create();
     return D_003F7540;
 }
 
@@ -294,9 +295,9 @@ static inline char *bank_text(Key *k0, Key *k1, Key *k2, const char *table, cons
     VEnt *e = &o->vt[12];
     void *self = (char *)o + e->delta;
 
-    FUN_001a74d8(k0, table);
-    FUN_001a74d8(k1, name);
-    FUN_001a74d8(k2, field);
+    string_key_make(k0, table);
+    string_key_make(k1, name);
+    string_key_make(k2, field);
     return ((TextFn)e->fn)(self, k0, k1, k2);
 }
 
@@ -359,7 +360,7 @@ typedef union {
 #define PERCENT(x) ((s32)((x) * 100.0f + 0.5f))
 #define ROUND(x) ((s32)((x) + 0.5f))
 
-void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
+void flash_command_get(Movie *self, const char *cmd, char *arg, s32 v)
 {
     char num[16];
     char name[64];
@@ -367,70 +368,70 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
     Scratch u;
 
     if (IS(D_003FA308)) {
-        FUN_00375cc8(buf, D_003FA258, FUN_001105a0());
-        FUN_00333fb0(self, D_003FA310, buf, 0);
+        lib_sprintf(buf, D_003FA258, FUN_001105a0());
+        flash_set_variable(self, D_003FA310, buf, 0);
     } else if (IS(D_003EE130)) {
         s32 id;
         s32 active;
         s32 i;
 
-        FUN_00375cc8(name, D_003FA258, D_003FABF0);
-        FUN_00333fb0(self, D_003EE140, name, 0);
-        FUN_00375cc8(name, D_003FA258, D_003FABCC);
-        FUN_00333fb0(self, D_003EE150, name, 0);
+        lib_sprintf(name, D_003FA258, D_003FABF0);
+        flash_set_variable(self, D_003EE140, name, 0);
+        lib_sprintf(name, D_003FA258, D_003FABCC);
+        flash_set_variable(self, D_003EE150, name, 0);
         if (D_003FABF4 == 2)
             D_003F8058 = 0;
         else
             D_003F8058 = 1;
-        FUN_00375cc8(name, D_003FA258, 23);
-        FUN_00333fb0(self, D_003EE160, name, 0);
+        lib_sprintf(name, D_003FA258, 23);
+        flash_set_variable(self, D_003EE160, name, 0);
         active = 1;
-        FUN_00375cc8(num, D_003FA258, FUN_00335778(D_00575A21));
-        FUN_00333fb0(self, D_003EE170, num, 0);
+        lib_sprintf(num, D_003FA258, FUN_00335778(D_00575A21));
+        flash_set_variable(self, D_003EE170, num, 0);
         for (i = 0; i < 2; i++) {
-            s32 hero = FUN_001cce68(i);
+            s32 hero = player_pad_index(i);
             Slot *slot = &D_006C2D60[hero];
             s32 n = hero + 1;
             s32 powers;
             s32 j;
 
             id = slot->id;
-            if (slot->actor != 0 && !(FUN_00188fc8(slot->actor) & 0x800000) && FUN_001ccca8(hero) == 0)
+            if (slot->actor != 0 && !(actor_get_flags(slot->actor) & 0x800000) && FUN_001ccca8(hero) == 0)
                 active = n;
-            FUN_00375cc8(name, D_003FA318, n);
-            FUN_00375cc8(buf, D_003FA258, id);
-            FUN_00333fb0(self, name, buf, 0);
-            FUN_00374ca4(name, D_003FA320);
-            FUN_00375cc8(buf, D_003FA328, id + 0x50);
-            FUN_00333fb0(self, name, buf, 0);
-            FUN_00375cc8(name, D_003EE180, n);
-            FUN_00375cc8(buf, D_003FA258, FUN_001aa800(id));
-            FUN_00333fb0(self, name, buf, 0);
+            lib_sprintf(name, D_003FA318, n);
+            lib_sprintf(buf, D_003FA258, id);
+            flash_set_variable(self, name, buf, 0);
+            lib_strcat(name, D_003FA320);
+            lib_sprintf(buf, D_003FA328, id + 0x50);
+            flash_set_variable(self, name, buf, 0);
+            lib_sprintf(name, D_003EE180, n);
+            lib_sprintf(buf, D_003FA258, FUN_001aa800(id));
+            flash_set_variable(self, name, buf, 0);
             powers = FUN_001cd0c0(slot) + 4;
-            FUN_00375cc8(buf, D_003EE190, n);
-            FUN_00375cc8(name, D_003FA258, powers);
-            FUN_00333fb0(self, buf, name, 1);
+            lib_sprintf(buf, D_003EE190, n);
+            lib_sprintf(name, D_003FA258, powers);
+            flash_set_variable(self, buf, name, 1);
             for (j = 0; j < powers; j++) {
                 s32 k;
                 s32 level = FUN_001aa6a8(id, j);
 
                 FUN_001aa650(u.power, id, j, powers);
-                FUN_00375cc8(name, D_003EE1A0, n, j + 1);
-                FUN_00333fb0(self, name, u.power, 0);
-                FUN_00375cc8(D_006D5650, D_003EE1B0, n, j + 1);
-                FUN_00375cc8(num, D_003FA258, level);
-                FUN_00333fb0(self, D_006D5650, num, 0);
+                lib_sprintf(name, D_003EE1A0, n, j + 1);
+                flash_set_variable(self, name, u.power, 0);
+                lib_sprintf(D_006D5650, D_003EE1B0, n, j + 1);
+                lib_sprintf(num, D_003FA258, level);
+                flash_set_variable(self, D_006D5650, num, 0);
                 for (k = 0; k < 5; k++) {
                     s32 boost = FUN_001acaf0(id, j, k);
 
-                    FUN_00375cc8(D_006D5650, D_003EE1C0, n, j + 1, k + 1);
-                    FUN_00375cc8(num, D_003FA258, boost);
-                    FUN_00333fb0(self, D_006D5650, num, 0);
+                    lib_sprintf(D_006D5650, D_003EE1C0, n, j + 1, k + 1);
+                    lib_sprintf(num, D_003FA258, boost);
+                    flash_set_variable(self, D_006D5650, num, 0);
                 }
             }
         }
-        FUN_00375cc8(name, D_003FA258, active);
-        FUN_00333fb0(self, D_003EE1D8, name, 0);
+        lib_sprintf(name, D_003FA258, active);
+        flash_set_variable(self, D_003EE1D8, name, 0);
     } else if (IS(D_003EE1E8)) {
         s32 used = 0;
         s32 total = 0;
@@ -444,30 +445,30 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
             if (item[0] == 'b') {
                 char *kind = item + 6;
                 s32 type = 1;
-                s32 len = FUN_003751d8(kind) - 1;
+                s32 len = lib_strlen(kind) - 1;
                 s32 level;
                 s32 j;
 
-                if (FUN_003754d8(kind, D_003FA330, len) == 0)
+                if (lib_strncmp(kind, D_003FA330, len) == 0)
                     type = 5;
-                else if (FUN_003754d8(kind, D_003FA338, len) == 0)
+                else if (lib_strncmp(kind, D_003FA338, len) == 0)
                     type = 7;
-                else if (FUN_003754d8(kind, D_003EE1F8, len) == 0)
+                else if (lib_strncmp(kind, D_003EE1F8, len) == 0)
                     type = 4;
-                else if (FUN_003754d8(kind, D_003EE208, len) == 0)
+                else if (lib_strncmp(kind, D_003EE208, len) == 0)
                     type = 3;
-                else if (FUN_003754d8(kind, D_003FA340, len) == 0)
+                else if (lib_strncmp(kind, D_003FA340, len) == 0)
                     type = 6;
-                else if (FUN_003754d8(kind, D_003FA348, len) == 0)
+                else if (lib_strncmp(kind, D_003FA348, len) == 0)
                     type = 2;
-                level = FUN_00376cc0(kind + len);
+                level = lib_atoi(kind + len);
                 type--;
-                FUN_00375cc8(num, D_003FA258, type * 10 + level);
+                lib_sprintf(num, D_003FA258, type * 10 + level);
                 if (count != 0) {
                     j = count;
                     do {
-                        FUN_00375cc8(D_006D5650, D_003EE218, ++used);
-                        FUN_00333fb0(self, D_006D5650, num, 0);
+                        lib_sprintf(D_006D5650, D_003EE218, ++used);
+                        flash_set_variable(self, D_006D5650, num, 0);
                         j--;
                     } while (j != 0);
                 }
@@ -476,11 +477,11 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
             }
         }
         for (i = used + 1; i < 32; i++) {
-            FUN_00375cc8(D_006D5650, D_003EE218, i);
-            FUN_00333fb0(self, D_006D5650, D_003FA350, 0);
+            lib_sprintf(D_006D5650, D_003EE218, i);
+            flash_set_variable(self, D_006D5650, D_003FA350, 0);
         }
-        FUN_00375cc8(D_006D5650, D_003FA258, total);
-        FUN_00333fb0(self, D_003EE228, D_006D5650, 0);
+        lib_sprintf(D_006D5650, D_003FA258, total);
+        flash_set_variable(self, D_003EE228, D_006D5650, 0);
     } else if (IS(D_003EE238)) {
         s32 n = bank_count(u.k[0], D_003EE120);
         s32 k = 0;
@@ -489,54 +490,54 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
         for (i = n - 4; i < n; i++) {
             char *level = bank_name(u.k[0], D_003EE120, i);
 
-            FUN_00375cc8(buf, D_003EE250, k++);
-            FUN_00375cc8(num, D_003FA258, i);
-            FUN_00333fb0(self, buf, num, 0);
+            lib_sprintf(buf, D_003EE250, k++);
+            lib_sprintf(num, D_003FA258, i);
+            flash_set_variable(self, buf, num, 0);
             __builtin_memcpy(name, D_003EE260, 15);
-            FUN_00374ca4(name, level);
-            FUN_00374ca4(buf, D_003FA358);
-            FUN_00333fb0(self, buf, name, 0);
+            lib_strcat(name, level);
+            lib_strcat(buf, D_003FA358);
+            flash_set_variable(self, buf, name, 0);
         }
     } else if (IS(D_003EE270)) {
         s32 i;
 
         for (i = 0; i < 15; i++) {
-            FUN_00375cc8(buf, D_003EE280, i);
+            lib_sprintf(buf, D_003EE280, i);
             if (hero_unlocked(i) || FUN_001105c0(i))
-                FUN_00333fb0(self, buf, D_003FA360, 0);
+                flash_set_variable(self, buf, D_003FA360, 0);
             else
-                FUN_00333fb0(self, buf, D_003FA350, 0);
-            FUN_00375cc8(buf, D_003EE290, i);
+                flash_set_variable(self, buf, D_003FA350, 0);
+            lib_sprintf(buf, D_003EE290, i);
             if (i < 7 && !(i == 3 && FUN_001105a0() == 11))
-                FUN_00375cc8(num, D_003FA258, FUN_001c01b0(i));
+                lib_sprintf(num, D_003FA258, FUN_001c01b0(i));
             else
                 __builtin_memcpy(num, D_003FA360, 2);
-            FUN_00333fb0(self, buf, num, 0);
+            flash_set_variable(self, buf, num, 0);
         }
     } else if (IS(D_003FA368)) {
-        FUN_00333fb0(self, D_003FA370, FUN_00111718(D_004C0120) ? D_003FA360 : D_003FA350, 0);
-        FUN_00333fb0(self, D_003FA378, FUN_00111728(D_004C0120) ? D_003FA360 : D_003FA350, 0);
-        FUN_00333fb0(self, D_003FA380, FUN_001116f0(D_004C0120) ? D_003FA360 : D_003FA350, 0);
-        FUN_00333fb0(self, D_003FA388, FUN_0010a648(D_003FABF8) == 7 ? D_003FA360 : D_003FA350, 0);
-        FUN_00333fb0(self, D_003FA390, FUN_00111750(D_004C0120) ? D_003FA360 : D_003FA350, 0);
-        FUN_00375cc8(num, D_003FA258, D_003A5CE0[D_006C2D60[D_003FA174].id].level);
-        FUN_00333fb0(self, D_003FA398, num, 0);
+        flash_set_variable(self, D_003FA370, FUN_00111718(D_004C0120) ? D_003FA360 : D_003FA350, 0);
+        flash_set_variable(self, D_003FA378, FUN_00111728(D_004C0120) ? D_003FA360 : D_003FA350, 0);
+        flash_set_variable(self, D_003FA380, FUN_001116f0(D_004C0120) ? D_003FA360 : D_003FA350, 0);
+        flash_set_variable(self, D_003FA388, FUN_0010a648(D_003FABF8) == 7 ? D_003FA360 : D_003FA350, 0);
+        flash_set_variable(self, D_003FA390, FUN_00111750(D_004C0120) ? D_003FA360 : D_003FA350, 0);
+        lib_sprintf(num, D_003FA258, D_003A5CE0[D_006C2D60[D_003FA174].id].level);
+        flash_set_variable(self, D_003FA398, num, 0);
     } else if (IS(D_003EE2A0)) {
-        FUN_00375cc8(buf, D_003FA258, FUN_0018a808());
-        FUN_00333fb0(self, D_003EE2B0, buf, 0);
+        lib_sprintf(buf, D_003FA258, FUN_0018a808());
+        flash_set_variable(self, D_003EE2B0, buf, 0);
     } else if (IS(D_003EE2C0)) {
         if (v < 7) {
             if (v == 3 && FUN_001105a0() == 11)
                 __builtin_memcpy(buf, D_003FA3A0, 2);
             else
-                FUN_00375cc8(buf, D_003FA258, FUN_001c0210(v) + 1);
+                lib_sprintf(buf, D_003FA258, FUN_001c0210(v) + 1);
         } else {
             __builtin_memcpy(buf, D_003FA360, 2);
         }
-        FUN_00333fb0(self, D_003EE2D0, buf, 0);
+        flash_set_variable(self, D_003EE2D0, buf, 0);
     } else if (IS(D_003EE2E0)) {
-        FUN_00375cc8(buf, D_003FA258, D_003FA224);
-        FUN_00333fb0(self, D_003FA3A8, buf, 0);
+        lib_sprintf(buf, D_003FA258, D_003FA224);
+        flash_set_variable(self, D_003FA3A8, buf, 0);
     } else if (IS(D_003EE2F0)) {
         s32 n = FUN_001198b0();
         s32 i;
@@ -546,31 +547,31 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
 
             if (v + i >= n)
                 return;
-            FUN_00375cc8(num, D_003FA3B0, i);
+            lib_sprintf(num, D_003FA3B0, i);
             clip = FUN_00331ad0(self, num, 0);
             if (clip != 0)
                 FUN_00331ef0(clip, D_003FA3B8, loc(D_003A5390[v + i], D_003EE300));
         }
     } else if (IS(D_003EE310)) {
-        FUN_00375cc8(buf, D_003FA258, D_003FBF4A);
-        FUN_00333fb0(self, D_003EE320, buf, 0);
+        lib_sprintf(buf, D_003FA258, D_003FBF4A);
+        flash_set_variable(self, D_003EE320, buf, 0);
     } else if (IS(D_003EE330)) {
         s32 n = bank_count(u.k[0], D_003EE120);
         s32 cur = 0;
         s32 i;
 
-        FUN_00375cc8(num, D_003FA258, n);
-        FUN_00333fb0(self, D_003FA3C0, num, 0);
+        lib_sprintf(num, D_003FA258, n);
+        flash_set_variable(self, D_003FA3C0, num, 0);
         for (i = 0; i < n; i++) {
             char *level = bank_name(u.k[0], D_003EE120, i);
 
-            if (FUN_00378d18(D_00575A21, level) == 0) {
+            if (lib_strcasecmp(D_00575A21, level) == 0) {
                 cur = i;
                 break;
             }
         }
-        FUN_00375cc8(num, D_003FA258, cur);
-        FUN_00333fb0(self, D_003EE340, num, 0);
+        lib_sprintf(num, D_003FA258, cur);
+        flash_set_variable(self, D_003EE340, num, 0);
     } else if (IS(D_003EE350)) {
         s32 n = bank_count(u.k[0], D_003EE120);
         s32 i;
@@ -580,12 +581,12 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
                 char *level = bank_name(u.k[0], D_003EE120, v + i);
                 void *clip;
 
-                FUN_00375cc8(num, D_003FA3C8, i);
+                lib_sprintf(num, D_003FA3C8, i);
                 clip = FUN_00331ad0(self, num, 0);
                 if (clip != 0) {
-                    FUN_003750c0(name, level);
-                    FUN_00374ca4(name, D_003FA3D0);
-                    FUN_00374ca4(name, bank_text(&u.k[0], &u.k[1], &u.k[2], D_003EE120, level, D_003EE360));
+                    lib_strcpy(name, level);
+                    lib_strcat(name, D_003FA3D0);
+                    lib_strcat(name, bank_text(&u.k[0], &u.k[1], &u.k[2], D_003EE120, level, D_003EE360));
                     FUN_00331e50(clip, D_003FA358, name);
                 }
             }
@@ -595,60 +596,60 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
 
         if (objective[0] != 0) {
             __builtin_memcpy(name, D_003EE388, 20);
-            FUN_00374ca4(name, objective);
-            FUN_00333fb0(self, D_003FA3D8, name, 1);
+            lib_strcat(name, objective);
+            flash_set_variable(self, D_003FA3D8, name, 1);
         } else {
-            FUN_00333fb0(self, D_003FA3D8, D_003EE3A0, 1);
+            flash_set_variable(self, D_003FA3D8, D_003EE3A0, 1);
         }
     } else if (IS(D_003FA3E0)) {
-        FUN_00375cc8(name, D_003FA258, D_003FA818);
-        FUN_00333fb0(self, D_003FA3E8, name, 0);
+        lib_sprintf(name, D_003FA258, D_003FA818);
+        flash_set_variable(self, D_003FA3E8, name, 0);
     } else if (IS(D_003EE3C0)) {
-        FUN_00375cc8(buf, D_003FA258, FUN_00110560() >> 1);
-        FUN_00333fb0(self, D_003EE3D0, buf, 0);
-        FUN_00333fb0(self, D_003EE3E0, buf, 0);
+        lib_sprintf(buf, D_003FA258, FUN_00110560() >> 1);
+        flash_set_variable(self, D_003EE3D0, buf, 0);
+        flash_set_variable(self, D_003EE3E0, buf, 0);
     } else if (IS(D_003FA3F0)) {
-        FUN_00375cc8(name, D_003FA258, PERCENT(D_003F72C8));
-        FUN_00333fb0(self, D_003EE3F0, name, 0);
-        FUN_00375cc8(name, D_003FA258, PERCENT(D_003F7F80));
-        FUN_00333fb0(self, D_003EE400, name, 0);
-        FUN_00375cc8(name, D_003FA258, PERCENT(FUN_00166340()));
-        FUN_00333fb0(self, D_003EE410, name, 0);
-        FUN_00375cc8(name, D_003FA258, PERCENT(D_003F860C));
-        FUN_00333fb0(self, D_003EE420, name, 0);
-        FUN_00375cc8(name, D_003FA258, D_003FA9A4);
-        FUN_00333fb0(self, D_003EE430, name, 0);
-        FUN_00375cc8(name, D_003FA258, D_003F7DF8);
-        FUN_00333fb0(self, D_003EE440, name, 0);
+        lib_sprintf(name, D_003FA258, PERCENT(D_003F72C8));
+        flash_set_variable(self, D_003EE3F0, name, 0);
+        lib_sprintf(name, D_003FA258, PERCENT(D_003F7F80));
+        flash_set_variable(self, D_003EE400, name, 0);
+        lib_sprintf(name, D_003FA258, PERCENT(FUN_00166340()));
+        flash_set_variable(self, D_003EE410, name, 0);
+        lib_sprintf(name, D_003FA258, PERCENT(D_003F860C));
+        flash_set_variable(self, D_003EE420, name, 0);
+        lib_sprintf(name, D_003FA258, D_003FA9A4);
+        flash_set_variable(self, D_003EE430, name, 0);
+        lib_sprintf(name, D_003FA258, D_003F7DF8);
+        flash_set_variable(self, D_003EE440, name, 0);
     } else if (IS(D_003FA3F8)) {
         if (self->parent != 0)
-            FUN_00380ec0(0x40000, D_003EE450, self->parent->name);
+            debug_print(0x40000, D_003EE450, self->parent->name);
     } else if (IS(D_003EE468)) {
-        FUN_00333fb0(self, D_003EE478, D_003FA400, 0);
-        FUN_00333fb0(self, D_003FA408, D_003FA1A8 ? D_003FA360 : D_003FA350, 0);
+        flash_set_variable(self, D_003EE478, D_003FA400, 0);
+        flash_set_variable(self, D_003FA408, D_003FA1A8 ? D_003FA360 : D_003FA350, 0);
     } else if (IS(D_003FA410)) {
-        FUN_00375cc8(name, D_003FA258, D_003FABF0);
-        FUN_00333fb0(self, D_003EE140, name, 0);
+        lib_sprintf(name, D_003FA258, D_003FABF0);
+        flash_set_variable(self, D_003EE140, name, 0);
         if (FUN_0019a390())
-            FUN_00333fb0(self, D_003FA418, D_003FA360, 0);
+            flash_set_variable(self, D_003FA418, D_003FA360, 0);
     } else if (IS(D_003EE488)) {
         s32 i;
 
         for (i = 0; i < 2; i++) {
-            s32 hero = FUN_001cce68(i);
+            s32 hero = player_pad_index(i);
 
-            FUN_00375cc8(name, D_003EE498, i);
-            FUN_00375cc8(buf, D_003FA258, hero);
-            FUN_00333fb0(self, name, buf, 0);
+            lib_sprintf(name, D_003EE498, i);
+            lib_sprintf(buf, D_003FA258, hero);
+            flash_set_variable(self, name, buf, 0);
         }
     } else if (IS(D_003EE4A8)) {
         Save *save = &D_006D05A0[v];
-        if (save->name[0] == 0 || FUN_00378d18(save->name, D_003FA420) == 0) {
+        if (save->name[0] == 0 || lib_strcasecmp(save->name, D_003FA420) == 0) {
             FUN_00331e50(self, D_003FA428, D_003FA430);
             FUN_00331e50(self, D_003FA358, D_003FA430);
             FUN_00331e50(self, D_003FA438, D_003EE4B8);
             FUN_00331e50(self, D_003FA440, D_003FA430);
-        } else if (FUN_00378d18(save->name, D_003FA448) == 0
+        } else if (lib_strcasecmp(save->name, D_003FA448) == 0
                    || !is_one(bank_has(u.k[0], u.k[1], u.k[2], D_003EE300, save->name, D_003FA1E8))) {
             FUN_00331e50(self, D_003FA428, D_003FA450);
             FUN_00331e50(self, D_003FA358, D_003FA430);
@@ -660,13 +661,13 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
             s32 i;
 
             FUN_00331ef0(self, D_003FA428, loc(save->name, D_003EE300));
-            number = FUN_00376cc0(save->name + 1);
-            FUN_00375cc8(u.saved.chapter, D_003FA458, number);
+            number = lib_atoi(save->name + 1);
+            lib_sprintf(u.saved.chapter, D_003FA458, number);
             FUN_001485d0(u.saved.title, loc(D_003FA460, D_003EE300));
             FUN_00148708(u.saved.title, u.saved.chapter);
             FUN_00331ef0(self, D_003FA358, u.saved.title);
-            FUN_00375cc8(buf, D_003FA258, D_003FA224);
-            FUN_00333fb0(self, D_003FA3A8, buf, 0);
+            lib_sprintf(buf, D_003FA258, D_003FA224);
+            flash_set_variable(self, D_003FA3A8, buf, 0);
             for (i = 0; i < 2; i++) {
                 s32 hero = D_006D05A0[v].hero[i];
 
@@ -675,10 +676,10 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
                     FUN_00331e50(self, D_003FA440, D_003FA430);
                     return;
                 }
-                FUN_00375cc8(name, D_003FA468, i);
-                FUN_00375cc8(buf, D_003FA258, hero + 1);
-                FUN_00333fb0(self, name, buf, 0);
-                FUN_00375cc8(u.saved.key, D_003FA470, hero + 0x50);
+                lib_sprintf(name, D_003FA468, i);
+                lib_sprintf(buf, D_003FA258, hero + 1);
+                flash_set_variable(self, name, buf, 0);
+                lib_sprintf(u.saved.key, D_003FA470, hero + 0x50);
                 FUN_001485d0(row32(u.saved.heroes, i), loc(u.saved.key, D_003EE300));
             }
             FUN_001485d0(u.saved.line1, u.saved.heroes[0]);
@@ -703,9 +704,9 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
             s32 i;
 
             u.details.levels = D_003EE4C8;
-            FUN_00380ec0(0x40000, D_003EE4F8, save->name);
-            if (save->name[0] == 0 || FUN_00378d18(save->name, D_003FA420) == 0
-                || FUN_00378d18(save->name, D_003FA448) == 0
+            debug_print(0x40000, D_003EE4F8, save->name);
+            if (save->name[0] == 0 || lib_strcasecmp(save->name, D_003FA420) == 0
+                || lib_strcasecmp(save->name, D_003FA448) == 0
                 || !is_one(bank_has(u.details.k[0], u.details.k[1], u.details.k[2], D_003EE300, save->name, D_003FA1E8))) {
             blank:
                 FUN_00148600(u.empty, D_003FA2A8);
@@ -713,7 +714,7 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
                 FUN_00331ef0(self, D_003FA440, u.empty);
             } else {
                 for (i = 0; i < 2; i++) {
-                    FUN_00375cc8(u.details.key, D_003FA470, D_006D05A0[v].hero[i] + 0x50);
+                    lib_sprintf(u.details.key, D_003FA470, D_006D05A0[v].hero[i] + 0x50);
                     FUN_001485d0(row64(u.details.heroes, i), loc(u.details.key, D_003EE300));
                 }
                 FUN_001485d0(u.details.line2, loc(u.details.levels.s[(D_006D05A0 + v)->difficulty], D_003EE300));
@@ -728,52 +729,52 @@ void FUN_00335898(Movie *self, const char *cmd, char *arg, s32 v)
         s32 won = 0;
         s32 i;
 
-        FUN_00375cc8(buf, D_003FA258, D_003FA224);
-        FUN_00333fb0(self, D_003FA3A8, buf, 0);
+        lib_sprintf(buf, D_003FA258, D_003FA224);
+        flash_set_variable(self, D_003FA3A8, buf, 0);
         for (i = 0; i < 6; i++) {
             Save *save;
 
-            FUN_00375cc8(buf, D_003FA4B8, i);
+            lib_sprintf(buf, D_003FA4B8, i);
             save = &D_006D05A0[i];
-            if (save->f10 != 0 || save->name[0] == 0 || FUN_00378d18(save->name, D_003FA420) == 0) {
-                FUN_00333fb0(self, buf, D_003FA4C0, 0);
-            } else if (FUN_00378d18(save->name, D_003FA448) == 0) {
-                FUN_00333fb0(self, buf, D_003FA450, 0);
+            if (save->f10 != 0 || save->name[0] == 0 || lib_strcasecmp(save->name, D_003FA420) == 0) {
+                flash_set_variable(self, buf, D_003FA4C0, 0);
+            } else if (lib_strcasecmp(save->name, D_003FA448) == 0) {
+                flash_set_variable(self, buf, D_003FA450, 0);
             } else if (save->won != 0) {
-                FUN_00333fb0(self, buf, D_003FA4C8, 0);
+                flash_set_variable(self, buf, D_003FA4C8, 0);
                 won = 1;
             } else {
                 if (bank_has(u.k[0], u.k[1], u.k[2], D_003EE300, save->name, D_003FA1E8)) {
                     __builtin_memcpy(D_006D5650, D_003EE260, 15);
-                    FUN_00374ca4(D_006D5650, save->name);
+                    lib_strcat(D_006D5650, save->name);
                 } else {
                     __builtin_memcpy(D_006D5650, D_003FA450, 7);
                 }
-                FUN_00333fb0(self, buf, D_006D5650, 0);
+                flash_set_variable(self, buf, D_006D5650, 0);
             }
         }
         if (won || FUN_0019be28()) {
-            FUN_00333fb0(self, D_003FA4D0, D_003FA360, 0);
+            flash_set_variable(self, D_003FA4D0, D_003FA360, 0);
             FUN_00119820();
         }
     } else if (IS(D_003FA4D8)) {
         Slot *slot = &D_006C2CA8[v];
 
-        FUN_00375cc8(name, D_003FA258, D_003A5CE0[slot->id].level);
-        FUN_00333fb0(self, D_003EE518, name, 1);
-        FUN_00375cc8(name, D_003FA258, ROUND(D_003A5CE0[slot->id].exp));
-        FUN_00333fb0(self, D_003EE528, name, 1);
-        FUN_00375cc8(name, D_003FA258, ROUND(FUN_001abd20(slot->level)));
-        FUN_00333fb0(self, D_003EE538, name, 1);
-        FUN_00375cc8(name, D_003FA4E0, ROUND(slot->health), ROUND(slot->maxHealth));
+        lib_sprintf(name, D_003FA258, D_003A5CE0[slot->id].level);
+        flash_set_variable(self, D_003EE518, name, 1);
+        lib_sprintf(name, D_003FA258, ROUND(D_003A5CE0[slot->id].exp));
+        flash_set_variable(self, D_003EE528, name, 1);
+        lib_sprintf(name, D_003FA258, ROUND(FUN_001abd20(slot->level)));
+        flash_set_variable(self, D_003EE538, name, 1);
+        lib_sprintf(name, D_003FA4E0, ROUND(slot->health), ROUND(slot->maxHealth));
         FUN_00331e50(self, D_003EE548, name);
-        FUN_00375cc8(name, D_003FA4E0, ROUND(slot->energy), ROUND(slot->maxEnergy));
+        lib_sprintf(name, D_003FA4E0, ROUND(slot->energy), ROUND(slot->maxEnergy));
         FUN_00331e50(self, D_003EE558, name);
-        FUN_003750c0(buf, D_003A6868[slot->id]);
-        FUN_00374ca4(buf, D_003FA4E8);
+        lib_strcpy(buf, D_003A6868[slot->id]);
+        lib_strcat(buf, D_003FA4E8);
         FUN_00331ef0(self, D_003FA4F0, loc(buf, D_003EE568));
     } else if (IS(D_003FA4F8)) {
-        FUN_00375cc8(buf, D_003FA258, FUN_00110340());
-        FUN_00333fb0(self, D_003EE578, buf, 0);
+        lib_sprintf(buf, D_003FA258, FUN_00110340());
+        flash_set_variable(self, D_003EE578, buf, 0);
     }
 }

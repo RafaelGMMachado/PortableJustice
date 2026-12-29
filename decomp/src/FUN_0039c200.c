@@ -1,10 +1,11 @@
-extern void FUN_00174b78(void *);
+#include "../include/function_names.h"
+extern void list_free_all(void *);
 extern void FUN_0017c7e8(void *);
 extern char D_003C5BC0[];
-void FUN_0039c200(char *self, int flags)
+void GuardianAttackState_MeleeAttack_v1(char *self, int flags)
 {
     *(char **)(self + 8) = D_003C5BC0;
-    FUN_00174b78(self + 4);
+    list_free_all(self + 4);
     if (flags & 1)
         FUN_0017c7e8(self);
 }

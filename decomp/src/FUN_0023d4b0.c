@@ -1,3 +1,5 @@
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 
@@ -20,13 +22,13 @@ typedef struct Obj {
 } Obj;
 
 extern char D_003DF888[];
-extern void FUN_00380ec0(s32, const char *, ...);
+extern void debug_print(s32, const char *, ...);
 extern void FUN_0023d570(Obj *);
 extern void FUN_0023db68(Obj *);
 extern void FUN_0023db78(Obj *);
 
-void FUN_0023d4b0(Obj *self, V3 v)
-{
+void SpellWhirlpool_v4(Obj *self, BYREF_PARAM(V3, v))
+{ BYREF_LOCAL(V3, v)
     switch (self->state) {
     case 0:
         FUN_0023d570(self);
@@ -38,7 +40,7 @@ void FUN_0023d4b0(Obj *self, V3 v)
         FUN_0023db78(self);
         break;
     default:
-        FUN_00380ec0(0x800, D_003DF888);
+        debug_print(0x800, D_003DF888);
         self->vt[2].f((u8 *)self + self->vt[2].d);
         break;
     }

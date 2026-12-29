@@ -1,5 +1,6 @@
 /* Fabrica: se a lista do ator ainda nao tem um item deste tipo, cria um (0x34 bytes) e
  * o adiciona; se a adicao falhar, destroi o item. */
+#include "../include/function_names.h"
 typedef struct VEntry {
     short d;
     short pad;
@@ -20,8 +21,8 @@ typedef struct Actor {
 } Actor;
 
 extern void *FUN_0017b380(int);
-extern void *FUN_00383030(void);
-extern Item *FUN_001234a8(void *, Actor *, int);
+extern void *EffectMarsLamp_type(void);
+extern Item *EffectMarsLamp_construct(void *, Actor *, int);
 
 typedef List *(*GetListFn)(void *);
 typedef int (*HasFn)(void *, void *);
@@ -49,10 +50,10 @@ int FUN_001233b0(Actor *self, int arg)
     o = (char *)GetList(self);
     e = VENT((List *)o, 0x20);
     o += e->d;
-    if (((HasFn)e->f)(o, FUN_00383030())) {
+    if (((HasFn)e->f)(o, EffectMarsLamp_type())) {
         return 0;
     }
-    p = FUN_001234a8(FUN_0017b380(0x34), self, arg);
+    p = EffectMarsLamp_construct(FUN_0017b380(0x34), self, arg);
     if (!ListAdd(GetList(self), p)) {
         if (p != 0) {
             ((DelFn)VENT(p, 0xA8)->f)((char *)p + VENT(p, 0xA8)->d, 3);

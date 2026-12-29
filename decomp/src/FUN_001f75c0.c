@@ -1,6 +1,8 @@
 /* FUN_001f75c0: desenho de um objeto com a cor RGBA de +0x58 e a matriz montada da posição, da direção
  * oposta a +0xB8 e da escala (hipótese). Mesmo trecho de cor da FUN_0011f5a0. */
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Mat34 { f32 m[12]; } Mat34;
@@ -20,13 +22,13 @@ struct Self {
 
 extern s32 D_003F736C;
 
-extern void FUN_00143180(Mat34 *, V3, V3, f32);
+extern void FUN_00143180(Mat34 *, BYREF(V3), BYREF(V3), f32);
 extern void FUN_0017e9c8(s32);
 extern void FUN_00172608(C4 *);
-extern s32 FUN_00180560(void *, void *, s32, V3, Mat34 *, void *, s32, s32, s32);
+extern s32 gs_send_registers(void *, void *, s32, BYREF(V3), Mat34 *, void *, s32, s32, s32);
 extern void FUN_00172898(void);
 extern void FUN_0017ea50(void);
-extern void *FUN_00374bec(void *, s32, s32);
+extern void *lib_memset(void *, s32, s32);
 
 /* chamada virtual: T = tipo devolvido, n = índice na vtable */
 #define VC(T, o, n) ({ Obj *_o = (Obj *)(o); ((T (*)(void *))(*(VE **)_o)[n].fn)((char *)_o + (*(VE **)_o)[n].delta); })
@@ -39,7 +41,7 @@ static inline void c4_set(C4 *c, s32 r, s32 g, s32 b, s32 a)
     c->a = a;
 }
 
-static inline void mzero(Mat34 *m) { FUN_00374bec(m, 0, sizeof(Mat34)); }
+static inline void mzero(Mat34 *m) { lib_memset(m, 0, sizeof(Mat34)); }
 
 static inline void v3_neg(V3 *r, V3 *a)
 {
@@ -50,7 +52,7 @@ static inline void v3_neg(V3 *r, V3 *a)
     r->z = z;
 }
 
-void FUN_001f75c0(struct Self *self)
+void Power_Flyer_v24(struct Self *self)
 {
     V3 pos = *VC(V3 *, self, 1);
 
@@ -74,14 +76,14 @@ void FUN_001f75c0(struct Self *self)
 
             p = *VC(V3 *, self, 1);
             v3_neg(&d, &self->dir);
-            FUN_00143180(m, p, d, VC(f32, self, 15));
+            FUN_00143180(m, BYREF_ARG(p), BYREF_ARG(d), VC(f32, self, 15));
             FUN_0017e9c8((s8)((f32)((self->cor >> 24) & 0xFF) / 255.0f * 127.0f));
             {
                 void *a = VC(void *, VC(Obj *, self, 39), 2);
                 void *t = VC(void *, VC(Obj *, self, 39), 4);
                 s32 frame = VC(s32, VC(Obj *, self, 39), 6);
 
-                FUN_00180560(a, t, 0, pos, m, self->anim, frame, 0, 0);
+                gs_send_registers(a, t, 0, BYREF_ARG(pos), m, self->anim, frame, 0, 0);
             }
         }
     }

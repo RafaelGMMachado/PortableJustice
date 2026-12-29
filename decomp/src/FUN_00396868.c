@@ -1,15 +1,16 @@
+#include "../include/function_names.h"
 asm(".extern D_003FC200, 8");
 extern char D_006EC270[];
 extern char D_003E4E90[];
 extern char D_003FC200[8];
-extern void FUN_00390638(void);
-extern void FUN_00345c10(void *, char *, void *);
+extern void ProjectileEffect_type(void);
+extern void __si_type_info_construct(void *, char *, void *);
 
-void *FUN_00396868(void)
+void *MaceThrowEffect_type(void)
 {
     if (*(int *)D_006EC270 == 0) {
-        FUN_00390638();
-        FUN_00345c10(D_006EC270, D_003E4E90, D_003FC200);
+        ProjectileEffect_type();
+        __si_type_info_construct(D_006EC270, D_003E4E90, D_003FC200);
     }
     return D_006EC270;
 }

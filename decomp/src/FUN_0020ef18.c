@@ -1,7 +1,9 @@
 /* FUN_0020ef18: atualização por quadro da descarga elétrica das mãos: liga animação, som e luzes, solta as
  * faíscas das duas mãos e puxa os arcos entre elas, e encerra no fim do tempo. Nomes são hipóteses. */
+#include "../include/function_names.h"
 asm(".extern D_003F8BA0, 4");
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -58,9 +60,9 @@ extern char D_003DC200[], D_003DC250[], D_003DC268[];
 extern void FUN_00210538(Arc *);
 extern s32 FUN_00210658(Arc *);
 extern void FUN_002108a8(Arc *);
-extern void FUN_0017e2c0(void *, V3, s32, void *, s32, V3 *, V3 *, f32);
-extern void FUN_0018b7e0(char *, V3 *, V3 *, f32);
-extern void *FUN_00176f38(char *, char *, s32);
+extern void FUN_0017e2c0(void *, BYREF(V3), s32, void *, s32, V3 *, V3 *, f32);
+extern void particle_add(char *, V3 *, V3 *, f32);
+extern void *lump_get_entry(char *, char *, s32);
 extern void FUN_00106a88(f32, void *, void *, s32);
 extern s32 FUN_001a43f8(void *, void *, f32);
 extern void FUN_001a36b8(s32);
@@ -70,12 +72,12 @@ extern void FUN_0018ad50(s32);
 extern void FUN_0018ad88(s32);
 extern void FUN_0018adc8(s32, Mat *);
 extern void FUN_0018ae58(s32);
-extern void *FUN_00374bec(void *, s32, u32);
+extern void *lib_memset(void *, s32, u32);
 extern void FUN_00143018(Mat *, V3 *, s32);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
-extern s32 FUN_003459c0(f32);
-extern void FUN_00380ec0(s32, char *, ...);
+extern s32 lib_fixunssfsi(f32);
+extern void debug_print(s32, char *, ...);
 
 static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
 static inline void v3_scale(V3 *v, f32 s) { v->x *= s; v->y *= s; v->z *= s; }
@@ -88,7 +90,7 @@ static inline void v3_mul(V3 *r, V3 *a, f32 s) { v3_set(r, a->x * s, a->y * s, a
 static inline f32 invsqrt(f32 x)
 {
     u32 bits = *(u32 *)&x;
-    s32 k = FUN_003459c0((f32)bits * -0.5f + 1.5973587e9f);
+    s32 k = lib_fixunssfsi((f32)bits * -0.5f + 1.5973587e9f);
 
     return *(f32 *)&k;
 }
@@ -128,7 +130,7 @@ static inline s32 level_of(s32 l)
     return l;
 }
 
-static inline void mat_zero(Mat *m) { FUN_00374bec(m, 0, sizeof(Mat)); }
+static inline void mat_zero(Mat *m) { lib_memset(m, 0, sizeof(Mat)); }
 
 /* Posição de um osso do dono. Macro: como inline, os endereços da pilha e o 1.0f são refeitos a cada chamada. */
 #define bone(self, id, out, t)                                                                   \
@@ -136,7 +138,7 @@ static inline void mat_zero(Mat *m) { FUN_00374bec(m, 0, sizeof(Mat)); }
         void *m = m_10(o_138((self)->o));                                                        \
                                                                                                  \
         *(t) = *o_pos((self)->o);                                                                \
-        FUN_0017e2c0(m, *(t), o_yaw((self)->o), (self)->o->pool, id, out, 0, 1.0f);              \
+        FUN_0017e2c0(m, BYREF_ARG(*(t)), o_yaw((self)->o), (self)->o->pool, id, out, 0, 1.0f);              \
     }
 
 /* Variáveis locais: no original os blocos dividem os mesmos espaços da pilha (sp+0x40 a sp+0x16F). */
@@ -148,8 +150,8 @@ typedef union Frame {
 } Frame;
 #define T(off) u.v[((off) - 0x40) / 16].v
 
-void FUN_0020ef18(Arc *self, V3 pos)
-{
+void SpellFlyingCharge_v4(Arc *self, BYREF_PARAM(V3, pos))
+{ BYREF_LOCAL(V3, pos)
     V3 a;
     V3 b;
     V3 c;
@@ -163,10 +165,10 @@ void FUN_0020ef18(Arc *self, V3 pos)
         v3_set(&a, 0.0f, 0.0f, 0.0f);
         v3_set(&b, 0.0f, 0.0f, 0.0f);
         bone(self, 2, &b, &c);
-        FUN_0018b7e0(D_006C5360, &b, &a, 0.0f);
+        particle_add(D_006C5360, &b, &a, 0.0f);
         v3_set(&c, 0.0f, 0.0f, 0.0f);
         bone(self, 3, &c, &T(0x40));
-        FUN_0018b7e0(D_006C5360, &c, &a, 0.0f);
+        particle_add(D_006C5360, &c, &a, 0.0f);
         self->handA = b;
         self->handB = c;
     }
@@ -174,14 +176,14 @@ void FUN_0020ef18(Arc *self, V3 pos)
         FUN_002108a8(self);
     if (D_003F736C == self->tStart) {
         char *name = D_003DC250;
-        void *r = FUN_00176f38(self->o->names[0], name, 1);
+        void *r = lump_get_entry(self->o->names[0], name, 1);
 
         if (!r) {
-            FUN_00380ec0(0x800, D_003DC200, name);
+            debug_print(0x800, D_003DC200, name);
             return;
         }
         FUN_00106a88(0.05f, self->o->pool, r, 0x803);
-        self->snd = FUN_001a43f8(FUN_00176f38(self->o->names[0], D_003F8BA0, 1), self->o, 1.0f);
+        self->snd = FUN_001a43f8(lump_get_entry(self->o->names[0], D_003F8BA0, 1), self->o, 1.0f);
         FUN_001a36b8(self->snd);
         if (self->first) {
             self->sysA = FUN_0018ac88();
@@ -207,8 +209,8 @@ void FUN_0020ef18(Arc *self, V3 pos)
                 sphere(&T(0x90), &T(0xA0), self);
                 v3_mul(&T(0x50), &T(0x90), 3.0f);
                 sphere(&T(0x90), &T(0xB0), self);
-                FUN_0018b7e0(D_006C53B8, &c, &c, 0.0f);
-                FUN_0018b7e0(D_006C5468, &T(0x90), &T(0x50), 0.0f);
+                particle_add(D_006C53B8, &c, &c, 0.0f);
+                particle_add(D_006C5468, &T(0x90), &T(0x50), 0.0f);
             }
             FUN_0018ad88(self->sysA);
             FUN_0018ad50(self->sysB);
@@ -219,11 +221,11 @@ void FUN_0020ef18(Arc *self, V3 pos)
                     mat_zero(&u.b.m);
                     FUN_00143018(&u.b.m, &b, o_yaw(self->o));
                     FUN_0018adc8(self->sysB, &u.b.m);
-                    FUN_0018b7e0(D_006C53B8, &c, &c, 0.0f);
+                    particle_add(D_006C53B8, &c, &c, 0.0f);
                     sphere(&T(0x90), &T(0xA0), self);
                     v3_mul(&T(0x80), &T(0x90), 3.0f);
                     sphere(&T(0x90), &T(0xA0), self);
-                    FUN_0018b7e0(D_006C5468, &T(0x90), &T(0x80), 0.0f);
+                    particle_add(D_006C5468, &T(0x90), &T(0x80), 0.0f);
                 }
             }
             FUN_0018ad88(self->sysB);
@@ -271,11 +273,11 @@ void FUN_0020ef18(Arc *self, V3 pos)
                 v3_norm(&T(0x140), &T(0x150));
                 v3_mul(&T(0x130), &T(0x140), s);
                 v3_add3(&T(0x120), &self->handA, &T(0x130));
-                FUN_0018b7e0(D_006C5360, &T(0x120), &T(0x70), 0.0f);
-                FUN_0018b7e0(D_006C5410, &T(0xA0), &T(0x60), 0.0f);
+                particle_add(D_006C5360, &T(0x120), &T(0x70), 0.0f);
+                particle_add(D_006C5410, &T(0xA0), &T(0x60), 0.0f);
             }
-            FUN_0018b7e0(D_006C5360, &T(0x80), &T(0x60), 0.0f);
-            FUN_0018b7e0(D_006C5360, &T(0xA0), &T(0x60), 0.0f);
+            particle_add(D_006C5360, &T(0x80), &T(0x60), 0.0f);
+            particle_add(D_006C5360, &T(0xA0), &T(0x60), 0.0f);
             for (q = 1.0f; q < 5.0f; q += 1.0f) {
                 f32 s = q / 5.0f;
 
@@ -283,9 +285,9 @@ void FUN_0020ef18(Arc *self, V3 pos)
                 v3_norm(&T(0x140), &T(0x160));
                 v3_mul(&T(0x130), &T(0x140), s);
                 v3_add3(&T(0x120), &self->handB, &T(0x130));
-                FUN_0018b7e0(D_006C5360, &T(0x120), &T(0x70), 0.0f);
+                particle_add(D_006C5360, &T(0x120), &T(0x70), 0.0f);
             }
-            FUN_0018b7e0(D_006C5360, &T(0x90), &T(0x60), 0.0f);
+            particle_add(D_006C5360, &T(0x90), &T(0x60), 0.0f);
             self->handA = T(0x80);
             self->handB = T(0x90);
         } else {
@@ -299,9 +301,9 @@ void FUN_0020ef18(Arc *self, V3 pos)
         FUN_0018ae58(self->sysA);
         FUN_0018ae58(self->sysB);
         name = D_003DC268;
-        r = FUN_00176f38(self->o->names[0], name, 1);
+        r = lump_get_entry(self->o->names[0], name, 1);
         if (!r) {
-            FUN_00380ec0(0x800, D_003DC200, name);
+            debug_print(0x800, D_003DC200, name);
             return;
         }
         FUN_00106a88(1.0f, self->o->pool, r, 0x802);

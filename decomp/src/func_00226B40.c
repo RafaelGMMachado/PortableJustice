@@ -1,3 +1,4 @@
-void func_00226B40(void)
+#include "../include/function_names.h"
+void SpellFlurryoffists_v5(void)
 {
 }

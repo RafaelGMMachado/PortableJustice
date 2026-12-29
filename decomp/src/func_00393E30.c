@@ -1,3 +1,4 @@
-void func_00393E30(void)
+#include "../include/function_names.h"
+void EffectLightHalo_v4(void)
 {
 }

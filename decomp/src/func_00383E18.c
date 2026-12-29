@@ -1,3 +1,4 @@
-void func_00383E18(void)
+#include "../include/function_names.h"
+void EffectExplodeOnDeath_v4(void)
 {
 }

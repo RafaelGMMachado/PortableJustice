@@ -1,4 +1,6 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/ee_abi.h"
 typedef struct { float x, y, z; } Vec3;
 typedef struct VT {
     char p0[8];
@@ -23,12 +25,12 @@ typedef struct Node {
 extern Node *D_005CE970[][120];
 asm(".extern D_003F7D88, 8");
 extern s64 D_003F7D88;
-extern s64 FUN_00188fc8(void *);
+extern s64 actor_get_flags(void *);
 
 #define P(o) ((o)->vt->pos((char *)(o) + (o)->vt->adj))
 #define R(o) ((o)->vt->rad((char *)(o) + (o)->vt->adj2))
 
-void FUN_00182890(Vec3 a, Vec3 b, Obj **out, int max) {
+void FUN_00182890(BYREF_PARAM(Vec3, a), BYREF_PARAM(Vec3, b), Obj **out, int max) { BYREF_LOCAL(Vec3, a) BYREF_LOCAL(Vec3, b)
     int n;
     int x0, x1, y0, y1, x, y;
     Node *nd;
@@ -47,8 +49,8 @@ void FUN_00182890(Vec3 a, Vec3 b, Obj **out, int max) {
             for (nd = D_005CE970[y][x]; nd != 0; nd = nd->next) {
                 o = nd->obj;
                 if (o == 0) continue;
-                if (FUN_00188fc8(o) & D_003F7D88) continue;
-                if (FUN_00188fc8(o) & 8) continue;
+                if (actor_get_flags(o) & D_003F7D88) continue;
+                if (actor_get_flags(o) & 8) continue;
                 if (P(o)->x + R(o) < a.x) continue;
                 if (b.x < P(o)->x - R(o)) continue;
                 if (P(o)->y + R(o) < a.y) continue;

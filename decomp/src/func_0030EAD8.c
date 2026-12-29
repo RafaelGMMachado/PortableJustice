@@ -1,3 +1,4 @@
-void func_0030EAD8(void)
+#include "../include/function_names.h"
+void WMLeaderStateMove_v2(void)
 {
 }

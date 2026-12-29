@@ -1,13 +1,14 @@
 /* Lazy singleton accessor: initialise the object on first use. */
+#include "../include/function_names.h"
 extern int D_003FC158;
 extern char D_003F7D78[];
 asm(".extern D_003FC158, 4");
-extern void FUN_00345c30(void *, void *);
+extern void __user_type_info_construct(void *, void *);
 
-int *FUN_00388600(void)
+int *IBody_type(void)
 {
     int *p = &D_003FC158;
     if (!*p)
-        FUN_00345c30(p, D_003F7D78);
+        __user_type_info_construct(p, D_003F7D78);
     return p;
 }

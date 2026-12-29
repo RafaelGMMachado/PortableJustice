@@ -1,4 +1,5 @@
 /* FUN_0016c800 (casou 45/45): inicializa o estado de um objeto e dispara as animações/efeitos iniciais. */
+#include "../include/function_names.h"
 typedef unsigned char u8;
 typedef short s16;
 typedef int s32;
@@ -22,14 +23,14 @@ typedef struct {
     s32 fDE8;          /* 0xDE8 */
 } Obj;
 
-extern void FUN_0016b700(Obj *self);
+extern void HUDMessage_construct(Obj *self);
 extern void FUN_0016ba78(Obj *self, f32 t);
 extern void FUN_0016b870(Obj *self, s32 a, s32 b, s32 c);
 extern void FUN_0016da58(Obj *self, s32 a, s32 b, s32 c);
 extern char D_003B64C8[];
 
-Obj *FUN_0016c800(Obj *self) {
-    FUN_0016b700(self);
+Obj *HUDPauseMessage_construct(Obj *self) {
+    HUDMessage_construct(self);
     self->table = D_003B64C8;
     self->fD7C = 0;
     self->fDE4 = 1;

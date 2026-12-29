@@ -1,15 +1,16 @@
+#include "../include/function_names.h"
 asm(".extern D_003FC200, 8");
 extern char D_006EC0A0[];
 extern char D_003E4B80[];
 extern char D_003FC200[8];
-extern void FUN_00390638(void);
-extern void FUN_00345c10(void *, char *, void *);
+extern void ProjectileEffect_type(void);
+extern void __si_type_info_construct(void *, char *, void *);
 
-void *FUN_00395f58(void)
+void *StickyLougieDebris_type(void)
 {
     if (*(int *)D_006EC0A0 == 0) {
-        FUN_00390638();
-        FUN_00345c10(D_006EC0A0, D_003E4B80, D_003FC200);
+        ProjectileEffect_type();
+        __si_type_info_construct(D_006EC0A0, D_003E4B80, D_003FC200);
     }
     return D_006EC0A0;
 }

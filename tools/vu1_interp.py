@@ -4,10 +4,11 @@
 Regras usadas (documentacao publica do VU: VU User's Manual e ps2tek; nada de outros projetos
 foi copiado; o que nao foi confirmado e HIPOTESE e esta marcado):
 
-* Par superior/inferior executado por ciclo. O superior (FMAC) escreve o VF/ACC 4 ciclos depois
-  da emissao; o inferior escreve VF/VI 1 ciclo depois. A leitura de um VF/ACC com escrita
-  pendente trava o par (interlock) ate a escrita; por isso o resultado e sempre o sequencial,
-  mas a conta de ciclos e flags depende da latencia. Os dois halves de um par leem o estado
+* Par superior/inferior executado por ciclo. O VF muda 4 ciclos depois da emissao, venha do superior
+  ou do inferior; o VI e o ACC, no ciclo seguinte (MULA e MADD seguidos nao esperam). A leitura de um
+  campo de VF com escrita pendente trava o par (interlock) ate a escrita, campo a campo; por isso o
+  resultado e sempre o sequencial, mas a conta de ciclos e flags depende da latencia, e o microcodigo
+  do jogo le flags num ciclo exato. Se os dois lados do par escrevem o mesmo VF, vale o superior. Os dois halves de um par leem o estado
   do inicio do ciclo (um nao ve a escrita do outro).
 * Flags MAC/status/clip: escritos 4 ciclos depois da emissao; as instrucoes que os leem NAO
   travam (veem o valor ja confirmado). Contamos em `hazards` quando uma leitura pegou uma escrita
@@ -47,6 +48,7 @@ _FMAC_NAME = re.compile(r"(MADD|MSUB|MUL|ADD|SUB|MAX|MINI)(A?)([xyzwiq]?)")
 MICRO_INSTRUCTIONS = 2048
 DATA_QWORDS = 1024
 FMAC_LATENCY = 4
+LOAD_LATENCY = 4
 LOWER_LATENCY = 1
 DIV_LATENCY = {"DIV": 7, "SQRT": 7, "RSQRT": 13}
 MAX_FLOAT_FMAC = 0x7FFFFFFF
@@ -252,6 +254,13 @@ class RunResult(NamedTuple):
     error: str         # "" ou a mensagem de erro (Unsupported / limite)
 
 
+def isa_target(up: isa.Upper):
+    """O VF que o superior escreve; 0 se nenhum."""
+    if up.name in ("NOP", "?", "CLIP", "OPMULA") or re.fullmatch(r"(MADD|MSUB|MUL|ADD|SUB)A[xyzwiq]?", up.name):
+        return 0
+    return up.ft if up.name == "ABS" or up.name.startswith(("ITOF", "FTOI")) else up.fd
+
+
 class VU1:
     def __init__(self, micro, data: bytes, vf=None, vi=None, acc=None, top=0, itop=0):
         if len(micro) != MICRO_INSTRUCTIONS:
@@ -287,6 +296,7 @@ class VU1:
         self.written = set()       # indices de palavras de 32 bits escritas por SQ/SQI/SQD/ISW/ISWR
         self.writers = {}          # palavra -> pc da ultima escrita (diagnostico)
         self._pc = 0
+        self._lower_values = {}    # VF que o inferior do par le (ver _issue_lower)
         self._last_vi_write = (-1, -1)  # (ciclo, registrador) do ultimo VI escrito por instrucao inteira
 
     # --- fila de escritas ----------------------------------------------------------------
@@ -331,13 +341,18 @@ class VU1:
         self._acc_due = self._flag_due = self._q_due = 0
         for due, _s, kind, *args in self.pending:
             if kind == "vf":
-                self._vf_due[args[0]] = max(self._vf_due.get(args[0], 0), due)
+                self._track_vf(args[0], args[1], due)
             elif kind == "acc":
                 self._acc_due = max(self._acc_due, due)
             elif kind in ("flags", "clip"):
                 self._flag_due = max(self._flag_due, due)
             elif kind == "q":
                 self._q_due = max(self._q_due, due)
+
+    def _track_vf(self, reg, values, due):
+        if reg:
+            for comp, _bits in values:
+                self._vf_due[reg, comp] = max(self._vf_due.get((reg, comp), 0), due)
 
     def _advance_to(self, cycle):
         if cycle > self.cycle:
@@ -348,7 +363,7 @@ class VU1:
     def _enqueue_tracked(self, latency, kind, *args):
         due = self._enqueue(latency, kind, *args)
         if kind == "vf":
-            self._vf_due[args[0]] = max(self._vf_due.get(args[0], 0), due)
+            self._track_vf(args[0], args[1], due)
         elif kind == "acc":
             self._acc_due = max(self._acc_due, due)
         elif kind in ("flags", "clip"):
@@ -357,8 +372,8 @@ class VU1:
             self._q_due = max(self._q_due, due)
 
     # --- leitura de registradores (com interlock) -----------------------------------------
-    def read_vf(self, reg):
-        due = self._vf_due.get(reg, 0)
+    def read_vf(self, reg, dest=15):
+        due = max(self._vf_due.get((reg, comp), 0) for comp in range(4) if dest & (8 >> comp)) if dest else 0
         if due > self.cycle:
             if not Options.interlock:
                 self.hazards["leitura_vf_pendente"] += 1
@@ -450,23 +465,47 @@ class VU1:
     def step(self, pc):
         lower_word, _upper_word, up, low = self.decode(pc)
         self._pc = pc
-        if low is None:  # bit I: o inferior e a constante carregada em I (visivel ao superior do par)
-            self.i = lower_word
+        self._lower_values = {} if low is None else self._issue_lower(low)
         self._exec_upper(up, pc)
         if low is not None:
             return self._exec_lower(low, lower_word, pc)
+        self.i = lower_word  # bit I: a constante do par, que so vale a partir do par seguinte
         return None
+
+    def _issue_lower(self, low):
+        """As duas metades do par saem juntas: o que o inferior espera (VF pendente, unidade de divisao, WAITQ) trava
+        tambem o superior, e o inferior le os VF de antes do par. Devolve esses valores por registrador."""
+        name, regs = low.name, ()
+        if name in ("SQ", "SQI", "SQD", "MOVE"):
+            regs = ((low.fs, low.dest),)
+        elif name == "MR32":
+            regs = ((low.fs, (low.dest >> 1) | (low.dest & 1) << 3),)
+        elif name == "MTIR":
+            regs = ((low.fs, 8 >> low.fsf),)
+        elif name in ("DIV", "SQRT", "RSQRT"):
+            regs = ((low.ft, 8 >> low.ftf),) + (() if name == "SQRT" else ((low.fs, 8 >> low.fsf),))
+        for reg, dest in regs:
+            self.read_vf(reg, dest)
+        values = {reg: list(self.vf[reg]) for reg in ((low.fs, low.ft) if regs else ())}
+        if name in ("DIV", "SQRT", "RSQRT", "WAITQ") and self._q_due > self.cycle:
+            self._advance_to(self._q_due)
+        return values
+
+    def _lower_vf(self, reg):
+        return self._lower_values[reg]
 
     # --- superior ------------------------------------------------------------------------------
     def _exec_upper(self, up: isa.Upper, pc):
         name = up.name
+        self._upper_target = isa_target(up)
         if name == "NOP":
             return
         if name == "?":
             raise Unsupported(f"superior desconhecido no pc {pc}")
         if name == "CLIP":
-            fs = self.read_vf(up.fs)
-            wv = self.read_vf(up.ft)[3]
+            self.read_vf(up.ft, 1)
+            fs = self.read_vf(up.fs, 14)
+            wv = self.vf[up.ft][3]
             limit = unpack(wv)
             magnitude = (wv & 0x7FFFFFFF) if limit[1] else 0
             bits = 0
@@ -480,12 +519,12 @@ class VU1:
             self._enqueue_tracked(FMAC_LATENCY, "clip", bits)
             return
         if name == "ABS":
-            fs = self.read_vf(up.fs)
+            fs = self.read_vf(up.fs, up.dest)
             values = [(c, fs[c] & 0x7FFFFFFF) for c in range(4) if up.dest & (8 >> c)]
             self._enqueue_tracked(FMAC_LATENCY, "vf", up.ft, values)
             return
         if name.startswith(("ITOF", "FTOI")):
-            fs = self.read_vf(up.fs)
+            fs = self.read_vf(up.fs, up.dest)
             shift = {"0": 0, "4": 4, "12": 12, "15": 15}[name[4:]]
             conv = f_itof if name.startswith("ITOF") else f_ftoi
             values = [(c, conv(fs[c], shift)) for c in range(4) if up.dest & (8 >> c)]
@@ -499,13 +538,14 @@ class VU1:
     def _operand_ft(self, up: isa.Upper, suffix: str):
         """Quatro valores do operando ft (ou broadcast / I / Q), ja lidos."""
         if suffix in ("x", "y", "z", "w"):
-            value = self.read_vf(up.ft)["xyzw".index(suffix)]
+            comp = "xyzw".index(suffix)
+            value = self.read_vf(up.ft, 8 >> comp)[comp]
             return [value] * 4
         if suffix == "i":
             return [self.i] * 4
         if suffix == "q":
             return [self.read_q()] * 4
-        return list(self.read_vf(up.ft))
+        return list(self.read_vf(up.ft, up.dest))
 
     def _fmac(self, up: isa.Upper, name: str):
         match = _FMAC_NAME.fullmatch(name)
@@ -513,8 +553,8 @@ class VU1:
             raise Unsupported(f"superior nao implementado: {name}")
         base, acc_flag, suffix = match.groups()
         to_acc = bool(acc_flag)
-        fs = list(self.read_vf(up.fs))
         ft = self._operand_ft(up, suffix)
+        fs = list(self.read_vf(up.fs, up.dest))
         acc = list(self.read_acc()) if base in ("MADD", "MSUB") else None
         mac_z = mac_s = mac_u = mac_o = 0
         results = []
@@ -552,17 +592,17 @@ class VU1:
             mac_u |= bit if under else 0
             mac_o |= bit if over else 0
         if to_acc:
-            self._enqueue_tracked(FMAC_LATENCY, "acc", results)
+            self._enqueue_tracked(LOWER_LATENCY, "acc", results)
         else:
             self._enqueue_tracked(FMAC_LATENCY, "vf", up.fd, results)
         if writes_flags:
-            mac = (mac_z << 12) | (mac_s << 8) | (mac_u << 4) | mac_o
+            mac = mac_z | (mac_s << 4) | (mac_u << 8) | (mac_o << 12)
             low = (STATUS_Z if mac_z else 0) | (STATUS_S if mac_s else 0) | \
                   (STATUS_U if mac_u else 0) | (STATUS_O if mac_o else 0)
             self._enqueue_tracked(FMAC_LATENCY, "flags", mac, low)
 
     def _opmul(self, up: isa.Upper, subtract: bool):
-        fs, ft = list(self.read_vf(up.fs)), list(self.read_vf(up.ft))
+        fs, ft = list(self.read_vf(up.fs, 14)), list(self.read_vf(up.ft, 14))
         acc = list(self.read_acc()) if subtract else None
         pairs = [(1, 2), (2, 0), (0, 1)]  # (fs, ft) por componente x,y,z
         results, mac_z = [], 0
@@ -576,8 +616,8 @@ class VU1:
         if subtract:
             self._enqueue_tracked(FMAC_LATENCY, "vf", up.fd, results)
         else:
-            self._enqueue_tracked(FMAC_LATENCY, "acc", results)
-        mac = (mac_z << 12) | (mac_s << 8)
+            self._enqueue_tracked(LOWER_LATENCY, "acc", results)
+        mac = mac_z | (mac_s << 4)
         low = (STATUS_Z if mac_z else 0) | (STATUS_S if mac_s else 0)
         self._enqueue_tracked(FMAC_LATENCY, "flags", mac, low)
 
@@ -590,8 +630,9 @@ class VU1:
             self._enqueue_tracked(latency, "vi", reg, value & 0xFFFF)
             self._last_vi_write = (self.cycle, reg)
 
-    def _vf_write(self, reg, values, latency=LOWER_LATENCY):
-        self._enqueue_tracked(latency, "vf", reg, values)
+    def _vf_write(self, reg, values, latency=LOAD_LATENCY):
+        if reg != self._upper_target:
+            self._enqueue_tracked(latency, "vf", reg, values)
 
     def _branch_read(self, *regs):
         cycle, last = self._last_vi_write
@@ -606,14 +647,12 @@ class VU1:
         if name == "NOP":
             return None
         if name == "?":
-            if (word >> 25) == 0x40 and (word & 0x3F) in (0x3D, 0x3E, 0x3F) and ((word >> 6) & 31) == 0x0C:
-                return None  # HIPOTESE: variante de NOP com campos reservados (aparece no bloco B)
             raise Unsupported(f"inferior desconhecido 0x{word:08X} no pc {pc}")
         if name == "LQ":
             row = self.load_qw(vi(is_) + low.imm)
             self._vf_write(it, [(c, row[c]) for c in comps])
         elif name == "SQ":
-            src = self.read_vf(is_)
+            src = self._lower_vf(is_)
             target = vi(it) + low.imm
             for c in comps:
                 self.store_comp(target, c, src[c])
@@ -623,7 +662,7 @@ class VU1:
             self._vf_write(it, [(c, row[c]) for c in comps])
             self._set_vi(is_, address + (1 if name == "LQI" else 0))
         elif name in ("SQI", "SQD"):
-            src = self.read_vf(is_)
+            src = self._lower_vf(is_)
             address = vi(it) - (1 if name == "SQD" else 0)
             for c in comps:
                 self.store_comp(address, c, src[c])
@@ -652,13 +691,13 @@ class VU1:
         elif name == "IOR":
             self._set_vi(id_, vi(is_) | vi(it))
         elif name == "MOVE":
-            src = self.read_vf(is_)
+            src = self._lower_vf(is_)
             self._vf_write(it, [(c, src[c]) for c in comps])
         elif name == "MR32":
-            src = self.read_vf(is_)
+            src = self._lower_vf(is_)
             self._vf_write(it, [(c, src[(c + 1) & 3]) for c in comps])
         elif name == "MTIR":
-            self._set_vi(it, self.read_vf(is_)[low.fsf])
+            self._set_vi(it, self._lower_vf(is_)[low.fsf])
         elif name == "MFIR":
             value = vi(is_)
             value = value - 0x10000 if value & 0x8000 else value
@@ -666,8 +705,7 @@ class VU1:
         elif name in ("DIV", "SQRT", "RSQRT"):
             self._divide(name, low, is_, it)
         elif name == "WAITQ":
-            if self._q_due > self.cycle:
-                self._advance_to(self._q_due)
+            pass  # a espera ja aconteceu em _issue_lower
         elif name == "XTOP":
             self._set_vi(it, self.top)
         elif name == "XITOP":
@@ -684,10 +722,8 @@ class VU1:
         return None
 
     def _divide(self, name, low, is_, it):
-        fs = self.read_vf(is_)[low.fsf]
-        ft = self.read_vf(it)[low.ftf]
-        if self._q_due > self.cycle:  # unidade ocupada
-            self._advance_to(self._q_due)
+        fs = self._lower_vf(is_)[low.fsf]
+        ft = self._lower_vf(it)[low.ftf]
         if name == "DIV":
             bits, status = f_div(fs, ft)
         elif name == "SQRT":

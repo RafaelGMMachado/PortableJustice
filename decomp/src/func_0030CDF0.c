@@ -1,3 +1,4 @@
-void func_0030CDF0(void)
+#include "../include/function_names.h"
+void boss_WMLeaderFusionGeneratorTrigger_v30(void)
 {
 }

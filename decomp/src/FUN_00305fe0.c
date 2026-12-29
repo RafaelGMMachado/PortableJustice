@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -24,7 +25,7 @@ extern u8 D_003E9D50;
 void FUN_001a5bd0(void *arg0);
 void FUN_001a5a88(void *arg0, void *arg1, void *arg2, f32 arg3);
 
-void FUN_00305fe0(FUN_00305fe0_Outer *arg0) {
+void GuardianAttackState_v2(FUN_00305fe0_Outer *arg0) {
     arg0->unk0->unk47C = 0;
 
     FUN_001a5bd0((u8 *)arg0->unk0 + 0x1D8);

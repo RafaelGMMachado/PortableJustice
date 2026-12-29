@@ -1,7 +1,8 @@
 /* Hypothesis: forward this+4. */
-extern void FUN_00266480(void *);
+#include "../include/function_names.h"
+extern void NoScriptAction_v3(void *);
 
-void FUN_00267480(char *o)
+void CritterBehavior_v3(char *o)
 {
-    FUN_00266480(o + 4);
+    NoScriptAction_v3(o + 4);
 }

@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 typedef struct V2 {
@@ -24,7 +25,7 @@ typedef struct Shot {
     f32 speed;
 } Shot;
 
-extern s64 FUN_00188fc8(Obj *);
+extern s64 actor_get_flags(Obj *);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern void FUN_00195238(Shot *, void *, s32);
@@ -70,7 +71,7 @@ static inline void V2Copy(V2 *d, V2 *s)
 
 void FUN_00195e38(Obj *self, s32 arg)
 {
-    if ((FUN_00188fc8(self) & 0x2000) != (s64)0) {
+    if ((actor_get_flags(self) & 0x2000) != (s64)0) {
         V2 pos;
         Shot shot;
         V2 tmp;

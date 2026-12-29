@@ -1,3 +1,4 @@
-void func_00207FB0(void)
+#include "../include/function_names.h"
+void SpellBatSwarm_v5(void)
 {
 }

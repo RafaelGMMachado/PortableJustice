@@ -1,4 +1,5 @@
-char *func_00394398(char *o)
+#include "../include/function_names.h"
+char *CritterBehavior_v11(char *o)
 {
     return o + 0x168;
 }

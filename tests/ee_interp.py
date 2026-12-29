@@ -46,8 +46,16 @@ def saturate(value):
 
 
 def float_of(bits):
-    """Valor de um registrador da FPU do EE: sem denormais (viram zero)."""
+    """Valor de um registrador da FPU do EE: sem denormais (viram zero), infinito nem NaN (o expoente 255 é comum)."""
+    if bits & 0x7F800000 == 0x7F800000:
+        return math.ldexp(1 + (bits & 0x7FFFFF) / (1 << 23), 128) * (-1 if bits >> 31 else 1)
     return struct.unpack("<f", struct.pack("<I", bits))[0] if bits & 0x7F800000 else math.copysign(0.0, -(bits >> 31) or 1)
+
+
+def sqrt_bits(a):
+    """sqrt.s do EE: do módulo, cortada em direção ao zero."""
+    bits = bits_of(math.sqrt(abs(a)))
+    return bits - 1 if float_of(bits) ** 2 > abs(a) else bits  # o quadrado de um float é exato em double
 
 
 def bits_of(value, error=0.0):
@@ -60,7 +68,7 @@ def bits_of(value, error=0.0):
     sign = 0x80000000 if math.copysign(1.0, value) < 0 else 0
     if value == 0 or abs(value) < 2.0 ** -126:
         return sign
-    if abs(value) >= 2.0 ** 128:
+    if abs(value) >= 2.0 ** 129:
         return sign | 0x7FFFFFFF
     mantissa, exponent = math.frexp(abs(value))
     return sign | exponent + 126 << 23 | int(mantissa * (1 << 24)) & 0x7FFFFF
@@ -79,9 +87,14 @@ def div_bits(a, b):
     return bits - 1 if abs(float_of(bits) * b) > abs(a) else bits  # o produto de dois floats é exato em double
 
 
+class Wide(int):
+    """O que um hook devolve quando o retorno tem 64 bits."""
+
+
 class Machine:
     def __init__(self, ram):
         self.ram, self.pad = ram, bytearray(0x4000)
+        self.vu0 = None  # criada no primeiro uso
         self.hooks = {}  # endereço -> função(a0, a1, a2, a3) que devolve v0 (None = 0)
 
     def word(self, address):
@@ -97,11 +110,14 @@ class Machine:
         assert 0 <= at <= len(memory) - size and at % size == 0, f"acesso inválido: 0x{address:08X}"
         return memory, at
 
-    def call(self, start, *args, gp=0, stack=STACK):
-        """Chama a função e devolve v0 (32 bits, com sinal). `stack`: outra pilha, para chamar de dentro de um hook."""
+    def call(self, start, *args, gp=0, stack=STACK, floats=(), wide=False):
+        """Chama a função e devolve v0 (32 bits, com sinal). `stack`: outra pilha, para chamar de dentro de um hook.
+        `wide`: argumentos inteiros de 64 bits; o retorno de 64 bits fica em `self.v0`.
+        `floats`: bits dos argumentos float ($f12 em diante); o retorno float fica em `self.f0`."""
         r, f, lo, hi, flag = [0] * 32, [0] * 32, 0, 0, False  # f: bits dos registradores da FPU
-        r[4:4 + len(args)] = [signed(a, 32) & M64 for a in args]
+        r[4:4 + len(args)] = [signed(a, 64 if wide else 32) & M64 for a in args]
         r[28], r[29], r[31] = gp, stack, STOP
+        f[12:12 + len(floats)] = floats
         pc, branch, sa = start, None, 0
 
         def low(i, value):  # escreve a metade baixa e mantém a alta
@@ -109,7 +125,9 @@ class Machine:
 
         while pc != STOP:
             if pc in self.hooks:
-                low(2, signed(self.hooks[pc](*(r[i] & M32 for i in range(4, 8))) or 0, 32))
+                self.registers, self.fregs = r, f  # a4 = r[8]; float: argumentos em f[12], retorno em f[0]
+                value = self.hooks[pc](*(r[i] & M32 for i in range(4, 8))) or 0
+                low(2, value if isinstance(value, Wide) else signed(value, 32))
                 pc = r[31] & M32
                 continue
             code = self.word(pc)
@@ -119,13 +137,21 @@ class Machine:
             after, branch = branch, None
             target = taken = None
             likely = False
-            if code == 0:
+            if code == 0 or code & 0xFFFFF83F == 0x0F:  # nop, sync
                 pass
             elif op == 0:
-                if fn in (0x04, 0x07):  # sllv, srav
-                    low(rd, signed(b << (a & 31) if fn == 4 else signed(b, 32) >> (a & 31), 32))
+                if fn in (0x04, 0x06, 0x07):  # sllv, srlv, srav
+                    value = b << (a & 31) if fn == 4 else ((b & M32) if fn == 6 else signed(b, 32)) >> (a & 31)
+                    low(rd, signed(value, 32))
+                elif fn in (0x14, 0x16, 0x17):  # dsllv, dsrlv, dsrav
+                    count = a & 63
+                    low(rd, b << count if fn == 0x14 else (b & M64 if fn == 0x16 else signed(b, 64)) >> count)
                 elif fn in (0x10, 0x12):  # mfhi, mflo
                     low(rd, hi if fn == 0x10 else lo)
+                elif fn == 0x11:  # mthi, mtlo
+                    hi = a
+                elif fn == 0x13:
+                    lo = a
                 elif fn in (0x1A, 0x1B):  # div, divu
                     x, y = (signed(a, 32), signed(b, 32)) if fn == 0x1A else (a & M32, b & M32)
                     assert y, f"divisão por zero em 0x{pc:08X}"
@@ -135,6 +161,8 @@ class Machine:
                     low(rd, a ^ b)
                 elif fn in (0x38, 0x3C):  # dsll, dsll32
                     low(rd, b << amount + (32 if fn == 0x3C else 0))
+                elif fn in (0x3B, 0x3F):  # dsra, dsra32
+                    low(rd, signed(b, 64) >> amount + (32 if fn == 0x3F else 0))
                 elif fn in (0x3A, 0x3E):  # dsrl, dsrl32
                     low(rd, (b & M64) >> amount + (32 if fn == 0x3E else 0))
                 elif fn in (0x00, 0x02, 0x03):  # sll, srl, sra
@@ -151,6 +179,10 @@ class Machine:
                     product = signed(a, 32) * signed(b, 32)
                     lo, hi = signed(product, 32), signed(product >> 32, 32)
                     low(rd, lo)
+                elif fn == 0x19:  # multu
+                    product = (a & M32) * (b & M32)
+                    lo, hi = signed(product, 32), signed(product >> 32, 32)
+                    low(rd, lo)
                 elif fn in (0x21, 0x23):  # addu, subu
                     low(rd, signed(a + b if fn == 0x21 else a - b, 32))
                 elif fn == 0x24:
@@ -163,8 +195,8 @@ class Machine:
                     low(rd, signed(a, 64) < signed(b, 64))
                 elif fn == 0x2B:
                     low(rd, a & M64 < b & M64)
-                elif fn == 0x2D:  # daddu
-                    low(rd, a + b)
+                elif fn in (0x2D, 0x2F):  # daddu, dsubu
+                    low(rd, a + b if fn == 0x2D else a - b)
                 else:
                     self.unknown(pc, code)
             elif op == 1 and rt < 4:  # bltz, bgez, bltzl, bgezl
@@ -206,6 +238,17 @@ class Machine:
                     value = (value & M64 << shift + 8 | b >> 56 - shift) if op == 0x2C else \
                         (value & (1 << shift) - 1 | b << shift)
                     memory[at:at + 8] = (value & M64).to_bytes(8, "little")
+            elif op in (0x22, 0x26, 0x2A, 0x2E):  # lwl, lwr, swl, swr
+                address = a + imm & M32
+                memory, at = self.where(address & ~3, 4)
+                value, shift, b = int.from_bytes(memory[at:at + 4], "little"), (address & 3) * 8, b & M32
+                if op == 0x22:
+                    low(rt, signed(b & (1 << 24 - shift) - 1 | value << 24 - shift, 32))
+                elif op == 0x26:
+                    low(rt, signed(b & ~(M32 >> shift) | value >> shift, 32))
+                else:
+                    value = (value & M32 << shift + 8 | b >> 24 - shift) if op == 0x2A else (value & (1 << shift) - 1 | b << shift)
+                    memory[at:at + 4] = (value & M32).to_bytes(4, "little")
             elif op == 0x0F:
                 low(rt, imm << 16)
             elif op in LOADS:
@@ -234,6 +277,8 @@ class Machine:
                 taken, likely = flag == (rt & 1 == 1), rt >= 2
             elif op == 0x11 and rs == 0x14 and fn == 0x20:  # cvt.s.w
                 f[amount] = bits_of(float(signed(f[rd], 32)))
+            elif op == 0x10 and rs == 0 and rd == 9:  # mfc0 $9: o contador do processador, parado aqui
+                low(rt, 0)
             elif op == 0x11 and rs == 0x10:
                 x, y = float_of(f[rd]), float_of(f[rt])
                 if fn in (0, 1):  # add.s, sub.s
@@ -242,14 +287,43 @@ class Machine:
                     f[amount] = bits_of(x * y)
                 elif fn == 3:
                     f[amount] = div_bits(x, y)
+                elif fn == 4:  # no R5900 o operando do sqrt.s é o ft
+                    f[amount] = sqrt_bits(y)
                 elif fn in (5, 6, 7):  # abs.s, mov.s, neg.s
                     f[amount] = (f[rd] & 0x7FFFFFFF, f[rd], f[rd] ^ 0x80000000)[fn - 5]
+                elif fn in (0x28, 0x29):  # max.s, min.s
+                    f[amount] = f[rd] if (x >= y) == (fn == 0x28) or x == y else f[rt]
                 elif fn == 0x24:  # cvt.w.s
                     f[amount] = max(-1 << 31, min((1 << 31) - 1, int(x))) & M32
                 elif fn in (0x32, 0x34, 0x36):  # c.eq.s, c.lt.s, c.le.s
                     flag = (x == y, x < y, x <= y)[(0x32, 0x34, 0x36).index(fn)]
                 else:
                     self.unknown(pc, code)
+            elif op == 0x36:  # lqc2
+                memory, at = self.where((a + imm) & M32, 16)
+                self.cop2().vf[rt] = list(struct.unpack_from("<4I", memory, at))
+            elif op == 0x12 and rs in (1, 5, 6):  # qmfc2, qmtc2, ctc2
+                if rs == 1:
+                    r[rt] = int.from_bytes(struct.pack("<4I", *self.cop2().vf[rd]), "little")
+                elif rs == 5:
+                    self.cop2().vf[rd] = list(struct.unpack("<4I", b.to_bytes(16, "little")))
+                else:
+                    assert 0 < rd < 16, "ctc2 só dos registradores inteiros"
+                    self.cop2().vi[rd] = b & 0xFFFF
+            elif op == 0x12 and rs >= 16 and fn == 0x38:  # vcallms
+                self.cop2().start((code >> 6 & 0x7FFF) * 8)
+            elif op == 0x1C and fn == 0:  # madd
+                total = ((hi & M32) << 32 | lo & M32) + signed(a, 32) * signed(b, 32)
+                lo, hi = signed(total, 32), signed(total >> 32, 32)
+                low(rd, lo)
+            elif op == 0x1C and fn == 0x18:  # mult1, com rd; o segundo par de lo e hi ninguém lê
+                low(rd, signed(signed(a, 32) * signed(b, 32), 32))
+            elif op == 0x1C and fn == 0x08 and amount in (0x16, 0x17):  # pextlh, ppach
+                x, y = halves(a), halves(b)
+                r[rd] = pack([v for pair in zip(y[:4], x[:4]) for v in pair] if amount == 0x16 else [*y[::2], *x[::2]])
+            elif op == 0x1C and fn == 0x3F:  # psraw
+                r[rd] = int.from_bytes(struct.pack("<4i", *(w >> amount for w in struct.unpack("<4i", b.to_bytes(16, "little")))),
+                                       "little")
             elif op == 0x1C and fn == 0x09 and amount == 0x0E:  # pcpyld
                 r[rd] = (a & M64) << 64 | b & M64
             elif op == 0x1C and fn == 0x29 and amount == 0x1B:  # pcpyh
@@ -273,7 +347,14 @@ class Machine:
                 pc += 8  # o "likely" não tomado anula a instrução seguinte
             else:
                 pc = after if after is not None else pc + 4
+        self.f0, self.v0 = f[0], signed(r[2], 64)
         return signed(r[2], 32)
+
+    def cop2(self):
+        if self.vu0 is None:
+            import vu0
+            self.vu0 = vu0.Vu0(self.ram)
+        return self.vu0
 
     @staticmethod
     def unknown(pc, code):

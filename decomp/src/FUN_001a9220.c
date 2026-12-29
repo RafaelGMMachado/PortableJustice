@@ -1,8 +1,9 @@
+#include "../include/function_names.h"
 extern char D_003F8088[];
 extern int FUN_001a8080(char *, char *, int, char *);
 extern int FUN_001a84e8(char *, char *);
 
-int FUN_001a9220(char *self, int a1)
+int StringManagerImpl_v5(char *self, int a1)
 {
     int r;
     char *p = self + 0x100;

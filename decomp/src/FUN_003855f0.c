@@ -1,8 +1,9 @@
 /* Calls the initialiser and returns the object. */
-extern void FUN_0015e650(void *);
+#include "../include/function_names.h"
+extern void CellHashKey_construct(void *);
 
 void *FUN_003855f0(void *o)
 {
-    FUN_0015e650(o);
+    CellHashKey_construct(o);
     return o;
 }

@@ -1,3 +1,4 @@
-void func_00384250(void)
+#include "../include/function_names.h"
+void EffectFlyingInertia_v3(void)
 {
 }

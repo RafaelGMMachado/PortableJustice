@@ -1,3 +1,4 @@
-void func_00384508(void)
+#include "../include/function_names.h"
+void EffectDarkseid_v3(void)
 {
 }

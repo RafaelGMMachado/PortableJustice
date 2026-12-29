@@ -1,3 +1,4 @@
-void func_0039C8D0(void)
+#include "../include/function_names.h"
+void WMLeaderState_v4(void)
 {
 }

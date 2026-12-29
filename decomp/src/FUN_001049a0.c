@@ -1,7 +1,8 @@
+#include "../include/function_names.h"
 struct Msg { unsigned int a0; int a4; };
 extern int FUN_00104810(int, int);
 
-int FUN_001049a0(void *ctx, struct Msg *m)
+int script_setWeatherObj(void *ctx, struct Msg *m)
 {
     if ((m->a0 >> 2) != 1)
         return -1;

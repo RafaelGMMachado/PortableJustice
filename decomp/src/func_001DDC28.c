@@ -2,12 +2,17 @@
    Caveat (permuter find): the game's registers only come out with `v` read after the merge,
    even though both branches return 1; when b != 6 that read is of an unset variable and its
    value never matters. Without the read the cc1 reuses $a0 for o->p instead of $v1. */
+#include "../include/function_names.h"
 struct P { char p[0x3F0]; int f; };
 struct O { struct P *p; };
 
-int func_001DDC28(struct O *o, int b)
+int PlayerStateNormal_v5(struct O *o, int b)
 {
+#ifdef __mips__
     int v;
+#else
+    int v = 0;
+#endif
     if (b == 6) {
         v = o->p->f;
         if (v != 0)

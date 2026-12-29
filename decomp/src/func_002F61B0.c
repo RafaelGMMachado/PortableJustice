@@ -1,4 +1,5 @@
-int func_002F61B0(void)
+#include "../include/function_names.h"
+int boss_QueenBee_v25(void)
 {
     return 0;
 }

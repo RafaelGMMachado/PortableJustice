@@ -1,4 +1,5 @@
-int func_00386B30(void)
+#include "../include/function_names.h"
+int HUDBriefMessage_v4(void)
 {
     return 1;
 }

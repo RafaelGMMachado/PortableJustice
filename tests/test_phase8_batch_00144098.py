@@ -1,9 +1,12 @@
 """Tabelas do lote 20261207-035030-002-fase8-00144098 (não lê o ELF de referência)."""
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from function_names import plain  # noqa: E402
 MATCHED = """00144098 00145c58 00146038 00147710 00148358 001486b0 00148708 00148d78 00148fa0
 00149b08 0014a180 0014dbd8 0014dc30 0014dcb0 0014dd30 0014f840 0014fe68 00154f60 00158368 0015d7b0
 0015d7f8 0015daf0 0015dd08 0015e650 00160430 001628f8 00162bf8 00164e10 00165d68 001663d0 00166428
@@ -24,7 +27,7 @@ class Batch00144098Tables(unittest.TestCase):
             name = "FUN_" + address
             with self.subTest(name=name):
                 self.assertEqual(names.count(name), 1)
-                source = (ROOT / "decomp/src" / (name + ".c")).read_text(encoding="utf-8")
+                source = plain((ROOT / "decomp/src" / (name + ".c")).read_text(encoding="utf-8"))
                 for statement in re.findall(r'\basm\s*\(\s*"([^"]*)"', source):
                     self.assertRegex(statement, r"^\.(extern|set)\b")
                 self.assertNotIn("__asm__", source)

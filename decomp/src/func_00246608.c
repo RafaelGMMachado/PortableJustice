@@ -1,3 +1,4 @@
-void func_00246608(void)
+#include "../include/function_names.h"
+void SpellBCPowerKick_v5(void)
 {
 }

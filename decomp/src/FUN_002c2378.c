@@ -1,4 +1,6 @@
 /* FUN_002c2378 (casou 40/40): construtor de classe derivada (base FUN_002c0190), guarda a posição inicial. */
+#include "../include/function_names.h"
+#include "../include/ee_abi.h"
 typedef short s16;
 typedef int s32;
 typedef float f32;
@@ -19,7 +21,7 @@ typedef struct {
     s32 f4A0;               /* 0x4A0 */
 } Obj;
 
-extern void FUN_002c0190(Obj *self, void *owner, V3 pos, s16 kind);
+extern void ScriptActor_construct(Obj *self, void *owner, BYREF(V3) pos, s16 kind, s32 arg5);
 extern void FUN_00181ce8(Obj *self);
 extern s32 FUN_002c2498(Obj *self);
 extern char D_003C3950[];
@@ -30,8 +32,8 @@ static inline void v3_set(V3 *v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-Obj *FUN_002c2378(Obj *self, void *owner, V3 pos, s16 kind) {
-    FUN_002c0190(self, owner, pos, kind);
+Obj *Superbot_construct(Obj *self, void *owner, BYREF_PARAM(V3, pos), s16 kind, s32 arg5) { BYREF_LOCAL(V3, pos)
+    ScriptActor_construct(self, owner, BYREF_ARG(pos), kind, arg5);
     self->vtbl = D_003C3950;
     v3_set(&self->home, 0.0f, 0.0f, 0.0f);
     self->f4A0 = 0;

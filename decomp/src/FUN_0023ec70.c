@@ -1,3 +1,4 @@
+#include "../include/function_names.h"
 #include "../include/common.h"
 
 struct M__FUN_0023ec70
@@ -9,7 +10,7 @@ struct Obj__FUN_0023ec70
   char pad[0x10];
   s32 f10;
 };
-void FUN_00374bec(void *, s32, s32);
+void lib_memset(void *, s32, s32);
 void FUN_00140fb0(void *);
 void FUN_00142168(void *, f32, f32, f32);
 void FUN_00141bf0(void *, s32, s32);
@@ -19,7 +20,7 @@ struct M__FUN_0023ec70 FUN_0023ec70(struct Obj__FUN_0023ec70 *o)
 {
   struct M__FUN_0023ec70 a;
   struct M__FUN_0023ec70 b;
-  FUN_00374bec(&a, 0, 0x30);
+  lib_memset(&a, 0, 0x30);
   FUN_00140fb0(&a);
   FUN_00142168(&a, -1.436f, 6.0f, 0.0f);
   FUN_00141bf0(&a, 2, -0x79cd);

@@ -1,4 +1,5 @@
 /* Hash de um nome em UTF-16 (minúsculas contam como maiúsculas). Nomes são hipóteses. */
+#include "../include/function_names.h"
 typedef unsigned short u16;
 typedef int s32;
 
@@ -7,7 +8,7 @@ typedef struct {
     const u16 *text;    /* 0x04 */
 } FUN_0038ca50_Self;
 
-s32 FUN_0038ca50(FUN_0038ca50_Self *self)
+s32 UnicodeHashKey_v1(FUN_0038ca50_Self *self)
 {
     s32 hash = 0;
     const u16 *p;
