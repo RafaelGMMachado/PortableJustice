@@ -174,7 +174,7 @@ class PadTest(unittest.TestCase):
             self.assertEqual(code, 1)
             lines = out.splitlines()
             self.assertEqual([line.split(":")[0] for line in lines],
-                             [f"erro linha {n}" for n in (2, 3, 4, 5, 6, 7, 8)])
+                             [f"erro line {n}" for n in (2, 3, 4, 5, 6, 7, 8)])
 
     def test_bad_arguments(self):
         self.assertEqual(self.tool("encode", str(DEFAULT_CFG), "turbo")[0], 1)

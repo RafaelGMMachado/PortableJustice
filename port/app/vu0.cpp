@@ -28,7 +28,7 @@ void loadProgram() {
     while (from < end) {
         const uint32_t code = *from++, command = code >> 24 & 0x7F, count = (code >> 16 & 0xFF) ? code >> 16 & 0xFF : 256;
         if (!command) continue;
-        if (command != 0x4A || (code & 0xFFFF) + count > 512 || from + 2 * count > end) fail("microcódigo da capa: comando %08x", code);
+        if (command != 0x4A || (code & 0xFFFF) + count > 512 || from + 2 * count > end) fail("cape microcode: command %08x", code);
         std::memcpy(&g_micro[code & 0xFFFF], from, 8 * count);
         from += 2 * count;
     }

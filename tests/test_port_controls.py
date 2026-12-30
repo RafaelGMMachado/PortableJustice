@@ -108,8 +108,8 @@ class Controls(unittest.TestCase):
             done = subprocess.run([str(self.exe), str(FRAMES / scene / "state.bin"), "--frames", str(time + 1), "--every", str(time), "--picture", name + "/", "--pad", " ".join(script),
                                    "--controls", "port/input/controls_default.cfg", "--options", name + "/", "--saves", name, *more], cwd=ROOT, capture_output=True, text=True, errors="replace")
             self.assertEqual(done.returncode, 0, done.stderr)
-            picture, controls, settings = folder / f"{time}.ppm", folder / "controles.cfg", folder / "configuracao.txt"
-            hero, menus = controls.read_text(encoding="utf-8").split("[personagens]")[1].split("[menus]") if controls.exists() else ("", "")
+            picture, controls, settings = folder / f"{time}.ppm", folder / "controls.cfg", folder / "settings.txt"
+            hero, menus = controls.read_text(encoding="utf-8").split("[heroes]")[1].split("[menus]") if controls.exists() else ("", "")
             lines = [line for line in settings.read_text(encoding="utf-8").split("\n") if "=" in line and line[0] != "#"] if settings.exists() else []
             return picture.read_bytes() if picture.exists() else None, set(hero.split("\n")), set(menus.split("\n")), lines
 
@@ -155,9 +155,9 @@ class Controls(unittest.TestCase):
         self.assertEqual(changed("menu"), (set(), set(), {"key F = CROSS"}, {"key ENTER = CROSS"}))
         for name in ("pause", "stick", "restore", "taken"):  # a de pausar não serve, o analógico é fixo, o de fábrica volta, e a letra do ataque não serve para pausar
             self.assertEqual(changed(name), (set(),) * 4, name)
-        self.assertEqual(got["video"][3], ["tela_cheia = sim", "janela = 1280x720", "posicao =", "escala = 1", "proporcao = 16:10", "nitidez = 0.20", "quadros = 144", "vsync = nao", "rastro = nao", "calor = nao", "iluminacao = sim",
-                                           "falas = 90", "botoes = teclado", "controle_unico = jogador1", "idioma = espanhol", "jogo =", "psp =", "xbox =", "texturas =", "controles =", "saves ="])
-        self.assertEqual([line for line in got["round"][3] if line.startswith(("quadros", "falas"))], ["quadros = livre", "falas = 100"])  # a lista dá a volta
+        self.assertEqual(got["video"][3], ["fullscreen = yes", "window = 1280x720", "position =", "scale = 1", "aspect = 16:10", "sharpness = 0.20", "framerate = 144", "vsync = no", "motion_trail = no", "heat_haze = no", "lighting = yes",
+                                           "voice_volume = 90", "button_icons = keyboard", "one_controller = player1", "language = spanish", "game =", "psp =", "xbox =", "texture_packs =", "controls =", "saves ="])
+        self.assertEqual([line for line in got["round"][3] if line.startswith(("framerate", "voice_volume"))], ["framerate = unlimited", "voice_volume = 100"])  # a lista dá a volta
         self.assertEqual(got["graphics back"][0], got["later"][0])
         self.assertNotEqual(got["later"][0], got["graphics"][0])
         # As linhas novas aparecem, a página abre e, ao voltar, a tela do jogo fica como estava.

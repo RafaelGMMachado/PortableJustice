@@ -33,18 +33,22 @@ bool g_broken = false;                            // havia um que não deu para 
 std::deque<int> g_notices;
 int g_shown = 0;                                  // quadros do primeiro aviso
 
-// {"conquistas": {"nome": "2026-12-28 14:03", ...}, "contagens": {"nome": 3, ...}}. O que o arquivo tem a mais, de outra versão do jogo, continua nele.
-cJSON* names() { return cJSON_GetObjectItemCaseSensitive(g_data, "conquistas"); }
+// {"achievements": {"nome": "2026-12-28 14:03", ...}, "counts": {"nome": 3, ...}}. O que o arquivo tem a mais, de outra versão do jogo, continua nele.
+cJSON* names() { return cJSON_GetObjectItemCaseSensitive(g_data, "achievements"); }
 
 void load() {
     std::ifstream in(g_file, std::ios::binary);
     const std::string text((std::istreambuf_iterator<char>(in)), {});
     g_data = cJSON_ParseWithLength(text.c_str(), text.size() + 1);
+    // Os nomes de antes, em português.
+    for (const auto& [old, now] : {std::pair{"conquistas", "achievements"}, std::pair{"contagens", "counts"}})
+        if (!cJSON_HasObjectItem(g_data, now))
+            if (cJSON* const item = cJSON_DetachItemFromObjectCaseSensitive(g_data, old)) cJSON_AddItemToObject(g_data, now, item);
     if (!cJSON_IsObject(names())) {
         g_broken = !text.empty();
         cJSON_Delete(g_data);
         g_data = cJSON_CreateObject();
-        cJSON_AddObjectToObject(g_data, "conquistas");
+        cJSON_AddObjectToObject(g_data, "achievements");
     }
     for (int i = 0; i < kAchievementCount; ++i)
         if (const cJSON* const when = cJSON_GetObjectItemCaseSensitive(names(), kAchievements[i].event)) g_when[i] = cJSON_IsString(when) && *when->valuestring ? when->valuestring : "?";
@@ -57,15 +61,15 @@ void save() {
     for (int i = 0; i < kAchievementCount; ++i)
         if (!g_when[i].empty() && !cJSON_HasObjectItem(names(), kAchievements[i].event)) cJSON_AddStringToObject(names(), kAchievements[i].event, g_when[i].c_str());
     char* const text = cJSON_Print(g_data);
-    const std::filesystem::path part = std::filesystem::path(g_file) += ".novo";
+    const std::filesystem::path part = std::filesystem::path(g_file) += ".new";
     std::ofstream out(part, std::ios::binary);
     out << text << "\n";
     out.close();
     cJSON_free(text);
-    if (out && g_broken) std::filesystem::rename(g_file, std::filesystem::path(g_file) += ".estragado", error);  // não deu para ler: fica guardado ao lado
+    if (out && g_broken) std::filesystem::rename(g_file, std::filesystem::path(g_file) += ".damaged", error);  // não deu para ler: fica guardado ao lado
     if (out && !error) g_broken = false, std::filesystem::rename(part, g_file, error);
     const bool failed = !out || error;
-    if (failed && !g_unsaved) std::fprintf(stderr, "conquistas: não consegui gravar o arquivo\n");
+    if (failed && !g_unsaved) std::fprintf(stderr, "achievements: could not write the file\n");
     g_unsaved = failed;
 }
 
@@ -85,14 +89,14 @@ void unlockAchievement(const char* event) {
     const HostFloat host;  // vem de dentro das contas do jogo
     int index = 0;
     while (index < kAchievementCount && std::strcmp(kAchievements[index].event, event)) ++index;
-    if (index == kAchievementCount) fail("conquista desconhecida: %s", event);
+    if (index == kAchievementCount) fail("unknown achievement: %s", event);
     if (!g_when[index].empty()) return;
     char when[32];
     const std::time_t now = std::time(nullptr);
     std::strftime(when, sizeof when, "%Y-%m-%d %H:%M", std::localtime(&now));
     g_when[index] = when;
     g_notices.push_back(index);
-    std::printf("conquista: %s\n", event);
+    std::printf("achievement: %s\n", event);
     rl_ach_event(event);
     save();
 }
@@ -101,8 +105,8 @@ void countAchievement(const char* event) {
     uint32_t value, target;
     if (!g_open || achievementsBlocked() || !achievementCount(event, value, target) || value >= target) return;
     const HostFloat host;
-    cJSON* all = cJSON_GetObjectItemCaseSensitive(g_data, "contagens");
-    if (!cJSON_IsObject(all)) cJSON_DeleteItemFromObjectCaseSensitive(g_data, "contagens"), all = cJSON_AddObjectToObject(g_data, "contagens");
+    cJSON* all = cJSON_GetObjectItemCaseSensitive(g_data, "counts");
+    if (!cJSON_IsObject(all)) cJSON_DeleteItemFromObjectCaseSensitive(g_data, "counts"), all = cJSON_AddObjectToObject(g_data, "counts");
     cJSON_DeleteItemFromObjectCaseSensitive(all, event);
     cJSON_AddNumberToObject(all, event, value + 1);
     if (value + 1 == target) unlockAchievement(event);
@@ -113,7 +117,7 @@ bool achievementCount(const char* event, uint32_t& value, uint32_t& target) {
     const Achievement* const found = std::find_if(kAchievements, kAchievements + kAchievementCount, [&](const Achievement& a) { return !std::strcmp(event, a.event); });
     if (found == kAchievements + kAchievementCount || !found->count) return false;
     const HostFloat host;
-    const cJSON* const kept = cJSON_GetObjectItemCaseSensitive(cJSON_GetObjectItemCaseSensitive(g_data, "contagens"), event);
+    const cJSON* const kept = cJSON_GetObjectItemCaseSensitive(cJSON_GetObjectItemCaseSensitive(g_data, "counts"), event);
     target = static_cast<uint32_t>(found->count), value = cJSON_IsNumber(kept) ? static_cast<uint32_t>(std::clamp(kept->valueint, 0, found->count)) : 0;
     return true;
 }

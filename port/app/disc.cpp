@@ -80,19 +80,19 @@ const DiscEntry* find(const std::string& name) {
 
 void readFile(const std::string& name, uint32_t from, uint32_t size, uint8_t* to) {
     const auto file = g_files.find(name);
-    if (file == g_files.end()) fail("o arquivo %s não está no disco (opção --disc)", name.c_str());
+    if (file == g_files.end()) fail("the file %s is not in the disc (option --disc)", name.c_str());
     const Source& source = file->second;
     if (source.made) {
-        if (from > source.made->size() || size > source.made->size() - from) fail("leitura incompleta de %s", name.c_str());
+        if (from > source.made->size() || size > source.made->size() - from) fail("could not read all of %s", name.c_str());
         std::memcpy(to, source.made->data() + from, size);
         return;
     }
     if (!g_open || g_openPath != source.path) {
         g_open.reset(_wfopen(source.path.c_str(), L"rb"));
-        if (!g_open) fail("não consegui abrir %s", name.c_str());
+        if (!g_open) fail("could not open %s", name.c_str());
         g_openPath = source.path;
     }
-    if (_fseeki64(g_open.get(), static_cast<int64_t>(source.from + from), SEEK_SET) || std::fread(to, 1, size, g_open.get()) != size) fail("leitura incompleta de %s", name.c_str());
+    if (_fseeki64(g_open.get(), static_cast<int64_t>(source.from + from), SEEK_SET) || std::fread(to, 1, size, g_open.get()) != size) fail("could not read all of %s", name.c_str());
 }
 
 // Uma pasta de uma imagem ISO 9660. `wanted`: a única que interessa na raiz; `inside`: já dentro dela.
@@ -151,11 +151,11 @@ constexpr NewLevel kNewLevels[] = {{"PSPE1", "E1L6"}, {"PSPE5", "E5L2"}, {"PSPE1
 
 // As heroínas e as fases do PSP, sem o disco dele: o jogo seguiria com um pacote vazio e cairia longe daqui.
 void needsExtras(const std::string& file) {
-    constexpr const char* kWhere = "Diga onde está o disco dela em configuracao.txt, na linha \"psp =\".";
+    constexpr const char* kWhere = "Write where its disc is in settings.txt, in the \"psp =\" line.";
     if (std::find(std::begin(kExtras), std::end(kExtras), file) != std::end(kExtras))
-        fail("Este save usa a Supergirl ou a Canário Negro, que só existem na versão de PSP. %s", kWhere);
+        fail("This save uses Supergirl or Black Canary, who are only in the PSP version. %s", kWhere);
     for (const NewLevel& level : kNewLevels)
-        if (file.starts_with(std::string(level.name) + ".")) fail("Este save está numa fase que só existe na versão de PSP. %s", kWhere);
+        if (file.starts_with(std::string(level.name) + ".")) fail("This save is in a level that is only in the PSP version. %s", kWhere);
 }
 
 void readSectors(uint32_t sector, uint32_t count, uint8_t* to) {
@@ -167,7 +167,7 @@ void readSectors(uint32_t sector, uint32_t count, uint8_t* to) {
         const uint32_t from = (sector - entry.sector) * kSector, size = std::min(count * kSector, entry.size - from);
         return readFile(entry.name, from, size, to);
     }
-    fail("o setor %u não é de nenhum arquivo do jogo", sector);
+    fail("sector %u is not in any file of the game", sector);
 }
 
 }  // namespace
@@ -186,14 +186,14 @@ std::string openDisc(const std::filesystem::path& disc) {
     };
     if (std::filesystem::is_regular_file(disc, error)) {
         openImage(g_files, "GAME", disc);
-        if (g_files.empty()) return "Este arquivo não é uma imagem de disco (.iso) que o jogo saiba ler.";
+        if (g_files.empty()) return "This file is not a disc image (.iso) that the game can read.";
     } else {
         // Só a raiz e GAME: a pasta pode ter outras coisas do usuário, como saves.
         for (const auto& item : std::filesystem::directory_iterator(disc, error)) add(item);
         for (const auto& item : std::filesystem::recursive_directory_iterator(disc / "GAME", error)) add(item);
-        if (error || g_files.empty()) return "A pasta do disco está vazia ou não existe.";
+        if (error || g_files.empty()) return "The folder of the disc is empty or does not exist.";
     }
-    if (!onDisc("SLUS_213.04;1")) return "Este não é o disco americano do Justice League Heroes de PS2 (SLUS-21304).";
+    if (!onDisc("SLUS_213.04;1")) return "This is not the USA PS2 disc of Justice League Heroes (SLUS-21304).";
     return {};
 }
 
@@ -203,12 +203,12 @@ static Bytes whole(const Source& source, const std::string& name) {
     const std::unique_ptr<std::FILE, CloseFile> file(_wfopen(source.path.c_str(), L"rb"));
     Bytes data(source.size);
     if (!file || _fseeki64(file.get(), static_cast<int64_t>(source.from), SEEK_SET) || std::fread(data.data(), 1, data.size(), file.get()) != data.size())
-        throw std::invalid_argument("Não consegui ler " + name + ".");
+        throw std::invalid_argument("Could not read " + name + ".");
     return data;
 }
 
 static std::string readExtras(const std::filesystem::path& disc, Files& out) {
-    constexpr const char* kOther = "Este não é o disco do Justice League Heroes de PSP.";
+    constexpr const char* kOther = "This is not the PSP disc of Justice League Heroes.";
     Files files;
     std::error_code error;
     if (std::filesystem::is_regular_file(disc, error)) openImage(files, "PSP_GAME", disc);
@@ -221,12 +221,12 @@ static std::string readExtras(const std::filesystem::path& disc, Files& out) {
             source.size = static_cast<uint32_t>(std::filesystem::file_size(source.path, missing));
             if (missing) throw std::invalid_argument(kOther);
         }
-        return whole(source, name + " no disco de PSP");
+        return whole(source, name + " in the PSP disc");
     };
     const auto fromPs2 = [&](const std::string& name) {
         const auto file = g_files.find(name + ";1");
-        if (file == g_files.end()) throw std::invalid_argument("Falta " + name + " no disco de PS2.");
-        return whole(file->second, name + " no disco de PS2");
+        if (file == g_files.end()) throw std::invalid_argument("Missing: " + name + " in the PS2 disc.");
+        return whole(file->second, name + " in the PS2 disc");
     };
     const auto made = [](Bytes&& data) {
         const auto kept = std::make_shared<const Bytes>(std::move(data));
@@ -241,7 +241,7 @@ static std::string readExtras(const std::filesystem::path& disc, Files& out) {
             Level done = levelFromPsp(fromPsp(name + ".GOB"), fromPsp(name + ".TEX"), fromPs2(beside + ".GOB"));
             to[name + ".GOB;1"] = made(std::move(done.gob)), to[name + ".TEX;1"] = made(std::move(done.textures));
             const auto sound = g_files.find(beside + ".VAT;1");
-            if (sound == g_files.end()) throw std::invalid_argument("Falta " + beside + ".VAT no disco de PS2.");
+            if (sound == g_files.end()) throw std::invalid_argument("Missing: " + beside + ".VAT in the PS2 disc.");
             to[name + ".VAT;1"] = sound->second;
         });
     for (const std::string name : kExtras) add(name, [&, name](Files& to) { to[name + ";1"] = made(lumpFromPsp(fromPsp(name))); });
@@ -259,7 +259,7 @@ static std::string readExtras(const std::filesystem::path& disc, Files& out) {
             } catch (const std::invalid_argument& wrong) {
                 work.wrong = wrong.what();
             } catch (const std::exception& wrong) {
-                work.wrong = "Não consegui converter " + work.name + " do disco de PSP: " + wrong.what() + ".";
+                work.wrong = "Could not convert " + work.name + " from the PSP disc: " + wrong.what() + ".";
             }
         }
     };
@@ -284,7 +284,7 @@ std::string openExtras(const std::filesystem::path& disc) {
     Files made;
     if (std::string wrong = readExtras(disc, made); !wrong.empty()) return wrong;
     for (const auto& [name, source] : made) g_files[name] = source;
-    if (!openShelves()) return "As telas deste disco de PS2 não são as que o port conhece; tire a linha \"psp =\" para jogar sem os extras.";
+    if (!openShelves()) return "The screens of this PS2 disc are not the ones the port knows; empty the \"psp =\" line to play without the extras.";
     port_heroes = 15;
     return {};
 }
@@ -333,7 +333,7 @@ static std::string readMovies(const std::filesystem::path& disc, Files& out) {
         if (!name.ends_with(".BIK") || name.starts_with("MENU_")) continue;  // os sons dos menus são os mesmos
         if (const auto same = g_files.find(name + ";1"); same != g_files.end()) out[same->first] = source, out[same->first].data = same->second.data;
     }
-    if (!out.contains("CS00.BIK;1") || !out.contains("CS40.BIK;1")) return "Este não é o disco do Justice League Heroes de Xbox.";
+    if (!out.contains("CS00.BIK;1") || !out.contains("CS40.BIK;1")) return "This is not the Xbox disc of Justice League Heroes.";
     return {};
 }
 
@@ -357,9 +357,9 @@ DiscReader discReader(const std::string& name) {
     const Source source = g_files.at(name);
     if (source.made) return {source.size, [source](size_t at, size_t count, uint8_t* to) { std::memcpy(to, source.made->data() + at, count); }};
     const std::shared_ptr<std::FILE> file(_wfopen(source.path.c_str(), L"rb"), [](std::FILE* open) { if (open) std::fclose(open); });
-    if (!file) throw std::runtime_error("não consegui abrir");
+    if (!file) throw std::runtime_error("could not open it");
     return {source.size, [file, from = source.from](size_t at, size_t count, uint8_t* to) {
-        if (_fseeki64(file.get(), static_cast<int64_t>(from + at), SEEK_SET) || std::fread(to, 1, count, file.get()) != count) throw std::runtime_error("leitura incompleta de um vídeo");
+        if (_fseeki64(file.get(), static_cast<int64_t>(from + at), SEEK_SET) || std::fread(to, 1, count, file.get()) != count) throw std::runtime_error("could not read all of a movie");
     }};
 }
 
@@ -395,7 +395,7 @@ std::string useLanguage(const Language& language) {
         return {};
     }
     try {
-        const Bytes file = whole({language.file, 0, static_cast<uint32_t>(std::filesystem::file_size(language.file)), false}, "o arquivo");
+        const Bytes file = whole({language.file, 0, static_cast<uint32_t>(std::filesystem::file_size(language.file)), false}, "the file");
         const Translation words = readTranslation({file.begin(), file.end()});
         for (const char* const name : kTexts) change(name, [&](const Bytes& lump) { return lumpWithTexts(lump, words.texts); });
         if (const auto rank = words.texts.find({"uistrings", "gs206"}); rank != words.texts.end())
@@ -405,12 +405,12 @@ std::string useLanguage(const Language& language) {
             for (const char letter : other.label) letters.push_back(static_cast<uint8_t>(letter));
         change("FONT.LMP;1", [&](const Bytes& lump) {
             Fonts fonts = fontsWithLetters(lump, letters);
-            for (const char16_t letter : fonts.missing) std::printf("tradução: a fonte não tem a letra U+%04X\n", letter);
+            for (const char16_t letter : fonts.missing) std::printf("translation: the font does not have the letter U+%04X\n", letter);
             return std::move(fonts.lump);
         });
         useOurs(words);
     } catch (const std::exception& wrong) {
-        return "Há um erro na tradução " + language.setting + ".txt: " + wrong.what() + ".";
+        return "There is an error in the translation " + language.setting + ".txt: " + wrong.what() + ".";
     }
     return {};
 }
@@ -436,7 +436,7 @@ void listDisc() {
     uint32_t sector = 0x400;
     for (const auto& [name, source] : g_files) {
         if (!source.data) continue;
-        if (files.count == 1000 || name.size() > 16) fail("a pasta do disco não parece ser a do jogo (%s)", name.c_str());
+        if (files.count == 1000 || name.size() > 16) fail("the folder of the disc does not look like the game's (%s)", name.c_str());
         DiscEntry& entry = files.entries[files.count++];
         std::memcpy(entry.name, name.data(), name.size());
         entry.sector = sector, entry.size = source.size;
@@ -463,7 +463,7 @@ int32_t disc_find_file(const char* name, uint32_t* sector, uint32_t* size, int32
 void disc_read_start(const char* name, uint8_t* to, int8_t* done, uint32_t size, int32_t from) {
     call(0x001767F8);  // espera a leitura anterior
     uint32_t sector = 0, whole = 0;
-    if (!disc_find_file(name, &sector, &whole, 0)) fail("o jogo pediu um arquivo que não está no disco: %s", name);
+    if (!disc_find_file(name, &sector, &whole, 0)) fail("the game asked for a file that is not in the disc: %s", name);
     word(0x003FADFC) = static_cast<int32_t>(reinterpret_cast<uint32_t>(done));
     *done = 0;
     int32_t* const request = &word(0x005B6178);
@@ -479,7 +479,7 @@ void disc_read_start(const char* name, uint8_t* to, int8_t* done, uint32_t size,
 void disc_stream_seek(const char* name, int32_t from) {
     word(0x003F7BD0) = word(0x003F7BD4) = 0;
     uint32_t sector = 0, size = 0;
-    if (!disc_find_file(name, &sector, &size, 0)) fail("o jogo pediu um arquivo que não está no disco: %s", name);
+    if (!disc_find_file(name, &sector, &size, 0)) fail("the game asked for a file that is not in the disc: %s", name);
     at<int8_t>(0x003F7BC1) = 1;
     g_streamSector = sector + (from >> 11);
 }

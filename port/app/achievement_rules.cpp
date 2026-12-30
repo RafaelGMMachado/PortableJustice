@@ -27,7 +27,7 @@ uint32_t readMemory(uint32_t address, uint8_t* out, uint32_t count, void*) {
 }
 
 void onRule(const rc_runtime_event_t* event) {
-    if (event->type == RC_RUNTIME_EVENT_ACHIEVEMENT_TRIGGERED) std::printf("regra: %s\n", g_names[event->id].c_str());
+    if (event->type == RC_RUNTIME_EVENT_ACHIEVEMENT_TRIGGERED) std::printf("rule: %s\n", g_names[event->id].c_str());
 }
 
 }  // namespace
@@ -36,7 +36,7 @@ void openRules(const std::filesystem::path& file) {  // uma por linha: o nome, u
     rc_runtime_init(&g_rules);
     std::ifstream in(file);
     for (std::string name, rule; in >> name && std::getline(in >> std::ws, rule); g_names.push_back(name))
-        if (const int wrong = rc_runtime_activate_achievement(&g_rules, static_cast<uint32_t>(g_names.size()), rule.c_str(), nullptr, 0)) fail("%s: regra errada (%d)", name.c_str(), wrong);
+        if (const int wrong = rc_runtime_activate_achievement(&g_rules, static_cast<uint32_t>(g_names.size()), rule.c_str(), nullptr, 0)) fail("%s: wrong rule (%d)", name.c_str(), wrong);
 }
 
 void rulesFrame() {
@@ -63,7 +63,7 @@ void stepsFrame(int frame) {
         } else if (!std::strncmp(rest, "='", 2)) std::strcpy(&at<char>(address), rest + 2);
         else if (!std::strncmp(rest, ".b=", 3)) at<uint8_t>(address) = static_cast<uint8_t>(std::strtoul(rest + 3, nullptr, 16));
         else if (*rest == '=') at<uint32_t>(address) = std::strtoul(rest + 1, nullptr, 16);
-        else fail("--do: não entendi %s", step->second.c_str());
+        else fail("--do: this is not clear: %s", step->second.c_str());
     }
 }
 

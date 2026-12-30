@@ -25,6 +25,7 @@ import build_port  # noqa: E402
 
 GAME, IMPORTER, PACKER = "PortableJustice.exe", "ImportSaves.exe", "CreateTexturePack.exe"
 DISC = ("SLUS_213.04;1", "SYSTEM.CNF;1", "GAME")
+OLD = ("controles_padrao.cfg", "LICENCAS-DE-TERCEIROS.txt", "languages/portugues.txt")  # o que o pacote trazia com outro nome
 
 README = """PORTABLE JUSTICE
 O Justice League Heroes de PlayStation 2 no PC, sem ligação oficial
@@ -35,11 +36,11 @@ Precisa do Windows 10 ou 11 e de uma placa de vídeo com DirectX 11. Não é pre
 Deixe a pasta num lugar em que você possa gravar, como Documentos ou outro disco (Arquivos de Programas não serve).
 
 OPÇÕES
-No jogo: Options (imagem, som, controles e idioma). Quase todas estão também em configuracao.txt, que o jogo cria.
+No jogo: Options (imagem, som, controles e idioma). Quase todas estão também em settings.txt, que o jogo cria.
 Alt+Enter ou F11 troca entre tela cheia e janela.
 
 CONQUISTAS
-A lista está em Options, "Achievements". As que você já tem ficam em conquistas.json, que o jogo cria.
+A lista está em Options, "Achievements". As que você já tem ficam em achievements.json, que o jogo cria.
 
 SAVES
 Ficam na pasta "saves", aqui dentro. Para levar o progresso a outro PC, copie a pasta inteira do jogo ou só essa.
@@ -54,12 +55,12 @@ ARQUIVOS DO JOGO
 {disc}
 
 SE ALGO DER ERRADO
-O jogo mostra um aviso, e os detalhes ficam em jogo.log.
+O jogo mostra um aviso, e os detalhes ficam em game.log, os dois em inglês.
 O Windows pode avisar que não conhece o programa, porque ele não tem assinatura digital.
 
 SOBRE
 Projeto de fãs, sem ligação com os donos do jogo, dos personagens ou do console. É preciso ter a sua própria cópia do jogo.
-Licença GPL-3.0 (LICENSE.txt); as partes de terceiros estão em LICENCAS-DE-TERCEIROS.txt.
+Licença GPL-3.0 (LICENSE.txt); as partes de terceiros estão em THIRD-PARTY-LICENSES.txt.
 Código-fonte: {source}
 """
 README_ENGLISH = """PORTABLE JUSTICE
@@ -74,11 +75,11 @@ GAME FILES
 {disc}
 
 OPTIONS
-In the game: Options (picture, sound, controls and language). Most of them are also in configuracao.txt, which the game creates.
+In the game: Options (picture, sound, controls and language). Most of them are also in settings.txt, which the game creates.
 Alt+Enter or F11 switches between full screen and window.
 
 ACHIEVEMENTS
-The list is in Options, "Achievements". The ones you have are kept in conquistas.json, which the game creates.
+The list is in Options, "Achievements". The ones you have are kept in achievements.json, which the game creates.
 
 SAVES
 They are in the "saves" folder, in here. To take your progress to another PC, copy the whole game folder or just that one.
@@ -90,24 +91,24 @@ Put the folder of the pack inside a folder named "textures", in here, and open t
 images onto "CreateTexturePack.exe". The guide is in the source code, in port/textures.
 
 IF SOMETHING GOES WRONG
-The game shows a message, and the details are in jogo.log. The messages are in Portuguese for now.
+The game shows a message, and the details are in game.log.
 Windows may warn that it does not know the program, because it has no digital signature.
 
 ABOUT
 A fan project, not affiliated with the owners of the game, its characters or the console. You need your own copy of the game.
-GPL-3.0 license (LICENSE.txt); third-party parts are in LICENCAS-DE-TERCEIROS.txt.
+GPL-3.0 license (LICENSE.txt); third-party parts are in THIRD-PARTY-LICENSES.txt.
 Source code: {source}
 """
-WITH_DISC = 'Ficam na pasta "disco". São do seu disco: não distribua esta pasta.'
-WITHOUT_DISC = """Este pacote não tem os arquivos do disco. Crie aqui uma pasta "disco" e copie para ela, do seu disco do jogo (versão americana,
-SLUS-21304), a pasta GAME e o arquivo SLUS_213.04. Ou abra o jogo uma vez e escreva, na linha "jogo =" de configuracao.txt, onde está
+WITH_DISC = 'Ficam na pasta "disc". São do seu disco: não distribua esta pasta.'
+WITHOUT_DISC = """Este pacote não tem os arquivos do disco. Crie aqui uma pasta "disc" e copie para ela, do seu disco do jogo (versão americana,
+SLUS-21304), a pasta GAME e o arquivo SLUS_213.04. Ou abra o jogo uma vez e escreva, na linha "game =" de settings.txt, onde está
 a imagem do seu disco (.iso). No RecompLauncher, é só escolher a imagem.
 Opcional: na linha "psp =", a imagem do seu disco da versão de PSP põe a Supergirl e a Canário Negro à venda na loja do jogo, três
 fases a mais na história e quatro desafios. Na linha "xbox =", a do seu disco da versão de Xbox troca os vídeos pelos dela, que têm mais qualidade."""
-WITH_DISC_ENGLISH = 'They are in the "disco" folder. They come from your disc: do not share this folder.'
-WITHOUT_DISC_ENGLISH = """This package does not have the files of the disc. Create a folder named "disco" in here and copy to it, from your own disc of the
-game (USA version, SLUS-21304), the GAME folder and the SLUS_213.04 file. Or open the game once and write, in the "jogo =" line of
-configuracao.txt, where the image of your disc (.iso) is. In RecompLauncher, just pick the image.
+WITH_DISC_ENGLISH = 'They are in the "disc" folder. They come from your disc: do not share this folder.'
+WITHOUT_DISC_ENGLISH = """This package does not have the files of the disc. Create a folder named "disc" in here and copy to it, from your own disc of the
+game (USA version, SLUS-21304), the GAME folder and the SLUS_213.04 file. Or open the game once and write, in the "game =" line of
+settings.txt, where the image of your disc (.iso) is. In RecompLauncher, just pick the image.
 Optional: in the "psp =" line, the image of your own disc of the PSP version puts Supergirl and Black Canary on sale in the shop of the game,
 and adds three levels to the story and four challenge missions. In the "xbox =" line, the image of your own disc of the Xbox version plays its movies, which have a better picture."""
 FFMPEG = """The video decoder (port/video in the source code) follows FFmpeg's libavcodec/bink.c, binkdsp.c, binkaudio.c and binkdata.h, rewritten.
@@ -140,7 +141,7 @@ def copy(source, target):
         a, b = source.stat(), target.stat()
         if a.st_size == b.st_size and abs(a.st_mtime - b.st_mtime) < 2:
             return 0
-    part = target.with_name(target.name + ".parte")
+    part = target.with_name(target.name + ".part")
     shutil.copy2(source, part)
     os.replace(part, target)
     return 1
@@ -153,23 +154,28 @@ def package(out, disc, game, importer, packer):
         if missing:
             raise SystemExit(f"faltam em {disc}: {', '.join(missing)}")
     out.mkdir(parents=True, exist_ok=True)
+    # Uma pasta de antes, com nomes em português. O que é do jogador (configuração, controles, conquistas), o jogo mesmo passa para os nomes novos.
+    for name in OLD:
+        (out / name).unlink(missing_ok=True)
+    if (out / "disco").is_dir() and not (out / "disc").exists():
+        (out / "disco").rename(out / "disc")
     copy(game, out / GAME)
     copy(importer, out / IMPORTER)
     copy(packer, out / PACKER)
-    copy(ROOT / "port" / "input" / "controls_default.cfg", out / "controles_padrao.cfg")
+    copy(ROOT / "port" / "input" / "controls_default.cfg", out / "default_controls.cfg")
     copy(ROOT / "port" / "languages", out / "languages")  # as traduções que o disco não traz
     copy(ROOT / "LICENSE", out / "LICENSE.txt")
-    (out / "LICENCAS-DE-TERCEIROS.txt").write_text(notices(), encoding="utf-8")
+    (out / "THIRD-PARTY-LICENSES.txt").write_text(notices(), encoding="utf-8")
     copy(ROOT / "recomplauncher.json", out / "recomplauncher.json")  # em toda versão, ao lado do programa
     (out / "saves").mkdir(exist_ok=True)  # a que o jogo e o importador usam (port/app/launch.cpp)
-    there = disc or (out / "disco" / "GAME").exists()
+    there = disc or (out / "disc" / "GAME").exists()
     source = "https://github.com/" + json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))["repo"]
     (out / "LEIA-ME.txt").write_text(README.format(disc=WITH_DISC if there else WITHOUT_DISC, source=source), encoding="utf-8")
     (out / "README.txt").write_text(README_ENGLISH.format(disc=WITH_DISC_ENGLISH if there else WITHOUT_DISC_ENGLISH, source=source), encoding="utf-8")
     if disc:
-        (out / "disco").mkdir(exist_ok=True)
+        (out / "disc").mkdir(exist_ok=True)
         for name in DISC:
-            copy(disc / name, out / "disco" / name)
+            copy(disc / name, out / "disc" / name)
     return out
 
 
@@ -180,7 +186,7 @@ def release(folder, version, game, importer, packer):
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"PortableJustice-v{version}-Windows-x64.zip"
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
-        files = package(Path(tmp) / "jogo", None, game, importer, packer)
+        files = package(Path(tmp) / "game", None, game, importer, packer)
         with zipfile.ZipFile(Path(tmp) / "zip", "w", zipfile.ZIP_DEFLATED) as out:
             out.mkdir("saves")
             for path in sorted(files.rglob("*")):

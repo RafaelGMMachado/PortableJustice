@@ -105,7 +105,7 @@ class VideoTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             whole = source.stat().st_size
-            for kind, message in {0: "tabela de quadros", 1: "tipo de bloco", 2: "faltam valores", 3: "acabou antes da hora", 5: "tipos de bloco demais", 40: "movimento para fora", 55: "movimento para fora", 158: "movimento para fora", 398: "movimento para fora"}.items():
+            for kind, message in {0: "table of frames", 1: "block type", 2: "missing values", 3: "it ended too soon", 5: "too many block types", 40: "movement out of", 55: "movement out of", 158: "movement out of", 398: "movement out of"}.items():
                 bad = bytearray(data) + bytes(whole - len(data) if kind else 0)  # 0: cortado; os outros, com bits trocados
                 for at in range(first + 3000 + 511 * kind, len(data), 7919 + kind) if kind else ():
                     bad[at] ^= 1 << kind % 8

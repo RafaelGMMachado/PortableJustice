@@ -1,8 +1,8 @@
 # Textos de Justice League Heroes em português do Brasil.
 # Cada linha: tabela, chave e texto, separados por TAB. As marcas ($...(...), %s, \n) ficam como estão.
-idioma	Português
+language	Português
 # As letras acentuadas que os textos podem usar; as que a fonte do jogo não tem são montadas.
-letras	ÁÀÂÃÇÉÊÍÓÔÕÚáàâãçéêíóôõú
+letters	ÁÀÂÃÇÉÊÍÓÔÕÚáàâãçéêíóôõú
 uistrings	gs0	teste(Português)
 uistrings	gs3	Continuar
 uistrings	gs4	OK

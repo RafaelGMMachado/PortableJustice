@@ -87,12 +87,12 @@ void dumpMemory() {  // a memória do jogo e a da VU1 no fim, para diagnóstico
 
 void report(const char* what, const CONTEXT& c, unsigned long access) {
     const auto* stack = reinterpret_cast<const uint32_t*>(c.Esp);
-    std::fprintf(stderr, "%s %lx acesso %lx quadro %d pilha", what, c.Eip, access, g_frame);
+    std::fprintf(stderr, "%s %lx access %lx frame %d stack", what, c.Eip, access, g_frame);
     std::fprintf(stderr, " [eax %lx ebx %lx ecx %lx edx %lx esi %lx edi %lx]", c.Eax, c.Ebx, c.Ecx, c.Edx, c.Esi, c.Edi);
     for (int i = 0, n = 0; i < 900 && n < 16; ++i)
         if (stack[i] > 0x02101000 && stack[i] < 0x03000000) std::fprintf(stderr, " %x", stack[i]), ++n;
     // A cadeia exata, enquanto só houver C do jogo: ele é compilado com o ponteiro de quadro.
-    std::fputs("\npreso chamadas", stderr);
+    std::fputs("\nstuck calls", stderr);
     const uint32_t bottom = c.Esp;
     for (uint32_t frame = c.Ebp, n = 0; n < 24 && frame >= bottom && frame < bottom + 0x100000 && !(frame & 3); ++n) {
         std::fprintf(stderr, " %x", at<uint32_t>(frame + 4));
@@ -104,7 +104,7 @@ void report(const char* what, const CONTEXT& c, unsigned long access) {
     reportMissing();
     dumpMemory();
     std::fflush(nullptr);
-    tell("O jogo parou por um erro. Os detalhes estão em jogo.log, ao lado do programa.");
+    tell("The game stopped because of an error. The details are in game.log, next to the program.");
     TerminateProcess(GetCurrentProcess(), 5);
 }
 
@@ -121,13 +121,13 @@ LONG WINAPI crash(EXCEPTION_POINTERS* info) {
     if (g_watched && info->ExceptionRecord->ExceptionCode == EXCEPTION_SINGLE_STEP) {
         const CONTEXT& c = *info->ContextRecord;
         const auto* stack = reinterpret_cast<const uint32_t*>(c.Esp);
-        std::fprintf(stderr, "escrita %lx valor %x quadro %d pilha", c.Eip, at<uint32_t>(g_watched), g_frame);
+        std::fprintf(stderr, "write %lx value %x frame %d stack", c.Eip, at<uint32_t>(g_watched), g_frame);
         for (int i = 0, n = 0; i < 400 && n < 6; ++i)
             if (stack[i] > 0x02101000 && stack[i] < 0x03000000) std::fprintf(stderr, " %x", stack[i]), ++n;
         std::fputc('\n', stderr);
         return EXCEPTION_CONTINUE_EXECUTION;
     }
-    report("queda", *info->ContextRecord, static_cast<unsigned long>(info->ExceptionRecord->ExceptionInformation[1]));
+    report("crash", *info->ContextRecord, static_cast<unsigned long>(info->ExceptionRecord->ExceptionInformation[1]));
     return 0;
 }
 
@@ -149,7 +149,7 @@ void watch(HANDLE game) {
         CONTEXT context = {};
         context.ContextFlags = CONTEXT_FULL;
         GetThreadContext(game, &context);
-        report("preso", context, 0);
+        report("stuck", context, 0);
     }
 }
 
@@ -180,11 +180,11 @@ void sample(HANDLE game) {
 class Reader {
 public:
     explicit Reader(const char* path) : file_(std::fopen(path, "rb")) {
-        if (!file_) fail("não abre %s", path);
+        if (!file_) fail("cannot open %s", path);
     }
     ~Reader() { std::fclose(file_); }
     void read(void* to, size_t size) {
-        if (std::fread(to, 1, size, file_) != size) fail("estado incompleto");
+        if (std::fread(to, 1, size, file_) != size) fail("the state is incomplete");
     }
 
 private:
@@ -192,7 +192,7 @@ private:
 };
 
 void reserve(uint32_t address, uint32_t size) {
-    if (!VirtualAlloc(reinterpret_cast<void*>(address), size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE)) fail("endereço %08x ocupado", address);
+    if (!VirtualAlloc(reinterpret_cast<void*>(address), size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE)) fail("address %08x is taken", address);
 }
 
 void openVideo() {
@@ -228,7 +228,7 @@ void loadState(const char* path, const std::function<void()>& opened) {
     Reader in(path);
     uint32_t head[2];
     in.read(head, sizeof head);
-    if (head[0] != 0x53484C4A || head[1] != 1) fail("%s não é um estado do port", path);
+    if (head[0] != 0x53484C4A || head[1] != 1) fail("%s is not a state of the port", path);
     in.read(reinterpret_cast<void*>(kRam), kRamEnd - kRam);
     in.read(reinterpret_cast<void*>(kScratch), 0x4000);
     std::vector<uint8_t> micro(vu1::kMicroInstructions * 8);
@@ -280,24 +280,24 @@ void (*g_endOfFrame)(int32_t, int32_t);
         std::fclose(out);
     }
     const auto& stats = g_video.vif->stats;
-    std::printf("%d quadros em %.2f s; %d passos; %llu programas da VU1, %llu pacotes, %llu malhas\n", g_frame, double(now.QuadPart - g_start.QuadPart) / double(rate.QuadPart),
+    std::printf("%d frames in %.2f s; %d steps; %llu VU1 programs, %llu packets, %llu meshes\n", g_frame, double(now.QuadPart - g_start.QuadPart) / double(rate.QuadPart),
                 g_video.stepsTaken, stats.programs, stats.packets, stats.meshes);
-    if (VuProgram::compared) std::printf("VU: %llu programas iguais aos do interpretador\n", VuProgram::compared);
-    if (VuProgram::interpreted) std::printf("VU: %llu programas no interpretador\n", VuProgram::interpreted);
+    if (VuProgram::compared) std::printf("VU: %llu programs equal to the interpreter's\n", VuProgram::compared);
+    if (VuProgram::interpreted) std::printf("VU: %llu programs in the interpreter\n", VuProgram::interpreted);
     const gs::Report& report = g_video.report;
-    std::printf("GS: %llu lotes, %llu envios, %llu texturas lidas, %llu cópias locais, %llu voltas à memória, %llu alvos usados como textura\n", report.batches, report.transfers,
+    std::printf("GS: %llu batches, %llu uploads, %llu textures read, %llu local copies, %llu trips back to memory, %llu targets used as textures\n", report.batches, report.transfers,
                 report.texturesDecoded, report.localCopies, report.writebacks, report.targetTextures);
     FILETIME created, ended, kernel, user;
     if (GetThreadTimes(g_video.gs->handle(), &created, &ended, &kernel, &user))
-        std::printf("desenho: %.3f s de processador\n", (kernel.dwLowDateTime + user.dwLowDateTime + 4294967296.0 * (kernel.dwHighDateTime + user.dwHighDateTime)) / 1e7);
-    std::printf("pixels: %llu desenhos com o shader do próprio estado\n", g_fixedDraws.load());
+        std::printf("drawing: %.3f s of processor\n", (kernel.dwLowDateTime + user.dwLowDateTime + 4294967296.0 * (kernel.dwHighDateTime + user.dwHighDateTime)) / 1e7);
+    std::printf("pixels: %llu draws with the shader of their own state\n", g_fixedDraws.load());
     if (const Between::Stats& between = g_video.gs->betweenStats(); between.pieces)
-        std::printf("entre passos: %llu peças, %.1f%% com par, %llu cortes de câmera\n", between.pieces, 100.0 * between.paired / between.pieces, between.cuts);
+        std::printf("between steps: %llu pieces, %.1f%% paired, %llu camera cuts\n", between.pieces, 100.0 * between.paired / between.pieces, between.cuts);
     if (const GsThread::Shown& shown = g_video.gs->shownStats(); shown.images)
-        std::printf("tela: %llu imagens em %.1f s, %llu falhas; mostradas em média %.1f ms depois do passo do jogo\n", shown.images, shown.seconds, shown.missed, 1000 * shown.age / static_cast<double>(shown.images));
+        std::printf("screen: %llu pictures in %.1f s, %llu missed; shown on average %.1f ms after the step of the game\n", shown.images, shown.seconds, shown.missed, 1000 * shown.age / static_cast<double>(shown.images));
     if (g_video.packs) {
         const auto& s = g_video.packs->stats();
-        std::printf("texturas: %llu imagens abertas, %llu ignoradas, %llu soltas, %.1f MB no máximo; %llu gravadas\n", s.loaded.load(), s.bad.load(), s.closed.load(),
+        std::printf("textures: %llu images opened, %llu ignored, %llu let go, %.1f MB at most; %llu written\n", s.loaded.load(), s.bad.load(), s.closed.load(),
                     static_cast<double>(s.most.load()) / 1048576, s.written.load());
     }
     for (const auto& [what, count] : g_video.report.unsupported) std::printf("GS: %s: %llu\n", what.c_str(), count);
@@ -371,11 +371,11 @@ int run(int argc, char** argv) {
         else if (name == "--extras") extras = argv[i + 1];
         else if (name == "--movies") movies = argv[i + 1];
         else if (name == "--languages") addLanguages(argv[i + 1]);  // outra pasta de traduções, além de port/languages; antes de --language
-        else if (name == "--language") {  // o nome, como em configuracao.txt, ou o lugar em g_languages
+        else if (name == "--language") {  // o nome, como em settings.txt, ou o lugar em g_languages
             const std::string wanted = argv[i + 1];
-            const auto known = std::find_if(g_languages.begin(), g_languages.end(), [&](const Language& one) { return one.setting == wanted; });
+            const auto known = std::find_if(g_languages.begin(), g_languages.end(), [&](const Language& one) { return one.setting == valueNow("language", wanted); });
             settings.language = known != g_languages.end() ? static_cast<int>(known - g_languages.begin()) : std::isdigit(static_cast<unsigned char>(wanted[0])) ? std::atoi(wanted.c_str()) : -1;
-            if (settings.language < 0 || settings.language >= static_cast<int>(g_languages.size())) fail("--language: não conheço %s", wanted.c_str());
+            if (settings.language < 0 || settings.language >= static_cast<int>(g_languages.size())) fail("--language: unknown: %s", wanted.c_str());
         }
         else if (name == "--dump") dump = argv[i + 1];
         else if (name == "--saves") savesChosen = true, openSaves(argv[i + 1]);
@@ -397,7 +397,7 @@ int run(int argc, char** argv) {
         else if (name == "--scale") g_video.scale = std::atoi(argv[i + 1]);
         else if (name == "--wide") {
             double across = 0, down = 1;
-            if (std::sscanf(argv[i + 1], "%lf:%lf", &across, &down) < 1 || across <= 0 || down <= 0) fail("--wide espera uma proporção, como 16:9");
+            if (std::sscanf(argv[i + 1], "%lf:%lf", &across, &down) < 1 || across <= 0 || down <= 0) fail("--wide expects a shape, such as 16:9");
             g_video.widest = across / down;
         } else if (name == "--sharp") g_video.sharpness = std::clamp(static_cast<float>(std::atof(argv[i + 1])), 0.0f, 1.0f);
         else if (name == "--rate") settings.rate = std::atoi(argv[i + 1]);
@@ -410,11 +410,11 @@ int run(int argc, char** argv) {
         else if (name == "--pick") pickIn(argv[i + 1]);
         else if (name == "--options") keepOptionsIn(argv[i + 1]);
         else if (name == "--buttons") {
-            std::istringstream list(argv[i + 1]);  // "xbox", ou "0:teclado 20:xbox" para trocar no meio
+            std::istringstream list(argv[i + 1]);  // "xbox", ou "0:keyboard 20:xbox" para trocar no meio
             for (std::string step; list >> step;) {
                 const size_t colon = step.find(':');
                 ButtonStyle style;
-                if (!parseButtons(step.substr(colon + 1), style)) fail("--buttons espera auto, teclado, xbox, playstation ou ps2");
+                if (!parseButtons(step.substr(colon + 1), style)) fail("--buttons expects auto, keyboard, xbox, playstation or ps2");
                 chooseButtons(style, colon == std::string::npos ? 0 : std::atoi(step.c_str()));
             }
         } else if (name == "--fine") g_video.fine = std::atoi(argv[i + 1]) != 0;
@@ -425,7 +425,7 @@ int run(int argc, char** argv) {
         else if (name == "--window") saveWindow(argv[i + 1]);
         else if (name == "--play") play = true, controls = argv[i + 1];
         else if (name == "--full") settings.fullScreen = std::atoi(argv[i + 1]) != 0;
-        else fail("opção desconhecida: %s", argv[i]);
+        else fail("unknown option: %s", argv[i]);
     }
     reserve(0x10000000, 0x10000), reserve(0x11000000, 0x10000), reserve(0x12000000, 0x10000), reserve(kScratch, 0x4000), reserve(kExtra, kExtraSize + kImagesSize);
     if (const std::string wrong = openDisc(disc); !wrong.empty()) stop(kNoGame, "%s", wrong.c_str());
@@ -482,7 +482,7 @@ void consoleFloat() { setFloat(true); }
 static void stopWith(int code, const char* format, va_list arguments) {
     char message[2048];
     std::vsnprintf(message, sizeof message, format, arguments);
-    std::fprintf(stderr, "quadro %d: %s\n", int(g_frame), message);
+    std::fprintf(stderr, "frame %d: %s\n", int(g_frame), message);
     reportMissing();
     std::fflush(stderr);
     tell(message);
@@ -510,7 +510,7 @@ void stop(int code, const char* format, ...) {
 extern "C" {
 uintptr_t __stack_chk_guard = 0x5AFE57AC;
 [[noreturn]] void __stack_chk_fail() {
-    jlh::app::fail("pilha estragada em %p", __builtin_return_address(0));
+    jlh::app::fail("damaged stack at %p", __builtin_return_address(0));
 }
 }
 
@@ -527,7 +527,7 @@ int main(int argc, char** argv) {
     SetThreadStackGuarantee(&reserve);  // um estouro de pilha também diz onde foi
     SetErrorMode(3);
     if (argc == 2 && (!std::strcmp(argv[1], "--help") || !std::strcmp(argv[1], "/?"))) {
-        std::fputs("uso: game [ESTADO|-] [--frames N] [--picture PREFIXO] [--every K] [--pad ROTEIRO] [--pad2 ROTEIRO] [--language IDIOMA] [--play CONTROLES] [--scale 1|2|4|8] [--wide 16:9] [--sharp 0..1] [--light 0|1] [--fine 0|1] [--steps 1..4] [--rate 0|60|...|-1] [--vsync 0|1] [--trail 0|1] [--heat 0|1] [--voice 0..100] [--between 0..1[,...]] [--window LxA] [--full 0|1] [--saves PASTA] [--achievements ARQUIVO] [--textures PASTA [--packs \"A | *B\"] [--textures-limit MB]] [--extract PASTA] [--disc PASTA] [--controls ARQUIVO --buttons teclado|xbox|playstation|ps2]\nSem argumentos: joga, com as opções de configuracao.txt. Também para jogar: game [--game ISO|PASTA] [--data PASTA] [--extract PASTA]; a pasta de dados guarda configuração, controles, saves, conquistas e jogo.log.\n", stderr);
+        std::fputs("usage: game [STATE|-] [--frames N] [--picture PREFIX] [--every K] [--pad SCRIPT] [--pad2 SCRIPT] [--language LANGUAGE] [--play CONTROLS] [--scale 1|2|4|8] [--wide 16:9] [--sharp 0..1] [--light 0|1] [--fine 0|1] [--steps 1..4] [--rate 0|60|...|-1] [--vsync 0|1] [--trail 0|1] [--heat 0|1] [--voice 0..100] [--between 0..1[,...]] [--window WxH] [--full 0|1] [--saves FOLDER] [--achievements FILE] [--textures FOLDER [--packs \"A | *B\"] [--textures-limit MB]] [--extract FOLDER] [--disc FOLDER] [--controls FILE --buttons keyboard|xbox|playstation|ps2]\nWithout arguments: plays, with the options of settings.txt. Also to play: game [--game ISO|FOLDER] [--data FOLDER] [--extract FOLDER]; the data folder keeps the settings, controls, saves, achievements and game.log.\n", stderr);
         return 2;
     }
     try {
@@ -536,7 +536,7 @@ int main(int argc, char** argv) {
         TerminateProcess(GetCurrentProcess(), code);
         return code;
     } catch (const std::exception& error) {
-        std::fprintf(stderr, "erro: %s\n", error.what());
+        std::fprintf(stderr, "error: %s\n", error.what());
         jlh::app::tell(error.what());
         return 1;
     }

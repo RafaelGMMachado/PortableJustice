@@ -105,8 +105,8 @@ class ManifestTest(unittest.TestCase):
             path = package.release(Path(tmp) / "saida", "1.2.3", program, program, program)
             self.assertEqual([item.name for item in path.parent.iterdir()], ["PortableJustice-v1.2.3-Windows-x64.zip"])
             with zipfile.ZipFile(path) as archive:
-                self.assertEqual(set(archive.namelist()), {"saves/", package.GAME, package.IMPORTER, package.PACKER, "controles_padrao.cfg", "LICENSE.txt", "LICENCAS-DE-TERCEIROS.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portugues.txt"})
-                for name, sure in (("LICENCAS-DE-TERCEIROS.txt", ("Konstantin Shishkov", "Ripalda", "Dave Gamble", "LLVM Exceptions", "mingw-w64")), ("README.txt", ("SLUS-21304", MANIFEST["repo"])), ("LEIA-ME.txt", ("SLUS-21304", MANIFEST["repo"])), ("LICENSE.txt", ("GNU GENERAL PUBLIC LICENSE",))):
+                self.assertEqual(set(archive.namelist()), {"saves/", package.GAME, package.IMPORTER, package.PACKER, "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"})
+                for name, sure in (("THIRD-PARTY-LICENSES.txt", ("Konstantin Shishkov", "Ripalda", "Dave Gamble", "LLVM Exceptions", "mingw-w64")), ("README.txt", ("SLUS-21304", MANIFEST["repo"])), ("LEIA-ME.txt", ("SLUS-21304", MANIFEST["repo"])), ("LICENSE.txt", ("GNU GENERAL PUBLIC LICENSE",))):
                     text = archive.read(name).decode("utf-8")
                     self.assertEqual([word for word in sure if word not in text], [], name)
                 self.assertEqual(json.loads(archive.read("recomplauncher.json")), MANIFEST)
@@ -153,7 +153,7 @@ class StartTest(unittest.TestCase):
             self.assertIsNone(slow.poll())
         self.assertEqual(slow.wait(60), 0, slow.stderr.read()[-300:])
         self.assertEqual(stuck.wait(60), 5)
-        self.assertIn(b"preso", stuck.stderr.read())
+        self.assertIn(b"stuck", stuck.stderr.read())
 
     def test_a_wrong_copy_says_so(self):
         (self.place / "outro.iso").write_bytes(image(["SLES_123.45;1"]))
@@ -162,23 +162,49 @@ class StartTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.start(self.place / name).wait(20), 20)
                 self.assertIn("20", MANIFEST["exit_codes"])
-                self.assertIn("nao existe" if "nao" in name else "disco", (self.place / "recompdata/jogo.log").read_text(encoding="utf-8"))
+                self.assertIn("nao existe" if "nao" in name else "disc", (self.place / "recompdata/game.log").read_text(encoding="utf-8"))
 
     def test_a_wrong_setting_says_so(self):
         (self.place / "dados").mkdir()
-        (self.place / "dados/configuracao.txt").write_text("escala = 3\n", encoding="utf-8")
+        (self.place / "dados/settings.txt").write_text("scale = 3\n", encoding="utf-8")
         self.assertEqual(self.start(FOLDER, data=False, environment={"RECOMPLAUNCHER_DATA": str(self.place / "dados")}).wait(20), 21)
         self.assertIn("21", MANIFEST["exit_codes"])
-        self.assertIn("linha 1", (self.place / "dados/jogo.log").read_text(encoding="utf-8"))
+        self.assertIn("line 1", (self.place / "dados/game.log").read_text(encoding="utf-8"))
+
+    def test_the_files_of_before(self):
+        """A folder of a version whose files had names in Portuguese: they become the ones of now, once, and the old ones stay as .old. The disc is wrong on purpose, so that no window opens."""
+        data = self.place / "dados"
+        data.mkdir()
+        old = {"configuracao.txt": "\ufeff# minha\r\ntela_cheia = nao\r\njanela = 900x700 maximizada\r\nposição = 5,-7\r\nescala = 4\r\nproporcao = 21:9\r\nnitidez = 0,75\r\nquadros = livre\r\nvsync = não\r\nrastro = nao\r\n"
+                                   "calor = nao\r\niluminação = sim\r\nfalas = 40\r\nbotões = teclado\r\ncontrole_unico = jogador2\r\nidioma = portugues\r\njogo = Liga = da Justiça.iso\r\ntexturas = Um | *sim\r\n",
+               "conquistas.json": '{"conquistas": {"variant-cover": "2026-01-02 03:04"}}', "controles.cfg": "[personagens]\nkey X = CROSS\n", "jogo.log": "antigo"}
+        for name, text in old.items():
+            (data / name).write_bytes(text.encode("utf-8"))
+        run = lambda: self.assertEqual(self.start(self.place / "nada.iso", data=False, environment={"RECOMPLAUNCHER_DATA": str(data)}).wait(20), 20)
+        run()
+        now = {"settings.txt", "achievements.json", "controls.cfg", "game.log"}
+        self.assertEqual({path.name for path in data.iterdir()}, now | {"configuracao.txt.old", "conquistas.json.old", "controles.cfg.old"})
+        text = (data / "settings.txt").read_text(encoding="utf-8")
+        self.assertEqual([line for line in text.splitlines() if line and line[0] != "#"],
+                         ["fullscreen = no", "window = 900x700 maximized", "position = 5,-7", "scale = 4", "aspect = 21:9", "sharpness = 0,75", "framerate = unlimited", "vsync = no", "motion_trail = no", "heat_haze = no",
+                          "lighting = yes", "voice_volume = 40", "button_icons = keyboard", "one_controller = player2", "language = portuguese", "game = Liga = da Justiça.iso", "psp =", "xbox =", "texture_packs = Um | *sim",
+                          "controls =", "saves ="])
+        for name, was in (("conquistas.json.old", "conquistas.json"), ("achievements.json", "conquistas.json"), ("controls.cfg", "controles.cfg"), ("configuracao.txt.old", "configuracao.txt")):
+            self.assertEqual((data / name).read_bytes(), old[was].encode("utf-8"), name)
+        # The next time what is there now counts, even with an old one put back.
+        (data / "configuracao.txt").write_text("escala = 1\n", encoding="utf-8")
+        run()
+        self.assertEqual((data / "settings.txt").read_text(encoding="utf-8"), text)
+        self.assertTrue((data / "configuracao.txt").exists())
 
     @unittest.skipUnless(FOLDER.exists(), "sem os arquivos do disco")
     def test_a_wrong_extra_says_so(self):
         """The disc of the PSP version is optional, but a wrong one is not passed over in silence."""
         (self.place / "outro.iso").write_bytes(image(["SLUS_213.04;1"]))
-        for name, message in (("outro.iso", "de PSP"), ("nao existe.iso", "nao existe")):
+        for name, message in (("outro.iso", "PSP disc"), ("nao existe.iso", "nao existe")):
             with self.subTest(name):
                 self.assertEqual(self.start(FOLDER, psp=self.place / name).wait(20), 21)
-                self.assertIn(message, (self.place / "recompdata/jogo.log").read_text(encoding="utf-8"))
+                self.assertIn(message, (self.place / "recompdata/game.log").read_text(encoding="utf-8"))
 
     @unittest.skipUnless(FOLDER.exists(), "sem os arquivos do disco")
     def test_a_wrong_xbox_disc_says_so(self):
@@ -189,16 +215,16 @@ class StartTest(unittest.TestCase):
         round_[34 * 2048:34 * 2048 + 4] = b"\1\0\1\0"
         whole = xbox_disc.made_up(first, start=0x18300000)
         (self.place / "recompdata").mkdir()
-        (self.place / "recompdata/configuracao.txt").write_text("tela_cheia=nao\njanela=640x480\n", encoding="utf-8")
-        for name, data, message in (("outro.iso", image(["SLUS_213.04;1"]), "de Xbox"), ("jogo.iso", xbox_disc.made_up({"intro.bik": b"BIKi"}), "de Xbox"), ("cortado.iso", good[:34 * 2048 + 9], "de Xbox"),
-                                    ("volta.iso", bytes(round_), "de Xbox"), ("nao existe.iso", None, "nao existe"), ("bom.iso", good, ""), ("inteiro.iso", whole, "")):
+        (self.place / "recompdata/settings.txt").write_text("fullscreen=no\nwindow=640x480\n", encoding="utf-8")
+        for name, data, message in (("outro.iso", image(["SLUS_213.04;1"]), "Xbox disc"), ("jogo.iso", xbox_disc.made_up({"intro.bik": b"BIKi"}), "Xbox disc"), ("cortado.iso", good[:34 * 2048 + 9], "Xbox disc"),
+                                    ("volta.iso", bytes(round_), "Xbox disc"), ("nao existe.iso", None, "nao existe"), ("bom.iso", good, ""), ("inteiro.iso", whole, "")):
             if data:
                 (self.place / name).write_bytes(data)
             with self.subTest(name):
                 process = self.start(FOLDER, xbox=self.place / name)
                 if message:
                     self.assertEqual(process.wait(20), 21)
-                    self.assertIn(message, (self.place / "recompdata/jogo.log").read_text(encoding="utf-8"))
+                    self.assertIn(message, (self.place / "recompdata/game.log").read_text(encoding="utf-8"))
                 else:
                     with self.assertRaises(subprocess.TimeoutExpired):
                         process.wait(4)
@@ -209,7 +235,7 @@ class StartTest(unittest.TestCase):
     def test_everything_goes_to_the_data_folder(self):
         data = self.place / "recompdata"
         data.mkdir()
-        (data / "configuracao.txt").write_text("tela_cheia=nao\njanela=640x480\n", encoding="utf-8")  # as the launcher writes a new file
+        (data / "settings.txt").write_text("fullscreen=no\nwindow=640x480\n", encoding="utf-8")  # as the launcher writes a new file
         beside = {path.name: path.stat().st_mtime_ns for path in GAME.parent.iterdir()}
         for game in filter(Path.exists, (FOLDER, IMAGE)):
             with self.subTest(game=game.name):
@@ -225,10 +251,10 @@ class StartTest(unittest.TestCase):
                 finally:
                     process.kill()  # one game at a time
                     process.wait()
-                log = data / "jogo.log"
+                log = data / "game.log"
                 self.assertIn("Load World", log.read_text(encoding="utf-8", errors="replace"))
                 log.unlink()
-        self.assertLessEqual({path.name for path in data.iterdir()}, {"configuracao.txt", "saves"})
+        self.assertLessEqual({path.name for path in data.iterdir()}, {"settings.txt", "saves"})
         self.assertEqual({path.name: path.stat().st_mtime_ns for path in GAME.parent.iterdir()}, beside)
 
     @unittest.skipUnless(FOLDER.exists(), "sem os arquivos do disco")
@@ -236,7 +262,7 @@ class StartTest(unittest.TestCase):
         """The size and the place it had when the game closed, next to what the file already said; a place that no screen shows is not used."""
         data, user = self.place / "recompdata", ctypes.windll.user32
         data.mkdir()
-        file = data / "configuracao.txt"
+        file = data / "settings.txt"
 
         def opened(text=None, move=None, show=0):
             if text is not None:
@@ -259,13 +285,13 @@ class StartTest(unittest.TestCase):
             return place.left, place.top, inside.right, inside.bottom
 
         zoomed = []
-        usual = "# mine\ntela_cheia = nao\njanela = 700x500\n"
+        usual = "# mine\nfullscreen = no\nwindow = 700x500\n"
         self.assertEqual(opened(usual)[2:], (700, 500))
         self.assertEqual(file.read_text(encoding="utf-8"), usual)  # nobody moved it
         x, y, across, down = opened(move=(90, 70, 660, 540))
-        self.assertEqual(file.read_text(encoding="utf-8"), f"# mine\ntela_cheia = nao\njanela = {across}x{down}\nposicao = {x},{y}\n")
+        self.assertEqual(file.read_text(encoding="utf-8"), f"# mine\nfullscreen = no\nwindow = {across}x{down}\nposition = {x},{y}\n")
         self.assertEqual(opened(), (x, y, across, down))
-        lost = opened("tela_cheia = nao\njanela = 700x500\nposicao = 90000,70\n")
+        lost = opened("fullscreen = no\nwindow = 700x500\nposition = 90000,70\n")
         self.assertLess(lost[0], 80000)
         self.assertEqual(lost[2:], (700, 500))
         # Maximized: it comes back like that, and what it was before is still there, even closed while it was minimized.
@@ -274,11 +300,11 @@ class StartTest(unittest.TestCase):
         kept = file.read_text(encoding="utf-8")
         for show in (3, 0, 6):  # SW_MAXIMIZE, nothing, SW_MINIMIZE
             opened(show=show)
-            self.assertEqual(file.read_text(encoding="utf-8"), kept.replace("\nposicao", " maximizada\nposicao"), str(show))
+            self.assertEqual(file.read_text(encoding="utf-8"), kept.replace("\nposition", " maximized\nposition"), str(show))
         self.assertEqual(zoomed, [False, True, True, False])
         opened(show=9)  # SW_RESTORE
         self.assertEqual((zoomed[-1], file.read_text(encoding="utf-8")), (False, kept))
-        opened(usual.replace("700x500", "700x500 maximizada"))  # with no place
+        opened(usual.replace("700x500", "700x500 maximized"))  # with no place
         self.assertTrue(zoomed[-1])
 
     @unittest.skipUnless(FOLDER.exists() and IMAGE.exists(), "sem a imagem do disco (JLH_ISO)")

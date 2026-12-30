@@ -24,10 +24,10 @@ std::u16string fromUtf8(const std::string& text) {
         const auto first = static_cast<uint8_t>(text[at++]);
         const int more = first < 0x80 ? 0 : first >> 5 == 6 ? 1 : first >> 4 == 14 ? 2 : 3;
         uint32_t code = more ? first & 0x3F >> more : first;
-        if (more > 2 || text.size() - at < static_cast<size_t>(more)) bad("não é UTF-8, ou tem uma letra que o jogo não aceita");
+        if (more > 2 || text.size() - at < static_cast<size_t>(more)) bad("it is not UTF-8, or has a letter that the game does not take");
         for (int i = 0; i < more; ++i) {
             const auto next = static_cast<uint8_t>(text[at++]);
-            if (next >> 6 != 2) bad("não é UTF-8");
+            if (next >> 6 != 2) bad("it is not UTF-8");
             code = code << 6 | (next & 0x3F);
         }
         out.push_back(static_cast<char16_t>(code));
@@ -79,7 +79,7 @@ public:
         for (int i = 0; i < count; ++i) glyphs_.push_back(get<Glyph>(glyphsAt_ + sizeof(Glyph) * i));
         openTexture(get<uint32_t>(16));
         for (const Glyph& g : glyphs_)
-            if (g.left < 0 || g.top < 0 || g.right > width_ || g.bottom > height_ || g.right < g.left || g.bottom < g.top) bad("fonte desconhecida");
+            if (g.left < 0 || g.top < 0 || g.right > width_ || g.bottom > height_ || g.right < g.left || g.bottom < g.top) bad("unknown font");
     }
 
     std::u16string add(const std::u16string& wanted) {
@@ -139,7 +139,7 @@ public:
 private:
     template <class T> T get(size_t at) const {
         T value;
-        if (at > size_ || size_ - at < sizeof value) bad("fonte cortada");
+        if (at > size_ || size_ - at < sizeof value) bad("the font ends too soon");
         std::memcpy(&value, all_.data() + start_ + at, sizeof value);
         return value;
     }
@@ -157,7 +157,7 @@ private:
         const size_t palette = after(texture + get<uint32_t>(texture + 16)), texels = after(palette + 1024);
         const uint32_t w = get<uint32_t>(texels - 64), h = get<uint32_t>(texels - 60), buffer = (w + 63) / 64;
         if (!width_ || !height_ || width_ > 256 || height_ > 256 || w * 2 < static_cast<uint32_t>(width_) || h * 2 < static_cast<uint32_t>(height_) || w > 128 || h > 128 ||
-            texels + size_t{w} * h * 4 > size_) bad("fonte desconhecida");
+            texels + size_t{w} * h * 4 > size_) bad("unknown font");
         for (uint32_t i = 0; i < 256; ++i) {
             const auto color = get<uint32_t>(palette + ((i & ~0x18u) | (i & 8) << 1 | (i & 16) >> 1) * 4);
             const int cover = color >> 24, r = color & 255, g = color >> 8 & 255, b = color >> 16 & 255;
@@ -171,7 +171,7 @@ private:
             for (int x = 0; x < width_; ++x) {
                 const uint32_t at = gs::Memory::address(gs::PSMT8, 0, buffer * 2, x, y / 2 + (y & 1) * ((height_ + 1) / 2));
                 const auto found = from.find(at / 4);
-                if (found == from.end()) bad("fonte desconhecida");
+                if (found == from.end()) bad("unknown font");
                 places_.push_back(found->second + at % 4);
             }
     }
@@ -268,20 +268,21 @@ Translation readTranslation(const std::string& file) {
         if (line.empty() || line[0] == '#') continue;
         try {
             const size_t one = line.find('\t'), two = one == std::string::npos ? one : line.find('\t', one + 1);
-            std::u16string text = fromUtf8(line.substr((line.starts_with("idioma\t") || line.starts_with("letras\t") ? one : two) + 1));
-            if (line.starts_with("idioma\t")) out.name = text;
-            else if (line.starts_with("letras\t")) {}
-            else if (two == std::string::npos) bad("falta a tabela, a chave ou o texto");
+            const bool isName = line.starts_with("language\t") || line.starts_with("idioma\t"), isLetters = line.starts_with("letters\t") || line.starts_with("letras\t");  // o segundo de cada: o nome de antes
+            std::u16string text = fromUtf8(line.substr((isName || isLetters ? one : two) + 1));
+            if (isName) out.name = text;
+            else if (isLetters) {}
+            else if (two == std::string::npos) bad("the table, the key or the text is missing");
             else {
                 for (size_t next = 0; (next = text.find(u"\\n", next)) != std::u16string::npos;) text.replace(next, 2, u"\n");
-                if (!out.texts.emplace(std::pair{line.substr(0, one), line.substr(one + 1, two - one - 1)}, text).second) bad("chave repetida");
+                if (!out.texts.emplace(std::pair{line.substr(0, one), line.substr(one + 1, two - one - 1)}, text).second) bad("repeated key");
             }
             letters.insert(text.begin(), text.end());
         } catch (const std::runtime_error& wrong) {
-            bad("linha " + std::to_string(number) + ": " + wrong.what());
+            bad("line " + std::to_string(number) + ": " + wrong.what());
         }
     }
-    if (out.name.empty()) bad("falta a linha do idioma");
+    if (out.name.empty()) bad("the language line is missing");
     out.letters.assign(letters.begin(), letters.end());
     return out;
 }
@@ -299,10 +300,10 @@ void addLanguages(const std::filesystem::path& folder) {
         std::string label = setting, line;
         std::ifstream in(file, std::ios::binary);
         while (std::getline(in, line))
-            if (line.starts_with("idioma\t")) {
+            if (line.starts_with("language\t") || line.starts_with("idioma\t")) {
                 if (line.ends_with('\r')) line.pop_back();
                 try {
-                    label = latin(fromUtf8(line.substr(7)));
+                    label = latin(fromUtf8(line.substr(line.find('\t') + 1)));
                 } catch (const std::runtime_error&) {}  // quem escolher este idioma vê o erro
                 break;
             }
@@ -326,14 +327,14 @@ Fonts fontsWithLetters(const Bytes& lump, std::u16string wanted) {
     Fonts out{lump, {}};
     const auto word = [&](size_t at) {
         uint32_t value;
-        if (at + 4 > lump.size()) bad("pacote cortado");
+        if (at + 4 > lump.size()) bad("the package ends too soon");
         std::memcpy(&value, lump.data() + at, 4);
         return value;
     };
     for (uint32_t i = 0, count = word(0); i < count; ++i) {
         const uint32_t name = word(4 + 12 * i), at = word(8 + 12 * i), size = word(12 + 12 * i);
         const auto end = name < lump.size() ? std::find(lump.begin() + name, lump.end(), 0) : lump.end();
-        if (end == lump.end() || at > lump.size() || size > lump.size() - at) bad("pacote cortado");
+        if (end == lump.end() || at > lump.size() || size > lump.size() - at) bad("the package ends too soon");
         if (!std::string(lump.begin() + name, end).ends_with(".fnt")) continue;
         for (const char16_t letter : Font(out.lump, at, size).add(wanted))
             if (out.missing.find(letter) == std::u16string::npos) out.missing.push_back(letter);

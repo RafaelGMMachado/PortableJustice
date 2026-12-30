@@ -54,7 +54,7 @@ def play(frames, pad="", pad2="", every=0, more=()):
             raise AssertionError(done.stderr[-500:])
         here = Path(folder)
         pictures = {int(p.stem): p.read_bytes() for p in here.glob("*.ppm") if p.stem.isdigit()}
-        settings = here / "oconfiguracao.txt"
+        settings = here / "osettings.txt"
         return Run((here / "ram.bin").read_bytes(), pictures, settings.read_text(encoding="utf-8") if settings.exists() else "")
 
 
@@ -146,7 +146,7 @@ class TwoPlayersTest(unittest.TestCase):
                 continue
             steps += f"{time}:{step} {time + 4}: "
             time += 14
-        self.assertIn("\ncontrole_unico = jogador2\n", play(time + 10, "", steps).settings)
+        self.assertIn("\none_controller = player2\n", play(time + 10, "", steps).settings)
 
     def test_the_game_stops_when_a_controller_goes_away(self):
         gone, back, first, alone = together((200, "", JOIN + "100:-"), (260, "", JOIN + "100:- 200: 220:START 226:"), (200, "100:-", JOIN), (200, "100:-", ""))

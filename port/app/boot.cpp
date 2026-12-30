@@ -59,9 +59,9 @@ namespace jlh::app {
 void loadGame() {
     const std::vector<uint8_t> elf = discFile("SLUS_213.04;1");
     const auto field = [&](size_t offset) { uint32_t value; std::memcpy(&value, &elf.at(offset), 4); return value; };
-    if (elf.size() < 0x100 || field(0) != 0x464C457F) fail("o executável do disco não é um ELF");
+    if (elf.size() < 0x100 || field(0) != 0x464C457F) fail("the executable of the disc is not an ELF");
     const uint32_t header = field(0x1C), offset = field(header + 4), address = field(header + 8), size = field(header + 0x10);
-    if (address != kRam || offset + size > elf.size() || address + field(header + 0x14) > 0x00716480) fail("o executável do disco não é o do jogo");
+    if (address != kRam || offset + size > elf.size() || address + field(header + 0x14) > 0x00716480) fail("the executable of the disc is not the game's");
     std::memset(reinterpret_cast<void*>(kRam), 0, kRamEnd - kRam);
     std::memcpy(reinterpret_cast<void*>(kRam), &elf[offset], size);
 }
@@ -88,7 +88,7 @@ uint32_t lib_malloc(int32_t size) {
     static uint32_t next = 0x00716480;
     const uint32_t start = next;
     next = (next + static_cast<uint32_t>(size) + 15) & ~15u;
-    if (next > kRamEnd) fail("sem memória para %d bytes", size);
+    if (next > kRamEnd) fail("no memory for %d bytes", size);
     return start;
 }
 

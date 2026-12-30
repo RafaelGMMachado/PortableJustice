@@ -20,7 +20,7 @@ bool g_launched = false;
 
 namespace {
 
-constexpr const char* kUsualControls[] = {"controles_padrao.cfg", "port/input/controls_default.cfg"};  // no pacote (tools/package.py) e no repositório
+constexpr const char* kUsualControls[] = {"default_controls.cfg", "port/input/controls_default.cfg"};  // no pacote (tools/package.py) e no repositório
 
 std::string g_problem;
 int g_code = kBadSettings;
@@ -65,6 +65,28 @@ fs::path findAbove(fs::path folder, std::initializer_list<const char*> names) {
     }
 }
 
+// Grava ao lado e troca: uma falha no meio não estraga o que havia.
+bool write(const fs::path& file, const std::string& text) {
+    const fs::path part = fs::path(file) += ".new";
+    std::ofstream out(part, std::ios::binary);
+    out << text;
+    out.close();
+    std::error_code error;
+    if (out) fs::rename(part, file, error);
+    return out && !error;
+}
+
+// Um arquivo que uma versão anterior gravou com outro nome: passa para o de agora, e o antigo fica guardado como .old.
+void bringOld(const fs::path& old, const fs::path& now, std::string (*change)(const std::string&) = nullptr) {
+    std::error_code error;
+    if (fs::exists(now, error) || !fs::exists(old, error)) return;
+    std::ifstream in(old, std::ios::binary);
+    const std::string text{std::istreambuf_iterator<char>(in), {}};
+    if (in.bad()) return;
+    in.close();
+    if (write(now, change ? change(text) : text)) fs::rename(old, fs::path(old) += ".old", error);
+}
+
 DWORD WINAPI showBox(void* text) {
     MessageBoxW(nullptr, static_cast<const wchar_t*>(text), L"Portable Justice", MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
     return 0;
@@ -105,63 +127,57 @@ Launch launch() {
     const fs::path here = folderOfData();
     DWORD other;
     if (GetConsoleProcessList(&other, 1) == 1) FreeConsole();  // o terminal que o Windows abriu só para o jogo
-    _wfreopen((here / "jogo.log").c_str(), L"w", stdout);
-    _wfreopen((here / "jogo.log").c_str(), L"a", stderr);
+    _wfreopen((here / "game.log").c_str(), L"w", stdout);
+    _wfreopen((here / "game.log").c_str(), L"a", stderr);
+    fs::remove(here / "jogo.log", error);  // o nome de antes; cada partida começa um novo
     std::setvbuf(stderr, nullptr, _IONBF, 0);
 
     Launch out;
-    out.achievements = here / "conquistas.json", out.textures = here / "textures", out.extract = g_extract;
+    out.achievements = here / "achievements.json", out.textures = here / "textures", out.extract = g_extract;
     Settings& settings = out.settings;
-    const fs::path file = here / "configuracao.txt";
+    const fs::path file = here / "settings.txt";
+    bringOld(here / "conquistas.json", out.achievements);
+    bringOld(here / "configuracao.txt", file, settingsNow);
     if (!fs::exists(file, error)) std::ofstream(file, std::ios::binary) << kSettingsText;
     addLanguages(findAbove(folderOfProgram(), {"languages", "port/languages"}));  // no pacote e no repositório
     std::ifstream in(file, std::ios::binary);
     const std::string text{std::istreambuf_iterator<char>(in), {}};
-    if (const std::string wrong = parseSettings(text, settings); !wrong.empty()) return g_problem = "Há um erro em " + utf8(file) + ", " + wrong + ".", out;
+    if (const std::string wrong = parseSettings(text, settings); !wrong.empty()) return g_problem = "There is an error in " + utf8(file) + ", " + wrong + ".", out;
 
     const auto resolve = [&](fs::path& path, const std::string& name, std::initializer_list<const char*> usual) {
         path = name.empty() ? findAbove(folderOfProgram(), usual) : here / fs::path(wide(name));
         return !path.empty() && fs::exists(path, error);
     };
-    if (!g_game.empty() ? !fs::exists(out.disc = g_game, error) : !resolve(out.disc, settings.disc, {"disco/GAME", "local-data/extracted-run1/GAME"}))
-        g_code = kNoGame, g_problem = !g_game.empty() ? "Não achei " + utf8(g_game) + "." :
-            "Não achei os arquivos do jogo. Escreva em " + utf8(file) + ", na linha \"jogo =\", onde está a imagem do disco (.iso) ou a pasta dele (a que tem GAME dentro).";
+    if (!g_game.empty() ? !fs::exists(out.disc = g_game, error) : !resolve(out.disc, settings.disc, {"disc/GAME", "disco/GAME", "local-data/extracted-run1/GAME"}))
+        g_code = kNoGame, g_problem = !g_game.empty() ? "Could not find " + utf8(g_game) + "." :
+            "Could not find the files of the game. Write in " + utf8(file) + ", in the \"game =\" line, where your disc image (.iso) is, or the folder with its files (the one that has GAME inside).";
     else if (out.disc.filename() == "GAME") out.disc = out.disc.parent_path();
     // Os discos opcionais: um que falta não passa em silêncio.
     const auto optional = [&](fs::path& path, const fs::path& given, const std::string& name, const char* console, const char* line, const char* folder) {
         if (!g_problem.empty() || (given.empty() && name.empty())) return;
         if (!given.empty() ? !fs::exists(path = given, error) : !resolve(path, name, {}))
-            g_problem = !given.empty() ? "Não achei " + utf8(given) + "." : std::string("Não achei o disco de ") + console + ". Corrija a linha \"" + line + " =\" em " + utf8(file) + ", ou deixe vazia para jogar sem ele.";
+            g_problem = !given.empty() ? "Could not find " + utf8(given) + "." : std::string("Could not find the ") + console + " disc. Fix the \"" + line + " =\" line in " + utf8(file) + ", or leave it empty to play without it.";
         else if (path.filename() == folder) path = path.parent_path();
     };
     optional(out.extras, g_extras, settings.extras, "PSP", "psp", "PSP_GAME");
     optional(out.movies, g_movies, settings.movies, "Xbox", "xbox", "res");
-    const bool own = settings.controls.empty() && fs::exists(out.controls = here / "controles.cfg", error);
+    if (settings.controls.empty()) bringOld(here / "controles.cfg", here / "controls.cfg");
+    const bool own = settings.controls.empty() && fs::exists(out.controls = here / "controls.cfg", error);
     if (g_problem.empty() && !own && !resolve(out.controls, settings.controls, {kUsualControls[0], kUsualControls[1]}))
-        g_problem = "Não achei o arquivo dos controles. Escreva em " + utf8(file) + ", na linha \"controles =\", onde ele está.";
+        g_problem = "Could not find the controls file. Write in " + utf8(file) + ", in the \"controls =\" line, where it is.";
     // O que vem com o port fica como está: os escolhidos vão para um arquivo ao lado do programa.
     const fs::path chosen = out.controls.filename();
-    g_controls = chosen == "controls_default.cfg" || chosen == kUsualControls[0] ? here / "controles.cfg" : out.controls;
+    g_controls = chosen == "controls_default.cfg" || chosen == kUsualControls[0] ? here / "controls.cfg" : out.controls;
     out.saves = settings.saves.empty() ? here / "saves" : here / fs::path(wide(settings.saves));  // port/saves faz igual
     if (g_problem.empty() && settings.saves.empty() && g_data.empty() && !bringSaves(oldSaves(), out.saves))
-        g_problem = "Não consegui copiar os seus saves de " + utf8(oldSaves()) + " para " + utf8(out.saves) + ".";
+        g_problem = "Could not copy your saves from " + utf8(oldSaves()) + " to " + utf8(out.saves) + ".";
     return out;
 }
 
 fs::path usualControls() { return findAbove(folderOfProgram(), {kUsualControls[0], kUsualControls[1]}); }
 
-// Grava ao lado e troca: uma falha no meio não estraga o que havia.
-static bool write(const fs::path& file, const std::string& text) {
-    const fs::path part = fs::path(file) += ".novo";
-    std::ofstream out(part, std::ios::binary);
-    out << text;
-    out.close();
-    std::error_code error;
-    if (out) fs::rename(part, file, error);
-    return out && !error;
-}
 static bool saveSettings(const Settings& settings, std::string (*change)(std::string, const Settings&)) {
-    const fs::path file = folderOfData() / "configuracao.txt";
+    const fs::path file = folderOfData() / "settings.txt";
     std::ifstream in(file, std::ios::binary);
     const std::string text{std::istreambuf_iterator<char>(in), {}};
     in.close();

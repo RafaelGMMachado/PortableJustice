@@ -274,7 +274,7 @@ class GameTest(unittest.TestCase):
                 (4, (8, 12, 16), "--steps", "2", "--between", "0.5"), (4, (8, 12, 16), "--steps", "2"), (2, (14, 22, 30), "--steps", "1")))
             for i in range(3):  # picture n of two steps is picture 2n - 1 of one, and the one before it is halfway
                 self.assertLess(error(halfway[i], steps[i]) * 5, error(jump[i], steps[i]), (scene, i))
-            self.assertGreater(float(report.split("peças, ")[1].split("%")[0].replace(",", ".")), 95)
+            self.assertGreater(float(report.split("pieces, ")[1].split("%")[0].replace(",", ".")), 95)
 
 
 if __name__ == "__main__":

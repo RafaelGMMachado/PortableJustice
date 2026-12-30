@@ -21,7 +21,7 @@ CASES = {
     "wheel": (2, "1:L1", [(88, 274, 148, 358), (144, 270, 176, 302)]),
     "menu": (2, "1:START 4:", [(229, 360, 257, 388), (339, 360, 367, 388)]),
 }
-STYLES = "0:teclado 45:xbox 65:ps2"
+STYLES = "0:keyboard 45:xbox 65:ps2"
 
 
 def picture(path):
@@ -77,9 +77,9 @@ class ButtonsTest(unittest.TestCase):
             for name, text, style in (("ps2", usual, "ps2"), ("usual", usual, "playstation"), ("changed", changed, "playstation"), ("xbox", changed, "xbox")):
                 out = Path(folder) / name
                 out.mkdir()
-                (out / "controles.cfg").write_text(text, encoding="utf-8")
+                (out / "controls.cfg").write_text(text, encoding="utf-8")
                 result = subprocess.run([str(GAME), str(STATE).format(scene), "--disc", str(DISC), "--frames", "41", "--every", "40", "--picture", f"{out}/", "--saves", str(out), "--pad", pad,
-                                         "--controls", str(out / "controles.cfg"), "--buttons", style], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=100)
+                                         "--controls", str(out / "controls.cfg"), "--buttons", style], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=100)
                 self.assertEqual(result.returncode, 0, result.stderr[-300:])
                 pictures.append(picture(out / "40.ppm"))
         ps2, same, other, xbox = pictures

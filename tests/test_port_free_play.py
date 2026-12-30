@@ -97,7 +97,7 @@ class FreePlayTest(unittest.TestCase):
         def play(name, before, frames, pad, steps=""):
             self.levels[name], _, _, text = self.play(name, before, frames, pad, steps, more=("--achievements", str(self.root / f"{name}.json")))
             slots = [path.read_bytes() for path in sorted((self.root / name).glob("**/slot*.bin")) if "backup" not in path.parts]
-            return "conquista: variant-cover" in text, [data[0xCFFC:0xD000] == b"CHAT" for data in slots if data[0]]
+            return "achievement: variant-cover" in text, [data[0xCFFC:0xD000] == b"CHAT" for data in slots if data[0]]
 
         SAVE, BUY = "3FAC6B.b=1", "1C0070(1,1)"  # a checkpoint, by the counter of the game
         again = press("CROSS", 200, 560) + press("DOWN", 660) + press("CROSS", *range(760, 2701, 80))

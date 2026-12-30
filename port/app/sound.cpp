@@ -54,7 +54,7 @@ int32_t& g_readSides = word(0x003FB070);
 int32_t& g_readAhead = word(0x003FB074);
 
 uint8_t* iop(uint32_t address, uint32_t size) {
-    if (address > kIopMemory || size > kIopMemory - address) fail("endereço do processador de som fora da memória: %x + %x", address, size);
+    if (address > kIopMemory || size > kIopMemory - address) fail("address of the sound processor outside the memory: %x + %x", address, size);
     return g_iop + address;
 }
 
@@ -87,7 +87,7 @@ int32_t request(int32_t command, const void* data = nullptr) {
     const std::lock_guard hold(g_lock);
     Request r{};
     if (data) std::memcpy(&r, data, sizeof r);
-    if (command >= 0x30 && command <= 0x70 && command != 0x50 && (r.stream < 0 || r.stream >= kStreams)) fail("não existe a música %d", r.stream);
+    if (command >= 0x30 && command <= 0x70 && command != 0x50 && (r.stream < 0 || r.stream >= kStreams)) fail("there is no music %d", r.stream);
     Status* const reply = &at<Status>(0x0069B2C0);
     switch (command) {
     case 0x20: g_mixer.pauseStreams(false); break;
@@ -109,7 +109,7 @@ int32_t request(int32_t command, const void* data = nullptr) {
     }
     case 0xA0: g_mixer.pauseStreams(true); break;
     case 0xB0: case 0xC0: break;  // no console, param o relógio do módulo enquanto os efeitos são enviados
-    default: fail("pedido de som desconhecido: %x", command);
+    default: fail("unknown sound request: %x", command);
     }
     return reply->written;
 }
@@ -194,7 +194,7 @@ void soundFrame() {
 
 void recordSound(const std::string& path) {
     g_wav = std::fopen(path.c_str(), "wb");
-    if (!g_wav) fail("não consegui criar %s", path.c_str());
+    if (!g_wav) fail("could not create %s", path.c_str());
     wavHeader();
 }
 
@@ -208,7 +208,7 @@ void adoptSound(const std::string& state) {
     std::vector<uint8_t> chip(Mixer::kMemory);
     std::FILE* const file = std::fopen((state + ".sound").c_str(), "rb");
     if (!file) return;
-    if (std::fread(chip.data(), 1, chip.size(), file) != chip.size() || std::fread(g_iop, 1, kIopMemory, file) != kIopMemory) fail("%s.sound está incompleto", state.c_str());
+    if (std::fread(chip.data(), 1, chip.size(), file) != chip.size() || std::fread(g_iop, 1, kIopMemory, file) != kIopMemory) fail("%s.sound is incomplete", state.c_str());
     std::fclose(file);
     g_mixer.upload(0, chip.data(), chip.size());
     const int32_t volume = static_cast<int32_t>(at<float>(0x003FB09C) * 16383.0f);
@@ -223,7 +223,7 @@ void adoptSound(const std::string& state) {
             same = value(from + i * kLine) == static_cast<int32_t>(streams()[i].buffer) && value(from + i * kLine + 4) == streams()[i].bufferSize;
         if (same && streams()[0].buffer) found = from;
     }
-    if (!found) fail("não achei as músicas em %s.sound", state.c_str());
+    if (!found) fail("could not find the music in %s.sound", state.c_str());
     int32_t scales[kStreams];
     for (int i = 0; i < kStreams; ++i) {
         const uint32_t line = found + static_cast<uint32_t>(i) * kLine;
@@ -402,7 +402,7 @@ int32_t disc_file_list(const char* name) { return call<int32_t>(0x00176280, name
 
 void disc_read_async(const char* name, uint32_t to, int8_t* done, int32_t size, int32_t from) {
     uint32_t sector = 0, whole = 0;
-    if (!call<int32_t>(0x00176280, name, &sector, &whole, 0)) fail("o jogo pediu um arquivo que não está no disco: %s", name);
+    if (!call<int32_t>(0x00176280, name, &sector, &whole, 0)) fail("the game asked for a file that is not in the disc: %s", name);
     at<int8_t*>(0x003FADFC) = done;
     *done = 0;
     int32_t* const wanted = &word(0x005B6178);

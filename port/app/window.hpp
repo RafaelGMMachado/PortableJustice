@@ -11,7 +11,7 @@
 namespace jlh::app {
 
 void openWindow(const std::filesystem::path& controls, const Settings& settings);  // `controls`: arquivo como port/input/pad_default.cfg
-void loadControls(const std::filesystem::path& controls);        // só o arquivo, sem a janela. As linhas depois de [personagens] ou [menus] valem só ali
+void loadControls(const std::filesystem::path& controls);        // só o arquivo, sem a janela. As linhas depois de [heroes] ou [menus] valem só ali
 void chooseButtons(ButtonStyle style, int frame = 0);  // a partir de um quadro
 void useSettings(const Settings& settings);     // as que as opções mostram e mudam; a imagem e o som passam a segui-las
 Options openOptions(Options::Page page);        // com o que vale agora

@@ -33,7 +33,9 @@ class Batch001cd518Tables(unittest.TestCase):
                 for statement in re.findall(r'\basm\s*\(\s*"([^"]*)"', source):
                     self.assertRegex(statement, r"^\.(extern|set)\b")
                 self.assertNotIn("__asm__", source)
-                self.assertNotIn("#include", source)
+                # só o cabeçalho de tipos do projeto é aceito
+                for line in re.findall(r"^\s*#\s*include.*$", source, re.M):
+                    self.assertEqual(line.strip(), '#include "../include/common.h"')
 
     def test_polished_function_left_skipped_list(self):
         name = "FUN_001ee850"

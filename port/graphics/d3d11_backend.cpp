@@ -708,7 +708,7 @@ void check(HRESULT result, const char* what) {
     if (SUCCEEDED(result)) return;
     char code[16];
     std::snprintf(code, sizeof code, "0x%08lX", static_cast<unsigned long>(result));
-    throw std::runtime_error(std::string("D3D11: ") + what + " falhou (" + code + ")");
+    throw std::runtime_error(std::string("D3D11: ") + what + " failed (" + code + ")");
 }
 
 struct Surface {
@@ -760,34 +760,34 @@ namespace {
 class D3D11Backend final : public Backend {
 public:
     D3D11Backend(bool hardware, int scale, Fixed fixed, std::atomic<uint64_t>* fixedDraws) : fixed_(fixed), fixedDraws_(fixedDraws), scale_(scale) {
-        if (scale != 1 && scale != 2 && scale != 4 && scale != 8) throw std::runtime_error("D3D11: a escala tem que ser 1, 2, 4 ou 8");
+        if (scale != 1 && scale != 2 && scale != 4 && scale != 8) throw std::runtime_error("D3D11: the scale has to be 1, 2, 4 or 8");
         const D3D_FEATURE_LEVEL levels[] = {D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0};
         check(D3D11CreateDevice(nullptr, hardware ? D3D_DRIVER_TYPE_HARDWARE : D3D_DRIVER_TYPE_WARP, nullptr, 0,
                                 levels, 2, D3D11_SDK_VERSION, device_.out(), nullptr, context_.out()),
-              "criar o dispositivo");
+              "create the device");
         D3D11_FEATURE_DATA_D3D11_OPTIONS2 options{};
         check(device_->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS2, &options, sizeof options),
-              "consultar os recursos");
-        if (!options.ROVsSupported) throw std::runtime_error("D3D11: o driver não tem rasterizer ordered views");
+              "ask for the features");
+        if (!options.ROVsSupported) throw std::runtime_error("D3D11: the driver has no rasterizer ordered views");
         if (hardware) overlap_.open(context_.get());
 
         const Com<ID3DBlob> vertexCode = compile(kShader, "vertexMain", "vs_5_0");
         const Com<ID3DBlob> pixelCode = compile(kShader, "pixelMain", "ps_5_0");
         const Com<ID3DBlob> copyCode = compile(kCopyShader, "copyMain", "cs_5_0");
-        check(device_->CreateComputeShader(copyCode->GetBufferPointer(), copyCode->GetBufferSize(), nullptr, copyShader_.out()), "criar o shader de cópia");
+        check(device_->CreateComputeShader(copyCode->GetBufferPointer(), copyCode->GetBufferSize(), nullptr, copyShader_.out()), "create the copy shader");
         const Com<ID3DBlob> patchCode = compile(kCopyShader, "patchMain", "cs_5_0");
-        check(device_->CreateComputeShader(patchCode->GetBufferPointer(), patchCode->GetBufferSize(), nullptr, patchShader_.out()), "criar o shader de remendo");
+        check(device_->CreateComputeShader(patchCode->GetBufferPointer(), patchCode->GetBufferSize(), nullptr, patchShader_.out()), "create the patch shader");
         check(device_->CreateVertexShader(vertexCode->GetBufferPointer(), vertexCode->GetBufferSize(), nullptr,
-                                          vertexShader_.out()), "criar o vertex shader");
+                                          vertexShader_.out()), "create the vertex shader");
         check(device_->CreatePixelShader(pixelCode->GetBufferPointer(), pixelCode->GetBufferSize(), nullptr,
-                                         pixelShader_.out()), "criar o pixel shader");
+                                         pixelShader_.out()), "create the pixel shader");
         const Com<ID3DBlob> mendCode = compile(kCopyShader, "mendMain", "cs_5_0");
-        check(device_->CreateComputeShader(mendCode->GetBufferPointer(), mendCode->GetBufferSize(), nullptr, mendShader_.out()), "criar o shader de emenda");
+        check(device_->CreateComputeShader(mendCode->GetBufferPointer(), mendCode->GetBufferSize(), nullptr, mendShader_.out()), "create the seam shader");
         const Com<ID3DBlob> enlargeCode = compile(kCopyShader, "enlargeMain", "cs_5_0"), reduceCode = compile(kCopyShader, "reduceMain", "cs_5_0");
-        check(device_->CreateComputeShader(enlargeCode->GetBufferPointer(), enlargeCode->GetBufferSize(), nullptr, enlargeShader_.out()), "criar o shader de ampliar");
-        check(device_->CreateComputeShader(reduceCode->GetBufferPointer(), reduceCode->GetBufferSize(), nullptr, reduceShader_.out()), "criar o shader de reduzir");
+        check(device_->CreateComputeShader(enlargeCode->GetBufferPointer(), enlargeCode->GetBufferSize(), nullptr, enlargeShader_.out()), "create the enlarging shader");
+        check(device_->CreateComputeShader(reduceCode->GetBufferPointer(), reduceCode->GetBufferSize(), nullptr, reduceShader_.out()), "create the reducing shader");
         const Com<ID3DBlob> keepCode = compile(kCopyShader, "keepMain", "cs_5_0");
-        check(device_->CreateComputeShader(keepCode->GetBufferPointer(), keepCode->GetBufferSize(), nullptr, keepShader_.out()), "criar o shader do fim do quadro");
+        check(device_->CreateComputeShader(keepCode->GetBufferPointer(), keepCode->GetBufferSize(), nullptr, keepShader_.out()), "create the end of frame shader");
         const D3D11_INPUT_ELEMENT_DESC layout[] = {
             {"POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(GpuVertex, x), D3D11_INPUT_PER_VERTEX_DATA, 0},
             {"DEPTH", 0, DXGI_FORMAT_R32_FLOAT, 0, offsetof(GpuVertex, z), D3D11_INPUT_PER_VERTEX_DATA, 0},
@@ -795,24 +795,24 @@ public:
             {"COLOR", 0, DXGI_FORMAT_R16G16B16A16_UINT, 0, offsetof(GpuVertex, color), D3D11_INPUT_PER_VERTEX_DATA, 0},
             {"STQ", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, offsetof(GpuVertex, s), D3D11_INPUT_PER_VERTEX_DATA, 0}};
         check(device_->CreateInputLayout(layout, 5, vertexCode->GetBufferPointer(), vertexCode->GetBufferSize(),
-                                         inputLayout_.out()), "criar o input layout");
+                                         inputLayout_.out()), "create the input layout");
 
         D3D11_RASTERIZER_DESC rasterizer{};
         rasterizer.FillMode = D3D11_FILL_SOLID;
         rasterizer.CullMode = D3D11_CULL_NONE;
         rasterizer.DepthClipEnable = TRUE;
         rasterizer.ScissorEnable = TRUE;
-        check(device_->CreateRasterizerState(&rasterizer, rasterizer_.out()), "criar o rasterizer");
+        check(device_->CreateRasterizerState(&rasterizer, rasterizer_.out()), "create the rasterizer");
 
         D3D11_BUFFER_DESC constants{};
         constants.ByteWidth = sizeof(Constants);
         constants.Usage = D3D11_USAGE_DEFAULT;
         constants.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-        check(device_->CreateBuffer(&constants, nullptr, constants_.out()), "criar o buffer de constantes");
+        check(device_->CreateBuffer(&constants, nullptr, constants_.out()), "create the constant buffer");
         constants.ByteWidth = 32;
-        check(device_->CreateBuffer(&constants, nullptr, copyConstants_.out()), "criar o buffer de constantes da cópia");
+        check(device_->CreateBuffer(&constants, nullptr, copyConstants_.out()), "create the constant buffer of the copy");
         constants.ByteWidth = 48;
-        check(device_->CreateBuffer(&constants, nullptr, mendConstants_.out()), "criar o buffer de constantes da emenda");
+        check(device_->CreateBuffer(&constants, nullptr, mendConstants_.out()), "create the constant buffer of the seam");
         openList(palette_, 256, sizeof(uint32_t));
     }
 
@@ -869,7 +869,7 @@ public:
         }
         context_->CopySubresourceRegion(surface.staging.get(), 0, x0, y0, 0, from, 0, &box);
         D3D11_MAPPED_SUBRESOURCE mapped{};
-        check(context_->Map(surface.staging.get(), 0, D3D11_MAP_READ, 0, &mapped), "ler o alvo");
+        check(context_->Map(surface.staging.get(), 0, D3D11_MAP_READ, 0, &mapped), "read the target");
         const size_t width = static_cast<size_t>(x1 - x0);
         for (int y = y0; y < y1; ++y)
             std::memcpy(out + (y - y0) * width, static_cast<const uint8_t*>(mapped.pData) + static_cast<size_t>(y) * mapped.RowPitch + x0 * 4, width * 4);
@@ -904,9 +904,9 @@ public:
         description.BindFlags = D3D11_BIND_SHADER_RESOURCE;
         const D3D11_SUBRESOURCE_DATA data{rgba, static_cast<UINT>(width * 4), 0};
         Com<ID3D11Texture2D> texture;
-        check(device_->CreateTexture2D(&description, &data, texture.out()), "criar uma textura");
+        check(device_->CreateTexture2D(&description, &data, texture.out()), "create a texture");
         Com<ID3D11ShaderResourceView> view;
-        check(device_->CreateShaderResourceView(texture.get(), nullptr, view.out()), "criar a view da textura");
+        check(device_->CreateShaderResourceView(texture.get(), nullptr, view.out()), "create the view of the texture");
         textures_.emplace(nextTexture_, std::move(view));
         return nextTexture_++;
     }
@@ -1019,19 +1019,19 @@ private:
         const D3D_SHADER_MACRO macros[] = {{"PICTURED", "1"}, {}}, fenced[] = {{"PICTURED", "1"}, {"FENCED", "1"}, {}};
         D3D11_BUFFER_DESC constants{};
         constants.ByteWidth = sizeof(PlaceConstants), constants.Usage = D3D11_USAGE_DEFAULT, constants.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-        check(device_->CreateBuffer(&constants, nullptr, pictureConstants_.out()), "criar o buffer de constantes das imagens");
+        check(device_->CreateBuffer(&constants, nullptr, pictureConstants_.out()), "create the constant buffer of the images");
         for (int i = 0; i < 4; ++i) {
             D3D11_SAMPLER_DESC sampler{};
             sampler.Filter = D3D11_FILTER_ANISOTROPIC, sampler.MaxAnisotropy = 8;
             sampler.AddressU = i & 1 ? D3D11_TEXTURE_ADDRESS_WRAP : D3D11_TEXTURE_ADDRESS_CLAMP, sampler.AddressV = i & 2 ? D3D11_TEXTURE_ADDRESS_WRAP : D3D11_TEXTURE_ADDRESS_CLAMP;
             sampler.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP, sampler.MaxLOD = D3D11_FLOAT32_MAX;
-            check(device_->CreateSamplerState(&sampler, samplers_[i].out()), "criar o filtro das imagens");
+            check(device_->CreateSamplerState(&sampler, samplers_[i].out()), "create the filter of the images");
         }
         const Com<ID3DBlob> code = compile(kShader, "pixelMain", "ps_5_0", macros);
-        check(device_->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, pictureShader_.out()), "criar o shader das imagens");
+        check(device_->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, pictureShader_.out()), "create the shader of the images");
         const Com<ID3DBlob> pieces = compile(kShader, "pixelMain", "ps_5_0", fenced), fence = compile(kShader, "fenceMain", "gs_5_0", fenced);
-        check(device_->CreatePixelShader(pieces->GetBufferPointer(), pieces->GetBufferSize(), nullptr, fencedShader_.out()), "criar o shader das peças");
-        check(device_->CreateGeometryShader(fence->GetBufferPointer(), fence->GetBufferSize(), nullptr, fence_.out()), "criar o shader dos limites das peças");
+        check(device_->CreatePixelShader(pieces->GetBufferPointer(), pieces->GetBufferSize(), nullptr, fencedShader_.out()), "create the shader of the pieces");
+        check(device_->CreateGeometryShader(fence->GetBufferPointer(), fence->GetBufferSize(), nullptr, fence_.out()), "create the shader of the piece bounds");
     }
     // What a draw with a picture needs besides the rest.
     void usePicture(const TextureRef& texture, const PixelState& state) {
@@ -1065,11 +1065,11 @@ private:
             {"PLACE", 0, DXGI_FORMAT_R16G16B16A16_SINT, 0, offsetof(MeshVertex, place), D3D11_INPUT_PER_VERTEX_DATA, 0},
             {"NORMAL", 0, DXGI_FORMAT_R16G16B16A16_SINT, 0, offsetof(MeshVertex, normal), D3D11_INPUT_PER_VERTEX_DATA, 0},
             {"RUN", 0, DXGI_FORMAT_R32G32_UINT, 0, offsetof(MeshVertex, run), D3D11_INPUT_PER_VERTEX_DATA, 0}};
-        check(device_->CreateInputLayout(layout, 3, code->GetBufferPointer(), code->GetBufferSize(), meshLayout_.out()), "criar o input layout das malhas");
+        check(device_->CreateInputLayout(layout, 3, code->GetBufferPointer(), code->GetBufferSize(), meshLayout_.out()), "create the input layout of the meshes");
         D3D11_BUFFER_DESC constants{};
         constants.ByteWidth = 16, constants.Usage = D3D11_USAGE_DEFAULT, constants.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-        check(device_->CreateBuffer(&constants, nullptr, meshConstants_.out()), "criar o buffer de constantes das malhas");
-        check(device_->CreateVertexShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, meshShader_.out()), "criar o vertex shader das malhas");
+        check(device_->CreateBuffer(&constants, nullptr, meshConstants_.out()), "create the constant buffer of the meshes");
+        check(device_->CreateVertexShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, meshShader_.out()), "create the vertex shader of the meshes");
     }
 
     // The pixel shader for a state: its own, or the one of all states while there is none.
@@ -1122,7 +1122,7 @@ private:
                 if (key[0] & kPictured) macros[key.size() + 1] = {"PICTURED", "1"};
                 if (key[0] & kFenced) macros[key.size() + 2] = {"FENCED", "1"};
                 const Com<ID3DBlob> code = compile(kShader, "pixelMain", "ps_5_0", macros.data());
-                check(device_->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, shader.out()), "criar um pixel shader");
+                check(device_->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, shader.out()), "create a pixel shader");
             } catch (const std::exception& error) {
                 std::fprintf(stderr, "%s\n", error.what());
                 shader.reset();
@@ -1238,14 +1238,14 @@ public:
         if (!swapChain_.get()) openSwapChain(window);
         if (across != shownWidth_ || down != shownHeight_) {
             shown_.reset();
-            check(swapChain_->ResizeBuffers(0, across, down, DXGI_FORMAT_UNKNOWN, tears_ ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0), "mudar o tamanho da janela");
+            check(swapChain_->ResizeBuffers(0, across, down, DXGI_FORMAT_UNKNOWN, tears_ ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0), "change the size of the window");
             shownWidth_ = across, shownHeight_ = down;
             Com<ID3D11Texture2D> buffer;
-            check(swapChain_->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(buffer.out())), "abrir a imagem da janela");
-            check(device_->CreateRenderTargetView(buffer.get(), nullptr, shown_.out()), "criar a view da janela");
+            check(swapChain_->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(buffer.out())), "open the image of the window");
+            check(device_->CreateRenderTargetView(buffer.get(), nullptr, shown_.out()), "create the view of the window");
         }
         show(shown_.get(), across, down, id, width, height, fit);
-        check(swapChain_->Present(sync_ == Sync::wait ? 1 : 0, sync_ == Sync::tear && tears_ ? DXGI_PRESENT_ALLOW_TEARING : 0), "mostrar a imagem");
+        check(swapChain_->Present(sync_ == Sync::wait ? 1 : 0, sync_ == Sync::tear && tears_ ? DXGI_PRESENT_ALLOW_TEARING : 0), "show the picture");
     }
 
     std::vector<uint32_t> screenshot(int id, int width, int height, int across, int down, Fit fit) override {
@@ -1320,10 +1320,10 @@ private:
         description.BindFlags = 0;
         description.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
         Com<ID3D11Texture2D> staging;
-        check(device_->CreateTexture2D(&description, nullptr, staging.out()), "criar o buffer de leitura");
+        check(device_->CreateTexture2D(&description, nullptr, staging.out()), "create the read buffer");
         context_->CopyResource(staging.get(), texture);
         D3D11_MAPPED_SUBRESOURCE mapped{};
-        check(context_->Map(staging.get(), 0, D3D11_MAP_READ, 0, &mapped), "ler a imagem");
+        check(context_->Map(staging.get(), 0, D3D11_MAP_READ, 0, &mapped), "read the picture");
         const size_t across = static_cast<size_t>(width);
         std::vector<uint32_t> pixels(across * height);
         for (int y = 0; y < height; ++y) std::memcpy(&pixels[y * across], static_cast<const uint8_t*>(mapped.pData) + static_cast<size_t>(y) * mapped.RowPitch, across * 4);
@@ -1342,7 +1342,7 @@ private:
         const char* const names[] = {"gatherMain", "spreadMain", "blurMain", "shrinkMain", "glowMain", "applyMain"};
         for (int i = 5; i >= 0; --i) {
             const Com<ID3DBlob> code = compile(kLightShader, names[i], "cs_5_0");
-            check(device_->CreateComputeShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, lightShaders_[i].out()), "criar o shader da luz");
+            check(device_->CreateComputeShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, lightShaders_[i].out()), "create the light shader");
         }
         const auto open = [&](Screen& screen, int width, int height) {
             D3D11_TEXTURE2D_DESC description{};
@@ -1352,9 +1352,9 @@ private:
             description.Format = DXGI_FORMAT_R16G16B16A16_FLOAT;
             description.Usage = D3D11_USAGE_DEFAULT;
             description.BindFlags = D3D11_BIND_UNORDERED_ACCESS | D3D11_BIND_SHADER_RESOURCE;
-            check(device_->CreateTexture2D(&description, nullptr, screen.texture.out()), "criar a imagem da luz");
-            check(device_->CreateUnorderedAccessView(screen.texture.get(), nullptr, screen.write.out()), "criar a view da luz");
-            check(device_->CreateShaderResourceView(screen.texture.get(), nullptr, screen.image.out()), "criar a view da luz");
+            check(device_->CreateTexture2D(&description, nullptr, screen.texture.out()), "create the light image");
+            check(device_->CreateUnorderedAccessView(screen.texture.get(), nullptr, screen.write.out()), "create the view of the light");
+            check(device_->CreateShaderResourceView(screen.texture.get(), nullptr, screen.image.out()), "create the view of the light");
         };
         for (Screen& screen : lightLarge_) open(screen, 640, 448);
         for (Screen& screen : lightSmall_) open(screen, 160, 112);
@@ -1371,9 +1371,9 @@ private:
         description.SampleDesc.Count = 1;
         description.Usage = D3D11_USAGE_DEFAULT;
         description.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
-        check(device_->CreateTexture2D(&description, nullptr, screen.texture.out()), "criar uma tela");
-        check(device_->CreateRenderTargetView(screen.texture.get(), nullptr, screen.view.out()), "criar a view de uma tela");
-        check(device_->CreateShaderResourceView(screen.texture.get(), nullptr, screen.image.out()), "criar a view de uma tela");
+        check(device_->CreateTexture2D(&description, nullptr, screen.texture.out()), "create a screen");
+        check(device_->CreateRenderTargetView(screen.texture.get(), nullptr, screen.view.out()), "create the view of a screen");
+        check(device_->CreateShaderResourceView(screen.texture.get(), nullptr, screen.image.out()), "create the view of a screen");
     }
 
     // The picture in the middle of `target`, as large as fits: first resized, then sharpened.
@@ -1428,19 +1428,19 @@ private:
     void openPresentShaders() {
         const Com<ID3DBlob> vertex = compile(kPresentShader, "presentVertex", "vs_5_0"), resize = compile(kPresentShader, "resizePixel", "ps_5_0"),
                             sharpen = compile(kPresentShader, "sharpenPixel", "ps_5_0"), sides = compile(kPresentShader, "sidesPixel", "ps_5_0");
-        check(device_->CreatePixelShader(sides->GetBufferPointer(), sides->GetBufferSize(), nullptr, sidesPixel_.out()), "criar o shader da janela");
-        check(device_->CreateVertexShader(vertex->GetBufferPointer(), vertex->GetBufferSize(), nullptr, presentVertex_.out()), "criar o shader da janela");
-        check(device_->CreatePixelShader(resize->GetBufferPointer(), resize->GetBufferSize(), nullptr, resizePixel_.out()), "criar o shader da janela");
-        check(device_->CreatePixelShader(sharpen->GetBufferPointer(), sharpen->GetBufferSize(), nullptr, sharpenPixel_.out()), "criar o shader da janela");
+        check(device_->CreatePixelShader(sides->GetBufferPointer(), sides->GetBufferSize(), nullptr, sidesPixel_.out()), "create the window shader");
+        check(device_->CreateVertexShader(vertex->GetBufferPointer(), vertex->GetBufferSize(), nullptr, presentVertex_.out()), "create the window shader");
+        check(device_->CreatePixelShader(resize->GetBufferPointer(), resize->GetBufferSize(), nullptr, resizePixel_.out()), "create the window shader");
+        check(device_->CreatePixelShader(sharpen->GetBufferPointer(), sharpen->GetBufferSize(), nullptr, sharpenPixel_.out()), "create the window shader");
     }
 
     void openSwapChain(HWND window) {
         Com<IDXGIDevice1> dxgi;
-        check(device_->QueryInterface(__uuidof(IDXGIDevice1), reinterpret_cast<void**>(dxgi.out())), "abrir o DXGI");
+        check(device_->QueryInterface(__uuidof(IDXGIDevice1), reinterpret_cast<void**>(dxgi.out())), "open DXGI");
         Com<IDXGIAdapter> adapter;
-        check(dxgi->GetAdapter(adapter.out()), "achar a placa de vídeo");
+        check(dxgi->GetAdapter(adapter.out()), "find the graphics card");
         Com<IDXGIFactory2> factory;
-        check(adapter->GetParent(__uuidof(IDXGIFactory2), reinterpret_cast<void**>(factory.out())), "abrir o DXGI");
+        check(adapter->GetParent(__uuidof(IDXGIFactory2), reinterpret_cast<void**>(factory.out())), "open DXGI");
         Com<IDXGIFactory5> newer;
         BOOL tears = FALSE;
         if (SUCCEEDED(factory->QueryInterface(__uuidof(IDXGIFactory5), reinterpret_cast<void**>(newer.out()))) &&
@@ -1454,7 +1454,7 @@ private:
         description.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
         description.BufferCount = 3;
         description.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
-        check(factory->CreateSwapChainForHwnd(device_.get(), window, &description, nullptr, nullptr, swapChain_.out()), "ligar a janela à placa de vídeo");
+        check(factory->CreateSwapChainForHwnd(device_.get(), window, &description, nullptr, nullptr, swapChain_.out()), "connect the window to the graphics card");
         factory->MakeWindowAssociation(window, DXGI_MWA_NO_ALT_ENTER);
         dxgi->SetMaximumFrameLatency(latency());
     }
@@ -1479,10 +1479,10 @@ private:
         description.SampleDesc.Count = 1;
         description.Usage = D3D11_USAGE_DEFAULT;
         description.BindFlags = D3D11_BIND_UNORDERED_ACCESS | D3D11_BIND_SHADER_RESOURCE;
-        check(device_->CreateTexture2D(&description, nullptr, copy.pixels.out()), "criar uma cópia de alvo");
-        check(device_->CreateUnorderedAccessView(copy.pixels.get(), nullptr, copy.view.out()), "criar a view da cópia");
+        check(device_->CreateTexture2D(&description, nullptr, copy.pixels.out()), "create a copy of a target");
+        check(device_->CreateUnorderedAccessView(copy.pixels.get(), nullptr, copy.view.out()), "create the view of the copy");
         Com<ID3D11ShaderResourceView> image;
-        check(device_->CreateShaderResourceView(copy.pixels.get(), nullptr, image.out()), "criar a view da cópia");
+        check(device_->CreateShaderResourceView(copy.pixels.get(), nullptr, image.out()), "create the view of the copy");
         copy.texture = nextTexture_++;
         textures_.emplace(copy.texture, std::move(image));
         if (scale != 1) enlarged_.insert(copy.texture);
@@ -1514,8 +1514,8 @@ private:
         description.BindFlags = D3D11_BIND_SHADER_RESOURCE;
         description.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
         description.StructureByteStride = stride;
-        check(device_->CreateBuffer(&description, nullptr, list.buffer.out()), "criar uma lista");
-        check(device_->CreateShaderResourceView(list.buffer.get(), nullptr, list.view.out()), "criar a view de uma lista");
+        check(device_->CreateBuffer(&description, nullptr, list.buffer.out()), "create a list");
+        check(device_->CreateShaderResourceView(list.buffer.get(), nullptr, list.view.out()), "create the view of a list");
     }
 
     void compute(ID3D11ComputeShader* shader, const std::array<ID3D11ShaderResourceView*, 3>& from, ID3D11UnorderedAccessView* to, int across, int down) {
@@ -1555,16 +1555,16 @@ private:
         description.SampleDesc.Count = 1;
         description.Usage = D3D11_USAGE_DEFAULT;
         description.BindFlags = D3D11_BIND_UNORDERED_ACCESS | D3D11_BIND_SHADER_RESOURCE;
-        check(device_->CreateTexture2D(&description, nullptr, surface.texture.out()), "criar o alvo");
+        check(device_->CreateTexture2D(&description, nullptr, surface.texture.out()), "create the target");
         check(device_->CreateUnorderedAccessView(surface.texture.get(), nullptr, surface.view.out()),
-              "criar a view do alvo");
-        check(device_->CreateShaderResourceView(surface.texture.get(), nullptr, surface.image.out()), "criar a view do alvo");
+              "create the view of the target");
+        check(device_->CreateShaderResourceView(surface.texture.get(), nullptr, surface.image.out()), "create the view of the target");
         description.Width = width;
         description.Height = height;
         description.Usage = D3D11_USAGE_STAGING;
         description.BindFlags = 0;
         description.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-        check(device_->CreateTexture2D(&description, nullptr, surface.staging.out()), "criar o buffer de leitura");
+        check(device_->CreateTexture2D(&description, nullptr, surface.staging.out()), "create the read buffer");
     }
 
     // A buffer written as a ring.
@@ -1585,12 +1585,12 @@ private:
                 description.BindFlags = Bind;
                 description.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
                 if (Bind == D3D11_BIND_SHADER_RESOURCE) description.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED, description.StructureByteStride = sizeof(T);
-                check(owner.device_->CreateBuffer(&description, nullptr, buffer.out()), "criar um buffer de vértices");
-                if (Bind == D3D11_BIND_SHADER_RESOURCE) check(owner.device_->CreateShaderResourceView(buffer.get(), nullptr, view.out()), "criar a view de uma lista");
+                check(owner.device_->CreateBuffer(&description, nullptr, buffer.out()), "create a vertex buffer");
+                if (Bind == D3D11_BIND_SHADER_RESOURCE) check(owner.device_->CreateShaderResourceView(buffer.get(), nullptr, view.out()), "create the view of a list");
             }
             if (used + count > capacity) used = 0;
             D3D11_MAPPED_SUBRESOURCE mapped{};
-            check(owner.context_->Map(buffer.get(), 0, used ? D3D11_MAP_WRITE_NO_OVERWRITE : D3D11_MAP_WRITE_DISCARD, 0, &mapped), "gravar vértices");
+            check(owner.context_->Map(buffer.get(), 0, used ? D3D11_MAP_WRITE_NO_OVERWRITE : D3D11_MAP_WRITE_DISCARD, 0, &mapped), "write vertices");
             std::memcpy(static_cast<T*>(mapped.pData) + used, items, count * sizeof(T));
             owner.context_->Unmap(buffer.get(), 0);
             const UINT first = static_cast<UINT>(used);
@@ -1688,8 +1688,8 @@ private:
                 description.SampleDesc.Count = 1;
                 description.Usage = D3D11_USAGE_DEFAULT;
                 description.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-                check(device_->CreateTexture2D(&description, nullptr, patch.texture[i].out()), "criar um remendo");
-                check(device_->CreateShaderResourceView(patch.texture[i].get(), nullptr, patch.view[i].out()), "criar a view do remendo");
+                check(device_->CreateTexture2D(&description, nullptr, patch.texture[i].out()), "create a patch");
+                check(device_->CreateShaderResourceView(patch.texture[i].get(), nullptr, patch.view[i].out()), "create the view of the patch");
             }
         return patch;
     }

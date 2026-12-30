@@ -1,239 +1,227 @@
 # port/
 
-Port nativo para PC, construído sobre o código de `decomp/src` (usado sem alterações) mais camadas de
-plataforma. Nada daqui entra no build do decomp: o `decomp/` continua dando o SHA-256 da referência.
+Native PC port, built on the code of `decomp/src` (used unchanged) plus platform layers. Nothing in here goes into the build of the decompilation: `decomp/` still gives the SHA-256 of the reference.
 
-| Pasta | Conteúdo previsto |
+| Folder | Contents |
 |---|---|
-| `game/` | cola entre o código decompilado e o port (ponto de entrada, laço principal, substituições de funções do SDK) |
-| `platform/` | janela, tempo, threads, memória (o equivalente ao kernel/SDK do PS2) |
-| `graphics/` | camada GS/GIF/VIF/VU1 ou renderizador novo (o jogo envia pacotes GIF e microcódigo VU1) |
-| `audio/` | mistura e saída de som |
-| `video/` | vídeos Bink |
-| `input/` | controles (pad do PS2 -> teclado/controle do PC) |
-| `filesystem/` | leitura dos arquivos do jogo extraídos da ISO do próprio usuário (CDVD -> sistema de arquivos) |
+| `game/` | glue between the decompiled code and the port (entry point, main loop, replacements for SDK functions) |
+| `platform/` | window, time, threads, memory (what the kernel/SDK of the PS2 did) |
+| `graphics/` | GS/GIF/VIF/VU1 layer (the game sends GIF packets and VU1 microcode) |
+| `audio/` | mixing and sound output |
+| `video/` | Bink movies |
+| `input/` | controllers (PS2 pad -> PC keyboard/controller) |
+| `filesystem/` | reading the files of the game extracted from the user's own ISO (CDVD -> file system) |
 
-O port anda em paralelo ao decomp. O que não depende do código do jogo em C começa já: a camada
-gráfica (`graphics/`, ver [`GRAPHICS_RESEARCH.md`](../docs/port/GRAPHICS_RESEARCH.md)), testada com dumps
-do GS e com o PS2Recomp (GPL-3.0) como referência de comportamento, sem copiar código dele. O código do
-jogo em si (`game/`) só é portado por subsistema fechado.
+The port moves along with the decompilation. The graphics layer (`graphics/`, see [`GRAPHICS_RESEARCH.md`](../docs/port/GRAPHICS_RESEARCH.md)) was tested with dumps of the GS and with PS2Recomp (GPL-3.0) as a reference for behaviour, without copying code from it. The code of the game itself (`game/`) is only ported one closed subsystem at a time.
 
-## O que existe hoje
+The documents that this page links to are in Portuguese, except the one about [texture packs](textures/README.md).
 
-| Pasta | Existe | Falta |
+## What exists today
+
+| Folder | Exists | Missing |
 |---|---|---|
-| [`graphics/`](graphics/README.md) | replay de dumps do GS (D3D11, 32 bits) e interpretador do VU1 | ver o README da pasta |
-| [`platform/`](platform/README.md) | arena de memória do EE (32 MB + scratchpad, KSEG0/KSEG1, limites), relógio (contadores do EE), esboço de threads/semáforos; **decisão: base + deslocamento** (medida no README da pasta) | escalonador, event flags, alarmes, DMA/INTC/SIF, códigos de retorno do SDK |
-| [`filesystem/`](filesystem/README.md) | `cdrom0:`/`cdrom:`/`host0:`/`mc0:` -> pastas, sem caixa, `;1`, `\` e `/`; leitura por arquivo, por setor e por LSN (mapa sintético ou TSV) | escrita, handles/`lseek`, leitura assíncrona, LSN reais da ISO |
-| [`input/`](input/README.md) | buffer do `scePad` (digital/analógico/DualShock 2 com pressão), teclado e XInput -> pad, tabela de mapeamento em arquivo (`pad_default.cfg`, proposta) | entrada ao vivo no `game_tool`, vibração no controle, multitap, remapeamento em tempo de execução |
-| [`game/`](game/README.md) | água: a tarefa "runwater" inteira, com o C de `decomp/src` e a `FUN_00100000` reescrita; script: o agendador (tarefa "Script") e o `free` do jogo, só com C de `decomp/src`; objetos: as três tarefas por quadro, com objetos falsos; controles e o fim de cada passo de lógica; câmera: a tarefa inteira, no quadro do jogo e numa ferramenta própria; cenário: o percurso do mapa, o pacote de cada objeto, as superfícies de água, as luzes pulsantes, os emissores de partículas, os modelos próprios (com a animação e a pose), a altura do terreno e o céu; a luz da fase; partículas: a emissão e a tarefa por passo | ligação com o resto do jogo, desenho da água, interpretador de scripts, os outros subsistemas |
-| [`audio/`](audio/README.md) | misturador das vozes, músicas e som dos vídeos, e a saída do Windows | |
-| [`video/`](video/README.md) | decodificador dos vídeos Bink | |
-| [`textures/`](textures/README.md) | pacotes de texturas da comunidade: extrair, trocar, ligar e ordenar | o fundo da tela de carregamento |
-| `saves/` | importador de saves do PCSX2 (`import_tool`): lê o cartão `.ps2` ou outra pasta e grava no espaço escolhido, com cópia de segurança | o caminho contrário, do port para o cartão |
-| `app/` | o jogo inteiro: `game.exe`, montado por `tools/game_image/build.py --app` | desempenho em alguns lugares |
+| [`graphics/`](graphics/README.md) | replay of GS dumps (D3D11, 32-bit) and VU1 interpreter | see the README of the folder |
+| [`platform/`](platform/README.md) | memory arena of the EE (32 MB + scratchpad, KSEG0/KSEG1, limits), clock (EE counters), sketch of threads/semaphores; **decision: base + offset** (measured in the README of the folder) | scheduler, event flags, alarms, DMA/INTC/SIF, return codes of the SDK |
+| [`filesystem/`](filesystem/README.md) | `cdrom0:`/`cdrom:`/`host0:`/`mc0:` -> folders, ignoring case, `;1`, `\` and `/`; reading by file, by sector and by LSN (synthetic map or TSV) | writing, handles/`lseek`, asynchronous reading, real LSNs of the ISO |
+| [`input/`](input/README.md) | `scePad` buffer (digital/analog/DualShock 2 with pressure), keyboard and XInput -> pad, mapping table in a file (`pad_default.cfg`, a proposal) | live input in `game_tool`, vibration, multitap, remapping at run time (the game itself, in `app/`, has its own) |
+| [`game/`](game/README.md) | water: the whole "runwater" task, with the C of `decomp/src` and `FUN_00100000` rewritten; script: the scheduler ("Script" task) and the game's `free`, only with C from `decomp/src`; objects: the three tasks of each frame, with fake objects; controllers and the end of each logic step; camera: the whole task, in the frame of the game and in a tool of its own; scenery: the walk through the map, the packet of each object, the water surfaces, the pulsing lights, the particle emitters, the models of its own (with animation and pose), the height of the ground and the sky; the light of the level; particles: the emission and the task of each step | connection with the rest of the game, drawing of the water, script interpreter, the other subsystems |
+| [`audio/`](audio/README.md) | mixer of the voices, music and sound of the movies, and the Windows output | |
+| [`video/`](video/README.md) | decoder of the Bink movies | |
+| [`textures/`](textures/README.md) | community texture packs: extract, replace, turn on and sort | the background of the loading screen |
+| `saves/` | importer of PCSX2 saves (`import_tool`): reads the `.ps2` card or another folder and writes to the chosen slot, with a backup | the other way, from the port to the card |
+| `app/` | the whole game: `game.exe`, put together by `tools/game_image/build.py --app` | performance in some places |
 
-### Jogar
+The column of what is missing speaks of the tools of each folder; what the game needs is in `app/`.
 
-Abra `local-data/build/game-app/game.exe` com dois cliques, ou sem argumentos. Na primeira vez ele cria `configuracao.txt` ao lado do programa, com
-tela cheia, tamanho e lugar da janela, escala, proporção, nitidez, quadros por segundo, V-Sync, rastro, ondas de calor, iluminação extra, volume das falas, botões mostrados, de quem é o controle quando só há um, idioma, pasta do disco, controles e pasta dos saves, cada um explicado no próprio arquivo.
+### Playing
 
-- As opções do port ficam nos menus do próprio jogo (`app/menus.cpp` e `app/options.cpp`), na pausa e na tela inicial. "Options" junta as do jogo com as do port, em seções: "Graphics" (brilho, modo da tela, proporção, resolução, quadros por segundo, V-Sync, nitidez, rastro, ondas de calor, iluminação extra e "Texture Packs"), "Sound" (música, efeitos e falas), "Gameplay" (divisão da experiência, números de dano, "Cheats", só na pausa, e, com a história terminada, "Level Select"), "Controls" ("Change Buttons", com as teclas do personagem e as dos menus, os botões mostrados, "One Controller" e a vibração), "Achievements", "Language", "PSP Extras" e "Xbox Movies". As do jogo mudam pelos comandos que o filme do menu mandaria (`flash_command_set`), de cinco em cinco, e continuam guardadas no save. "Quit to Windows" fecha o programa. Ao sair de "Options" ele grava `configuracao.txt` e `controles.cfg` ao lado do programa. Com as trapaças ligadas, a pausa usa a linha do "Quit to Windows" para elas; ele continua na tela inicial.
-- Esc volta num menu e pausa fora dele. Se o arquivo de controles usar o Esc, vale o que está lá.
-- As teclas do personagem são separadas das dos menus. O arquivo de controles tem as seções `[personagens]` e `[menus]`; linhas fora delas valem para os dois. O herói, os poderes, a câmera e o mapa leem um controle próprio (`app/hero_pads.cpp`; a lista dos arquivos é `HERO`, em `tools/game_image/build.py`), e o resto do jogo lê o de sempre.
-- Os botões que o jogo mostra (nos textos, na roda dos poderes e nos menus) viram as teclas do arquivo de controles ou os botões de Xbox ou de PlayStation, na hora, conforme o que o jogador 1 usou por último, ou quem abriu o menu (`app/buttons.cpp`). Os textos e a roda mostram as teclas do personagem; os menus, as dos menus. `botoes = teclado`, `xbox`, `playstation` ou `ps2` fixa um deles. PROVISÓRIO: as palavras START e SELECT, escritas em alguns avisos, continuam como no PS2.
-- Alt+Enter ou F11 troca entre tela cheia e janela. A tela cheia é uma janela sem borda do tamanho da tela ("Borderless"); não há modo exclusivo, que não mostraria a imagem mais cedo.
-- Ao fechar, o jogo guarda em `configuracao.txt` o tamanho e o lugar da janela, se mudaram (`janela` e `posicao`), e se ela estava maximizada (`janela = 1280x720 maximizada`). Se a tela em que ela estava não existe mais, o Windows escolhe o lugar.
-- "Voice Volume" (`falas`) abaixa só as falas do jogo: as reações dos heróis e as dos scripts tocam todas na fila do meio do mixer, e nada mais toca nela. O volume dos efeitos do jogo continua valendo por cima. Nas cenas em vídeo a fala já vem misturada, e nada muda.
-- "Motion Trail" (`rastro`) desliga a mistura com o quadro anterior, em `display_copy_to_screen`; "Heat Haze" (`calor`), as ondas de `FUN_0018c4b8`. O jogo continua fazendo as contas dele: na memória só muda a opacidade no pacote que copia a imagem. Os brilhos não têm opção: `FUN_0018cfc0` desenha também os orbes que se pegam, e não há uma entrada só para o brilho.
-- "Enhanced Lighting" (`iluminacao`, `--light 1`) não existe no original e vem desligada: o que brilha na tela clareia o que está perto. Só durante o jogo, com a cor de 8 bits; ver "Iluminação extra" em [`graphics/README.md`](graphics/README.md).
-- Os arquivos do disco e o mapa de controles são procurados na pasta do programa e nas de cima.
-- As mensagens vão para `jogo.log`, ao lado do programa. Um erro também aparece numa caixa.
-- Com argumentos, nada disso vale: `game.exe ESTADO|- [opções]`, com `-` para o jogo desde o começo e `--full 1` para a tela cheia. `game.exe --help` lista as opções.
-- `--levels "1800:e5l1"` pede uma fase num quadro, para testes. Parta do jogo desde o começo: a partir de um savestate os avisos saem sem texto.
+Open `local-data/build/game-app/game.exe` with a double click, or without arguments. The first time, it creates `settings.txt` next to the program, with full screen, size and place of the window, scale, aspect, sharpness, frames per second, V-Sync, trail, heat haze, extra lighting, volume of the voices, buttons shown, whose controller it is when there is only one, language, folder of the disc, controls and folder of the saves, each explained in the file itself.
 
-- Dois avisos do PS2 sobre o cartão de memória não aparecem (`app/card_notices.c`): "Reading the memory card", que segurava a abertura por 2 segundos, e "Auto-Save System", na primeira gravação.
+- The options of the port are in the menus of the game itself (`app/menus.cpp` and `app/options.cpp`), in the pause menu and in the first screen. "Options" joins the game's with the port's, in sections: "Graphics" (brightness, screen mode, aspect, resolution, frames per second, V-Sync, sharpness, trail, heat haze, extra lighting and "Texture Packs"), "Sound" (music, effects and voices), "Gameplay" (sharing of experience, damage numbers, "Cheats", only in the pause menu, and, once the story is finished, "Level Select"), "Controls" ("Change Buttons", with the keys of the character and the ones of the menus, the buttons shown, "One Controller" and vibration), "Achievements", "Language", "PSP Extras" and "Xbox Movies". The game's own change through the commands that the movie of the menu would send (`flash_command_set`), in steps of five, and are still kept in the save. "Quit to Windows" closes the program. When leaving "Options" it writes `settings.txt` and `controls.cfg` next to the program. With cheats on, the pause menu uses the line of "Quit to Windows" for them; it stays in the first screen.
+- Esc goes back in a menu and pauses outside one. If the controls file uses Esc, what is there counts.
+- The keys of the character are separate from the ones of the menus. The controls file has the sections `[heroes]` and `[menus]`; lines outside them count for both. The hero, the powers, the camera and the map read a pad of their own (`app/hero_pads.cpp`; the list of files is `HERO`, in `tools/game_image/build.py`), and the rest of the game reads the usual one.
+- The buttons that the game shows (in the texts, in the wheel of powers and in the menus) become the keys of the controls file or the Xbox or PlayStation buttons, at once, following what player 1 used last, or who opened the menu (`app/buttons.cpp`). The texts and the wheel show the keys of the character; the menus, the ones of the menus. `button_icons = keyboard`, `xbox`, `playstation` or `ps2` fixes one of them. PROVISIONAL: the words START and SELECT, written in some notices, stay as on the PS2.
+- Alt+Enter or F11 switches between full screen and window. Full screen is a window without borders, of the size of the screen ("Borderless"); there is no exclusive mode, which would not show the picture any sooner.
+- When it closes, the game keeps in `settings.txt` the size and place of the window, if they changed (`window` and `position`), and whether it was maximized (`window = 1280x720 maximized`). If the screen where it was does not exist any more, Windows chooses the place.
+- "Voice Volume" (`voice_volume`) lowers only the voices of the game: the reactions of the heroes and the ones of the scripts all play in the middle queue of the mixer, and nothing else plays there. The effects volume of the game still counts on top. In the movies the voice is already mixed in, and nothing changes.
+- "Motion Trail" (`motion_trail`) turns off the mix with the last frame, in `display_copy_to_screen`; "Heat Haze" (`heat_haze`), the waves of `FUN_0018c4b8`. The game goes on doing its own calculations: in memory only the opacity in the packet that copies the image changes. The glows have no option: `FUN_0018cfc0` also draws the orbs that are picked up, and there is no single entry for the glow.
+- "Enhanced Lighting" (`lighting`, `--light 1`) does not exist in the original and starts turned off: what glows on the screen lights up what is near it. Only while playing, with 8-bit color; see "Iluminação extra" in [`graphics/README.md`](graphics/README.md).
+- The files of the disc and the controls map are looked for in the folder of the program and in the ones above it.
+- The messages go to `game.log`, next to the program. An error also shows up in a box. Both are in English.
+- Earlier versions had these files and lines in Portuguese (`configuracao.txt`, `controles.cfg`, `conquistas.json`, `tela_cheia = sim`). At the start the game moves what it finds to the names of now and keeps the old file as `.old` (`bringOld`, in `app/launch.cpp`); the old names of the lines still work (`nameNow` and `valueNow`, in `app/settings.hpp`).
+- With arguments, none of this counts: `game.exe STATE|- [options]`, with `-` for the game from the start and `--full 1` for full screen. `game.exe --help` lists the options.
+- `--levels "1800:e5l1"` asks for a level at a frame, for tests. Go from the start of the game: from a savestate the notices come out without text.
 
-### Dois jogadores
+- Two notices of the PS2 about the memory card do not show up (`app/card_notices.c`): "Reading the memory card", which held the start for 2 seconds, and "Auto-Save System", at the first save.
 
-O segundo entra apertando Start durante a fase, como no console, e assume o parceiro. Na tela de escolha dos heróis cada um tem o seu cursor. Sai em "Remove Human Player 2", na pausa. Os dois usam a mesma configuração de botões.
+### Two players
 
-- Com dois controles, o primeiro é do jogador 1, junto com o teclado, e o segundo, do 2. Com um só, ele é do jogador 1; em "One Controller" (`controle_unico = jogador2`) passa ao 2, e o 1 fica no teclado. Quem já joga com um controle fica com ele (`input/players.cpp`).
-- Se cai o controle de quem está jogando, o jogo para com o aviso do console, até ele voltar. O jogador 1 também continua se apertar qualquer tecla; se jogava no teclado, não há aviso.
-- Xbox e compatíveis são lidos pelo XInput. DualShock 4 e DualSense, por USB ou Bluetooth, direto por HID (`input/playstation.cpp` e `playstation_sources.cpp`), com vibração e sem biblioteca nova. **Provisório**: foi escrito pela descrição pública do formato e testado com relatórios montados à mão, nunca com um aparelho. `pad_tool controllers` mostra o que o PC vê.
-- Programas como o DS4Windows mostram o mesmo controle duas vezes, como de Xbox e de PlayStation. Havendo um de Xbox, o de PlayStation só vale depois de um aperto que o outro não repetiu.
-- Ficam de fora: o adaptador sem fio do DualShock 4, controles de outras marcas que não são de Xbox, o painel de toque, a luz e os gatilhos do DualSense.
-- Com um jogador só, o companheiro escreve os comandos dele no controle da segunda porta; os heróis leem esse mesmo, e não o aparelho (`app/hero_pads.cpp`).
-- Sem janela, `--pad2 ROTEIRO` dá botões ao segundo jogador, e `-` num passo (`600:-`) tira o controle.
+The second one joins by pressing Start during a level, as on the console, and takes over the partner. In the screen where the heroes are chosen each has their own cursor. They leave in "Remove Human Player 2", in the pause menu. Both use the same button settings.
 
-### Pacote para outro PC
+- With two controllers, the first is player 1's, along with the keyboard, and the second is player 2's. With only one, it is player 1's; in "One Controller" (`one_controller = player2`) it goes to player 2, and player 1 stays on the keyboard. Whoever is already playing with a controller keeps it (`input/players.cpp`).
+- If the controller of someone who is playing drops out, the game stops with the notice of the console until it comes back. Player 1 can also go on by pressing any key; if they were playing on the keyboard, there is no notice.
+- Xbox controllers and compatible ones are read through XInput. DualShock 4 and DualSense, by USB or Bluetooth, directly through HID (`input/playstation.cpp` and `playstation_sources.cpp`), with vibration and without a new library. **Provisional**: it was written from the public description of the format and tested with reports made by hand, never with a real device. `pad_tool controllers` shows what the PC sees.
+- Programs such as DS4Windows show the same controller twice, as an Xbox one and as a PlayStation one. If there is an Xbox one, the PlayStation one only counts after a press that the other did not repeat.
+- Left out: the wireless adapter of the DualShock 4, controllers of other brands that are not Xbox ones, the touch pad, the light and the triggers of the DualSense.
+- With a single player, the partner writes their commands in the pad of the second port; the heroes read that one, and not the device (`app/hero_pads.cpp`).
+- Without a window, `--pad2 SCRIPT` gives buttons to the second player, and `-` in a step (`600:-`) takes the controller away.
 
-`python tools/package.py` monta em `local-data/pacote/PortableJustice` uma pasta que roda sozinha: o programa, o importador de saves, os controles padrão, as instruções e os arquivos do disco (`--no-disc` deixa estes de fora; com eles, o pacote não é para distribuir). Repetir atualiza os programas e mantém a configuração, os controles e os saves que já estão lá.
+### Package for another PC
 
-Os saves ficam na pasta `saves`, ao lado do programa. Versões anteriores podiam usar Jogos Salvos: se `saves` está vazia, o jogo copia para ela o que houver lá, sem apagar (`saves/old_saves.hpp`). A linha `saves =` de `configuracao.txt` escolhe outra. O importador segue a mesma regra e não grava com o jogo aberto.
+`python tools/package.py` puts together, in `local-data/pacote/PortableJustice`, a folder that runs on its own: the program, the importer of saves, the usual controls, the instructions and the files of the disc (`--no-disc` leaves these out; with them, the package is not to be shared). Doing it again updates the programs and keeps the settings, the controls and the saves that are already there.
 
-### Pacotes de texturas
+The saves are in the folder `saves`, next to the program. Earlier versions could use Saved Games: if `saves` is empty, the game copies to it what is there, without deleting it (`saves/old_saves.hpp`). The `saves =` line of `settings.txt` chooses another. The importer follows the same rule and does not write while the game is open.
 
-Cada pasta dentro de `textures`, ao lado do programa ou na pasta de dados, é um pacote que troca imagens do jogo por outras, de qualquer tamanho. Em "Options", "Graphics", "Texture Packs" liga, desliga e põe em ordem (linha `texturas =` de `configuracao.txt`), e `game.exe --extract PASTA` grava as do jogo com o nome que o pacote usa. O guia de quem faz pacotes é o [README da pasta](textures/README.md).
+### Texture packs
 
-- Sem nenhum pacote a imagem é a mesma, byte a byte, em 120 imagens de 5 estados (escalas 1 e 2), e 300 quadros levam 2,22 s, contra 2,20 s antes: dentro da variação entre as medidas. Com 126 imagens trocadas, de quatro vezes o tamanho, 2,27 s.
+Each folder inside `textures`, next to the program or in the data folder, is a pack that replaces images of the game with others, of any size. "Options", "Graphics", "Texture Packs" turns them on and off and sorts them (the `texture_packs =` line of `settings.txt`), and `game.exe --extract FOLDER` writes the game's, with the name that the pack uses. The guide for whoever makes packs is the [README of the folder](textures/README.md).
 
-### Idiomas
+- Without any pack the picture is the same, byte by byte, in 120 pictures of 5 states (scales 1 and 2), and 300 frames take 2.22 s, against 2.20 s before: within the variation between measurements. With 126 images replaced, four times the size, 2.27 s.
 
-O disco americano traz os textos também em espanhol, alemão, francês e italiano, e o jogo nunca os oferece. `idioma =` em `configuracao.txt`, ou "Language" em "Options", escolhe um; vale a partir da próxima vez.
+### Languages
 
-- Ao abrir, `lumpInLanguage` (`app/psp.cpp`) põe os textos do idioma no lugar dos ingleses em `GAMETEXT.LMP` e `CHARTEXT.LMP`, na memória. Trocar o idioma no próprio jogo (`D_003F7380`) não serve: o que não tem tradução aparece como "NF:Spanish:gs62", e um save em fase sem nome traduzido, como danificado.
-- A tradução é a oficial, com as falhas dela: perto de metade dos menus e avisos novos só existe em inglês, a descrição dos poderes não tem francês nem italiano, e alguns nomes de botão encostam no seguinte. As vozes e as páginas do port ficam em inglês.
-- O português do Brasil não está no disco: ver "Traduções que o disco não traz".
+The USA disc also has the texts in Spanish, German, French and Italian, and the game never offers them. `language =` in `settings.txt`, or "Language" in "Options", chooses one; it counts from the next time on.
 
-### Escolha livre de heróis e de fases
+- At the start, `lumpInLanguage` (`app/psp.cpp`) puts the texts of the language in the place of the English ones in `GAMETEXT.LMP` and `CHARTEXT.LMP`, in memory. Changing the language in the game itself (`D_003F7380`) does not work: what has no translation shows up as "NF:Spanish:gs62", and a save in a level without a translated name, as damaged.
+- The translation is the official one, with its flaws: about half of the newer menus and notices only exist in English, the description of the powers has no French or Italian, and some button names touch the next one. The voices and the pages of the port stay in English.
+- Brazilian Portuguese is not in the disc: see "Translations that the disc does not have".
 
-Só com a história terminada, ou seja, no Continued Play (o jogo não abre um save terminado; a marca dele, `won`, passa para o jogo novo). Antes disso nada muda. Fica em `app/free_play.c` e `app/free_heroes.c`.
+### Free choice of heroes and levels
 
-- As fases de dupla fixa passam a abrir a tela de escolha onde a história trocava de dupla, com a frase "Select Heroes", do próprio jogo. A dupla vai para a primeira equipe do save (`D_004BFEC0`) e vale até a próxima escolha.
-- As escolhas que o jogo já tinha aceitam todos os heróis liberados. Nos desafios e na `PSPE11` (que é de voo) continuam as proibições. O episódio 7 e a E11L3, também de voo, mantêm a dupla fixa.
-- Na pausa, "Options", "Gameplay", a última linha é "Level Select": a lista de fases, aberta na atual; os lados andam de cinco em cinco. A troca é a do próprio jogo (`FUN_003303e8`), e o save continua dali.
-- Escolhida uma fase no meio de um episódio com equipes (6, 8 e 9), a dupla vale para todas as equipes dele, que ainda não foram montadas.
-- O salto usa a marca do jogo para "não foi terminando a fase" (`D_003F75C8`), que as conquistas olham.
-- `tests/test_port_free_play.py` joga tudo isso, mais o save recarregado.
+Only once the story is finished, that is, in Continued Play (the game does not open a finished save; its mark, `won`, goes on to the new game). Before that nothing changes. It is in `app/free_play.c` and `app/free_heroes.c`.
 
-### O que só existe na versão de PSP
+- The levels with a fixed pair now open the choice screen where the story changed pairs, with the phrase "Select Heroes", from the game itself. The pair goes to the first team of the save (`D_004BFEC0`) and counts until the next choice.
+- The choices that the game already had accept every unlocked hero. In the challenges and in `PSPE11` (which is a flying level) the bans remain. Episode 7 and E11L3, also flying ones, keep the fixed pair.
+- In the pause menu, in "Options", "Gameplay", the last line is "Level Select": the list of levels, open at the current one; the sides move in steps of five. The change is the game's own (`FUN_003303e8`), and the save goes on from there.
+- When a level in the middle of an episode with teams (6, 8 and 9) is chosen, the pair counts for all of its teams, which have not been put together yet.
+- The jump uses the mark of the game for "not by finishing the level" (`D_003F75C8`), which the achievements look at.
+- `tests/test_port_free_play.py` plays all of this, plus the save loaded again.
 
-Opcional: com o disco dela, na linha `psp =` de `configuracao.txt` ou em `--psp=ISO` (`--extras`, nos testes), entram no jogo a Supergirl, a Canário Negro, três fases no meio da história e quatro desafios. Sem ele, nada muda.
+### What only exists in the PSP version
 
-- Em "Options", "PSP Extras" abre a janela de escolher a imagem, confere e grava `psp =`; vale a partir da próxima vez. Com ele, a linha só diz que os extras já estão no jogo.
-- `app/psp.cpp` converte tudo ao abrir, na memória e em até quatro threads (pouco menos de um segundo a mais). Dos pacotes das heroínas: modelos, capa, sombra e texturas. Animações e sons já são iguais nas duas versões. A imagem é lida direto (`openExtras`, em `app/disc.cpp`).
-- O programa e as telas de PS2 já conheciam as duas (números 13 e 14): retrato, nome, preço de 95 escudos e lugar no save. As telas só as mostravam no PSP; `openShelves` troca essa comparação em `STATS.LMP` e `CHAR_SEL.LMP`, também na memória.
-- Um save em que uma delas está em campo, ou que está numa fase do PSP, aberto sem o disco dele, para com um aviso. Se só foram compradas, o save abre normalmente, e a tela mostra os 13 de sempre.
-- Sem o disco, as três fases do PSP entram na tabela de nomes como "Needs the PSP disc" (`nameExtras`): sem nome, o jogo mostrava o save como danificado.
-- O grito da Canário Negro são cem cópias da tela por quadro, uma sobre a outra (a onda de calor, `FUN_0018c4b8`). Na conta de 16 bits do console cada uma escurece um pouco, e em volta dele ficava preto. Na cor de 8 bits as ondas não perdem mais nada, e cada ponto da tela recebe no máximo duas: todas juntas borravam o fundo (`port/app/ripples.c`). Com `--fine 0` sai como no console.
-- A Supergirl flutua na escolha de personagem: é a animação de descanso dela no disco (`idleb.anm`).
-- As fases: `PSPE1` (depois da E1L6), `PSPE5` (depois da E5L2), `PSPE11` (depois da E11L3) e `EBONUS1` a `4`. Mudam as malhas do cenário, o registro e a paleta das texturas; objetos e scripts já são iguais. Os reflexos e a música vêm da fase do PS2 ao lado. A colmeia do PSP (`PSPE2L5A` e `B`) fica de fora: é a E2L5 dividida em duas.
-- O PSP guarda os cantos das malhas sem a parte quebrada (239 onde o PS2 tem 240), e entre duas peças aparecia um risco do fundo. `joined` leva cada canto, se preciso, uma unidade para fora, até encostar no da peça vizinha; na E1L2, que está nos dois discos, os eixos movidos conferem com o PS2 em mais de 85% dos casos.
-- Para a história passar por elas, a E1L6, a E5L2 e a E11L3 usam o script do PSP. Ele pergunta `isPlatformPSP`, que o jogo do PS2 não tem; a resposta, "sim", entra no lugar da chamada. As linhas novas de `GAMEDATA.LMP` e `GAMETEXT.LMP` vêm do PSP. O save guarda o nome da fase, e não a linha, então os antigos continuam valendo.
-- Os desafios ficam em "Extras", na linha "Challenge Missions", apagada até haver um save com a história terminada, como no PSP (lá ela fica na tela inicial, onde aqui está "Quit to Windows"). A página já existia no menu do PS2; o comando que os começa, não: está em `app/challenges.c`. Num desafio nada é gravado sozinho, para não ir por cima do save da história, e "Restart Episode" recomeça o próprio desafio.
-- **Provisório**: nos desafios valem os heróis do save aberto; sem nenhum aberto, todos entram liberados e no nível 20, com os pontos por gastar. Não sabemos como o PSP faz.
-- A `PSPE11` é toda no ar e proíbe oito heróis; o console só guarda quatro, e um herói que não voa derrubava o jogo (`app/banned_heroes.c`).
-- Não converte modelos com a sombra dividida em partes (inimigos).
-- `tests/test_port_psp.py` e `tests/test_port_psp_levels.py` usam o disco de `JLH_PSP`: a imagem, nos testes com o jogo, ou a pasta que tem `PSP_GAME`, nos do conversor, que também usam arquivos inventados.
+Optional: with its disc, in the `psp =` line of `settings.txt` or in `--psp=ISO` (`--extras`, in the tests), Supergirl, Black Canary, three levels in the middle of the story and four challenges come into the game. Without it, nothing changes.
 
-### Os vídeos da versão de Xbox
+- In "Options", "PSP Extras" opens the window to pick the image, checks it and writes `psp =`; it counts from the next time on. With it, the line only says that the extras are already in the game.
+- `app/psp.cpp` converts everything at the start, in memory and in up to four threads (a little less than one more second). From the packages of the heroines: models, cape, shadow and textures. Animations and sounds are already the same in the two versions. The image is read directly (`openExtras`, in `app/disc.cpp`).
+- The program and the screens of the PS2 already knew the two of them (numbers 13 and 14): portrait, name, price of 95 shields and place in the save. The screens only showed them on the PSP; `openShelves` changes that comparison in `STATS.LMP` and `CHAR_SEL.LMP`, also in memory.
+- A save in which one of them is in play, or which is in a PSP level, opened without its disc, stops with a notice. If they were only bought, the save opens normally, and the screen shows the usual 13.
+- Without the disc, the three PSP levels go into the table of names as "Needs the PSP disc" (`nameExtras`): without a name, the game showed the save as damaged.
+- Black Canary's cry is a hundred copies of the screen per frame, one on top of the other (the heat haze, `FUN_0018c4b8`). In the 16-bit math of the console each one darkens a little, and it turned black around it. With 8-bit color the waves do not lose anything any more, and each point of the screen gets at most two: all together, they blurred the background (`port/app/ripples.c`). With `--fine 0` it comes out as on the console.
+- Supergirl floats in the choice of characters: it is her resting animation in the disc (`idleb.anm`).
+- The levels: `PSPE1` (after E1L6), `PSPE5` (after E5L2), `PSPE11` (after E11L3) and `EBONUS1` to `4`. The meshes of the scenery, the record and the palette of the textures are different; objects and scripts are already the same. The reflections and the music come from the PS2 level next to it. The PSP hive (`PSPE2L5A` and `B`) is left out: it is E2L5 split in two.
+- The PSP keeps the corners of the meshes without the fraction (239 where the PS2 has 240), and a line of the background showed between two pieces. `joined` moves each corner, if needed, one unit outwards, until it touches the one of the piece next to it; in E1L2, which is in both discs, the moved axes agree with the PS2 in more than 85% of the cases.
+- For the story to go through them, E1L6, E5L2 and E11L3 use the script of the PSP. It asks `isPlatformPSP`, which the PS2 game does not have; the answer, "yes", goes in the place of the call. The new lines of `GAMEDATA.LMP` and `GAMETEXT.LMP` come from the PSP. The save keeps the name of the level, and not the line, so the old ones still work.
+- The challenges are in "Extras", in the line "Challenge Missions", greyed out until there is a save with the story finished, as on the PSP (there it is in the first screen, where "Quit to Windows" is here). The page already existed in the menu of the PS2; the command that starts them did not: it is in `app/challenges.c`. In a challenge nothing is saved by itself, so as not to write over the save of the story, and "Restart Episode" starts the challenge itself again.
+- **Provisional**: the challenges use the heroes of the open save; with none open, all of them come in unlocked and at level 20, with their points still to spend. We do not know how the PSP does it.
+- `PSPE11` is all in the air and bans eight heroes; the console only keeps four, and a hero who does not fly crashed the game (`app/banned_heroes.c`).
+- It does not convert models whose shadow is split into parts (enemies).
+- `tests/test_port_psp.py` and `tests/test_port_psp_levels.py` use the disc of `JLH_PSP`: the image, in the tests with the game, or the folder that has `PSP_GAME`, in the ones of the converter, which also use made-up files.
 
-Opcional: com o disco dela, na linha `xbox =` de `configuracao.txt`, em `--xbox=ISO` ou em "Options", "Xbox Movies" (`--movies`, nos testes), os vídeos saem de lá. São os mesmos 60, quadro a quadro, com 360 linhas em vez de 336 e o dobro dos dados. Nada mais do disco é usado, e sem ele nada muda.
+### The movies of the Xbox version
 
-- `openMovies` (`app/disc.cpp`) lê a imagem (XDVDFS, só a parte do jogo ou o disco inteiro) ou a pasta que tem `res`, e troca de lugar os `.BIK` da lista do disco. Os sons dos menus continuam os do PS2.
-- Os vídeos são lidos um quadro por vez (`discReader`): o maior do Xbox tem 168 MB.
-- A tela do Xbox tem 480 linhas e a daqui, 448: 360 viram 336, no mesmo lugar.
-- 48 deles têm seis faixas de som, uma por caixa: frente, trás, graves e centro. `BinkMovie::mix` faz delas duas. A ordem e os pesos vêm da comparação com a faixa estéreo dos mesmos vídeos no PS2 (mínimos quadrados, em quatro cenas). O som delas começa 9586 amostras antes (0,2 s), com a mesma imagem; aqui ele espera, para ficar como no PS2.
-- `tests/test_port_video.py`, `test_port_wide_movies.py` e `test_port_controls.py` usam o disco de `JLH_XBOX`; `test_port_launcher.py`, imagens inventadas (`tests/xbox_disc.py`).
+Optional: with its disc, in the `xbox =` line of `settings.txt`, in `--xbox=ISO` or in "Options", "Xbox Movies" (`--movies`, in the tests), the movies come from there. They are the same 60, frame by frame, with 360 lines instead of 336 and twice the data. Nothing else from the disc is used, and without it nothing changes.
 
-### Trapaças
+- `openMovies` (`app/disc.cpp`) reads the image (XDVDFS, only the part of the game or the whole disc) or the folder that has `res`, and replaces the `.BIK` files in the list of the disc. The sounds of the menus are still the PS2's.
+- The movies are read one frame at a time (`discReader`): the largest one of the Xbox has 168 MB.
+- The screen of the Xbox has 480 lines and the one here, 448: 360 become 336, in the same place.
+- 48 of them have six sound tracks, one per speaker: front, back, bass and center. `BinkMovie::mix` makes two out of them. The order and the weights come from comparing with the stereo track of the same movies on the PS2 (least squares, in four scenes). Their sound starts 9586 samples earlier (0.2 s), with the same picture; here it waits, to be as on the PS2.
+- `tests/test_port_video.py`, `test_port_wide_movies.py` and `test_port_controls.py` use the disc of `JLH_XBOX`; `test_port_launcher.py`, made-up images (`tests/xbox_disc.py`).
 
-"Options", "Gameplay", "Cheats", na pausa, mostra e muda as onze do próprio jogo. Só saem por ali: os códigos do original (setas com L1 preso, na pausa) estão desligados, e a função que os lia (`FUN_001113a8`) é vazia no programa (`app/menus.cpp`). O menu de trapaças de quem fez o jogo, que ficou nos arquivos dele, também não abre: os comandos (`FUN_00337e00`) são vazios, e a marca que o mostra (`FUN_0019a390`) é sempre zero. Quem as liga é a função dele (`FUN_001115d8`), e a página lê a marca dele (`0x4C0120`), que o save não guarda. Cinco ligam e desligam. As outras seis dão algo que fica no save e pedem para confirmar duas vezes; "250 Shields" dá 20 no original, e "36 Boosts" é a que os guias chamam de 25, mas o jogo dá seis de cada um dos seis tipos.
+### Cheats
 
-### Conquistas
+"Options", "Gameplay", "Cheats", in the pause menu, shows and changes the eleven of the game itself. They only work from there: the codes of the original (arrows while holding L1, in the pause menu) are turned off, and the function that read them (`FUN_001113a8`) is empty in the program (`app/menus.cpp`). The cheat menu of the developers, which stayed in the game's files, does not open either: its commands (`FUN_00337e00`) are empty, and the mark that shows it (`FUN_0019a390`) is always zero. What turns the cheats on is the game's own function (`FUN_001115d8`), and the page reads the game's own mark (`0x4C0120`), which the save does not keep. Five turn on and off. The other six give something that stays in the save, and ask to be confirmed twice; "250 Shields" gives 20 in the original, and "36 Boosts" is the one that the guides call 25, but the game gives six of each of the six types.
 
-São 47, de `port/achievements/achievements.json`. Quem as libera são as próprias funções do jogo: `app/achievement_hooks.cpp` entra na frente de 31 delas (a troca de fase, a compra na loja, o ponto gasto num poder, a cena que vem depois da última luta...), chama a original, que fica no programa com o nome `game_ENDEREÇO` (`HOOKS`, em `tools/game_image/build.py`), e vê o que aconteceu. Nada é vigiado de quadro em quadro. Fase alcançada por um save carregado ou por "Restart Episode" não conta.
+### Achievements
 
-- `app/achievements.cpp` guarda as que saíram em `conquistas.json`, na pasta de dados (um arquivo que não dá para ler fica ao lado, como `conquistas.json.estragado`), e avisa o RecompLauncher pela biblioteca de `third_party/recomp-achievements`. Sem ele nada muda: na próxima vez em que o jogo abrir por ele, as que já saíram vão como antigas, e ele guarda cada uma uma vez só.
-- `app/achievements_draw.cpp` desenha o aviso, que não aparece se o launcher disser que mostra o dele, e o quadro de "Options", "Achievements".
-- `python tools/achievements.py` refaz, da lista e dos ícones de `port/achievements/icons`, `app/achievements_list.cpp` e `port/achievements/recomplauncher.json`, que é a lista no formato do site. Um ícone com o nome do evento vale só para aquela conquista.
-- O campo `rule` é a regra do RetroAchievements, sobre a memória. O jogo não a usa: `tests/test_port_achievements.py` a confere nas mesmas partidas (`--rules`), e as duas têm de concordar. As funções são mais rigorosas em três casos, todos nos testes: save carregado ou episódio recomeçado, objeto pego e largado antes das portas da `e3l4`, e fase dos dois Lanternas Verdes recomeçada ou abandonada.
-- As de combate vêm da função que tira a vida de alguém (`FUN_00163408`): em volta dela, a função de cada poder diz qual está em uso, e o fogo lembra quem o acendeu. Vale também a derrota feita pelo parceiro; com trapaça, não. As que somam de uma partida para outra (`count`) ficam em `conquistas.json`, na chave `contagens`, e a página mostra quanto falta.
-- Com trapaça nada é liberado nem contado. Desligada, as conquistas voltam na fase seguinte ou nesta recomeçada; as que dão algo que o save guarda (escudos, reforços, poderes, heróis, roupas e cenas) bloqueiam aquele save para sempre. A marca são os últimos quatro bytes dele, que o jogo deixa vazios, escrita e lida junto com os heróis e a loja (`FUN_001ad3a8` e `FUN_001ad4c0`): passa para o Continued Play, e só um jogo novo a tira. Um save em que se trapaceou antes disto, ou no console, não tem a marca.
-- Quatro são de uma fase só: civis do parque (`e2l2`), The Key antes dos painéis (`e3l5`), reator durante a luta (`e5l4`) e um minuto e meio na `e10l5`, pelo relógio do próprio jogo. As funções são as que o script da fase chama.
-- `tests/test_port_achievement_fights.py` testa estas treze: usa os poderes com os botões, em inimigos da fase postos em volta do herói, e confere que outro golpe, trapaça ou inimigos a menos não liberam nada. Quatro fases saem dos savestates do RetroAchievements na primeira vez e ficam em `local-data/build/fights`. Estas não têm `rule`.
-- Falta "Dupla Imbatível": o planejamento não diz qual dupla nem qual desafio.
+There are 47, from `port/achievements/achievements.json`. What unlocks them are the functions of the game itself: `app/achievement_hooks.cpp` steps in front of 31 of them (the change of level, the purchase in the shop, the point spent on a power, the scene that comes after the last fight...), calls the original, which stays in the program with the name `game_ADDRESS` (`HOOKS`, in `tools/game_image/build.py`), and sees what happened. Nothing is watched from frame to frame. A level reached through a loaded save or "Restart Episode" does not count.
+
+- `app/achievements.cpp` keeps the ones that were unlocked in `achievements.json`, in the data folder (a file that cannot be read is put aside, as `achievements.json.damaged`), and tells RecompLauncher through the library in `third_party/recomp-achievements`. Without it nothing changes: the next time the game is opened from it, the ones already unlocked go in as old ones, and it keeps each of them only once.
+- `app/achievements_draw.cpp` draws the notice, which does not show up if the launcher says that it shows its own, and the page of "Options", "Achievements".
+- `python tools/achievements.py` makes again, from the list and the icons in `port/achievements/icons`, `app/achievements_list.cpp` and `port/achievements/recomplauncher.json`, which is the list in the format of the site. An icon with the name of the event is only for that achievement.
+- The field `rule` is the RetroAchievements rule, over the memory. The game does not use it: `tests/test_port_achievements.py` checks it in the same runs (`--rules`), and the two have to agree. The functions are stricter in three cases, all in the tests: a loaded save or a restarted episode, an object picked up and dropped before the doors of `e3l4`, and a level with the two Green Lanterns restarted or abandoned.
+- The combat ones come from the function that takes life from someone (`FUN_00163408`): around it, the function of each power tells which one is in use, and the fire remembers who lit it. A defeat by the partner also counts; with a cheat, it does not. The ones that add up from one run to another (`count`) are kept in `achievements.json`, under the key `counts`, and the page shows how much is left.
+- With a cheat nothing is unlocked or counted. Once it is off, the achievements come back in the next level or in this one restarted; the cheats that give something that the save keeps (shields, boosts, powers, heroes, costumes and scenes) block that save for good. The mark is in its last four bytes, which the game leaves empty, written and read along with the heroes and the shop (`FUN_001ad3a8` and `FUN_001ad4c0`): it goes on to Continued Play, and only a new game takes it away. A save in which someone cheated before this existed, or on the console, does not have the mark.
+- Four are for a single level: the civilians in the park (`e2l2`), The Key before the panels (`e3l5`), the reactor during the fight (`e5l4`) and a minute and a half in `e10l5`, by the clock of the game itself. The functions are the ones that the script of the level calls.
+- `tests/test_port_achievement_fights.py` tests these thirteen: it uses the powers with the buttons, on enemies of the level placed around the hero, and checks that another attack, a cheat or fewer enemies do not unlock anything. Four levels come from the RetroAchievements savestates the first time and are kept in `local-data/build/fights`. These have no `rule`.
+- "Dupla Imbatível" (the unbeatable pair) is missing: the plan does not say which pair or which challenge.
 
 ### RecompLauncher
 
-`recomplauncher.json`, na raiz, segue o [guia dele](https://github.com/elripalda/RecompLauncher/blob/main/docs/DEVELOPERS.md): o jogador escolhe a imagem do disco (.iso), que é lida direto, sem extrair, e as opções da tela aparecem na página do jogo. O launcher abre `game --game ISO --data PASTA`:
+`recomplauncher.json`, in the root, follows [its guide](https://github.com/elripalda/RecompLauncher/blob/main/docs/DEVELOPERS.md): the player picks the disc image (.iso), which is read directly, without extracting it, and the options of the screen show up in the page of the game. The launcher opens `game --game ISO --data FOLDER`:
 
-- `--game` aceita a imagem ou a pasta com os arquivos do disco, no lugar da linha `jogo =`.
-- `--data`, ou a variável `RECOMPLAUNCHER_DATA`, junta numa pasta tudo o que o jogo grava: configuração, controles, saves, conquistas e `jogo.log`. Sem ela, tudo continua ao lado do programa.
-- Com `RECOMPLAUNCHER=1` os erros não abrem uma caixa: vão para `jogo.log`, e os códigos de saída 20 (cópia errada) e 21 (configuração errada) têm a explicação em `recomplauncher.json`.
+- `--game` accepts the image or the folder with the files of the disc, in place of the `game =` line.
+- `--data`, or the variable `RECOMPLAUNCHER_DATA`, puts in one folder everything that the game writes: settings, controls, saves, achievements and `game.log`. Without it, everything stays next to the program.
+- With `RECOMPLAUNCHER=1` the errors do not open a box: they go to `game.log`, and the exit codes 20 (wrong copy) and 21 (wrong setting) are explained in `recomplauncher.json`.
 
-`python tools/package.py --release 1.0.0` monta o `.zip` de uma versão, com `recomplauncher.json` e sem nada do disco. Uma opção nova em `settings.hpp` entra também em `recomplauncher.json` (`tests/test_port_launcher.py` confere).
+`python tools/package.py --release 1.0.0` puts together the `.zip` of a version, with `recomplauncher.json` and nothing from the disc. A new option in `settings.hpp` also goes into `recomplauncher.json` (`tests/test_port_launcher.py` checks it).
 
-### Traduções que o disco não traz
+### Translations that the disc does not have
 
-`port/languages/portugues.txt` tem os textos em português do Brasil. Escolhe-se como os outros idiomas: "Language" em "Options", `idioma = portugues`, ou a página do jogo no RecompLauncher. Sem escolher, é tudo em inglês, como antes.
+`port/languages/portuguese.txt` has the texts in Brazilian Portuguese. It is chosen like the other languages: "Language" in "Options", `language = portuguese`, or the page of the game in RecompLauncher. Without choosing it, everything is in English, as before.
 
-- Cada `.txt` da pasta `languages`, ao lado do programa (no repositório, `port/languages`), entra na lista, e o nome do arquivo é o valor de `idioma`. Para outra língua, copie o arquivo e traduza a terceira coluna: ele é o único lugar a mexer. Só o RecompLauncher precisa de mais uma linha, em `recomplauncher.json`.
-- É UTF-8, uma linha por texto: tabela, chave e texto, separados por TAB. `idioma` é o nome na lista, e `letras`, as letras acentuadas que os textos podem usar. As marcas (`$...(...)`, `%s`, `\n`) e os espaços das pontas ficam como estão. O que faltar fica em inglês. Com um erro no arquivo o jogo não abre e diz a linha.
-- A tabela `port` tem os textos do próprio port (opções, avisos e conquistas); a chave é o texto em inglês (`ours`, em `app/translation.cpp`).
-- `useLanguage` (`app/disc.cpp`) faz a troca ao abrir, na memória. As letras que as três fontes não têm são montadas com as partes das outras (o til do ñ, o circunflexo do â, a cedilha do ç), no lugar das que a língua não usa; as dos nomes nos créditos ficam. Só as do Latin-1, com os acentos que a fonte já tem.
-- O "rank" da lista de poderes está escrito no filme da tela, e não nas tabelas: só é trocado se a tradução dele (`gs206`) tiver cinco letras, como "grau ".
-- Ficam em inglês: vozes, créditos, textos que só o disco de PSP traz, nomes escritos em figuras e o nome das conquistas no RecompLauncher. As mensagens de erro do programa já eram em português.
-- `tests/test_port_translation.py` confere o arquivo com o disco (chaves, marcas, tamanho contra o alemão) e joga em português. `JLH_TRANSLATION` escolhe outro arquivo. Sem janela, `--language portugues`, e antes dele `--languages PASTA` para outra pasta.
-- Glossário: boost = reforço; slot = encaixar (num poder) ou espaço (de save); rank = grau; level = nível; health = vida; checkpoint = ponto de controle; shields = escudos; Watchtower = Torre de Vigia; Hall of Justice = Sala de Justiça; Queen Bee = Abelha Rainha; The Key = o Chave; Killer Frost = Nevasca; Doomsday = Apocalypse; Parademon = Parademônio; Nth Metal = Metal Enésimo; Speed Force = Aceleração; The Dark Knight (poder) = Cavaleiro Sombrio.
+- Each `.txt` of the folder `languages`, next to the program (in the repository, `port/languages`), goes into the list, and the name of the file is the value of `language`. For another language, copy the file and translate the third column: it is the only place to change. Only RecompLauncher needs one more line, in `recomplauncher.json`.
+- It is UTF-8, one line per text: table, key and text, separated by TAB. `language` is the name in the list, and `letters`, the accented letters that the texts can use. The marks (`$...(...)`, `%s`, `\n`) and the spaces at the ends stay as they are. What is missing stays in English. With an error in the file the game does not open, and it tells the line.
+- The table `port` has the texts of the port itself (options, notices and achievements); the key is the text in English (`ours`, in `app/translation.cpp`).
+- `useLanguage` (`app/disc.cpp`) makes the change at the start, in memory. The letters that the three fonts do not have are put together from parts of the others (the tilde of ñ, the circumflex of â, the cedilla of ç), in the place of the ones that the language does not use; the ones of the names in the credits stay. Only the ones in Latin-1, with the accents that the font already has.
+- The "rank" of the list of powers is written in the movie of the screen, and not in the tables: it is only changed if its translation (`gs206`) has five letters, such as "grau ".
+- These stay in English: voices, credits, texts that only the PSP disc has, names written in pictures, the names of the achievements in RecompLauncher and the error messages of the program.
+- `tests/test_port_translation.py` checks the file against the disc (keys, marks, size against the German one) and plays in Portuguese. `JLH_TRANSLATION` chooses another file. Without a window, `--language portuguese`, and before it `--languages FOLDER` for another folder.
+- Glossary: boost = reforço; slot = encaixar (in a power) or espaço (of a save); rank = grau; level = nível; health = vida; checkpoint = ponto de controle; shields = escudos; Watchtower = Torre de Vigia; Hall of Justice = Sala de Justiça; Queen Bee = Abelha Rainha; The Key = o Chave; Killer Frost = Nevasca; Doomsday = Apocalypse; Parademon = Parademônio; Nth Metal = Metal Enésimo; Speed Force = Aceleração; The Dark Knight (power) = Cavaleiro Sombrio.
 
-### Velocidade do jogo e quadros por segundo
+### Speed of the game and frames per second
 
-A lógica do jogo anda em passos de 1/60 de segundo, separados do desenho (`FUN_00116ec0`). Na janela, cada quadro faz os passos que o relógio real pede (`app/pace.hpp`): um PC que não chega a 60 quadros por segundo desenha menos, e o jogo continua na velocidade certa.
+The logic of the game moves in steps of 1/60 of a second, apart from the drawing (`FUN_00116ec0`). In the window, each frame does the steps that the real clock asks for (`app/pace.hpp`): a PC that does not reach 60 frames per second draws fewer of them, and the game goes on at the right speed.
 
-- Até 4 passos por quadro. Abaixo de 15 quadros por segundo o jogo fica lento.
-- Um atraso de 15 passos ou mais (carregar uma fase, arrastar a janela) não é recuperado.
-- O modo de 30 quadros do console (`FUN_00148108`) não é usado na janela: ele existia para o mesmo fim.
-- O que o jogo conta por quadro desenhado, e não por passo, ainda segue os quadros: clarões da tela, rastro do quadro anterior e a manutenção dos sons.
-- Sem janela a lógica escolhe como no console; `--steps N` fixa os passos por quadro, para testes. Com `--play`, `--rate` e `--vsync` são as opções de quadros por segundo.
-- Numa tela acima de 62 Hz a janela mostra mais de 60 imagens por segundo (`quadros = auto`, ou "Frame Rate" em "Options", "Graphics"; `60` desliga; 120, 144, 240 e `livre` são outros limites). A lógica continua em 60 passos: a thread do desenho (`app/gs_thread.cpp`) guarda os comandos dos dois últimos quadros e desenha o mais novo outra vez a cada imagem da tela, com as peças no meio do caminho entre os dois.
-  - `app/between.cpp` acha o par de cada peça pela geometria e mistura as matrizes, os vértices dos panos e os lugares dos pacotes 2D. Texturas e cores são as do quadro novo. Peça sem par, ou que andou demais, fica no lugar novo; se um quarto do cenário pula, é corte de câmera e nada é misturado.
-  - É uma aproximação nossa, não do console: o meio do caminho é em linha reta. Rastro e clarões que usam o quadro anterior seguem as imagens, e não os passos.
-  - A imagem não fica mais atrasada do que em 60: antes a janela mostrava o quadro anterior ao recém-desenhado.
-  - `vsync = sim` espera a tela: um limite maior que o dela vale o dela. Com `nao`, o ritmo é do relógio e a imagem aparece na hora, inteira ou cortada.
-    Medido na cena 0, janela de 1280x720 em escala 4, tela de 100 Hz: 98 a 100 imagens por segundo com V-Sync em qualquer limite acima de 60; sem ele, 118 (120), 140 (144) e 215 (240 e livre, onde o PC chega). Sempre 59,4 passos por segundo. A imagem aparece 26,5 ms depois do passo com V-Sync, como antes, e 21 sem ele.
-  - Cada imagem custa um desenho inteiro. Se a placa ou o processador não acompanha a tela, saem menos imagens, na mesma velocidade de jogo.
-  - As chamadas à placa ficam numa thread própria (`graphics/queued_backend.cpp`), para a do desenho não esperar o driver. No máximo uma imagem espera nessa fila.
-  - A placa quase não devolve imagens durante o jogo: o escurecimento da tela não invade mais a profundidade, e um alvo que começa
-    limpo por inteiro não busca o que havia ali.
-  - O programa de pixel do GS decide tudo a cada ponto. `graphics/d3d11_backend.cpp` compila, em segundo plano, uma cópia para cada estado que o jogo usa; até ela ficar pronta vale o programa geral, com a mesma imagem (`--fixed never|always` força um dos dois, para testes).
-  - A textura é lida uma vez pelo conteúdo, com tudo o que já se usou dela, mesmo quando o jogo a manda para outro endereço a cada quadro (`Gs::texture`).
-  - Sem janela, `--between 0.5,1` desenha cada quadro nessas partes do caminho, para testes.
+- Up to 4 steps per frame. Below 15 frames per second the game becomes slow.
+- A delay of 15 steps or more (loading a level, dragging the window) is not made up for.
+- The 30-frame mode of the console (`FUN_00148108`) is not used in the window: it existed for the same purpose.
+- What the game counts per drawn frame, and not per step, still follows the frames: flashes of the screen, trail of the last frame and the upkeep of the sounds.
+- Without a window the logic chooses as on the console; `--steps N` fixes the steps per frame, for tests. With `--play`, `--rate` and `--vsync` are the options of frames per second.
+- On a screen above 62 Hz the window shows more than 60 pictures per second (`framerate = auto`, or "Frame Rate" in "Options", "Graphics"; `60` turns it off; 120, 144, 240 and `unlimited` are other limits). The logic stays at 60 steps: the drawing thread (`app/gs_thread.cpp`) keeps the commands of the last two frames and draws the newest one again for each picture of the screen, with the pieces on the way between the two.
+  - `app/between.cpp` finds the pair of each piece by its geometry and blends the matrices, the vertices of the cloths and the places of the 2D packets. Textures and colors are the ones of the new frame. A piece without a pair, or that moved too far, stays in its new place; if a quarter of the scenery jumps, it is a camera cut and nothing is blended.
+  - It is an approximation of ours, not of the console: the way between is a straight line. Trail and flashes that use the last frame follow the pictures, and not the steps.
+  - The picture is not later than at 60: before, the window showed the frame before the one just drawn.
+  - `vsync = yes` waits for the screen: a limit above the screen's becomes the screen's. With `no`, the clock sets the pace and the picture shows up at once, whole or cut.
+    Measured in scene 0, window of 1280x720 at scale 4, screen of 100 Hz: 98 to 100 pictures per second with V-Sync at any limit above 60; without it, 118 (120), 140 (144) and 215 (240 and unlimited, as far as the PC goes). Always 59.4 steps per second. The picture shows up 26.5 ms after the step with V-Sync, as before, and 21 without it.
+  - Each picture costs a whole drawing. If the graphics card or the processor cannot keep up with the screen, fewer pictures come out, at the same game speed.
+  - The calls to the graphics card are in a thread of their own (`graphics/queued_backend.cpp`), so that the drawing one does not wait for the driver. At most one picture waits in that queue.
+  - The graphics card hardly returns pictures during the game: the darkening of the screen does not run into the depth any more, and a target that starts out cleared as a whole does not fetch what was there.
+  - The pixel program of the GS decides everything at each point. `graphics/d3d11_backend.cpp` compiles, in the background, a copy for each state that the game uses; until it is ready the general program is used, with the same picture (`--fixed never|always` forces one of the two, for tests).
+  - A texture is read once for its content, with everything that was ever used of it, even when the game sends it to another address every frame (`Gs::texture`).
+  - Without a window, `--between 0.5,1` draws each frame at those parts of the way, for tests.
 
-Cada ferramenta compila com `python tools/build_port.py [ee_tool|fs_tool|pad_tool|gs_replay|vu1_tool|water_tool|script_tool|objects_tool|game_tool|camera_tool|audio_tool|video_tool]` (sem argumento: todas) e tem testes em
-`tests/test_port_*.py` (`python -m unittest discover -s tests`). Para o replay gráfico, na raiz do repositório:
+Each tool compiles with `python tools/build_port.py [ee_tool|fs_tool|pad_tool|gs_replay|vu1_tool|water_tool|script_tool|objects_tool|game_tool|camera_tool|audio_tool|video_tool]` (without an argument: all of them) and has tests in `tests/test_port_*.py` (`python -m unittest discover -s tests`). For the graphics replay, in the root of the repository:
 
 ```
 python tools/build_port.py gs_replay
 python tools/gs_replay.py "local-data/gs-dumps/<dump>.gs.xz"
-python tools/gs_report.py local-data/gs-dumps local-data/sessoes    # página port x PCSX2 (com regiões) em local-data/build/gs-report/
+python tools/gs_report.py local-data/gs-dumps local-data/sessoes    # page of port x PCSX2 (with regions) in local-data/build/gs-report/
 ```
 
-O port é de 32 bits (i386) primeiro (ver [`PORTABILITY.md`](../docs/PORTABILITY.md)).
+The port is 32-bit (i386) first (see [`PORTABILITY.md`](../docs/PORTABILITY.md)).
 
-A ordem do port por subsistema segue o [`CLOSURE.md`](../docs/progress/CLOSURE.md) (`decomp/tools/closure.py`).
+The order in which the subsystems were ported follows [`CLOSURE.md`](../docs/progress/CLOSURE.md) (`decomp/tools/closure.py`).
 
-## Situação por subsistema (27/12/2026)
+## State of the subsystems
 
-| Subsistema | Funções em C | Só pelas chamadas diretas (bytes) | Situação no port |
-|---|---:|---:|---|
-| água | 100% | 100% | pronta: simulação e desenho no quadro do jogo; imagem conferida com a do original em 9 savestates de 6 fases |
-| script (agendador) | 100% | 100% | pronto |
-| objetos | 100% | 100% | as três tarefas prontas; faltam os métodos dos objetos |
-| câmera | 100% | 100% | tarefa igual ao original, no quadro do jogo; faltam os caminhos da fase |
-| entrada | 79,9% | 91,7% | controles prontos; o resto do laço principal não |
-| partículas, áudio, HUD, save, render, frontend, personagem, sincronia, carga de fase | 83 a 85% | 72 a 91% | "updateParticles", "drawParticles", "drawFloorSprites", "gameDrawAutoMap", "gameMiscSync", "pathFinding", "plotroute", "characterSelectRunTask", "flashPlayerRun", "flashPlayerDraw", "transformSceneLight", "HUD Run" e "HUD Draw" prontas, as duas da HUD com janelas falsas |
+Every function that the subsystems of [`CLOSURE.md`](../docs/progress/CLOSURE.md) reach is in C (2026-12-29), leaving out the ones that the port rewrites. The game as a whole runs in `app/`; this is what was compared with the original in the tools of each subsystem (2026-12-27):
 
-Os percentuais vêm do [`CLOSURE.md`](../docs/progress/CLOSURE.md): a primeira coluna conta também o que é alcançado por
-ponteiro (uma aproximação por excesso), a segunda só o que é chamado diretamente.
+| Subsystem | Compared in its own tool |
+|---|---|
+| water | simulation and drawing in the frame of the game; picture checked against the original's in 9 savestates of 6 levels |
+| script (scheduler) | complete |
+| objects | the three tasks; the methods of the objects are missing |
+| camera | task equal to the original, in the frame of the game; the camera paths of the level are missing |
+| input | controllers; the rest of the main loop is missing |
+| particles, audio, HUD, save, render, frontend, character, sync, level loading | "updateParticles", "drawParticles", "drawFloorSprites", "gameDrawAutoMap", "gameMiscSync", "pathFinding", "plotroute", "characterSelectRunTask", "flashPlayerRun", "flashPlayerDraw", "transformSceneLight", "HUD Run" and "HUD Draw", the two of the HUD with fake windows |
 
-**Fronteiras do port.** Estes números já param nas funções que o port reescreve: memory card, som, vídeo, controle,
-leitura de arquivos, alocador, quadro e cache de texturas, e o que faltava da biblioteca AMX. A lista, com papel e
-evidência, está em [`replaced.tsv`](../docs/progress/replaced.tsv). Cuidados ao reescrever:
+**Borders of the port.** Those numbers already stop at the functions that the port rewrites: memory card, sound, video, controller, file reading, allocator, frame and texture cache, and what was missing from the AMX library. The list, with role and evidence, is in [`replaced.tsv`](../docs/progress/replaced.tsv). Things to mind when rewriting:
 
-- alocador: o heap geral zera o bloco, os pools não; encolher um bloco não muda o endereço;
-- leitura: o fim chega por um ponteiro de aviso, em outro quadro; `FUN_00176878` depende disso;
-- vídeo: fechar grava `D_003F72B4` = 10, lida pelo HUD e pelo motor;
-- desenho (ainda fora da lista): partículas e mundo gastam o sorteio global `D_003F7278`, usado pela jogabilidade.
+- allocator: the general heap clears the block, the pools do not; shrinking a block does not change its address;
+- reading: the end arrives through a pointer to a flag, in another frame; `FUN_00176878` depends on it;
+- video: closing writes `D_003F72B4` = 10, read by the HUD and by the engine;
+- drawing (not in the list yet): particles and world use up the global random numbers `D_003F7278`, which gameplay uses.
 
-**Flash.** Os menus usam um player SWF: `FUN_0032e748` é o laço de tags. O carregador de recursos o chama, e ele
-alcança quase todo o jogo por ponteiros. No port, o player já abre, roda, desenha e solta os
-filmes com o C do jogo (ver [`game/`](game/README.md)).
+**Flash.** The menus use an SWF player: `FUN_0032e748` is the loop of tags. The resource loader calls it, and it reaches almost the whole game through pointers. In the port, the player already opens, runs, draws and releases the movies with the C of the game (see [`game/`](game/README.md)).
 
-**Argumentos e retornos omitidos.** Um C que casa no PS2 pode dar errado no PC: se ele omite um argumento ou um
-`return`, o registrador do MIPS ainda tem o valor certo, e a pilha do i386 não. Foi o caso de `FUN_0017c7e8`,
-`FUN_0019d150` e `FUN_00171f48`, corrigidas sem perder o casamento. Em 14/12 as chamadas diretas foram comparadas
-com as definições e com o código original: objetos, câmera e a base comum estão corrigidos, e cerca de 330 arquivos
-de outros subsistemas ainda têm algo a corrigir ou conferir. Antes de portar um subsistema, repita a comparação.
-A correção é no C, não no port.
+**Omitted arguments and returns.** C that matches on the PS2 can go wrong on the PC: if it omits an argument or a `return`, the MIPS register still has the right value, and the i386 stack does not. That was the case of `FUN_0017c7e8`, `FUN_0019d150` and `FUN_00171f48`, fixed without losing the match. On 2026-12-14 the direct calls were compared with the definitions and with the original code: objects, camera and the common base were fixed then, and about 330 files of other subsystems still had something to fix or check. Before porting a subsystem, do the comparison again. The fix is in the C, not in the port.

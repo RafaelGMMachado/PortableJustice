@@ -25,7 +25,7 @@ constexpr uint32_t kSkipped = 1 << 15;  // o lugar não fecha um triângulo
 
 template <class T> T get(const Bytes& from, size_t at) {
     T value;
-    if (at > from.size() || from.size() - at < sizeof value) bad("arquivo cortado");
+    if (at > from.size() || from.size() - at < sizeof value) bad("the file ends too soon");
     std::memcpy(&value, from.data() + at, sizeof value);
     return value;
 }
@@ -49,10 +49,10 @@ void gsWrite(Bytes& to, uint64_t reg, uint64_t value) { put(to, value), put(to, 
 Bytes texture(const Bytes& in) {
     const auto [w, h] = sizeOf(in);
     const size_t colors = get<uint16_t>(in, 8);
-    if ((get<uint8_t>(in, 4) & ~0x10) || (get<uint8_t>(in, 5) & 0x7F) != 0x20 || !w || !h) bad("textura de outro formato");
+    if ((get<uint8_t>(in, 4) & ~0x10) || (get<uint8_t>(in, 5) & 0x7F) != 0x20 || !w || !h) bad("texture in another format");
     const uint64_t widthLog = get<uint8_t>(in, 6), heightLog = get<uint8_t>(in, 7);
     const size_t stride = ((w + 1) / 2 + 15) / 16 * 16, lines = (h + 7) / 8 * 8, pixels = colors + 64;
-    if (pixels + stride * lines > in.size()) bad("textura cortada");
+    if (pixels + stride * lines > in.size()) bad("the texture ends too soon");
     const int rw = (w + 7) / 8 * 8, rh = static_cast<int>(lines), pages = (rw + 127) / 128;
     const uint64_t bw = pages * 2;
 
@@ -136,11 +136,11 @@ std::vector<Strip> strips(const Bytes& in, size_t at, Size size, bool cape) {
         case 0x12: format = value; break;
         case 0x2A: place = static_cast<int>(value / 12); break;
         case 0x0A:
-            if (value >> 16 != 8 || (value & 0xFFFF) % 0x38) bad("matriz de osso desconhecida");
+            if (value >> 16 != 8 || (value & 0xFFFF) % 0x38) bad("unknown bone matrix");
             bones[place] = static_cast<int>((value & 0xFFFF) / 0x38);
             break;
         case 0x04: {
-            if ((value >> 16 & 7) != 4 || ((format & 0x3FFF) != 0x322 && (format & 0x3FFF) != 0x122)) bad("malha de outro formato");
+            if ((value >> 16 & 7) != 4 || ((format & 0x3FFF) != 0x322 && (format & 0x3FFF) != 0x122)) bad("mesh in another format");
             const int weights = format & 0x600 ? static_cast<int>(format >> 14 & 7) + 1 : 0;
             const size_t uv = (weights + 1) / 2 * 2;
             Strip strip;
@@ -148,7 +148,7 @@ std::vector<Strip> strips(const Bytes& in, size_t at, Size size, bool cape) {
                 Weights own;
                 for (int j = 0; j < weights; ++j)
                     if (const int weight = get<uint8_t>(in, vertices + j)) {
-                        if (!bones.contains(j)) bad("vértice com osso sem matriz");
+                        if (!bones.contains(j)) bad("vertex with a bone without a matrix");
                         own.emplace_back(bones[j], weight);
                     }
                 if (own.empty()) own.emplace_back(0, 128);
@@ -166,7 +166,7 @@ std::vector<Strip> strips(const Bytes& in, size_t at, Size size, bool cape) {
             out.push_back(std::move(strip));
             break;
         }
-        default: bad("comando de malha desconhecido");
+        default: bad("unknown mesh command");
         }
     }
     return out;
@@ -185,7 +185,7 @@ std::vector<Row> weightRows(const std::vector<const Vertex*>& vertices) {
             i = last;
             continue;
         }
-        if (bones.size() > 4) bad("vértice com mais de quatro ossos");
+        if (bones.size() > 4) bad("vertex with more than four bones");
         for (size_t j = 0; j < bones.size(); j += 2) {
             const auto [a, x] = entry(bones, j);
             const auto [b, y] = entry(bones, j + 1);
@@ -349,16 +349,16 @@ Bytes shadow(const Bytes& in, size_t at, uint32_t count) {
 }
 
 Bytes header(const Bytes& in, size_t end) {
-    if (end > in.size() || end < 0x68) bad("cabeçalho de modelo desconhecido");
+    if (end > in.size() || end < 0x68) bad("unknown model header");
     Bytes out(in.begin(), in.begin() + end);
     std::memcpy(&out[8], "PS2", 4);
     std::memset(&out[0x30], 0, 4);
     const size_t at = get<uint16_t>(in, 0x60) * size_t{16}, parts = get<uint16_t>(in, 0x30) * size_t{16};
     const uint32_t count = at && at + 4 <= end ? get<uint32_t>(in, at) : 0;
     if (count && count < 4096 && at + 4 + 10 * count <= end) {
-        if (parts && (get<uint8_t>(in, parts) != 1 || get<uint8_t>(in, parts + 1) != 255)) bad("sombra em partes");
+        if (parts && (get<uint8_t>(in, parts) != 1 || get<uint8_t>(in, parts + 1) != 255)) bad("shadow in parts");
         for (const size_t field : {0x5A, 0x5C, 0x5E, 0x62})
-            if (get<uint16_t>(in, field) * size_t{16} > at) bad("tabela depois da sombra");
+            if (get<uint16_t>(in, field) * size_t{16} > at) bad("table after the shadow");
         out.resize(at);
         append(out, shadow(in, at, count));
     }
@@ -368,7 +368,7 @@ Bytes header(const Bytes& in, size_t end) {
 
 Bytes model(const Bytes& in, Size size, bool cape) {
     const size_t count = (get<int8_t>(in, 0x4A) + 1) * std::max<size_t>(1, get<int8_t>(in, 0x64));
-    if (!count || count > 256) bad("cabeçalho de modelo desconhecido");
+    if (!count || count > 256) bad("unknown model header");
     Bytes out = header(in, get<uint32_t>(in, 0x68));
     for (size_t i = 0; i < count; ++i) {
         const auto start = static_cast<uint32_t>(out.size());  // o último é só o fim
@@ -384,12 +384,12 @@ using Files = std::vector<std::pair<std::string, Bytes>>;
 
 Files unpackLump(const Bytes& lump) {
     const auto count = get<uint32_t>(lump, 0);
-    if (!count || count > 4096) bad("pacote desconhecido");
+    if (!count || count > 4096) bad("unknown package");
     Files files;
     for (uint32_t i = 0; i < count; ++i) {
         const auto name = get<uint32_t>(lump, 4 + 12 * i), at = get<uint32_t>(lump, 8 + 12 * i), size = get<uint32_t>(lump, 12 + 12 * i);
         const auto end = name < lump.size() ? std::find(lump.begin() + name, lump.end(), 0) : lump.end();
-        if (end == lump.end() || at > lump.size() || size > lump.size() - at) bad("pacote cortado");
+        if (end == lump.end() || at > lump.size() || size > lump.size() - at) bad("the package ends too soon");
         files.emplace_back(std::string(lump.begin() + name, end), Bytes(lump.begin() + at, lump.begin() + at + size));
     }
     return files;
@@ -416,7 +416,7 @@ Bytes packLump(const Files& files) {
 // --- fases -----------------------------------------------------------------------------------
 
 template <class T> void set(Bytes& to, size_t at, T value) {
-    if (at > to.size() || to.size() - at < sizeof value) bad("arquivo cortado");
+    if (at > to.size() || to.size() - at < sizeof value) bad("the file ends too soon");
     std::memcpy(to.data() + at, &value, sizeof value);
 }
 
@@ -430,7 +430,7 @@ uint16_t videoBlocks(const Bytes& in, size_t cell, size_t list, int pages) {
     int last = 0;
     for (size_t at = cell + list + 4; get<uint8_t>(in, at) != 0xFF;) {
         const int left = get<uint8_t>(in, at), top = get<uint8_t>(in, at + 1), right = get<uint8_t>(in, at + 2), bottom = get<uint8_t>(in, at + 3);
-        if (left > right || top > bottom || right >= 8 * pages) bad("retângulo de textura desconhecido");
+        if (left > right || top > bottom || right >= 8 * pages) bad("unknown texture rectangle");
         for (int y = top; y <= bottom; ++y)
             for (int x = left; x <= right; ++x) last = std::max(last, (y / 4 * pages + x / 8) * 32 + kOrder[y % 4][x % 8]);
         at += 4 + 4 * size_t(right - left + 1) * size_t(bottom - top + 1);
@@ -443,14 +443,14 @@ Bytes levelTextures(const Bytes& in, Images& images) {
     for (size_t entry = 4; get<uint32_t>(in, entry) != 0xFFFFFFFE; entry += 12) {
         const auto number = get<uint32_t>(in, entry), cell = get<uint32_t>(in, entry + 4), count = get<uint32_t>(in, cell);
         if (!get<uint32_t>(in, entry + 8)) continue;
-        if (count > 4096) bad("célula de texturas desconhecida");
+        if (count > 4096) bad("unknown texture cell");
         std::set<size_t> palettes;
         for (uint32_t i = 0; i < count; ++i) {
             const size_t at = cell + kRecord * (i + 1);
             const auto w = get<uint16_t>(in, at), h = get<uint16_t>(in, at + 2);
             const auto list = get<uint32_t>(in, at + 8);
             const int pages = (w + 127) / 128;
-            if (get<uint16_t>(in, at + 4) != 0x10C || !w || !h) bad("imagem de fase de outro formato");
+            if (get<uint16_t>(in, at + 4) != 0x10C || !w || !h) bad("level image in another format");
             images[number].push_back({w, h});
             std::fill_n(out.begin() + at, kRecord, uint8_t{0});
             set(out, at, w), set(out, at + 2, h), set(out, at + 4, videoBlocks(in, cell, list, pages));
@@ -526,7 +526,7 @@ std::map<uint32_t, std::map<Point, Point>> joined(const std::map<uint32_t, std::
         }
         Turned& out = turned.emplace_back(Turned{entry->second, {}});
         for (int k = 0; k < 3; ++k) {
-            if (std::abs(int64_t{piece.at[k]}) > 1 << 24) bad("peça do cenário fora do mapa");
+            if (std::abs(int64_t{piece.at[k]}) > 1 << 24) bad("scenery piece outside the map");
             out.at[k] = signOf(from[k]) * piece.at[from[k]];
         }
     }
@@ -623,7 +623,7 @@ Bytes world(const Bytes& in, const Images& images) {
     constexpr uint32_t kNoMesh = 0xC880;  // água, modelo com nome, animação e luz
     const auto field = [&](size_t at) { return get<uint32_t>(in, at); };
     const size_t pieces = field(0x24), pieceCount = field(0), frames = field(0x20), frameCount = field(0x1C);
-    if (pieceCount > 65536 || frameCount > 65536) bad("cenário desconhecido");
+    if (pieceCount > 65536 || frameCount > 65536) bad("unknown scenery");
 
     struct Mesh { uint32_t flags; std::vector<Size> sizes; std::vector<uint32_t> places; };  // um lugar por tamanho de imagem
     std::map<uint32_t, Mesh> meshes;
@@ -656,7 +656,7 @@ Bytes world(const Bytes& in, const Images& images) {
     size_t done = 0;
     std::map<std::pair<uint32_t, size_t>, uint32_t> quads;
     const auto keep = [&](size_t end) {
-        if (end < done || end > in.size()) bad("malhas do cenário uma sobre a outra");
+        if (end < done || end > in.size()) bad("scenery meshes on top of each other");
         moved.emplace_back(done, out.size());
         out.insert(out.end(), in.begin() + done, in.begin() + end);
         done = end;
@@ -717,14 +717,14 @@ Files unpackLevel(const Bytes& in) {
     for (size_t at = 0; get<uint8_t>(in, at); at += kGobEntry) {
         const auto start = get<uint32_t>(in, at + 32), size = get<uint32_t>(in, at + 36);
         const auto end = std::find(in.begin() + at, in.begin() + at + 32, 0);
-        if (start > in.size() || size > in.size() - start) bad("fase cortada");
+        if (start > in.size() || size > in.size() - start) bad("the level ends too soon");
         out.emplace_back(std::string(in.begin() + at, end), Bytes(in.begin() + start, in.begin() + start + size));
     }
     return out;
 }
 Bytes packLevel(const Files& files) {
     Bytes out(kSector);
-    if (files.size() >= kSector / kGobEntry) bad("fase com arquivos demais");
+    if (files.size() >= kSector / kGobEntry) bad("level with too many files");
     for (size_t i = 0; i < files.size(); ++i) {
         std::copy(files[i].first.begin(), files[i].first.end(), out.begin() + kGobEntry * i);
         set(out, kGobEntry * i + 32, static_cast<uint32_t>(out.size())), set(out, kGobEntry * i + 36, static_cast<uint32_t>(files[i].second.size()));
@@ -740,7 +740,7 @@ Bytes* fileIn(Files& files, const std::string& name) {
 }
 const Bytes& needed(Files& files, const std::string& name) {
     const Bytes* const found = fileIn(files, name);
-    if (!found) bad("falta " + name);
+    if (!found) bad("missing: " + name);
     return *found;
 }
 
@@ -767,7 +767,7 @@ Tables readTables(const Bytes& in) {
     size_t at = 0;
     const auto text = [&] {
         const auto end = std::find(in.begin() + std::min(at, in.size()), in.end(), 0);
-        if (end == in.end()) bad("tabela cortada");
+        if (end == in.end()) bad("the table ends too soon");
         std::string out(in.begin() + at, end);
         at = end - in.begin() + 1;
         return out;
@@ -779,7 +779,7 @@ Tables readTables(const Bytes& in) {
         Table table{text(), {}, {}, {}};
         const auto rows = get<uint32_t>(in, at), columns = get<uint32_t>(in, at + 4);
         at += 8;
-        if (rows > 65536 || columns > 256) bad("tabela desconhecida");
+        if (rows > 65536 || columns > 256) bad("unknown table");
         for (uint32_t i = 0; i < rows; ++i) table.rows.push_back(text());
         for (uint32_t i = 0; i < columns; ++i) table.columns.push_back(text());
         table.cells.resize(rows);
@@ -791,14 +791,14 @@ Tables readTables(const Bytes& in) {
             if (cell.kind == 2) size = text().size() + 1, at -= size;
             if (cell.kind == 3 && table.wide())
                 for (at += at % 2, size = 2; get<uint16_t>(in, at + size - 2);) size += 2;
-            if (size > in.size() - at) bad("tabela cortada");
+            if (size > in.size() - at) bad("the table ends too soon");
             cell.data.assign(in.begin() + at, in.begin() + at + size);
             at += size;
             table.cells[i / columns].push_back(std::move(cell));
         }
         out.tables.push_back(std::move(table));
     }
-    if (at != in.size()) bad("tabela desconhecida");
+    if (at != in.size()) bad("unknown table");
     return out;
 }
 
@@ -850,7 +850,7 @@ Bytes withRows(const Bytes& in, const Bytes& fromPsp, bool (*wanted)(const std::
             const size_t at = std::find(to->rows.begin(), to->rows.end(), from.rows[i]) - to->rows.begin();
             const bool known = at < to->rows.size();
             if (wanted(from.rows[i])) {
-                if (from.columns != to->columns) bad("tabela com outras colunas");
+                if (from.columns != to->columns) bad("table with other columns");
                 if (known) to->cells[at] = from.cells[i];
                 else to->rows.insert(to->rows.begin() + next, from.rows[i]), to->cells.insert(to->cells.begin() + next, from.cells[i]);
             }
@@ -875,7 +875,7 @@ Bytes lumpFromPsp(const Bytes& lump) {
     const auto sizeFor = [&](const std::string& modelName) {
         const std::string wanted = modelName.substr(0, modelName.size() - 4) + ".tex";
         const auto found = std::find_if(files.begin(), files.end(), [&](const auto& file) { return file.first == wanted; });
-        if (found == files.end()) bad("modelo sem textura");
+        if (found == files.end()) bad("model without a texture");
         return sizeOf(found->second);
     };
     Files converted;
@@ -894,7 +894,7 @@ Level levelFromPsp(const Bytes& gob, const Bytes& textures, const Bytes& likeIt)
     Images images;
     out.textures = levelTextures(textures, images);
     Files files = unpackLevel(gob), usual = unpackLevel(likeIt);
-    if (usual.empty()) bad("fase do PS2 vazia");
+    if (usual.empty()) bad("empty PS2 level");
     Files sounds = unpackLump(usual.front().second);
     for (auto& [name, data] : files) {
         if (name == "env.lmp" || name == "waterenv.lmp") {  // os reflexos, iguais em todas as fases
@@ -916,7 +916,7 @@ Level levelFromPsp(const Bytes& gob, const Bytes& textures, const Bytes& likeIt)
 static void answerPlatform(Bytes& amx) {
     constexpr uint32_t kCall = 123, kConstant = 11;
     const auto code = get<uint32_t>(amx, 12), data = get<uint32_t>(amx, 16), natives = get<uint32_t>(amx, 36), end = get<uint32_t>(amx, 40);
-    if (code > data || data > amx.size() || natives > end || end > data) bad("script desconhecido");
+    if (code > data || data > amx.size() || natives > end || end > data) bad("unknown script");
     int answers = 0;
     for (uint32_t at = natives, index = 0; at < end; at += 8, ++index) {
         const size_t name = get<uint32_t>(amx, at + 4);
@@ -929,15 +929,15 @@ static void answerPlatform(Bytes& amx) {
             std::memcpy(&amx[i], yes, sizeof yes), ++answers;
         }
     }
-    if (answers != 1) bad("script desconhecido");
+    if (answers != 1) bad("unknown script");
 }
 
 Bytes levelWithScript(const Bytes& gob, const Bytes& fromPsp) {
     Files files = unpackLevel(gob), theirs = unpackLevel(fromPsp);
-    if (files.empty() || theirs.empty()) bad("fase vazia");
+    if (files.empty() || theirs.empty()) bad("empty level");
     Files inside = unpackLump(files.front().second), script = unpackLump(theirs.front().second);
     Bytes* const own = fileIn(inside, "level.amx");
-    if (!own) bad("fase sem script");
+    if (!own) bad("level without a script");
     *own = needed(script, "level.amx");
     answerPlatform(*own);
     files.front().second = packLump(inside);
@@ -971,7 +971,7 @@ Bytes lumpWithNames(const Bytes& lump, const std::string& like, const std::vecto
         }
         data = writeTables(all);
     }
-    if (!found) bad("falta o nome da fase " + like);
+    if (!found) bad("missing the name of the level " + like);
     return packLump(files);
 }
 
@@ -1016,7 +1016,7 @@ std::vector<Piece> pieces(const Bytes& in, size_t at) {
         const bool large = size == 63;
         at += 2;
         if (large) size = get<uint32_t>(in, at), at += 4;
-        if (size > in.size() - at) bad("menu cortado");
+        if (size > in.size() - at) bad("the menu ends too soon");
         out.push_back({static_cast<uint32_t>(word >> 6), Bytes(in.begin() + at, in.begin() + at + size), large});
         at += size;
     }
@@ -1059,7 +1059,7 @@ Bytes tell(const std::string& clip, const std::string& label) {  // para nesse q
 
 size_t only(const Bytes& in, const Bytes& what) {
     const auto found = std::search(in.begin(), in.end(), what.begin(), what.end());
-    if (found == in.end() || std::search(found + 1, in.end(), what.begin(), what.end()) != in.end()) bad("menu inicial desconhecido");
+    if (found == in.end() || std::search(found + 1, in.end(), what.begin(), what.end()) != in.end()) bad("unknown first menu");
     return static_cast<size_t>(found - in.begin());
 }
 void grow(Bytes& in, size_t at, size_t more) {
@@ -1083,7 +1083,7 @@ void addRow(Bytes& clip) {
         }
         out.push_back({kPlace, body, piece.large});
     }
-    if (rows != 12) bad("menu inicial desconhecido");
+    if (rows != 12) bad("unknown first menu");
     clip = head;
     putPieces(clip, out);
 }
@@ -1092,17 +1092,17 @@ void addChoice(Bytes& button) {
     const Bytes open = script({assign("bChallenge", "1"), assign("prev5", "0"), {0x81, 2, 0, kMissionsFrame, 0, 0x06}});
     size_t record = 3 + get<uint16_t>(button, 3);
     while (get<uint16_t>(button, record + 2) != kCrossKey) {
-        if (!get<uint16_t>(button, record)) bad("menu inicial desconhecido");
+        if (!get<uint16_t>(button, record)) bad("unknown first menu");
         record += get<uint16_t>(button, record);
     }
     const size_t next = record + get<uint16_t>(button, record);
     const size_t at = only(button, script({push("prev5"), push("feVar"), {0x1C, 0x1D}}));
-    if (next == record || next > button.size() || at < record || at > next) bad("menu inicial desconhecido");
+    if (next == record || next > button.size() || at < record || at > next) bad("unknown first menu");
     const Bytes added = when("feVar", "3", script({open, jump(0x99, next - 1 - at)}));  // o último byte é o fim do script
     std::vector<size_t> outer;  // os "se" que abraçam o lugar
     for (size_t i = record; i + 5 <= at; ++i)
         if (button[i] == 0x12 && button[i + 1] == 0x9D && button[i + 2] == 2 && !button[i + 3] && i + 6 + get<uint16_t>(button, i + 4) + 1 == next) outer.push_back(i + 4);
-    if (outer.size() != 2) bad("menu inicial desconhecido");
+    if (outer.size() != 2) bad("unknown first menu");
     for (const size_t place : outer) grow(button, place, added.size());
     grow(button, record, added.size());
     button.insert(button.begin() + at, added.begin(), added.end());
@@ -1113,7 +1113,7 @@ void addChoice(Bytes& button) {
 Bytes menuWithChallenges(const Bytes& lump) {
     Files files = unpackLump(lump);
     const auto menu = std::find_if(files.begin(), files.end(), [](const auto& file) { return file.first.ends_with(".swb"); });
-    if (menu == files.end()) bad("falta o menu inicial");
+    if (menu == files.end()) bad("missing the first menu");
     Bytes& movie = menu->second;
     const size_t start = 8 + (5 + 4 * (get<uint8_t>(movie, 8) >> 3) + 7) / 8 + 4;
     std::vector<Piece> all = pieces(movie, start);
@@ -1132,7 +1132,7 @@ Bytes menuWithChallenges(const Bytes& lump) {
             body = script({assign("nItems", "4"), when("gameWon", "0", script({assign("nItems", "3"), tell("/Extras/m3", "gray")})), {0}}), ++done;
         }
     }
-    if (done != 4) bad("menu inicial desconhecido");
+    if (done != 4) bad("unknown first menu");
     movie.resize(start);
     putPieces(movie, all);
     for (int i = 0; i < 4; ++i) movie[4 + i] = static_cast<uint8_t>(movie.size() >> 8 * i);

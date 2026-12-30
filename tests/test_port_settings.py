@@ -61,29 +61,39 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(self.read(""), (DEFAULT, ""))
 
     def test_values(self):
-        text = "\ufefftela_cheia = não\r\n\r\n  janela=900x700 \r\n# escala = 8\r\nescala = 4\r\nproporcao = 16:9\r\nnitidez = 0,75\r\nquadros = 60\r\nvsync = não\r\nrastro = nao\r\ncalor=nao\r\niluminação = sim\r\nfalas = 40\r\nposição = -1200,30\r\nbotoes = xbox\r\ncontrole_unico = jogador2\r\nidioma = italiano\r\njogo = ..\\Jogos\\Liga da Justiça = 2\r\ncontroles = c.cfg\r\ntexturas = Um | *Dois = 2\r\nsaves = s"
+        text = "\ufefffullscreen = no\r\n\r\n  window=900x700 \r\n# scale = 8\r\nscale = 4\r\naspect = 16:9\r\nsharpness = 0,75\r\nframerate = 60\r\nvsync = no\r\nmotion_trail = no\r\nheat_haze=no\r\nlighting = yes\r\nvoice_volume = 40\r\nposition = -1200,30\r\nbutton_icons = xbox\r\none_controller = player2\r\nlanguage = italian\r\ngame = ..\\Jogos\\Liga da Justiça = 2\r\ncontrols = c.cfg\r\ntexture_packs = Um | *Dois = 2\r\nsaves = s"
         self.assertEqual(self.read(text), ("0 900 700 4 60 1.778 0.75 3 1 4 [..\\Jogos\\Liga da Justiça = 2] [c.cfg] [s] [Um | *Dois = 2]|0001 40 -1200,30", ""))
-        self.assertEqual(self.read("tela_cheia = nao\ntela_cheia = sim\nescala = 2\nescala = auto\nproporcao = 4:3\nproporcao = auto\nnitidez = 0\nquadros = 60\nquadros = auto\nposicao = 5,5\nposicao =")[0], DEFAULT.replace("0.30", "0.00"))
+        self.assertEqual(self.read("fullscreen = no\nfullscreen = yes\nscale = 2\nscale = auto\naspect = 4:3\naspect = auto\nsharpness = 0\nframerate = 60\nframerate = auto\nposition = 5,5\nposition =")[0], DEFAULT.replace("0.30", "0.00"))
+
+    def test_the_names_of_before(self):
+        """The file had them in Portuguese; they go on working. A value is only changed where it means that: a folder may be called `sim`."""
+        text = "\ufefftela_cheia = não\r\n\r\n  janela=900x700 \r\n# escala = 8\r\nescala = 4\r\nproporcao = 16:9\r\nnitidez = 0,75\r\nquadros = 60\r\nvsync = não\r\nrastro = nao\r\ncalor=nao\r\niluminação = sim\r\nfalas = 40\r\nposição = -1200,30\r\nbotoes = xbox\r\ncontrole_unico = jogador2\r\nidioma = italiano\r\njogo = sim\r\ncontroles = nao\r\ntexturas = livre\r\nsaves = teclado"
+        self.assertEqual(self.read(text), ("0 900 700 4 60 1.778 0.75 3 1 4 [sim] [nao] [teclado] [livre]|0001 40 -1200,30", ""))
+        for number, name in enumerate(("ingles", "espanhol", "alemao", "frances", "italiano")):
+            self.assertEqual(self.read(f"idioma = {name}"), (DEFAULT.replace("0.30 0 0 0", f"0.30 0 0 {number}"), ""))
+        self.assertEqual(self.read("janela = 900x700 maximizada"), (DEFAULT.replace("1280 720", "900 700") + " maximized", ""))
+        self.assertEqual(self.read("quadros = livre\nbotões = teclado\nproporção = 32:9\niluminacao = nao\nposicao = 1,2"), (DEFAULT.replace("720 0 0", "720 0 -1").replace("0.000", "3.556").replace("0.30 0", "0.30 2") + " 1,2", ""))
+        self.assertEqual(self.read("escala = 3")[1], 'line 1: this is not clear: "escala = 3"')
 
     def test_frame_rates(self):
-        for name, rate in (("auto", 0), ("60", 60), ("120", 120), ("144", 144), ("240", 240), ("livre", -1)):
-            self.assertEqual(self.read(f"quadros = {name}"), (DEFAULT.replace("720 0 0", f"720 0 {rate}"), ""))
-        self.assertEqual(self.read("proporcao = 32:9"), (DEFAULT.replace("0.000", "3.556"), ""))
+        for name, rate in (("auto", 0), ("60", 60), ("120", 120), ("144", 144), ("240", 240), ("unlimited", -1)):
+            self.assertEqual(self.read(f"framerate = {name}"), (DEFAULT.replace("720 0 0", f"720 0 {rate}"), ""))
+        self.assertEqual(self.read("aspect = 32:9"), (DEFAULT.replace("0.000", "3.556"), ""))
 
     def test_a_maximized_window(self):
-        self.assertEqual(self.read("janela = 900x700 maximizada"), (DEFAULT.replace("1280 720", "900 700") + " maximized", ""))
-        self.assertEqual(self.read("janela = 900x700 maximizada\njanela = 800x600")[0], DEFAULT.replace("1280 720", "800 600"))
-        for value in ("maximizada", " maximizada", "900x700maximizada", "900x700 grande", "900x700x maximizada", "100x100 maximizada"):
-            self.assertIn("linha 1", self.read("janela = " + value)[1], value)
+        self.assertEqual(self.read("window = 900x700 maximized"), (DEFAULT.replace("1280 720", "900 700") + " maximized", ""))
+        self.assertEqual(self.read("window = 900x700 maximized\nwindow = 800x600")[0], DEFAULT.replace("1280 720", "800 600"))
+        for value in ("maximized", " maximized", "900x700maximized", "900x700 large", "900x700x maximized", "100x100 maximized", "maximizada"):
+            self.assertIn("line 1", self.read("window = " + value)[1], value)
 
     def test_button_styles(self):
-        for number, name in enumerate(("auto", "ps2", "teclado", "xbox", "playstation")):
-            self.assertEqual(self.read(f"botões = {name}"), (DEFAULT.replace("0.30 0 0 0", f"0.30 {number} 0 0"), ""))
+        for number, name in enumerate(("auto", "ps2", "keyboard", "xbox", "playstation")):
+            self.assertEqual(self.read(f"button_icons = {name}"), (DEFAULT.replace("0.30 0 0 0", f"0.30 {number} 0 0"), ""))
 
     def test_errors_name_the_line(self):
-        for line in ("tela_cheia = talvez", "janela = 900", "janela = 900x700p", "janela = 10x10", "escala = 3", "escala = 16", "proporcao = 16", "proporcao = 0:9", "nitidez = 1.5", "nitidez = -1",
-                     "nitidez = nan", "nitidez = 0.5x", "nitidez =", "quadros = 90", "quadros = 144x", "quadros =", "vsync = 1", "vsync =", "rastro = x", "calor = x", "iluminacao = 1", "falas = 101", "falas = -1", "falas = 5%", "falas =", "posicao = 5", "posicao = 1,2,3", "botoes = sega", "botoes =", "controle_unico = 2", "idioma = latim", "idioma =", "volume = 3", "tela_cheia"):
-            self.assertEqual(self.read(f"# a\n\n{line}\nescala = 2")[1], f'linha 3: não entendi "{line}"')
+        for line in ("fullscreen = maybe", "window = 900", "window = 900x700p", "window = 10x10", "scale = 3", "scale = 16", "aspect = 16", "aspect = 0:9", "sharpness = 1.5", "sharpness = -1",
+                     "sharpness = nan", "sharpness = 0.5x", "sharpness =", "framerate = 90", "framerate = 144x", "framerate =", "vsync = 1", "vsync =", "motion_trail = x", "heat_haze = x", "lighting = 1", "voice_volume = 101", "voice_volume = -1", "voice_volume = 5%", "voice_volume =", "position = 5", "position = 1,2,3", "button_icons = sega", "button_icons =", "one_controller = 2", "language = latin", "language =", "volume = 3", "fullscreen"):
+            self.assertEqual(self.read(f"# a\n\n{line}\nscale = 2")[1], f'line 3: this is not clear: "{line}"')
 
 
 if __name__ == "__main__":

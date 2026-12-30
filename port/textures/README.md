@@ -1,71 +1,71 @@
-# Pacotes de texturas
+# Texture packs
 
-Um pacote troca imagens do jogo (cenário, personagens, HUD e menus) por outras, de qualquer tamanho, sem mexer nos arquivos do disco. Apagar a pasta do pacote desfaz tudo.
+A pack replaces images of the game (scenery, characters, HUD and menus) with others, of any size, without touching the files of the disc. Deleting the folder of the pack undoes everything.
 
-## Instalar
+## Installing
 
-Ponha a pasta do pacote dentro de `textures`, ao lado do programa (com o RecompLauncher, na pasta de dados), e abra o jogo:
+Put the folder of the pack inside `textures`, next to the program (with RecompLauncher, in the data folder), and open the game:
 
 ```
 textures/
-  Ruas em alta/
+  Sharper streets/
     pack.json
     scenery/0a1b2c3d4e5f6071-8899aabb.png
 ```
 
-Ele já vem ligado. Em "Options", "Graphics", "Texture Packs": para os lados liga e desliga; confirmar pega o pacote, para cima e para baixo o move, confirmar solta. Ligar, desligar e mudar a ordem vale na hora; uma pasta nova, na próxima vez que o jogo abrir.
+It starts turned on. In "Options", "Graphics", "Texture Packs": left and right turn it on and off; confirm picks the pack up, up and down move it, confirm lets it go. Turning on, turning off and changing the order take effect at once; a new folder, the next time the game opens.
 
-**Dois pacotes com a mesma textura: vale o que está mais acima na lista.** O resto dos dois aparece junto. Um pacote que ainda não está na sua lista entra acima dos outros.
+**Two packs with the same texture: the one higher in the list wins.** The rest of both shows up together. A pack that is not in your list yet goes in above the others.
 
-## Fazer um pacote
+## Making a pack
 
-1. Abra o jogo com `game.exe --extract PASTA` e passe pelos lugares que quer mudar. Cada textura que aparece é gravada uma vez, em `hud`, `scenery`, `characters` ou `effects`. É só uma arrumação aproximada (o corpo de alguns heróis cai em `scenery`): o jogo não olha a pasta.
-2. Edite os PNG **sem mudar o começo do nome**. Dá para acrescentar algo depois de `_` ou de um espaço: `0a1b2c3d4e5f6071-8899aabb_parede.png`.
-3. Deixe só as imagens que você mudou, numa pasta dentro de `textures`. Subpastas valem, até 6 níveis. Já dá para jogar assim.
-4. Para distribuir, arraste essa pasta para cima de `CreateTexturePack.exe`, que vem com o jogo. Ao lado dela aparece outra, com `-pack` no fim do nome: as mesmas imagens comprimidas (DDS em BC7), que ocupam um quarto da memória da placa e entram mais depressa. A sua pasta não é alterada, e da segunda vez só entra o que mudou. Quem instala usa uma das duas, não as duas.
+1. Open the game with `game.exe --extract FOLDER` (`PortableJustice.exe` in the package) and walk through the places you want to change. Each texture that shows up is written once, in `hud`, `scenery`, `characters` or `effects`. This is only a rough sorting (the body of some heroes lands in `scenery`): the game does not look at the folder.
+2. Edit the PNG files **without changing the start of the name**. You can add something after a `_` or a space: `0a1b2c3d4e5f6071-8899aabb_wall.png`.
+3. Keep only the images that you changed, in a folder inside `textures`. Folders inside it count, up to 6 levels. You can already play like this.
+4. To share it, drag that folder onto `CreateTexturePack.exe`, which comes with the game. Another folder appears next to it, with `-pack` at the end of the name: the same images, compressed (DDS in BC7), which take a quarter of the memory of the graphics card and load faster. Your folder is not changed, and the second time only what changed goes in. Whoever installs it uses one of the two, not both.
 
-As imagens gravadas são do jogo: não distribua as que você não mudou. Repetir o `--extract` na mesma pasta não passa por cima do que já está lá.
+The images that are written belong to the game: do not share the ones you did not change. Running `--extract` again on the same folder does not overwrite what is already there.
 
-**Tamanho**: qualquer um, até 4096 de lado; a imagem é esticada para o lugar da original. Mantenha a proporção, e cada coisa no mesmo lugar: quase toda textura junta pedaços de várias peças.
+**Size**: any, up to 4096 on each side; the image is stretched to the place of the original. Keep the proportions, and each thing in the same place: almost every texture puts together parts of several pieces.
 
-**Mosaicos**: algumas texturas são muitas pecinhas encostadas, como as do mapa da fase, de 10 x 10 pontos. Amplie cada peça sozinha: se a ampliação mistura a borda de uma com a vizinha, aparece uma grade fina no jogo.
+**Mosaics**: some textures are many small pieces side by side, such as the ones of the level map, of 10 x 10 pixels. Enlarge each piece on its own: if the enlargement mixes the edge of one with its neighbour, a thin grid shows up in the game.
 
-**Transparência**: a comum do PNG, 255 opaco e 0 transparente. No PS2 opaco é 128, e em boa parte do cenário é o contrário; o jogo faz a conta sozinho. Partes do cenário que somam brilho usam a transparência como máscara: na dúvida, deixe a da original.
+**Transparency**: the usual one of PNG, 255 opaque and 0 transparent. On the PS2 opaque is 128, and in much of the scenery it is the other way round; the game does the conversion by itself. Parts of the scenery that add light use the transparency as a mask: when in doubt, keep the one of the original.
 
-**Formato**: PNG, ou DDS com o começo DX10 em BC7 (ou BC3, ou BC1), com lados múltiplos de 4 e, de preferência, com os níveis menores. É o que `CreateTexturePack.exe` faz; o que tem outros lados vai como PNG.
+**Format**: PNG, or DDS with the DX10 header in BC7 (or BC3, or BC1), with sides that are multiples of 4 and, preferably, with the smaller levels. That is what `CreateTexturePack.exe` makes; images with other sides go in as PNG.
 
-**`pack.json`** é opcional, em UTF-8. O jogo mostra até 24 letras do nome e do autor, menos se não couberem na linha, e põe `?` no lugar das que têm acento. `order` só decide entre pacotes que o jogador ainda não ordenou: o menor fica acima.
+**`pack.json`** is optional, in UTF-8. The game shows up to 24 letters of the name and of the author, fewer if they do not fit in the line, and puts `?` in place of the accented ones. `order` only decides between packs that the player has not sorted yet: the lowest goes on top.
 
 ```json
-{ "name": "Ruas em alta", "author": "Fulano", "version": "1.0", "order": 0 }
+{ "name": "Sharper streets", "author": "Someone", "version": "1.0", "order": 0 }
 ```
 
-## O nome de cada textura
+## The name of each texture
 
-`PONTOS-PALETA.png`: 16 algarismos que saem dos pontos da imagem e 8 que saem das cores. O nome vem do conteúdo, e não do arquivo do disco: a mesma imagem em dez fases tem um nome só, uma versão futura do jogo não o muda, e não há lista para manter.
+`PIXELS-PALETTE.png`: 16 digits that come from the pixels of the image and 8 that come from the colors. The name comes from the content, and not from the file in the disc: the same image in ten levels has a single name, a future version of the game does not change it, and there is no list to maintain.
 
-- A mesma imagem com outras cores tem o mesmo começo e outro fim. `PONTOS-PALETA.png` troca só aquela; `PONTOS.png`, sem o fim, troca todas. Se o pacote tem os dois, o completo vale onde serve.
-- No cenário a luz já está pintada em muitas texturas. Por isso o mesmo piso aparece várias vezes, um pouco diferente, cada um com seu nome.
+- The same image with other colors has the same start and another end. `PIXELS-PALETTE.png` replaces only that one; `PIXELS.png`, without the end, replaces all of them. If the pack has both, the full one is used where it fits.
+- In the scenery, the light is already painted into many textures. That is why the same floor shows up several times, slightly different, each with its own name.
 
-A conta, para quem for escrever uma ferramenta (FNV-1a de 64 bits; ela não muda mais, porque os pacotes dependem dela):
+The calculation, for whoever writes a tool (64-bit FNV-1a; it will not change any more, because the packs depend on it):
 
-- pontos: para cada retângulo que o jogo envia, x, y, largura e altura (2 bytes cada, o menor primeiro) e um byte por ponto, o número da cor, linha por linha;
-- paleta: para cada cor usada, em ordem, 5 bytes: número, vermelho, verde, azul e alfa do PS2; os 8 algarismos são as duas metades do resultado em xor.
+- pixels: for each rectangle that the game sends, x, y, width and height (2 bytes each, lowest first) and one byte per pixel, the number of the color, row by row;
+- palette: for each color in use, in order, 5 bytes: number, red, green, blue and alpha of the PS2; the 8 digits are the two halves of the result, xored.
 
-## O que o jogo recusa
+## What the game refuses
 
-Nada num pacote é executado, e nada fora da pasta dele é lido: atalhos do Windows dentro dela são pulados. Um arquivo estragado, cortado, com mais de 96 MB ou de 4096 de lado é ignorado, com uma linha em `jogo.log`, e vale a textura do pacote de baixo ou a do jogo. O limite é de 64 pacotes e 50 mil arquivos em cada.
+Nothing in a pack is run, and nothing outside its folder is read: Windows shortcuts inside it are skipped. A file that is damaged, cut short, larger than 96 MB or than 4096 on a side is ignored, with a line in `game.log`, and the texture of the pack below, or the game's, is used. The limit is 64 packs, and 50 thousand files in each.
 
-## Limites de hoje
+## Limits of today
 
-- Só trocam as texturas com paleta (4 e 8 bits), que são quase todas. Ficam de fora os vídeos, o fundo da tela de carregamento e o que o jogo desenha na hora (reflexos, água, sombras).
-- As imagens entram enquanto o jogo roda: a original aparece por um instante.
-- A memória tem limite: um terço da placa de vídeo, entre 128 MB e 1 GB. Passando dele, saem as que não aparecem há mais tempo; se nem as da tela cabem, as que sobram ficam como no jogo, e `jogo.log` avisa.
+- Only the textures with a palette (4 and 8 bits) are replaced, which are almost all of them. Left out: the movies, the background of the loading screen and what the game draws on the spot (reflections, water, shadows).
+- The images come in while the game runs: the original shows for an instant.
+- Memory has a limit: a third of the graphics card, between 128 MB and 1 GB. Past it, the ones not shown for the longest time go out; if not even the ones on the screen fit, the rest stay as in the game, and `game.log` says so.
 
-## Como funciona
+## How it works
 
-- `packs.cpp` lê as pastas ao abrir, só os nomes. `Gs::pictured` (`port/graphics/gs_core.cpp`) dá o nome a cada textura desenhada, guarda o resultado e pergunta se há uma imagem. Sem pacote e sem `--extract`, nada disso roda.
-- `images.cpp` abre os arquivos numa thread de prioridade baixa: PNG pelo Windows (WIC), DDS direto.
-- O shader (`PICTURED`, em `d3d11_backend.cpp`) filtra a imagem com a placa. Onde o console pega um ponto só, sem filtro, a leitura não sai do pedaço que cada retângulo pediu (`FENCED`): sem isso, as peças de um mosaico se misturariam quando a imagem aparece menor do que é. Nas imagens da HUD, o console guarda as linhas pares numa metade da textura e as ímpares na outra; `--extract` as grava juntas, e o shader refaz a conta.
-- `tool/` é o `CreateTexturePack.exe` (`python tools/build_port.py pack_tool`): abre as imagens com o mesmo `images.cpp` do jogo e comprime em `bc7.cpp`.
-- Testes: `tests/test_port_textures.py` e `tests/test_port_texture_tool.py`. Para eles, `game.exe ESTADO|- --textures PASTA --packs "A | *B" --textures-limit MB --extract PASTA` (`*`: desligado).
+- `packs.cpp` reads the folders at the start, only the names. `Gs::pictured` (`port/graphics/gs_core.cpp`) gives each drawn texture its name, keeps the result and asks whether there is an image. Without a pack and without `--extract`, none of this runs.
+- `images.cpp` opens the files in a low priority thread: PNG through Windows (WIC), DDS directly.
+- The shader (`PICTURED`, in `d3d11_backend.cpp`) filters the image with the graphics card. Where the console takes a single pixel, unfiltered, the reading does not leave the part that each rectangle asked for (`FENCED`): without this, the pieces of a mosaic would mix when the image is shown smaller than it is. In the images of the HUD, the console keeps the even rows in one half of the texture and the odd ones in the other; `--extract` writes them together, and the shader does the conversion again.
+- `tool/` is `CreateTexturePack.exe` (`python tools/build_port.py pack_tool`): it opens the images with the same `images.cpp` as the game and compresses them in `bc7.cpp`.
+- Tests: `tests/test_port_textures.py` and `tests/test_port_texture_tool.py`. For them, `game.exe STATE|- --textures FOLDER --packs "A | *B" --textures-limit MB --extract FOLDER` (`*`: turned off).

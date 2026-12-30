@@ -97,7 +97,7 @@ class WorldPiecesTest(unittest.TestCase):
             console = console.replace("namespace jlh::app {", "extern uint8_t* test_base;\nnamespace jlh::app {", 1)
             (tmp / "console.hpp").write_text(console, encoding="utf-8")
             (tmp / "main.cpp").write_text(MAIN, encoding="utf-8")
-            subprocess.run([zig, "c++", "-target", "x86-windows-gnu", "-O1", "-w", "-std=c++20", "main.cpp", "world_decode.cpp", "-o", "t.exe"], cwd=tmp, check=True)
+            subprocess.run([zig, "c++", "-target", "x86-windows-gnu", "-O1", "-w", "-std=c++20", "-I", str(ROOT / "port/app"), "main.cpp", "world_decode.cpp", "-o", "t.exe"], cwd=tmp, check=True)
             result = subprocess.run([str(tmp / "t.exe")], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual((result.returncode, result.stdout), (0, ""))
 

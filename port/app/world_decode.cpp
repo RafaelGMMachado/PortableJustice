@@ -44,7 +44,7 @@ public:
             const uint32_t window = (static_cast<uint32_t>(pair[0]) << 16 | pair[1]) << (position & 15) >> 16;
             int length = 1;
             while (length < 17 && number(last_, length) < static_cast<int32_t>(window >> (16 - length))) ++length;
-            if (length == 17) fail("textura do cenário: código inválido");
+            if (length == 17) fail("scenery texture: invalid code");
             position += static_cast<uint32_t>(length);
             const int symbol = symbols_[number(first_, length) + static_cast<int32_t>(window >> (16 - length))];
             previous = symbol < 0x100   ? static_cast<uint8_t>(symbol)

@@ -91,7 +91,7 @@ class StepsTest(unittest.TestCase):
                                          "--dump", str(dump)], capture_output=True, text=True, errors="replace", timeout=60)
                 self.assertEqual(result.returncode, 0, result.stderr[-500:])
                 memory = dump.read_bytes()
-            taken = int(re.search(r"(\d+) passos", result.stdout)[1])
+            taken = int(re.search(r"(\d+) steps", result.stdout)[1])
             clock, camera = memory[0x3F736C - RAM:][:4], struct.unpack_from("<3f", memory, 0x6BC900 - RAM)
             return taken, clock, camera
 

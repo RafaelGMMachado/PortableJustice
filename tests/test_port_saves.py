@@ -158,6 +158,18 @@ class SavesTest(unittest.TestCase):
         self.assertEqual(self.files(self.game / "recompdata" / "saves" / NAME), digests(save({0: (entry("e1l1b"), slot(1))})))
         self.assertFalse(self.mine.exists())
 
+    def test_the_folder_of_the_settings(self):
+        """`saves =` of the file of now; before the game opens for the first time after an update there is only the one of before."""
+        path = self.write(card({NAME: self.source}))
+        expected = digests(save({0: (entry("e1l1b"), slot(1))}))
+        for file, text, folder in (("configuracao.txt", "escala = 2\nsaves = antes\n", "antes"), ("settings.txt", "scale = 2\nsaves = agora\n", "agora")):
+            (self.game / file).write_text(text, encoding="utf-8")
+            self.assertEqual(self.run_tool(path, ["1", "1", "0"])[0], 0)
+            self.assertEqual(self.files(self.game / folder / NAME), expected)
+        self.assertFalse(self.mine.exists())
+        (self.game / "settings.txt").write_text("scale = 3\n", encoding="utf-8")
+        self.assertIn("há um erro em settings.txt, linha 1", self.run_tool(path, ["1", "1", "0"])[1])
+
     def test_nothing_changes_when_it_cannot(self):
         good = card({NAME: self.source})
         head = bytearray(good)
@@ -230,18 +242,24 @@ class SavesTest(unittest.TestCase):
             (disc / name).write_bytes(name.encode())
         program.write_bytes(b"um")
         names = lambda: {str(path.relative_to(out)).replace("\\", "/") for path in out.rglob("*") if path.is_file()}
-        usual = {package.GAME, package.IMPORTER, package.PACKER, "controles_padrao.cfg", "LICENSE.txt", "LICENCAS-DE-TERCEIROS.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portugues.txt"}
+        usual = {package.GAME, package.IMPORTER, package.PACKER, "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"}
         package.package(out, None, program, self.tool, self.tool)
         self.assertEqual(names(), usual)
         self.assertTrue((out / "saves").is_dir())
         self.assertIn("não tem os arquivos do disco", (out / "LEIA-ME.txt").read_text(encoding="utf-8"))
-        own = {"saves/x": b"progresso", "configuracao.txt": b"janela = 640x480", "controles.cfg": b"meus"}
+        own = {"saves/x": b"progresso", "settings.txt": b"window = 640x480", "controls.cfg": b"meus"}
         for name, data in own.items():
             (out / name).write_bytes(data)
         program.write_bytes(b"dois, mais novo")
         package.package(out, disc, program, self.tool, self.tool)
-        self.assertEqual(names(), usual | set(own) | {"disco/SLUS_213.04;1", "disco/SYSTEM.CNF;1", "disco/GAME/DATA/A.LMP;1"})
+        self.assertEqual(names(), usual | set(own) | {"disc/SLUS_213.04;1", "disc/SYSTEM.CNF;1", "disc/GAME/DATA/A.LMP;1"})
         self.assertEqual((out / package.GAME).read_bytes(), b"dois, mais novo")
+        # Over a folder of before, with names in Portuguese: the disc is not copied again, and what the package brought goes away.
+        (out / "disc").rename(out / "disco"), (out / "disco/marca").write_bytes(b"x")
+        for name in package.OLD:
+            (out / name).write_bytes(b"velho")
+        package.package(out, None, program, self.tool, self.tool)
+        self.assertEqual(names(), usual | set(own) | {"disc/marca", "disc/SLUS_213.04;1", "disc/SYSTEM.CNF;1", "disc/GAME/DATA/A.LMP;1"})
         for name, data in own.items():
             self.assertEqual((out / name).read_bytes(), data)
         (disc / "SYSTEM.CNF;1").unlink()

@@ -97,7 +97,7 @@ Image* icon(int index, bool unlocked) {
         makePanel();
         int count = 0;
         for (int i = 0; i < kAchievementCount; ++i) count = std::max(count, kAchievements[i].icon + 1);
-        if ((kIcons + 2 * count) * sizeof(Image) > kImagesSize) fail("conquistas: ícones demais");
+        if ((kIcons + 2 * count) * sizeof(Image) > kImagesSize) fail("achievements: too many icons");
         for (int i = 0; i < count; ++i) {
             const uint8_t* const dots = reinterpret_cast<const uint8_t*>(kAchievementIcons[i] + 256);
             uint32_t gray[256];

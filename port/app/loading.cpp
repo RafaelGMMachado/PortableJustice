@@ -57,7 +57,7 @@ int32_t FUN_0034f220(int32_t id, int32_t) {
     if (!g_game) {
         g_game = ConvertThreadToFiberEx(nullptr, FIBER_FLAG_FLOAT_SWITCH);
         g_screen = CreateFiberEx(0x10000, 0x100000, FIBER_FLAG_FLOAT_SWITCH, screen, nullptr);
-        if (!g_game || !g_screen) fail("não consegui criar a tela de carga");
+        if (!g_game || !g_screen) fail("could not create the loading screen");
     }
     g_running = true;
     g_bytes = 0;

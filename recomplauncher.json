@@ -29,147 +29,147 @@
     "opens": "game"
   },
   "config": [
-    { "id": "main", "format": "ini", "file": [{ "path": "{data}/configuracao.txt" }] }
+    { "id": "main", "format": "ini", "file": [{ "path": "{data}/settings.txt" }] }
   ],
   "settings": [
     {
       "id": "fullscreen", "label": "Screen Mode", "group": "Display",
       "help": "Borderless is a window as large as the screen. Alt+Enter or F11 switches while playing.",
       "choices": [
-        { "label": "Borderless", "set": { "tela_cheia": "sim" } },
-        { "label": "Window", "set": { "tela_cheia": "nao" } }
+        { "label": "Borderless", "set": { "fullscreen": "yes" } },
+        { "label": "Window", "set": { "fullscreen": "no" } }
       ],
-      "defaults": { "tela_cheia": "sim" }
+      "defaults": { "fullscreen": "yes" }
     },
     {
       "id": "window", "label": "Window Size", "group": "Display",
       "choices": [
-        { "label": "1280 x 720", "set": { "janela": "1280x720" } },
-        { "label": "1600 x 900", "set": { "janela": "1600x900" } },
-        { "label": "1920 x 1080", "set": { "janela": "1920x1080" } },
-        { "label": "2560 x 1440", "set": { "janela": "2560x1440" } }
+        { "label": "1280 x 720", "set": { "window": "1280x720" } },
+        { "label": "1600 x 900", "set": { "window": "1600x900" } },
+        { "label": "1920 x 1080", "set": { "window": "1920x1080" } },
+        { "label": "2560 x 1440", "set": { "window": "2560x1440" } }
       ],
-      "defaults": { "janela": "1280x720" },
-      "when": { "tela_cheia": "nao" }
+      "defaults": { "window": "1280x720" },
+      "when": { "fullscreen": "no" }
     },
     {
       "id": "aspect", "label": "Aspect Ratio", "group": "Display",
       "help": "Wider pictures show more of the sides. The scenes of the story are 16:9, and some menus stay in 4:3.",
       "choices": [
-        { "label": "Screen", "set": { "proporcao": "auto" } },
-        { "label": "4:3", "set": { "proporcao": "4:3" } },
-        { "label": "16:10", "set": { "proporcao": "16:10" } },
-        { "label": "16:9", "set": { "proporcao": "16:9" } },
-        { "label": "21:9", "set": { "proporcao": "21:9" } },
-        { "label": "32:9", "set": { "proporcao": "32:9" } }
+        { "label": "Screen", "set": { "aspect": "auto" } },
+        { "label": "4:3", "set": { "aspect": "4:3" } },
+        { "label": "16:10", "set": { "aspect": "16:10" } },
+        { "label": "16:9", "set": { "aspect": "16:9" } },
+        { "label": "21:9", "set": { "aspect": "21:9" } },
+        { "label": "32:9", "set": { "aspect": "32:9" } }
       ],
-      "defaults": { "proporcao": "auto" }
+      "defaults": { "aspect": "auto" }
     },
     {
       "id": "resolution", "label": "Resolution", "group": "Graphics",
       "help": "What the game draws at, in times the PlayStation 2's. Auto follows your screen.",
       "choices": [
-        { "label": "Auto", "set": { "escala": "auto" } },
-        { "label": "1x", "set": { "escala": "1" } },
-        { "label": "2x", "set": { "escala": "2" } },
-        { "label": "4x", "set": { "escala": "4" } },
-        { "label": "8x", "set": { "escala": "8" } }
+        { "label": "Auto", "set": { "scale": "auto" } },
+        { "label": "1x", "set": { "scale": "1" } },
+        { "label": "2x", "set": { "scale": "2" } },
+        { "label": "4x", "set": { "scale": "4" } },
+        { "label": "8x", "set": { "scale": "8" } }
       ],
-      "defaults": { "escala": "auto" }
+      "defaults": { "scale": "auto" }
     },
     {
       "id": "sharpness", "label": "Sharpness", "group": "Graphics",
-      "slider": { "key": "nitidez", "min": 0, "max": 1, "step": 0.05, "format": "%.2f" },
-      "defaults": { "nitidez": "0.3" }
+      "slider": { "key": "sharpness", "min": 0, "max": 1, "step": 0.05, "format": "%.2f" },
+      "defaults": { "sharpness": "0.3" }
     },
     {
       "id": "framerate", "label": "Frame Rate", "group": "Display",
       "help": "The game always runs at 60 steps per second. The rest are pictures in between.",
       "choices": [
-        { "label": "Screen", "set": { "quadros": "auto" } },
-        { "label": "60", "set": { "quadros": "60" } },
-        { "label": "120", "set": { "quadros": "120" } },
-        { "label": "144", "set": { "quadros": "144" } },
-        { "label": "240", "set": { "quadros": "240" } },
-        { "label": "No Limit", "set": { "quadros": "livre" } }
+        { "label": "Screen", "set": { "framerate": "auto" } },
+        { "label": "60", "set": { "framerate": "60" } },
+        { "label": "120", "set": { "framerate": "120" } },
+        { "label": "144", "set": { "framerate": "144" } },
+        { "label": "240", "set": { "framerate": "240" } },
+        { "label": "No Limit", "set": { "framerate": "unlimited" } }
       ],
-      "defaults": { "quadros": "auto" }
+      "defaults": { "framerate": "auto" }
     },
     {
       "id": "vsync", "label": "V-Sync", "group": "Display",
       "help": "Waits for the screen, which then never shows two pictures at once. It also keeps the frame rate at the screen's.",
       "choices": [
-        { "label": "On", "set": { "vsync": "sim" } },
-        { "label": "Off", "set": { "vsync": "nao" } }
+        { "label": "On", "set": { "vsync": "yes" } },
+        { "label": "Off", "set": { "vsync": "no" } }
       ],
-      "defaults": { "vsync": "sim" }
+      "defaults": { "vsync": "yes" }
     },
     {
       "id": "trail", "label": "Motion Trail", "group": "Graphics",
       "help": "The trail of the last picture when the camera moves closer or away.",
       "choices": [
-        { "label": "On", "set": { "rastro": "sim" } },
-        { "label": "Off", "set": { "rastro": "nao" } }
+        { "label": "On", "set": { "motion_trail": "yes" } },
+        { "label": "Off", "set": { "motion_trail": "no" } }
       ],
-      "defaults": { "rastro": "sim" }
+      "defaults": { "motion_trail": "yes" }
     },
     {
       "id": "heat", "label": "Heat Haze", "group": "Graphics",
       "help": "The hot air that shakes what is behind it.",
       "choices": [
-        { "label": "On", "set": { "calor": "sim" } },
-        { "label": "Off", "set": { "calor": "nao" } }
+        { "label": "On", "set": { "heat_haze": "yes" } },
+        { "label": "Off", "set": { "heat_haze": "no" } }
       ],
-      "defaults": { "calor": "sim" }
+      "defaults": { "heat_haze": "yes" }
     },
     {
       "id": "lighting", "label": "Enhanced Lighting", "group": "Graphics",
       "help": "Not in the original game: explosions and glows light up what is near them.",
       "choices": [
-        { "label": "On", "set": { "iluminacao": "sim" } },
-        { "label": "Off", "set": { "iluminacao": "nao" } }
+        { "label": "On", "set": { "lighting": "yes" } },
+        { "label": "Off", "set": { "lighting": "no" } }
       ],
-      "defaults": { "iluminacao": "nao" }
+      "defaults": { "lighting": "no" }
     },
     {
       "id": "voice", "label": "Voice Volume", "group": "Sound",
       "help": "On top of the effects volume, which is in the game's own options. The scenes of the story don't change.",
-      "slider": { "key": "falas", "min": 0, "max": 100, "step": 10, "format": "%.0f" },
-      "defaults": { "falas": "100" }
+      "slider": { "key": "voice_volume", "min": 0, "max": 100, "step": 10, "format": "%.0f" },
+      "defaults": { "voice_volume": "100" }
     },
     {
       "id": "buttons", "label": "Button Icons", "group": "Controls",
       "help": "The buttons shown in the game's texts. Auto follows what you used last. To change the buttons, open Options, Controls in the game.",
       "choices": [
-        { "label": "Auto", "set": { "botoes": "auto" } },
-        { "label": "PlayStation 2", "set": { "botoes": "ps2" } },
-        { "label": "Keyboard", "set": { "botoes": "teclado" } },
-        { "label": "Xbox", "set": { "botoes": "xbox" } },
-        { "label": "PlayStation", "set": { "botoes": "playstation" } }
+        { "label": "Auto", "set": { "button_icons": "auto" } },
+        { "label": "PlayStation 2", "set": { "button_icons": "ps2" } },
+        { "label": "Keyboard", "set": { "button_icons": "keyboard" } },
+        { "label": "Xbox", "set": { "button_icons": "xbox" } },
+        { "label": "PlayStation", "set": { "button_icons": "playstation" } }
       ],
-      "defaults": { "botoes": "auto" }
+      "defaults": { "button_icons": "auto" }
     },
     {
       "id": "language", "label": "Language", "group": "Game",
       "help": "The language of the game's texts. Voices stay in English. Spanish, German, French and Italian are the ones in the disc, and what it does not translate stays in English too.",
       "choices": [
-        { "label": "English", "set": { "idioma": "ingles" } },
-        { "label": "Español", "set": { "idioma": "espanhol" } },
-        { "label": "Deutsch", "set": { "idioma": "alemao" } },
-        { "label": "Français", "set": { "idioma": "frances" } },
-        { "label": "Italiano", "set": { "idioma": "italiano" } },
-        { "label": "Português", "set": { "idioma": "portugues" } }
+        { "label": "English", "set": { "language": "english" } },
+        { "label": "Español", "set": { "language": "spanish" } },
+        { "label": "Deutsch", "set": { "language": "german" } },
+        { "label": "Français", "set": { "language": "french" } },
+        { "label": "Italiano", "set": { "language": "italian" } },
+        { "label": "Português", "set": { "language": "portuguese" } }
       ],
-      "defaults": { "idioma": "ingles" }
+      "defaults": { "language": "english" }
     },
     {
       "id": "single", "label": "One Controller", "group": "Controls",
       "help": "Who plays with the controller when there is only one. Player 1 always has the keyboard, and Player 2 joins with Start.",
       "choices": [
-        { "label": "Player 1", "set": { "controle_unico": "jogador1" } },
-        { "label": "Player 2", "set": { "controle_unico": "jogador2" } }
+        { "label": "Player 1", "set": { "one_controller": "player1" } },
+        { "label": "Player 2", "set": { "one_controller": "player2" } }
       ],
-      "defaults": { "controle_unico": "jogador1" }
+      "defaults": { "one_controller": "player1" }
     }
   ],
   "saves": ["{data}/saves"],

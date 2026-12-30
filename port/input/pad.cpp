@@ -155,55 +155,55 @@ bool PadConfig::parse(const std::string& text, std::vector<std::string>& errors)
     std::istringstream in(text);
     std::string raw;
     int number = 0;
-    auto bad = [&](const std::string& why) { errors.push_back("linha " + std::to_string(number) + ": " + why); };
+    auto bad = [&](const std::string& why) { errors.push_back("line " + std::to_string(number) + ": " + why); };
     while (std::getline(in, raw)) {
         ++number;
         const size_t hash = raw.find('#');
         const std::string line = trim(hash == std::string::npos ? raw : raw.substr(0, hash));
         if (line.empty()) continue;
         const size_t eq = line.find('=');
-        if (eq == std::string::npos) { bad("falta '='"); continue; }
+        if (eq == std::string::npos) { bad("'=' is missing"); continue; }
         const std::string lhs = trim(line.substr(0, eq)), rhs = trim(line.substr(eq + 1));
         std::istringstream words(lhs);
         std::string kind, name, extra;
         words >> kind >> name;
-        if (words >> extra) { bad("texto sobrando antes do '='"); continue; }
+        if (words >> extra) { bad("extra text before the '='"); continue; }
         kind = upper(kind);
         if (name.empty()) {  // "deadzone = 0.3"
             char* end = nullptr;
             const double value = std::strtod(rhs.c_str(), &end);
-            if (rhs.empty() || *end) { bad("valor numérico inválido"); continue; }
+            if (rhs.empty() || *end) { bad("invalid number"); continue; }
             if (upper(kind) == "DEADZONE") {
-                if (value < 0 || value >= 1) bad("deadzone deve estar em [0, 1)");
+                if (value < 0 || value >= 1) bad("deadzone has to be in [0, 1)");
                 else deadzone = value;
             } else if (upper(kind) == "TRIGGER_THRESHOLD") {
-                if (value < 0 || value > 255) bad("trigger_threshold deve estar em [0, 255]");
+                if (value < 0 || value > 255) bad("trigger_threshold has to be in [0, 255]");
                 else trigger_threshold = int(value);
             } else {
-                bad("chave desconhecida '" + kind + "'");
+                bad("unknown key '" + kind + "'");
             }
             continue;
         }
         const Target target = target_from_name(rhs);
-        if (target == Target::None) { bad("destino desconhecido '" + rhs + "'"); continue; }
+        if (target == Target::None) { bad("unknown target '" + rhs + "'"); continue; }
         if (kind == "KEY") {
             const int vk = vk_from_name(name);
-            if (vk < 0) bad("tecla desconhecida '" + name + "'");
+            if (vk < 0) bad("unknown keyboard key '" + name + "'");
             else keys.push_back({vk, target});
         } else if (kind == "XINPUT") {
             const std::string u = upper(name);
             if (u == "LTRIGGER" || u == "RTRIGGER") {
-                if (button_of(target) == 0 || pressure_index(button_of(target)) < 0) bad("gatilho precisa de um botão com pressão");
+                if (button_of(target) == 0 || pressure_index(button_of(target)) < 0) bad("a trigger needs a button with pressure");
                 else (u == "LTRIGGER" ? left_trigger : right_trigger) = target;
                 continue;
             }
             const NamedMask* found = nullptr;
             for (const NamedMask& m : kXInputButtons)
                 if (u == m.name) found = &m;
-            if (!found) bad("botão XInput desconhecido '" + name + "'");
+            if (!found) bad("unknown XInput button '" + name + "'");
             else xinput_buttons.push_back({found->mask, target});
         } else {
-            bad("tipo desconhecido '" + kind + "' (use key ou xinput)");
+            bad("unknown type '" + kind + "' (use key or xinput)");
         }
     }
     return errors.empty();

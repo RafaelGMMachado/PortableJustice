@@ -57,7 +57,7 @@ input::PadState padFrom(const std::string& text) {
     for (std::string name; std::getline(names, name, ',');) {
         using input::Target;
         const Target target = input::target_from_name(name);
-        if (target == Target::None) fail("controle: não conheço %s", name.c_str());
+        if (target == Target::None) fail("controller: unknown: %s", name.c_str());
         if (target >= Target::LStickUp) {
             const int which = static_cast<int>(target) - static_cast<int>(Target::LStickUp);
             uint8_t* const axis[] = {&pad.ly, &pad.ly, &pad.lx, &pad.lx, &pad.ry, &pad.ry, &pad.rx, &pad.rx};
@@ -118,18 +118,18 @@ void readControls(const std::filesystem::path& controls, input::PadConfig (&conf
     std::ifstream file(controls);
     std::stringstream text;
     text << file.rdbuf();
-    if (!file) fail("controles: não consegui abrir %s", controls.string().c_str());
+    if (!file) fail("controls: could not open %s", controls.string().c_str());
     // Uma cópia do texto para cada lado, com as linhas do outro em branco: o número da linha nos erros continua certo.
     std::string sides[2], line;
     for (int only = -1; std::getline(text, line);) {
         const std::string name = line.substr(0, line.find_last_not_of(" \t\r") + 1);
         const bool title = !name.empty() && name[0] == '[';
-        if (title) only = name == "[menus]" ? 0 : name == "[personagens]" ? 1 : (fail("controles: não conheço %s", name.c_str()), -1);
+        if (title) only = name == "[menus]" ? 0 : name == "[heroes]" || name == "[personagens]" ? 1 : (fail("controls: unknown: %s", name.c_str()), -1);
         for (int side = 0; side < 2; ++side) sides[side] += (title || (only >= 0 && only != side) ? "" : line) + "\n";
     }
     for (int side = 0; side < 2; ++side) {
         std::vector<std::string> errors;
-        if (!configs[side].parse(sides[side], errors)) fail("controles: %s", errors[0].c_str());
+        if (!configs[side].parse(sides[side], errors)) fail("controls: %s", errors[0].c_str());
     }
 }
 
@@ -219,13 +219,13 @@ void keepOptions(const Options& options) {
     const std::string before = controlsText(g_configs[1], g_configs[0]), now = controlsText(options.configs[1], options.configs[0]);
     if (now != before) g_configs[0] = options.configs[0], g_configs[1] = options.configs[1], escapeUsed(), buttonsChanged();
     if (!g_optionsPrefix.empty()) {
-        std::ofstream(g_optionsPrefix + "controles.cfg", std::ios::binary) << now;
-        std::ofstream(g_optionsPrefix + "configuracao.txt", std::ios::binary) << settingsText(kSettingsText, g_settings);
+        std::ofstream(g_optionsPrefix + "controls.cfg", std::ios::binary) << now;
+        std::ofstream(g_optionsPrefix + "settings.txt", std::ios::binary) << settingsText(kSettingsText, g_settings);
         input::PadConfig again[2];
-        readControls(g_optionsPrefix + "controles.cfg", again);
-        if (controlsText(again[1], again[0]) != now) fail("os controles gravados não voltam iguais");
+        readControls(g_optionsPrefix + "controls.cfg", again);
+        if (controlsText(again[1], again[0]) != now) fail("the controls do not read back the same");
     } else if (!saveOptions(g_settings, now != before ? &g_configs[1] : nullptr, &g_configs[0])) {
-        MessageBoxW(g_window, L"Não consegui gravar as opções. Elas valem só até fechar o jogo.", L"Portable Justice", MB_OK | MB_ICONWARNING);
+        MessageBoxW(g_window, L"Could not write the options. They only last until the game is closed.", L"Portable Justice", MB_OK | MB_ICONWARNING);
     }
 }
 
@@ -274,7 +274,7 @@ void openWindow(const std::filesystem::path& controls, const Settings& settings)
     AdjustWindowRect(&area, kFrame, FALSE);
     g_window = CreateWindowA("JLH", "Portable Justice", kFrame | (settings.placed || settings.maximized ? 0 : WS_VISIBLE), CW_USEDEFAULT, CW_USEDEFAULT, area.right - area.left,
                              area.bottom - area.top, nullptr, nullptr, kind.hInstance, nullptr);
-    if (!g_window) fail("a janela não abriu");
+    if (!g_window) fail("the window did not open");
     if (settings.placed || settings.maximized) {
         WINDOWPLACEMENT place = {sizeof place};
         GetWindowPlacement(g_window, &place);

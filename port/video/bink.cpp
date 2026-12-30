@@ -15,7 +15,7 @@
 namespace jlh::video {
 
 namespace {
-[[noreturn]] void broken(const char* what) { throw std::runtime_error(std::string("vídeo Bink estragado: ") + what); }
+[[noreturn]] void broken(const char* what) { throw std::runtime_error(std::string("damaged Bink movie: ") + what); }
 }  // namespace
 
 // Bits do menos para o mais significativo; depois do fim, erro.
@@ -36,7 +36,7 @@ public:
     }
     void skip(size_t count) {
         at_ += count;
-        if (at_ > end_) broken("acabou antes da hora");
+        if (at_ > end_) broken("it ended too soon");
     }
     int withSign(int value) { return value && one() ? -value : value; }
     void align32() { at_ = std::min(end_, (at_ + 31) & ~size_t{31}); }
@@ -50,7 +50,7 @@ private:
 namespace {
 
 uint32_t word(const std::vector<uint8_t>& file, size_t at) {
-    if (at + 4 > file.size()) broken("cabeçalho");
+    if (at + 4 > file.size()) broken("header");
     uint32_t value;
     std::memcpy(&value, &file[at], 4);
     return value;
@@ -101,7 +101,7 @@ struct Walk {
             if (kind == 1) {
                 mode[at] = 2;
                 for (int k = 0; k < 3; ++k) {
-                    if (last == 128) broken("coeficientes demais");
+                    if (last == 128) broken("too many coefficients");
                     add(i += 4, 2);
                 }
             } else if (kind == 3) {
@@ -112,7 +112,7 @@ struct Walk {
                 else index[at] = mode[at] = 0, ++at;
                 for (int k = 0; k < 4; ++k, ++i) {
                     if (bits.one()) {
-                        if (!first) broken("coeficientes demais");
+                        if (!first) broken("too many coefficients");
                         index[--first] = i, mode[first] = 3;
                     } else if (!found(i)) return;
                 }
@@ -129,7 +129,7 @@ void readBlock(Bits& bits, int32_t (&block)[64], int first, const uint32_t (&qua
     int found[64], total = 0;
     for (int plane = static_cast<int>(bits.get(4)) - 1; plane >= 0; --plane)
         walk.pass(bits, [&](int i) {
-            if (total == 63) broken("coeficientes demais");
+            if (total == 63) broken("too many coefficients");
             const int value = static_cast<int>(bits.get(plane) | 1u << plane);
             block[kScan[i]] = bits.one() ? -value : value;
             found[total++] = i;
@@ -155,7 +155,7 @@ void readResidue(Bits& bits, int32_t (&block)[64]) {
             if (--left < 0) return;
         }
         walk.pass(bits, [&](int i) {
-            if (total == 64) broken("coeficientes demais");
+            if (total == 64) broken("too many coefficients");
             found[total++] = kScan[i];
             block[kScan[i]] = bits.one() ? -bit : bit;
             return --left >= 0;
@@ -223,7 +223,7 @@ void BinkMovie::readTypes(Bits& bits, Bundle& bundle) {
         if (value < 12) bundle.values.push_back(last = static_cast<int16_t>(value));
         else bundle.values.insert(bundle.values.end(), kRepeats[value - 12], last);
     }
-    if (bundle.values.size() != total) broken("tipos de bloco demais");
+    if (bundle.values.size() != total) broken("too many block types");
 }
 
 void BinkMovie::readColors(Bits& bits, Bundle& bundle) {
@@ -255,7 +255,7 @@ void BinkMovie::readPlane(Bits& bits, int which) {
     }
     const auto value = [&](Source source) -> int {
         Bundle& bundle = bundles_[source];
-        if (bundle.used >= bundle.values.size()) broken("faltam valores");
+        if (bundle.used >= bundle.values.size()) broken("missing values");
         return bundle.values[bundle.used++];
     };
     const auto bulk = [&](Source source, const auto& read, const auto& same) {  // um valor só, ou um por um
@@ -302,7 +302,7 @@ void BinkMovie::readPlane(Bits& bits, int which) {
             uint8_t* const to = &plane.pixels[static_cast<size_t>(8 * (row * stride + column))];
             const auto copy = [&](int x, int y) {
                 x += 8 * column, y += 8 * row;
-                if (x < 0 || y < 0 || x > 8 * (columns - 1) || y > 8 * (rows - 1)) broken("movimento para fora da imagem");
+                if (x < 0 || y < 0 || x > 8 * (columns - 1) || y > 8 * (rows - 1)) broken("movement out of the picture");
                 const uint8_t* const from = &old.pixels[static_cast<size_t>(y * stride + x)];
                 for (int i = 0; i < 8; ++i) std::memcpy(to + i * stride, from + i * stride, 8);
             };
@@ -319,7 +319,7 @@ void BinkMovie::readPlane(Bits& bits, int which) {
                     int filled = 0;
                     while (filled < 63) {
                         const int run = value(kRuns) + 1;
-                        if ((filled += run) > 64) broken("repetição longa demais");
+                        if ((filled += run) > 64) broken("repetition too long");
                         const bool same = bits.one();
                         const int color = same ? value(kColors) : 0;
                         for (int i = 0; i < run; ++i) block[*order++] = same ? color : value(kColors);
@@ -342,7 +342,7 @@ void BinkMovie::readPlane(Bits& bits, int which) {
                 case kRaw:
                     for (int32_t& pixel : block) pixel = value(kColors);
                     break;
-                default: broken("tipo de bloco");
+                default: broken("block type");
                 }
             };
             const auto each = [&](const auto& what) {
@@ -357,7 +357,7 @@ void BinkMovie::readPlane(Bits& bits, int which) {
             case kBig:  // um bloco de 8x8 esticado para 16x16; na linha de baixo ele já foi feito
                 if (!(row & 1) && !(column & 1)) {
                     make(value(kBigTypes));
-                    if (row + 1 >= rows || column + 1 >= columns) broken("bloco grande na borda");
+                    if (row + 1 >= rows || column + 1 >= columns) broken("large block at the edge");
                     for (int y = 0; y < 16; ++y)
                         for (int x = 0; x < 16; ++x) to[y * stride + x] = static_cast<uint8_t>(block[y / 2 * 8 + x / 2]);
                 }
@@ -394,7 +394,7 @@ BinkMovie::BinkMovie(std::vector<uint8_t> file)
     : BinkMovie(file.size(), [kept = std::make_shared<const std::vector<uint8_t>>(std::move(file))](size_t at, size_t count, uint8_t* to) { std::memcpy(to, kept->data() + at, count); }) {}
 
 std::vector<uint8_t> BinkMovie::part(size_t at, size_t count) const {
-    if (at > size_ || count > size_ - at) broken("arquivo cortado");
+    if (at > size_ || count > size_ - at) broken("the file ends too soon");
     std::vector<uint8_t> out(count);
     if (count) read_(at, count, out.data());
     return out;
@@ -402,17 +402,17 @@ std::vector<uint8_t> BinkMovie::part(size_t at, size_t count) const {
 
 BinkMovie::BinkMovie(size_t size, Read read) : size_(size), read_(std::move(read)) {
     std::vector<uint8_t> file = part(0, std::min<size_t>(size_, 44));
-    if (word(file, 0) != 0x694B4942) broken("não é um BIKi");
+    if (word(file, 0) != 0x694B4942) broken("it is not a BIKi");
     const uint32_t frames = word(file, 8), tracks = word(file, 40);
     width_ = static_cast<int>(word(file, 20)), height_ = static_cast<int>(word(file, 24));
     rate_ = static_cast<double>(word(file, 28)) / word(file, 32);
     if (width_ < 1 || height_ < 1 || width_ > 4096 || height_ > 4096 || !frames || frames > 1000000 || (tracks > 1 && tracks != kSurround) || !(rate_ > 0 && rate_ < 1000) || word(file, 36) & 0x120000)
-        broken("um formato que o jogo não usa");
+        broken("a format that the game does not use");
     file = part(0, std::min<size_t>(size_, 44 + 12 * size_t{tracks} + 4 * (size_t{frames} + 1)));
     for (uint32_t track = 0; track < tracks; ++track) {  // três listas, com uma linha por faixa: o maior pacote, o formato e o número
         const uint32_t format = word(file, 44 + 4 * (tracks + track));
         const int rate = static_cast<int>(format & 0xFFFF), channels = format >> 29 & 1 ? 2 : 1;
-        if (rate < 8000 || !(format >> 28 & 1) || (track && rate != audioRate_) || (tracks > 1 && channels != 1)) broken("um som que o jogo não usa");
+        if (rate < 8000 || !(format >> 28 & 1) || (track && rate != audioRate_) || (tracks > 1 && channels != 1)) broken("a sound that the game does not use");
         audioRate_ = rate, channels_ = tracks > 1 ? 2 : channels;
         audio_.emplace_back(rate, channels);
     }
@@ -420,7 +420,7 @@ BinkMovie::BinkMovie(size_t size, Read read) : size_(size), read_(std::move(read
     const size_t at = 44 + 12 * size_t{tracks};
     for (uint32_t i = 0; i <= frames; ++i) offsets_.push_back(word(file, at + 4 * i) & ~1u);
     for (uint32_t i = 0; i < frames; ++i)
-        if (offsets_[i] > offsets_[i + 1] || offsets_[i + 1] > size_) broken("a tabela de quadros");
+        if (offsets_[i] > offsets_[i + 1] || offsets_[i + 1] > size_) broken("the table of frames");
     for (size_t i = 0; i < 3; ++i) {
         Plane& plane = planes_[i];
         const int shift = i ? 1 : 0, block = i ? 16 : 8;
@@ -460,7 +460,7 @@ void BinkMovie::advance(std::vector<int16_t>& sound) {
     for (size_t track = 0; track < audio_.size(); ++track) {
         const size_t size = word(file, at);
         at += 4;
-        if (size > end - std::min(end, at)) broken("som maior do que o quadro");
+        if (size > end - std::min(end, at)) broken("sound larger than the frame");
         if (size > 4) audio_[track].decode(&file[at], size, audio_.size() > 1 ? waiting_[track] : sound);
         at += size;
     }

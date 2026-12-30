@@ -54,14 +54,14 @@ void describe(Pack& pack) {
     if (!fs::exists(file, error)) return;
     const char* wrong = nullptr;
     cJSON* data = nullptr;
-    if (const uintmax_t size = fs::file_size(file, error); error || size > 65536) wrong = "é grande demais";
+    if (const uintmax_t size = fs::file_size(file, error); error || size > 65536) wrong = "is too large";
     else {
         std::ifstream in(file, std::ios::binary);
         const std::string text{std::istreambuf_iterator<char>(in), {}};
         data = cJSON_ParseWithLength(text.c_str(), text.size() + 1);
-        if (!cJSON_IsObject(data)) wrong = "não dá para entender";
+        if (!cJSON_IsObject(data)) wrong = "is not clear";
     }
-    if (wrong) std::fprintf(stderr, "texturas: %s/pack.json %s; vale o nome da pasta\n", pack.folder.c_str(), wrong);
+    if (wrong) std::fprintf(stderr, "textures: %s/pack.json %s; the name of the folder is used\n", pack.folder.c_str(), wrong);
     const auto text = [&](const char* name, std::string& to, size_t most) {
         if (const cJSON* const item = cJSON_GetObjectItemCaseSensitive(data, name); cJSON_IsString(item) && *item->valuestring) to = plain(item->valuestring, most);
     };
@@ -119,7 +119,7 @@ void Packs::scan(const fs::path& folder, int depth, Files& to, size_t& seen) {
         std::vector<std::unique_ptr<Entry>>& same = to.byPixels[parsed.pixels];
         const auto twin = std::find_if(same.begin(), same.end(), [&](const auto& e) { return e->name.anyColors == parsed.anyColors && e->name.colors == parsed.colors; });
         if (twin != same.end()) {
-            std::fprintf(stderr, "texturas: %s: a mesma textura está em %s; vale este\n", utf8(folder / name).c_str(), utf8((*twin)->file).c_str());
+            std::fprintf(stderr, "textures: %s: the same texture is in %s; this one is used\n", utf8(folder / name).c_str(), utf8((*twin)->file).c_str());
             continue;
         }
         same.push_back(std::make_unique<Entry>());
@@ -140,7 +140,7 @@ void Packs::open(const fs::path& folder, const std::string& chosen) {
     } while (FindNextFileW(search, &item));
     FindClose(search);
     std::sort(names.begin(), names.end());
-    if (names.size() > kMostPacks) std::fprintf(stderr, "texturas: há %u pacotes; só valem os primeiros %u\n", static_cast<unsigned>(names.size()), static_cast<unsigned>(kMostPacks)), names.resize(kMostPacks);
+    if (names.size() > kMostPacks) std::fprintf(stderr, "textures: there are %u packs; only the first %u are used\n", static_cast<unsigned>(names.size()), static_cast<unsigned>(kMostPacks)), names.resize(kMostPacks);
     for (const std::wstring& name : names) {
         Pack pack;
         pack.folder = utf8(name), pack.place = folder / name;
@@ -152,9 +152,9 @@ void Packs::open(const fs::path& folder, const std::string& chosen) {
         files_.push_back(std::make_unique<Files>());
         size_t seen = 0;
         scan(pack.place, 0, *files_.back(), seen);
-        if (seen > kMostFiles) std::fprintf(stderr, "texturas: %s tem arquivos demais; os que passam de %u ficam de fora\n", pack.folder.c_str(), static_cast<unsigned>(kMostFiles));
+        if (seen > kMostFiles) std::fprintf(stderr, "textures: %s has too many files; the ones past %u are left out\n", pack.folder.c_str(), static_cast<unsigned>(kMostFiles));
         for (const auto& [pixels, entries] : files_.back()->byPixels) pack.files += entries.size();
-        std::printf("texturas: pacote %s, com %u imagens%s\n", pack.folder.c_str(), static_cast<unsigned>(pack.files), pack.on ? "" : " (desligado)");
+        std::printf("textures: pack %s, with %u images%s\n", pack.folder.c_str(), static_cast<unsigned>(pack.files), pack.on ? "" : " (off)");
     }
     for (size_t i = 0; i < found_.size(); ++i) files_[i]->pack = &found_[i];
     choose(chosen);
@@ -264,7 +264,7 @@ void Packs::trim(uint64_t now) {
         entry->state = Entry::idle, used_ -= entry->bytes, ++stats_.closed;
     }
     if (used_ + wanted_ > limit_ && !std::exchange(told_, true))
-        std::fprintf(stderr, "texturas: as que estão na tela passam do limite de %u MB; as que não cabem ficam como no jogo\n", static_cast<unsigned>(limit_ >> 20));
+        std::fprintf(stderr, "textures: the ones on the screen go past the limit of %u MB; those that do not fit stay as in the game\n", static_cast<unsigned>(limit_ >> 20));
     wanted_ = 0;
 }
 
@@ -315,11 +315,11 @@ void Packs::load(Entry& entry) {
     try {
         gs::PictureData data;
         wrong = readPicture(entry.file, entry.name.dds, room, data);
-        if (wrong.empty() && !room.full && !(picture = backend_.openPicture(data))) wrong = "a placa de vídeo não aceitou";
+        if (wrong.empty() && !room.full && !(picture = backend_.openPicture(data))) wrong = "the graphics card did not take it";
     } catch (const std::exception&) {  // num programa de 32 bits a memória acaba antes
-        wrong = "faltou memória";
+        wrong = "not enough memory";
     }
-    if (!wrong.empty()) std::fprintf(stderr, "texturas: %s ignorado: %s\n", utf8(entry.file).c_str(), wrong.c_str());
+    if (!wrong.empty()) std::fprintf(stderr, "textures: %s ignored: %s\n", utf8(entry.file).c_str(), wrong.c_str());
     const std::lock_guard lock(mutex_);
     if (picture) entry.picture = picture, entry.state = Entry::ready, ++stats_.loaded;
     else {
@@ -353,7 +353,7 @@ void Packs::work() {
         if (fs::exists(drawing.file, error)) continue;  // de outra vez; pode já ter sido mudado por quem faz o pacote
         fs::create_directories(drawing.file.parent_path(), error);
         if (writePng(drawing.file, drawing.width, drawing.height, drawing.rgba)) ++stats_.written;
-        else std::fprintf(stderr, "texturas: não consegui gravar %s\n", utf8(drawing.file).c_str());
+        else std::fprintf(stderr, "textures: could not write %s\n", utf8(drawing.file).c_str());
     }
     CoUninitialize();
 }

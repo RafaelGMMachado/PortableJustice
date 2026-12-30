@@ -128,7 +128,7 @@ class ConverterTest(unittest.TestCase):
             out = self.convert("rows", pack({"t.gdt": table(name, columns, ours), **other}), pack({"t.gdt": table(name, columns, theirs), "other.bin": b"no"}))
             self.assertIsInstance(out, bytes, out)
             self.assertEqual(unpack(out), {"t.gdt": table(name, columns, wanted), **other})
-        self.assertEqual(self.convert("rows", pack({"t.gdt": table("t", columns, ours)}), pack({"t.gdt": table("t", columns[:2], {"new": [None, None]})})), "tabela com outras colunas")
+        self.assertEqual(self.convert("rows", pack({"t.gdt": table("t", columns, ours)}), pack({"t.gdt": table("t", columns[:2], {"new": [None, None]})})), "table with other columns")
 
     def test_the_texts_of_another_language(self):
         """What tests/test_port_language.py uses in the game: they take the place of the English ones, but the ones that are missing."""
@@ -159,11 +159,11 @@ class ConverterTest(unittest.TestCase):
         self.assertNotIn(b"isPlatformPSP", amx)
         self.assertIn(b"simpleNewWorld\0", amx)
         without = pack_level({"e.lmp": pack({"level.amx": script(["setv"], [46, 48])})})
-        self.assertEqual(self.convert("script", pack_level({"e.lmp": pack(before)}), without), "script desconhecido")
+        self.assertEqual(self.convert("script", pack_level({"e.lmp": pack(before)}), without), "unknown script")
 
     def test_a_menu_of_another_game(self):
-        self.assertEqual(self.convert("menu", pack({"x.bin": b"x"})), "falta o menu inicial")
-        self.assertEqual(self.convert("menu", pack({"x.swb": b"FWS\5" + bytes(61)})), "menu inicial desconhecido")
+        self.assertEqual(self.convert("menu", pack({"x.bin": b"x"})), "missing the first menu")
+        self.assertEqual(self.convert("menu", pack({"x.swb": b"FWS\5" + bytes(61)})), "unknown first menu")
 
     @unittest.skipUnless(FOLDER.is_dir() and DISC.is_dir(), "sem a pasta do disco de PSP em JLH_PSP")
     def test_whole_levels(self):
@@ -382,7 +382,7 @@ class GameTest(unittest.TestCase):
         self.assertEqual((code, loaded[-2:]), (0, ["e1l6", "e1l7"]))
         code, _, _, text = asked.result()
         self.assertNotEqual(code, 0)
-        self.assertIn("Este save está numa fase que só existe na versão de PSP", text)
+        self.assertIn("This save is in a level that is only in the PSP version", text)
 
     @unittest.skipUnless(PSP.exists(), "sem o disco de PSP em JLH_PSP")
     def test_a_save_without_the_disc(self):
@@ -396,7 +396,7 @@ class GameTest(unittest.TestCase):
             self.assertEqual(code, 0, text[-500:])
             code, text = play(1500, START + "560:CROSS 566: 660:DOWN 666: " + crosses(760, 1100))
         self.assertNotEqual(code, 0)
-        self.assertIn("Este save está numa fase que só existe na versão de PSP", text)
+        self.assertIn("This save is in a level that is only in the PSP version", text)
 
     @unittest.skipUnless(PSP.exists(), "sem o disco de PSP em JLH_PSP")
     def test_the_challenges(self):

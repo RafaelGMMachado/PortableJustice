@@ -106,7 +106,7 @@ void keepOld(const fs::path& path) {
     const fs::path folder = g_root / "backup" / path.parent_path().filename();
     fs::create_directories(folder, error);
     fs::copy_file(path, folder / path.filename(), fs::copy_options::overwrite_existing, error);
-    if (error) std::fprintf(stderr, "save: sem cópia de segurança de %s\n", path.filename().string().c_str());
+    if (error) std::fprintf(stderr, "save: no backup of %s\n", path.filename().string().c_str());
 }
 
 bool close() {

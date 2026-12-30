@@ -79,7 +79,7 @@ void vblank() {
     struct Slot { int32_t busy, list, arg, frame; };
     Slot* const slots = &at<Slot>(0x004D5B90);
     int32_t &shown = word(0x004D5BB0), &current = word(0x004D5BB4), best = 0x7FFFFFFF, pick = -1;
-    if (call<int32_t>(0x0031C5A0)) fail("vblank do modo de vídeo alternativo: sem versão nativa");
+    if (call<int32_t>(0x0031C5A0)) fail("vblank of the other video mode: no native version");
     for (int i = 0; i < 2; ++i)
         if (shown < slots[i].frame && slots[i].frame < best) best = slots[i].frame, pick = i;
     if (pick >= 0) {
@@ -117,7 +117,7 @@ void withPicture(std::function<void(const uint32_t*)> show) {
 void savePicture(const std::string& path) {
     withPicture([path](const uint32_t* pixels) {
         FILE* file = std::fopen(path.c_str(), "wb");
-        if (!file) fail("não abre %s", path.c_str());
+        if (!file) fail("cannot open %s", path.c_str());
         std::fprintf(file, "P6\n640 448\n255\n");
         for (int i = 0; i < 640 * 448; ++i) {
             const uint8_t rgb[3] = {static_cast<uint8_t>(pixels[i] >> 16), static_cast<uint8_t>(pixels[i] >> 8), static_cast<uint8_t>(pixels[i])};
@@ -145,7 +145,7 @@ void saveLarge(const std::string& path) {
     g_video.gs->run([path, region = g_video.shownRegion()](gs::Gs& gs) {
         const std::vector<uint32_t> pixels = gs.picture(region);
         FILE* file = std::fopen(path.c_str(), "wb");
-        if (!file) fail("não abre %s", path.c_str());
+        if (!file) fail("cannot open %s", path.c_str());
         std::fprintf(file, "P6\n%d %d\n255\n", 640 * g_video.scale, region.y1 * g_video.scale);
         for (const uint32_t pixel : pixels) std::fwrite(&pixel, 1, 3, file);
         std::fclose(file);
@@ -154,14 +154,14 @@ void saveLarge(const std::string& path) {
 
 static int g_across = 0, g_down = 0;
 void saveWindow(const char* size) {
-    if (std::sscanf(size, "%dx%d", &g_across, &g_down) != 2 || g_across <= 0 || g_down <= 0) fail("--window espera LARGURAxALTURA");
+    if (std::sscanf(size, "%dx%d", &g_across, &g_down) != 2 || g_across <= 0 || g_down <= 0) fail("--window expects WIDTHxHEIGHT");
 }
 void saveScreen(const std::string& path) {
     if (!g_across) return;
     g_video.gs->run([path, region = g_video.shownRegion(), fit = g_video.fit()](gs::Gs& gs) {
         const std::vector<uint32_t> pixels = gs.screenshot(region, g_across, g_down, fit);
         FILE* file = std::fopen(path.c_str(), "wb");
-        if (!file) fail("não abre %s", path.c_str());
+        if (!file) fail("cannot open %s", path.c_str());
         std::fprintf(file, "P6\n%d %d\n255\n", g_across, g_down);
         for (const uint32_t pixel : pixels) std::fwrite(&pixel, 1, 3, file);
         std::fclose(file);
@@ -169,7 +169,7 @@ void saveScreen(const std::string& path) {
 }
 
 void reportMissing() {
-    for (const auto& [name, m] : g_missing) std::fprintf(stderr, "sem nativa: %s, %u vezes, a primeira em %08x\n", name.c_str(), m.count, m.caller);
+    for (const auto& [name, m] : g_missing) std::fprintf(stderr, "no native version: %s, %u times, the first at %08x\n", name.c_str(), m.count, m.caller);
 }
 
 }  // namespace jlh::app
@@ -195,7 +195,7 @@ void FlushCache(int32_t) {}
 int32_t PollSema(int32_t id) { return g_signals[id] > 0 ? --g_signals[id], id : -1; }
 int32_t WaitSema(int32_t id) {
     for (int i = 0; g_signals[id] <= 0; ++i) {
-        if (i > 4) fail("espera sem fim pelo semáforo %d", id);
+        if (i > 4) fail("endless wait for semaphore %d", id);
         vblank();
     }
     --g_signals[id];
@@ -245,7 +245,7 @@ int32_t dma_on_channel_done(int32_t) {
             if (Texture* t = n->texture) {
                 if (!t->page) {
                     call(0x001AEB60, t);
-                    if (!t->page) fail("sem lugar para a textura %p", static_cast<void*>(t));
+                    if (!t->page) fail("no room for texture %p", static_cast<void*>(t));
                     upload(*t);
                 }
                 place(*n);

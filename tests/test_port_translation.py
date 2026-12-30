@@ -22,7 +22,7 @@ from test_port_psp import unpack  # noqa: E402
 DISC = Path(os.environ.get("JLH_DISC", build.MAIN / "local-data/extracted-run1"))  # a copy of the repository uses the data of the main one
 GAME = Path(os.environ.get("JLH_GAME", ROOT / "local-data/build/game-app/game.exe"))
 SOURCE = Path(os.environ.get("JLH_TRANSLATION_SOURCE", ROOT / "port/app/translation.cpp"))
-FILE = Path(os.environ.get("JLH_TRANSLATION", ROOT / "port/languages/portugues.txt"))
+FILE = Path(os.environ.get("JLH_TRANSLATION", ROOT / "port/languages/portuguese.txt"))
 TEMP = os.environ.get("JLH_TMP")
 NEW = "ÀÂÃÇÊÍÔÕÚãõ"
 MARKS = re.compile(r"\$\w+\([^)]*\)|%[a-z]|<[^>]*>|\n")
@@ -173,7 +173,7 @@ def measure(name):
 def translation():
     """The texts of the game, and all the lines."""
     lines = [line.split("\t", 2) for line in FILE.read_text(encoding="utf-8").split("\n") if line and line[0] != "#"]
-    return {tuple(line[:2]): line[2].replace("\\n", "\n") for line in lines if line[0] not in ("idioma", "letras", "port")}, lines
+    return {tuple(line[:2]): line[2].replace("\\n", "\n") for line in lines if line[0] not in ("language", "letters", "port")}, lines
 
 
 def texts_of_the_port():
@@ -308,7 +308,7 @@ class LettersTest(unittest.TestCase):
         self.assertEqual(lump, before.replace(b"\x96\7\0\0rank \0", b"\x96\7\0\0" + rank + b"\0"))
 
     def test_a_wrong_file_says_where(self):
-        for text, line in (("idioma\tX\nuistrings\tgs3", "linha 2"), ("idioma\tX\nuistrings\tgs3\ta\nuistrings\tgs3\tb", "linha 3"), ("uistrings\tgs3\ta", "idioma")):
+        for text, line in (("language\tX\nuistrings\tgs3", "line 2"), ("language\tX\nuistrings\tgs3\ta\nuistrings\tgs3\tb", "line 3"), ("uistrings\tgs3\ta", "language")):
             with self.subTest(line):
                 wrong = self.folder / "wrong.txt"
                 wrong.write_text(text, encoding="utf-8")
@@ -389,13 +389,13 @@ class GameTest(unittest.TestCase):
         """A save made in English opens in Portuguese; there, the pages of the port are in it too, and the choice is kept."""
         saves = self.folder / "saves"
         saves.mkdir()
-        done = self.play("ingles", saves, 2050, press("CROSS", 200, *range(320, 1101, 60), *range(1240, 1701, 60)), "--do", "2000:19A118()")
+        done = self.play("english", saves, 2050, press("CROSS", 200, *range(320, 1101, 60), *range(1240, 1701, 60)), "--do", "2000:19A118()")
         self.assertEqual(done.returncode, 0, done.stderr[-500:])
         english = (saves / "ram").read_bytes()
         self.assertIn("Start New Game\0".encode("utf-16-le"), english)
         pad = press("CROSS", 200, 560) + press("DOWN", 660) + press("CROSS", *range(760, 1101, 60))
         pad += press("START", 1500) + press("DOWN", 1580, 1600, 1620) + press("CROSS", 1640) + press("UP", 1700, 1720) + press("RIGHT", 1740) + press("LEFT", 1755) + press("TRIANGLE", 1780)
-        done = self.play("portugues", saves, 1770, pad)
+        done = self.play("portuguese", saves, 1770, pad)
         self.assertEqual(done.returncode, 0, done.stderr[-500:])
         self.assertEqual([line.split()[2] for line in (done.stdout + done.stderr).splitlines() if line.startswith(b"Level loaded")], [b"intro:", b"e1l1a:"])
         ram = (saves / "ram").read_bytes()
@@ -404,16 +404,16 @@ class GameTest(unittest.TestCase):
             self.assertNotIn(f"{text}\0".encode("utf-16-le"), english)
         self.assertNotIn("Start New Game".encode("utf-16-le"), ram)
         self.assertIn("Menu de Opções\0".encode("latin-1"), ram)  # the heading of the page
-        done = self.play("portugues", saves, 1830, pad)
+        done = self.play("portuguese", saves, 1830, pad)
         self.assertEqual(done.returncode, 0, done.stderr[-500:])
-        self.assertIn("idioma = portugues\n", (saves / "configuracao.txt").read_text(encoding="utf-8").replace("\r", ""))
+        self.assertIn("language = portuguese\n", (saves / "settings.txt").read_text(encoding="utf-8").replace("\r", ""))
 
     def test_any_other_file(self):
         """The file is all there is to a language."""
         folder = self.folder / "languages"
         folder.mkdir()
-        (folder / "outra.txt").write_text("idioma\tOutra\nuistrings\tgs5\tVamos lá, irmão\n", encoding="utf-8")
-        (folder / "ruim.txt").write_text("idioma\tRuim\nuistrings\tgs5\n", encoding="utf-8")
+        (folder / "outra.txt").write_text("language\tOutra\nuistrings\tgs5\tVamos lá, irmão\n", encoding="utf-8")
+        (folder / "ruim.txt").write_text("language\tRuim\nuistrings\tgs5\n", encoding="utf-8")
 
         def one(language):
             saves = self.folder / language
@@ -427,24 +427,24 @@ class GameTest(unittest.TestCase):
         self.assertIn("Vamos lá, irmão\0".encode("utf-16-le"), ram)
         self.assertIn("Start New Game\0".encode("utf-16-le"), ram)  # what it lacks
         self.assertEqual(bad.returncode, 21)
-        self.assertIn("ruim.txt: linha 2", (bad.stdout + bad.stderr).decode("utf-8", "replace"))
+        self.assertIn("ruim.txt: line 2", (bad.stdout + bad.stderr).decode("utf-8", "replace"))
         self.assertNotEqual(unknown.returncode, 0)
 
     def test_beside_the_program(self):
-        """Opened as the player does, with the folder `languages` of the package: the names of the files are the ones `idioma` takes. Wrong on purpose, so that no window opens."""
+        """Opened as the player does, with the folder `languages` of the package: the names of the files are the ones `language` takes. Wrong on purpose, so that no window opens."""
         shutil.copy(GAME, self.folder / "game.exe")
-        shutil.copy(ROOT / "port/input/controls_default.cfg", self.folder / "controles_padrao.cfg")
+        shutil.copy(ROOT / "port/input/controls_default.cfg", self.folder / "default_controls.cfg")
         shutil.copytree(FILE.parent, self.folder / "languages")
-        shutil.copy(FILE, self.folder / "languages/portugues.txt")
-        (self.folder / "languages/ruim.txt").write_text("idioma\tRuim\nuistrings\tgs5\n", encoding="utf-8")
-        for number, (settings, said) in enumerate((("idioma = portugues\nescala = 3\n", "linha 2"), ("idioma = latim\nescala = 3\n", "linha 1"), ("idioma = ruim\n", "ruim.txt: linha 2"))):
+        shutil.copy(FILE, self.folder / "languages/portuguese.txt")
+        (self.folder / "languages/ruim.txt").write_text("language\tRuim\nuistrings\tgs5\n", encoding="utf-8")
+        for number, (settings, said) in enumerate((("language = portuguese\nscale = 3\n", "line 2"), ("language = latim\nscale = 3\n", "line 1"), ("language = ruim\n", "ruim.txt: line 2"))):
             with self.subTest(settings):
                 data = self.folder / f"data{number}"
                 data.mkdir()
-                (data / "configuracao.txt").write_text(settings, encoding="utf-8")
+                (data / "settings.txt").write_text(settings, encoding="utf-8")
                 done = subprocess.run([str(self.folder / "game.exe"), "--game", str(DISC), "--data", str(data)], env={**os.environ, "RECOMPLAUNCHER": "1"}, cwd=self.folder, timeout=60)
                 self.assertEqual(done.returncode, 21)
-                self.assertIn(said, (data / "jogo.log").read_text(encoding="utf-8"))
+                self.assertIn(said, (data / "game.log").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

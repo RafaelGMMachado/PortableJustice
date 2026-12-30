@@ -56,7 +56,7 @@ void start(BinkMovie& movie) {
 // Manda a imagem à memória de vídeo e a desenha no meio da tela, como o original.
 void draw(const BinkMovie& movie) {
     const uint32_t width = static_cast<uint32_t>(movie.width()), height = static_cast<uint32_t>(movie.height());
-    if (width > 1024 || height > 512) fail("vídeo grande demais: %ux%u", width, height);
+    if (width > 1024 || height > 512) fail("movie too large: %ux%u", width, height);
     if (!g_pictureReady) movie.picture(g_picture.data()), g_pictureReady = true;
     const uint64_t stride = (width + 63) / 64, base = static_cast<uint32_t>(word(0x003FAA70)) >> 8;
     std::vector<uint64_t> list;
@@ -123,7 +123,7 @@ int32_t movie_open(const char* wanted) {
         g_movie = nullptr;
     }
     if (!g_movie) {
-        std::fprintf(stderr, "vídeo que não abriu: %s\n", name.c_str());
+        std::fprintf(stderr, "movie that did not open: %s\n", name.c_str());
         call(0x00319A40, 1);
         return 0;
     }
@@ -176,7 +176,7 @@ void audio_movie_open(const char* name) {
     if (!data) return;
     uint32_t size;
     std::memcpy(&size, data + 4, 4);
-    if (size > 1 << 20) fail("%s não parece um som", file.c_str());
+    if (size > 1 << 20) fail("%s does not look like a sound", file.c_str());
     const auto sound = open({data, data + 8 + size}, file.c_str());
     if (!sound || !sound->channels()) return;
     withMixer([&](Mixer& mixer) { mixer.startClip(kMenuSound, sound->audioRate()); });

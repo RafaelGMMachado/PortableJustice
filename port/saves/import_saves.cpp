@@ -236,11 +236,11 @@ fs::path savesOfTheGame() {
     std::error_code error;
     const fs::path data = programFolder() / "recompdata";
     const bool launcher = fs::is_directory(data, error);
-    const fs::path here = launcher ? data : programFolder(), file = here / "configuracao.txt";
+    const fs::path here = launcher ? data : programFolder(), file = here / (fs::exists(here / "settings.txt", error) || !fs::exists(here / "configuracao.txt", error) ? "settings.txt" : "configuracao.txt");
     jlh::app::Settings settings;
     if (fs::exists(file, error)) {
         const Bytes data = readFile(file);
-        if (const std::string wrong = jlh::app::parseSettings(std::string(data.begin(), data.end()), settings); !wrong.empty()) throw Problem(say("there is an error in configuracao.txt, ", "há um erro em configuracao.txt, ") + wrong);
+        if (const std::string wrong = jlh::app::parseSettings(std::string(data.begin(), data.end()), settings); !wrong.empty()) throw Problem(say("there is an error in ", "há um erro em ") + utf8(file.filename()) + ", " + wrong);
     }
     return settings.saves.empty() ? here / "saves" : here / fs::path(wide(settings.saves));
 }
@@ -289,7 +289,7 @@ void backup(const fs::path& root) {
     if (!fs::exists(root / kName, error)) return;
     const std::time_t now = std::time(nullptr);
     char text[64];
-    std::strftime(text, sizeof text, "importacao %Y-%m-%d %Hh%Mm%S", std::localtime(&now));
+    std::strftime(text, sizeof text, "import %Y-%m-%d %Hh%Mm%S", std::localtime(&now));
     fs::path to = root / "backup" / text;
     for (int i = 2; fs::exists(to, error); ++i) to = root / "backup" / (std::string(text) + " " + std::to_string(i));
     fs::create_directories(to, error);

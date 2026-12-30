@@ -121,7 +121,7 @@ int32_t amx_BrowseRelocate(uint8_t* amx) {
     uint8_t* const code = base + start;
     field(0x34) = 0;
     flags = 0x4000;
-    if (!call<int32_t>(static_cast<uint32_t>(field(0xC)), amx)) fail("script com depurador ligado");
+    if (!call<int32_t>(static_cast<uint32_t>(field(0xC)), amx)) fail("script with the debugger on");
     field(0x88) = 0;
     const int32_t* handlers = nullptr;
     call(0x00323C80, amx, &handlers, 0, 0);

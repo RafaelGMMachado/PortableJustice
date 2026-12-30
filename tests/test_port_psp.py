@@ -277,8 +277,8 @@ class ConverterTest(unittest.TestCase):
 
     def test_what_is_wrong(self):
         whole = pack({"thing.tex": sample_texture(100, 60), "thing.vif": sample_model()})
-        for lump, message in ((b"", "cortado"), (whole[:3000], "cortado"), (pack({"thing.vif": sample_model()}), "sem textura"),
-                              (pack({"thing.tex": b"\1\0\1\0\3\3\3\3".ljust(200, b"\0")}), "outro formato")):
+        for lump, message in ((b"", "ends too soon"), (whole[:3000], "ends too soon"), (pack({"thing.vif": sample_model()}), "without a texture"),
+                              (pack({"thing.tex": b"\1\0\1\0\3\3\3\3".ljust(200, b"\0")}), "another format")):
             code, text = self.convert(lump)
             self.assertEqual(code, 1)
             self.assertIn(message, text)
@@ -363,7 +363,7 @@ class HeroesTest(unittest.TestCase):
         self.assertEqual(code, 0, text[-800:])
         code, text, ram = asked.result()
         self.assertNotEqual(code, 0)
-        self.assertIn("Este save usa a Supergirl ou a Canário Negro", text)
+        self.assertIn("This save uses Supergirl or Black Canary", text)
 
 
 if __name__ == "__main__":

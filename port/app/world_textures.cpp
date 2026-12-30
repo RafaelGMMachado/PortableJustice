@@ -162,7 +162,7 @@ void read() {
     uint8_t* const pages = g_pageLists[g_slot];
     if (left > 0) {
         const int page = static_cast<int>(std::find(g_pageUsed, g_pageUsed + g_world->pageCount, 0) - g_pageUsed);
-        if (page >= g_world->pageCount) fail("cache de texturas do mundo: sem página livre");
+        if (page >= g_world->pageCount) fail("cache of world textures: no free page");
         if (g_fileOpen) call(0x00176468, g_world->pages + (page << kPageShift), &g_pageRead, std::min(left, kPage));
         g_pageUsed[page] = 1;
         pages[g_pagesRead++] = static_cast<uint8_t>(page);
@@ -259,7 +259,7 @@ void disc_stream_read_async(int32_t to, int8_t* done, int32_t size) {
         at<int8_t>(0x003F7BD8) = 0;
         at<int8_t>(0x003F7BC1) = 1;
     }
-    if (!at<int8_t>(0x003F7BC1)) fail("leitura do disco sem arquivo aberto");
+    if (!at<int8_t>(0x003F7BC1)) fail("disc read without an open file");
     word(0x003FADFC) = static_cast<int32_t>(reinterpret_cast<uint32_t>(done));
     *done = 0;
     word(0x003F7BD0) = to;

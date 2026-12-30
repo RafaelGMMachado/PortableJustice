@@ -91,8 +91,8 @@ std::string_view kindOf(const void* who) { return *reinterpret_cast<const char* 
 void defeated(void* who, void* by) {
     const std::string_view kind = kindOf(who);
     if (testing) {
-        constexpr const char* kNames[] = {"-", "soco", "redemoinho", "serras", "calor", "fogo"};
-        std::printf("derrota: %s %s\n", kind.data(), kNames[static_cast<int>(Using::power)]);
+        constexpr const char* kNames[] = {"-", "punch", "whirlwind", "grinder", "heat", "fire"};
+        std::printf("defeat: %s %s\n", kind.data(), kNames[static_cast<int>(Using::power)]);
     }
     if (Using::power == Power::punch) countAchievement("out-of-this-world-punch");
     if (Using::power == Power::grinder && ++g_ground == 5) unlockAchievement("clean-cut");

@@ -392,13 +392,13 @@ class PacksTest(unittest.TestCase):
         data = good.read_bytes()
         block = b"\x20" + bytes(15)
         cases = {
-            "good.png": (data, "64 x 64, 7, 9"), "cut.png": (data[:-40], "PNG cortado ou estragado"), "changed.png": (data[:60] + bytes([data[60] ^ 1]) + data[61:], "PNG cortado ou estragado"), "endless.png": (data[:33] + struct.pack(">I", 2**32 - 8) + data[37:], "PNG cortado ou estragado"), "short.png": (data[:20], "arquivo cortado"), "empty.png": (b"", "arquivo cortado"),
-            "text.png": (b"<html>not here</html>" * 9, "não é um PNG"), "huge.png": (with_size(data, 60000, 60000), "tamanho 60000 x 60000; o maior é 4096 de lado"),
-            "negative.png": (with_size(data, 2**32 - 1, 1), "tamanho 4294967295 x 1; o maior é 4096 de lado"), "none.png": (with_size(data, 0, 64), "tamanho 0 x 64; o maior é 4096 de lado"),
-            "wide.png": (with_size(data, 4096, 4096)[:-12], "PNG cortado ou estragado"), "good.dds": (dds(8, 4, 98, block * 2), "8 x 4, 1, -1"), "levels.dds": (dds(8, 8, 77, block * 6, 3), "8 x 8, 3, -1"),
-            "cut.dds": (dds(64, 64, 98, block), "arquivo cortado"), "deep.dds": (dds(8, 8, 98, block * 9, 4000000000), "DDS com níveis demais"), "size.dds": (dds(2**31, 4, 98, block), f"tamanho {2**31} x 4; o maior é 4096 de lado"),
-            "odd.dds": (dds(6, 4, 98, block * 2), "num DDS os lados são múltiplos de 4"), "format.dds": (dds(8, 4, 28, block * 2), "DDS em outro formato; use BC7, BC3 ou BC1"),
-            "volume.dds": (dds(8, 4, 98, block * 2, dimension=4), "o DDS não é uma imagem simples"), "old.dds": (b"DDS " + bytes(200), "não é um DDS com o começo DX10")}
+            "good.png": (data, "64 x 64, 7, 9"), "cut.png": (data[:-40], "PNG cut short or damaged"), "changed.png": (data[:60] + bytes([data[60] ^ 1]) + data[61:], "PNG cut short or damaged"), "endless.png": (data[:33] + struct.pack(">I", 2**32 - 8) + data[37:], "PNG cut short or damaged"), "short.png": (data[:20], "the file was cut short"), "empty.png": (b"", "the file was cut short"),
+            "text.png": (b"<html>not here</html>" * 9, "it is not a PNG"), "huge.png": (with_size(data, 60000, 60000), "size 60000 x 60000; the largest is 4096 on each side"),
+            "negative.png": (with_size(data, 2**32 - 1, 1), "size 4294967295 x 1; the largest is 4096 on each side"), "none.png": (with_size(data, 0, 64), "size 0 x 64; the largest is 4096 on each side"),
+            "wide.png": (with_size(data, 4096, 4096)[:-12], "PNG cut short or damaged"), "good.dds": (dds(8, 4, 98, block * 2), "8 x 4, 1, -1"), "levels.dds": (dds(8, 8, 77, block * 6, 3), "8 x 8, 3, -1"),
+            "cut.dds": (dds(64, 64, 98, block), "the file was cut short"), "deep.dds": (dds(8, 8, 98, block * 9, 4000000000), "DDS with too many levels"), "size.dds": (dds(2**31, 4, 98, block), f"size {2**31} x 4; the largest is 4096 on each side"),
+            "odd.dds": (dds(6, 4, 98, block * 2), "the sides of a DDS are multiples of 4"), "format.dds": (dds(8, 4, 28, block * 2), "DDS in another format; use BC7, BC3 or BC1"),
+            "volume.dds": (dds(8, 4, 98, block * 2, dimension=4), "the DDS is not a plain image"), "old.dds": (b"DDS " + bytes(200), "it is not a DDS with the DX10 header")}
         for name, (content, _) in cases.items():
             (Path(self.folder.name) / name).write_bytes(content)
         said = self.ask("read", *(Path(self.folder.name) / name for name in cases)).split("\n")[:-1]
@@ -416,9 +416,9 @@ class PacksTest(unittest.TestCase):
         big.parent.mkdir(), big.write_text(" " * 100000)
         after, before = self.draw("bad | below"), None
         self.assertIn("3 opened, 2 wrong", self.stats)
-        for words in (f"{plain}.png ignorado: PNG cortado ou estragado", f"{blocks}.png ignorado: tamanho 60000", "bad/pack.json não dá para entender", "big/pack.json é grande demais"):
+        for words in (f"{plain}.png ignored: PNG cut short or damaged", f"{blocks}.png ignored: size 60000", "bad/pack.json is not clear", "big/pack.json is too large"):
             self.assertIn(words, self.said)
-        self.assertEqual(self.said.count("ignorado"), 2)  # once each
+        self.assertEqual(self.said.count("ignored"), 2)  # once each
         before = self.draw(packs=False)
         self.assertColor(after, 0, (0, 255, 0)), self.assertColor(after, 2, (255, 0, 0)), self.assertColor(after, 3, (0, 255, 0))
         np.testing.assert_array_equal(self.place(after, 1), self.place(before, 1))
@@ -444,7 +444,7 @@ class PacksTest(unittest.TestCase):
         np.testing.assert_array_equal(self.place(after, 2), self.place(self.draw(packs=False), 2))
         after = self.draw(limit=2000)
         self.assertRegex(self.stats, "^1 opened, 0 wrong, 0 closed, 0 written, 136. KB$")
-        self.assertEqual(self.said.count("passam do limite de 1 MB"), 1)
+        self.assertEqual(self.said.count("go past the limit of 1 MB"), 1)
         # A pack that is turned off gives its place to the other.
         png(self.packs / f"b/{blocks}.png", 512, 512, (0, 0, 255, 255))
         _, second = self.draw("a | *b", "*a | b", limit=2000)
@@ -495,12 +495,12 @@ class GameTest(unittest.TestCase):
                     picture.save(packs / name / kind / path.name, compress_level=1)
         same = self.play("5", FRAME, "--textures", packs, "--packs", "*colors | same")
         self.assertLess(np.abs(same - before).mean(), 4)
-        self.assertGreater(int(re.search(r"texturas: (\d+) imagens abertas, 0 ignoradas", self.said)[1]), 100)
+        self.assertGreater(int(re.search(r"textures: (\d+) images opened, 0 ignored", self.said)[1]), 100)
         broken = files["scenery"][0].name
         (packs / "colors/scenery" / broken).write_bytes(b"\x89PNG\r\n\x1a\n broken")
         after = self.play("5", FRAME, "--textures", packs, "--packs", "colors | *same")
-        self.assertIn(f"{broken} ignorado: arquivo cortado", self.said)
-        self.assertIn("1 ignoradas", self.said)
+        self.assertIn(f"{broken} ignored: the file was cut short", self.said)
+        self.assertIn("1 ignored", self.said)
         self.assertGreater(((after[200:, :, 2] > 230) & (after[200:, :, 0] < 60)).mean(), 0.5)  # the ground
         portrait = after[50:86, 125:200]
         self.assertGreater(((portrait[..., 0] > 200) & (portrait[..., 1] > 200)).mean(), 0.9)
@@ -529,8 +529,8 @@ class GameTest(unittest.TestCase):
                 script += [f"{time}:{step}", f"{time + 4}:"]
                 time += 14
             picture = self.play("0", time, "--textures", packs, "--pad", " ".join(script), *more)
-            settings = self.folder / "configuracao.txt"
-            found = re.findall("^texturas =(.*)$", settings.read_text(encoding="utf-8"), re.M) if settings.exists() else []
+            settings = self.folder / "settings.txt"
+            found = re.findall("^texture_packs =(.*)$", settings.read_text(encoding="utf-8"), re.M) if settings.exists() else []
             settings.unlink(missing_ok=True)
             return picture, found
 

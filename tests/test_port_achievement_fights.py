@@ -117,12 +117,12 @@ class PowerTest(unittest.TestCase):
         if cheat:
             steps.append(f"30:{CHEAT:X}.b=1")
         pad = ("10:UP 14: " if switch else "") + " ".join(f"{54 + i * step}:L1 {60 + i * step}:L1,{button} {60 + i * step + hold}:" for i in range(repeat)) + " " + more
-        got, _, file, said = play(stage(state), frames, " ".join(steps), pad=pad, kept=json.dumps({"conquistas": {}, "contagens": counts or {}}))
-        return sorted(got), json.loads(file)["contagens"], Counter(re.findall(r"^derrota: (.*)", said, re.M))
+        got, _, file, said = play(stage(state), frames, " ".join(steps), pad=pad, kept=json.dumps({"achievements": {}, "counts": counts or {}}))
+        return sorted(got), json.loads(file)["counts"], Counter(re.findall(r"^defeat: (.*)", said, re.M))
 
     def test_that_add_up(self):
         """One short of the target grants it; from zero, the file has as many as there were."""
-        for case, event, power in ((self.PUNCH, "out-of-this-world-punch", "soco"), (self.RABBITS, "rabbit-season", ""), (self.LASSO, "lasso-of-truth", ""), (self.SHAPE, "true-form", "")):
+        for case, event, power in ((self.PUNCH, "out-of-this-world-punch", "punch"), (self.RABBITS, "rabbit-season", ""), (self.LASSO, "lasso-of-truth", ""), (self.SHAPE, "true-form", "")):
             with self.subTest(event):
                 (first, counts, dead), (last, kept, _) = together(self.fight, [case, {**case, "counts": {event: COUNTS[event] - 1}}])
                 self.assertIn(event, last)
@@ -134,23 +134,23 @@ class PowerTest(unittest.TestCase):
                     self.assertEqual(counts[event], sum(n for name, n in dead.items() if name.endswith(power)))
 
     def test_at_once(self):
-        cases = ((self.WHIRL, "human-tornado", "redemoinho", 5), (self.GRIND, "clean-cut", "serras", 5), (self.FIRE, "fire-against-fire", "Ai_BDroidFlame fogo", 1), (self.ICE, "melting-point", "fogo", 1))
+        cases = ((self.WHIRL, "human-tornado", "whirlwind", 5), (self.GRIND, "clean-cut", "grinder", 5), (self.FIRE, "fire-against-fire", "Ai_BDroidFlame fire", 1), (self.ICE, "melting-point", "fire", 1))
         for (got, _, dead), (_, event, power, least) in zip(together(self.fight, [case[0] for case in cases]), cases):
             self.assertEqual(got, [event], dead)
             self.assertGreaterEqual(sum(n for name, n in dead.items() if name.endswith(power)), least)
 
     def test_heat_vision(self):  # Superman, on Fire Bots
         (got, _, dead), (other, _, _), (ice, _, _) = together(self.fight, [{**self.HEAT, "name": "Ai_BDroidFlame"}, self.HEAT, {**self.HEAT, "name": "Ai_Icebot"}])
-        self.assertEqual([got, other, ice, list(dead)], [["fire-against-fire"], [], [], ["Ai_BDroidFlame calor"]])
+        self.assertEqual([got, other, ice, list(dead)], [["fire-against-fire"], [], [], ["Ai_BDroidFlame heat"]])
 
     def test_too_few(self):  # four at a time
         for got, _, dead in together(self.fight, [{**self.WHIRL, "near": 5}, {**self.GRIND, "near": 7}]):
-            self.assertEqual([got, sum(n for name, n in dead.items() if name.endswith(("redemoinho", "serras")))], [[], 4])
+            self.assertEqual([got, sum(n for name, n in dead.items() if name.endswith(("whirlwind", "grinder")))], [[], 4])
 
     def test_two_whirlwinds(self):  # each lasts some seven seconds; more than five in all, but not in one of them
         (got, _, dead), = together(self.fight, [{**self.WHIRL, "near": 10, "later": 5, "repeat": 2, "step": 560, "frames": 860}])
         self.assertEqual(got, [])
-        self.assertGreaterEqual(sum(n for name, n in dead.items() if name.endswith("redemoinho")), 5)
+        self.assertGreaterEqual(sum(n for name, n in dead.items() if name.endswith("whirlwind")), 5)
 
     def test_other_powers(self):  # they defeat enemies, but not in the way asked
         ready = {event: count - 1 for event, count in COUNTS.items()}
@@ -172,9 +172,9 @@ class PowerTest(unittest.TestCase):
             play(stage(0), 300, turn(20, enemies[:3]), "40:e4l1", extra=("--dump", f"{tmp}/ram.bin"))
             after = [a for a, _ in Memory(f"{tmp}/ram.bin", 0).enemies()]
         (one, _, first, _), (two, _, second, said) = together(play, [dict(state=stage(0), frames=60, steps=turn(20, enemies[:6])), dict(state=stage(0), frames=320, steps=f"{turn(20, enemies[:3])} {turn(301, after[:3])}", levels="40:e4l1")])
-        self.assertEqual([one, json.loads(first)["contagens"]], [["pest-control"], {"rabbit-season": 6}])
+        self.assertEqual([one, json.loads(first)["counts"]], [["pest-control"], {"rabbit-season": 6}])
         self.assertEqual(re.findall(r"Level loaded (\w+)", said), ["e4l1"])
-        self.assertEqual([two, json.loads(second)["contagens"]], [[], {"rabbit-season": 6}])
+        self.assertEqual([two, json.loads(second)["counts"]], [[], {"rabbit-season": 6}])
 
 
 @READY

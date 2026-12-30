@@ -252,7 +252,7 @@ private:
         if (written_ - announced_ >= kWakeEvery) publish();
     }
     uint8_t* reserve(size_t whole) {
-        if (whole > kCapacity / 2) throw std::runtime_error("fila da placa: um pedido grande demais");
+        if (whole > kCapacity / 2) throw std::runtime_error("queue of the graphics card: a request is too large");
         const auto room = [&](size_t bytes) {
             if (written_ + bytes - seen_ <= kCapacity) return;
             publish();

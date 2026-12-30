@@ -33,7 +33,7 @@ template <class Tag, class Data> void walkChain(uint32_t address, Tag tag, Data 
     uint32_t back[2];
     int depth = 0;
     for (int count = 0;; ++count) {
-        if (count > 200000) fail("lista de DMA sem fim em %08x", address);
+        if (count > 200000) fail("endless DMA list at %08x", address);
         const uint8_t* at = physical(address);
         uint32_t w[4];
         std::memcpy(w, at, sizeof w);
@@ -47,7 +47,7 @@ template <class Tag, class Data> void walkChain(uint32_t address, Tag tag, Data 
         case 2: address = w[1]; break;                // next
         case 3: case 4: address = after; break;       // ref, refs
         case 5:                                       // call
-            if (depth == 2) fail("DMA: terceira chamada aninhada em %08x", address);
+            if (depth == 2) fail("DMA: third nested call at %08x", address);
             back[depth++] = after + 16 * quads;
             address = w[1];
             break;
@@ -125,7 +125,7 @@ void Vif1::begin(uint32_t code) {
     case 0x30: case 0x31: left_ = 4; break;   // STROW, STCOL
     case 0x4A: runWaiting(); left_ = 2 * (number ? number : 256); break;                // MPG
     case 0x50: case 0x51: runWaiting(); left_ = 4 * (value ? value : 65536); break;     // DIRECT, DIRECTHL
-    default: fail("VIF1: comando %08x desconhecido", code);
+    default: fail("VIF1: unknown command %08x", code);
     }
 }
 
@@ -136,7 +136,7 @@ void Vif1::finish() {
     if (command == 0x30) std::memcpy(vif_.row, data_, 16);
     if (command == 0x31) std::memcpy(vif_.col, data_, 16);
     if (command == 0x4A) {
-        if (value + size_ / 2 > micro_.size()) fail("VIF1: microprograma passa do fim");
+        if (value + size_ / 2 > micro_.size()) fail("VIF1: microprogram goes past the end");
         std::memcpy(micro_.data() + value, data_, 4 * size_);
         program_.load(micro_);
     }
@@ -344,21 +344,21 @@ bool Vif1::mesh(int pc) {
 void Vif1::kick(int address) {
     const uint8_t* const memory = reinterpret_cast<const uint8_t*>(kVu1Data);
     const int length = packetLength(memory, address), first = std::min(length, vu1::kDataQwords - address);
-    if (!length) fail("VU1: pacote sem fim no endereço %d (programa %llu, TOP %d ITOP %d)", address, stats.programs, registers_.top, registers_.itop);
+    if (!length) fail("VU1: endless packet at address %d (program %llu, TOP %d ITOP %d)", address, stats.programs, registers_.top, registers_.itop);
     ++stats.packets;
     if (checked_ >= 0 && address == packet_) {  // --check-vu: a conta da placa, feita aqui, contra o pacote do programa
-        if (checked_ >= passCount_) fail("malha: o programa %d a desenhou mais vezes", waitingPc_);
+        if (checked_ >= passCount_) fail("mesh: program %d drew it more times", waitingPc_);
         run_.prim = passes_[checked_].prim, run_.reflection = passes_[checked_].reflection, ++checked_;
         const std::vector<uint8_t> packet = gs::meshPacket({run_, matrices_.data(), matrices_.size(), vertices_.data(), vertices_.size()});
         const uint32_t* const ours = reinterpret_cast<const uint32_t*>(packet.data());
         const int loops = static_cast<int>(vertices_.size()), stride = (length - 1) / loops;
         const auto word = [&](int i) { return reinterpret_cast<const uint32_t*>(memory)[(4 * address + i) & 0xFFF]; };
-        if (stride != (passCount_ > 1 ? 4 : 3) || length != 1 + stride * loops) fail("malha: %d vértices em %d quadwords", loops, length);
+        if (stride != (passCount_ > 1 ? 4 : 3) || length != 1 + stride * loops) fail("mesh: %d vertices in %d quadwords", loops, length);
         for (int i = 0; i < 12 * loops; ++i) {
             static constexpr uint32_t kUsed[12] = {0x3FFF, 0x3FFF, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFFFF, 0xFFFF, 0xFFFFFF0, 0x8000};
             const int part = i / 4 % 3, quad = 1 + i / 12 * stride + (stride == 3 || (!part && !run_.reflection) ? part : part + 1);
             const uint32_t theirs = word(4 * quad + i % 4);
-            if ((ours[4 + i] ^ theirs) & kUsed[i % 12]) fail("malha %llu (programa %d): palavra %d é %08x, o programa dá %08x", stats.meshes, waitingPc_, i, ours[4 + i], theirs);
+            if ((ours[4 + i] ^ theirs) & kUsed[i % 12]) fail("mesh %llu (program %d): word %d is %08x, the program gives %08x", stats.meshes, waitingPc_, i, ours[4 + i], theirs);
         }
         ++stats.meshes;
     }

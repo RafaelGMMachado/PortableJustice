@@ -10,9 +10,9 @@ from function_names import plain  # noqa: E402
 MATCHED = """00144098 00145c58 00146038 00147710 00148358 001486b0 00148708 00148d78 00148fa0
 00149b08 0014a180 0014dbd8 0014dc30 0014dcb0 0014dd30 0014f840 0014fe68 00154f60 00158368 0015d7b0
 0015d7f8 0015daf0 0015dd08 0015e650 00160430 001628f8 00162bf8 00164e10 00165d68 001663d0 00166428
-00166640""".split()
-# Casavam no diff_function.py, mas saíram do build: a seção C alinhada em 8 quebra o SHA.
-SKIPPED_LATER = ("FUN_00166820",)  # FUN_001484b0 voltou a entrar em C em 13/12/2026
+00166640 00166820""".split()
+# A FUN_00166820 ficou fora até 20/12/2026: a seção C alinhada em 8 deslocava a imagem. Hoje o build corta
+# essa sobra (trim_code_section, com teste em test_relocatable_c_padding.py).
 
 
 def table(path):
@@ -35,14 +35,6 @@ class Batch00144098Tables(unittest.TestCase):
     def test_matched_are_not_skipped(self):
         skipped = {row[0] for row in table("docs/matching/skipped.tsv")}
         self.assertFalse(skipped & {"FUN_" + address for address in MATCHED})
-
-    def test_removed_from_build_are_skipped_not_listed(self):
-        skipped = {row[0]: row for row in table("docs/matching/skipped.tsv")}
-        names = {row[0] for row in table("decomp/src/functions.tsv")}
-        for name in SKIPPED_LATER:
-            with self.subTest(name=name):
-                self.assertNotIn(name, names)
-                self.assertEqual(skipped[name][3], "ferramenta")
 
     def test_new_codegen_entries_have_both_sources(self):
         rows = {row[0]: row for row in table("decomp/toolchain/codegen/map.tsv")}

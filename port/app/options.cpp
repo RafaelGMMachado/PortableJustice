@@ -425,10 +425,10 @@ void Options::assign(int key, uint32_t button) {
 
 std::string controlsText(const PadConfig& hero, const PadConfig& menus) {
     std::string out =
-        "# Teclado e controle, escrito pelas opções do jogo (Options, Controls, Change Buttons). Pode ser editado à mão; apague para voltar ao padrão.\n"
-        "# key <TECLA> = <BOTÃO DO PS2> e xinput <BOTÃO DO CONTROLE> = <BOTÃO DO PS2>. A lista dos nomes está em port/input/pad_default.cfg.\n";
+        "# Keyboard and controller, written by the options of the game (Options, Controls, Change Buttons). It can be edited by hand; delete it to go back to the usual ones.\n"
+        "# key <KEY> = <PS2 BUTTON> and xinput <CONTROLLER BUTTON> = <PS2 BUTTON>. The names are listed in port/input/pad_default.cfg, in the source code.\n";
     for (const PadConfig* config : {&hero, &menus}) {
-        out += config == &hero ? "\n[personagens]\n" : "\n[menus]\n";
+        out += config == &hero ? "\n[heroes]\n" : "\n[menus]\n";
         char line[96];
         std::snprintf(line, sizeof line, "deadzone = 0.%03d\ntrigger_threshold = %d\n", static_cast<int>(std::lround(config->deadzone * 1000)), config->trigger_threshold);
         out += line;
@@ -452,8 +452,8 @@ static std::string withValues(std::string text, const std::vector<std::pair<std:
             const size_t equal = line.find('=');
             std::string left = equal == std::string::npos || from == std::string::npos ? "" : line.substr(from, equal - from);
             left = left.substr(0, left.find_last_not_of(" \t") + 1);
-            if (left == name || (name == "proporcao" && left == "proporção") || (name == "botoes" && left == "botões") || (name == "posicao" && left == "posição")) {
-                line = name + " = " + value + (!line.empty() && line.back() == '\r' ? "\r" : "");
+            if (nameNow(left) == name) {
+                line = name + (value.empty() ? " =" : " = ") + value + (!line.empty() && line.back() == '\r' ? "\r" : "");
                 text.replace(at, end - at, line), found = true;
             }
             at += line.size() + 1;
@@ -464,20 +464,43 @@ static std::string withValues(std::string text, const std::vector<std::pair<std:
 }
 
 std::string placeText(std::string text, const Settings& s) {
-    return withValues(std::move(text), {{"janela", std::to_string(s.width) + "x" + std::to_string(s.height) + (s.maximized ? " maximizada" : "")}, {"posicao", std::to_string(s.left) + "," + std::to_string(s.top)}});
+    return withValues(std::move(text), {{"window", std::to_string(s.width) + "x" + std::to_string(s.height) + (s.maximized ? " maximized" : "")}, {"position", std::to_string(s.left) + "," + std::to_string(s.top)}});
+}
+
+std::string settingsNow(const std::string& old) {
+    std::vector<std::pair<std::string, std::string>> values;
+    std::string rest;
+    const auto trim = [](const std::string& s) {
+        const size_t first = s.find_first_not_of(" \t\r");
+        return first == std::string::npos ? std::string() : s.substr(first, s.find_last_not_of(" \t\r") - first + 1);
+    };
+    for (size_t at = old.starts_with("\xEF\xBB\xBF") ? 3 : 0, end; at < old.size(); at = end + 1) {
+        end = std::min(old.find('\n', at), old.size());
+        const std::string line = trim(old.substr(at, end - at));
+        const size_t equal = line.find('=');
+        if (line.empty() || line[0] == '#') continue;
+        if (equal == std::string::npos) {
+            rest += line + "\n";  // o erro que ela dá continua aparecendo
+            continue;
+        }
+        const std::string name = nameNow(trim(line.substr(0, equal)));
+        values.emplace_back(name, valueNow(name, trim(line.substr(equal + 1))));
+    }
+    return withValues(kSettingsText, values) + rest;
 }
 
 std::string settingsText(std::string text, const Settings& s) {
     char sharp[16];
     const int hundredths = static_cast<int>(std::lround(s.sharpness * 100));  // em inteiros: no meio do jogo as contas arredondam para baixo
     std::snprintf(sharp, sizeof sharp, "%d.%02d", hundredths / 100, hundredths % 100);
-    static const char* const kNames[] = {"auto", "ps2", "teclado", "xbox", "playstation"};
-    std::vector<std::pair<std::string, std::string>> values = {{"tela_cheia", s.fullScreen ? "sim" : "nao"}, {"escala", s.scale ? std::to_string(s.scale) : "auto"},
-                                                               {"nitidez", sharp}, {"quadros", rateText(s.rate)}, {"vsync", s.vsync ? "sim" : "nao"}, {"rastro", s.trail ? "sim" : "nao"},
-                                                               {"calor", s.heat ? "sim" : "nao"}, {"iluminacao", s.lighting ? "sim" : "nao"}, {"falas", std::to_string(s.voice)}, {"botoes", kNames[static_cast<int>(s.buttons)]},
-                                                               {"controle_unico", s.padSecond ? "jogador2" : "jogador1"}, {"idioma", g_languages[s.language].setting}};
-    if (shapeOf(s.widest) >= 0) values.push_back({"proporcao", kShapes[shapeOf(s.widest)].text});
-    if (!s.packs.empty()) values.push_back({"texturas", s.packs});
+    static const char* const kNames[] = {"auto", "ps2", "keyboard", "xbox", "playstation"};
+    const auto yes = [](bool on) { return on ? "yes" : "no"; };
+    std::vector<std::pair<std::string, std::string>> values = {{"fullscreen", yes(s.fullScreen)}, {"scale", s.scale ? std::to_string(s.scale) : "auto"},
+                                                               {"sharpness", sharp}, {"framerate", rateText(s.rate)}, {"vsync", yes(s.vsync)}, {"motion_trail", yes(s.trail)},
+                                                               {"heat_haze", yes(s.heat)}, {"lighting", yes(s.lighting)}, {"voice_volume", std::to_string(s.voice)}, {"button_icons", kNames[static_cast<int>(s.buttons)]},
+                                                               {"one_controller", s.padSecond ? "player2" : "player1"}, {"language", g_languages[s.language].setting}};
+    if (shapeOf(s.widest) >= 0) values.push_back({"aspect", kShapes[shapeOf(s.widest)].text});
+    if (!s.packs.empty()) values.push_back({"texture_packs", s.packs});
     if (!s.extras.empty()) values.push_back({"psp", s.extras});
     if (!s.movies.empty()) values.push_back({"xbox", s.movies});
     return withValues(std::move(text), values);

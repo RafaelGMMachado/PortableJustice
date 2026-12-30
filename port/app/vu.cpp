@@ -34,7 +34,7 @@ int VuProgram::interpret(vu1::Registers& registers, uint8_t* memory, int pc, std
     if (!program_) program_ = std::make_unique<vu1::Program>(micro_->data());
     vu1::Machine machine(*program_, memory, &registers);
     vu1::RunResult result = machine.run(pc);
-    if (!result.error.empty()) fail("VU em %d: %s", pc, result.error.c_str());
+    if (!result.error.empty()) fail("VU at %d: %s", pc, result.error.c_str());
     std::memcpy(memory, machine.memory(), vu1::kDataBytes);
     std::memcpy(registers.vf, machine.vf(), sizeof registers.vf);
     std::memcpy(registers.vi, machine.vi(), 16 * 4);
@@ -91,16 +91,16 @@ int VuProgram::run(vu1::Registers& registers, uint8_t* memory, int pc, vu::Kick 
         w.kick(w.context, address);
     }, &watch);
     const auto check = [&](bool same, const char* what, int where) {
-        if (!same) fail("%s em %d (programa conferido %llu): a tradução difere do interpretador em %s %d", program->name, pc, compared, what, where);
+        if (!same) fail("%s at %d (checked program %llu): the translation differs from the interpreter in %s %d", program->name, pc, compared, what, where);
     };
     check(next == expectedNext, "fim", next);
-    check(!watch.wrong && watch.count == packets.size(), "pacotes", static_cast<int>(watch.count));
+    check(!watch.wrong && watch.count == packets.size(), "packets", static_cast<int>(watch.count));
     for (int i = 4; i < 128; ++i) check(registers.vf[i / 4][i % 4] == expected.vf[i / 4][i % 4], "VF (x4)", i);
     for (int i = 1; i < 16; ++i) check(registers.vi[i] == expected.vi[i], "VI", i);
     check(!std::memcmp(registers.acc, expected.acc, 16), "ACC", 0);
     check(registers.vi[18] == expected.vi[18], "clip", 0);
     check(registers.vi[22] == expected.vi[22], "Q", 0);
-    for (int i = 0; i < vu1::kDataBytes / 4; ++i) check(!std::memcmp(memory + 4 * i, other + 4 * i, 4), "memória (palavra)", i);
+    for (int i = 0; i < vu1::kDataBytes / 4; ++i) check(!std::memcmp(memory + 4 * i, other + 4 * i, 4), "memory (word)", i);
     ++compared;
     return next;
 }

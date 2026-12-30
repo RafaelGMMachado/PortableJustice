@@ -89,6 +89,7 @@ private:
 
 std::string controlsText(const input::PadConfig& hero, const input::PadConfig& menus);  // o arquivo de controles
 std::string settingsText(std::string text, const Settings& settings);                   // o de configuração, com os valores novos
+std::string settingsNow(const std::string& old);  // o arquivo de quando os nomes eram em português, com os de agora
 std::string placeText(std::string text, const Settings& settings);                      // só com o tamanho e o lugar da janela
 
 }  // namespace jlh::app

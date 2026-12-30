@@ -28,7 +28,7 @@ SAVE, PLAYER, SHOP, TEXT = 0x3A5CE0, 0x6C2D60, 0x3A63E8, 0x1FFF000
 
 
 def kept_file(**achievements):
-    return json.dumps({"conquistas": {name.replace("_", "-"): when for name, when in achievements.items()}})
+    return json.dumps({"achievements": {name.replace("_", "-"): when for name, when in achievements.items()}})
 
 
 def play(state, frames, steps="", levels="", pad="", kept="", extra=(), environment=None):
@@ -37,15 +37,15 @@ def play(state, frames, steps="", levels="", pad="", kept="", extra=(), environm
         tmp = Path(tmp)
         (tmp / "regras.txt").write_text("".join(f"{a['event']} {a['rule']}\n" for a in LIST if "rule" in a) + "caiu 0xX003fabcc<d0xX003fabcc\nna-mao I:0xX006c2dcc_0xX000007a4=1\n")
         if kept:
-            (tmp / "conquistas.json").write_text(kept, encoding="utf-8")
+            (tmp / "achievements.json").write_text(kept, encoding="utf-8")
         given = [x for name, value in (("--do", steps), ("--levels", levels), ("--pad", pad)) if value for x in (name, value)]
-        done = subprocess.run([str(GAME), str(state if isinstance(state, Path) else FRAMES / f"{state}/state.bin"), "--frames", str(frames), "--rules", str(tmp / "regras.txt"), "--achievements", str(tmp / "conquistas.json"), *given, *extra],
+        done = subprocess.run([str(GAME), str(state if isinstance(state, Path) else FRAMES / f"{state}/state.bin"), "--frames", str(frames), "--rules", str(tmp / "regras.txt"), "--achievements", str(tmp / "achievements.json"), *given, *extra],
                               cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=110, env={**os.environ, **(environment or {})})
         said = done.stdout + done.stderr
         if done.returncode:
             raise AssertionError(f"saída {done.returncode}: {said[-600:]}")
-        file = tmp / "conquistas.json"
-        return re.findall(r"^conquista: (\S+)", said, re.M), re.findall(r"^regra: (\S+)", said, re.M), file.read_text(encoding="utf-8") if file.exists() else "", said
+        file = tmp / "achievements.json"
+        return re.findall(r"^achievement: (\S+)", said, re.M), re.findall(r"^rule: (\S+)", said, re.M), file.read_text(encoding="utf-8") if file.exists() else "", said
 
 
 def ranks(hero, first):
@@ -171,7 +171,7 @@ class HeroTest(unittest.TestCase):
         hero, costume, all_ = "calling-for-backup", "variant-cover", "full-roster"
         got, rules, file, _ = play(18, 90, "20:3F786C=1 30:1C0070(5,1) 40:1C0070(1,1) 50:1C0070(5,1) 60:1C0070(12,1)")
         self.assertEqual([got, rules], [[hero, costume]] * 2)
-        self.assertEqual(list(json.loads(file)["conquistas"]), [hero, costume])
+        self.assertEqual(list(json.loads(file)["achievements"]), [hero, costume])
         for item in (1, 5):  # the last one
             others = " ".join(f"20:{SHOP + i:X}.b=1" for i in range(21) if i != item - 1)
             got, rules, _, _ = play(18, 60, f"{others} 25:3F786C=1 40:1C0070({item:X},1)")
@@ -198,21 +198,30 @@ class FileTest(unittest.TestCase):
 
     def test_kept(self):
         old = {"calling-for-backup": "2026-01-02 03:04", "de-outra-versao": "2030-01-01 00:00"}
-        got, _, file, _ = play(18, 60, self.BUY, kept=json.dumps({"conquistas": old, "outra coisa": [1, "é"]}, ensure_ascii=False))
+        got, _, file, _ = play(18, 60, self.BUY, kept=json.dumps({"achievements": old, "outra coisa": [1, "é"]}, ensure_ascii=False))
         self.assertEqual(got, ["variant-cover"])
         data = json.loads(file)
-        self.assertRegex(data["conquistas"].pop("variant-cover"), r"^\d{4}-\d\d-\d\d \d\d:\d\d$")
-        self.assertEqual(data, {"conquistas": old, "outra coisa": [1, "é"]})
+        self.assertRegex(data["achievements"].pop("variant-cover"), r"^\d{4}-\d\d-\d\d \d\d:\d\d$")
+        self.assertEqual(data, {"achievements": old, "outra coisa": [1, "é"]})
+
+    def test_the_names_of_before(self):
+        """The file of a version that wrote the names in Portuguese."""
+        old = {"calling-for-backup": "2026-01-02 03:04"}
+        got, _, file, _ = play(18, 60, self.BUY, kept=json.dumps({"conquistas": old, "contagens": {"rabbit-season": 6}}))
+        self.assertEqual(got, ["variant-cover"])
+        data = json.loads(file)
+        self.assertIn("variant-cover", data["achievements"])
+        self.assertEqual([data["achievements"]["calling-for-backup"], data["counts"], len(data)], [old["calling-for-backup"], {"rabbit-season": 6}, 2])
 
     def test_broken(self):  # nothing granted: the file stays as it was. Something granted: the broken one is put aside
-        for broken in ('{"conquistas": {"calling-for-backup": "2026', "[]", '{"conquistas": 3}'):
+        for broken in ('{"achievements": {"calling-for-backup": "2026', "[]", '{"achievements": 3}'):
             self.assertEqual(play(18, 30, kept=broken)[2], broken)
             with tempfile.TemporaryDirectory(dir=ROOT / "local-data/tmp") as tmp:
                 file = Path(tmp) / "c.json"
                 file.write_text(broken, encoding="utf-8")
                 self.assertEqual(play(18, 60, self.BUY, extra=("--achievements", str(file)))[0], ["calling-for-backup", "variant-cover"])
-                self.assertEqual(list(json.loads(file.read_text(encoding="utf-8"))["conquistas"]), ["calling-for-backup", "variant-cover"])
-                self.assertEqual((Path(tmp) / "c.json.estragado").read_text(encoding="utf-8"), broken)
+                self.assertEqual(list(json.loads(file.read_text(encoding="utf-8"))["achievements"]), ["calling-for-backup", "variant-cover"])
+                self.assertEqual((Path(tmp) / "c.json.damaged").read_text(encoding="utf-8"), broken)
 
 
 class Launcher(threading.Thread):
@@ -270,7 +279,7 @@ class LauncherTest(unittest.TestCase):
         self.assertEqual(len(connections), 2)
         self.assertEqual([m[1] for messages in connections for m in messages if m[0] == "event"], ["variant-cover", "calling-for-backup"])
         self.assertEqual(connections[1][0][0], "hello")
-        self.assertIn("calling-for-backup", json.loads(file)["conquistas"])
+        self.assertIn("calling-for-backup", json.loads(file)["achievements"])
 
     @unittest.skipUnless((ROOT / "local-data/extracted-run1").is_dir(), "sem o disco")
     def test_save_loaded(self):  # a new game, which saves by itself; then the same, loaded from the first screen
@@ -281,7 +290,7 @@ class LauncherTest(unittest.TestCase):
             for pad, frames in ((new, 2100), (load, 1500)):
                 launcher = Launcher()
                 launcher.start()
-                done = subprocess.run([str(GAME), "-", "--saves", tmp, "--frames", str(frames), "--achievements", f"{tmp}/conquistas.json", "--pad", pad], cwd=ROOT, capture_output=True, text=True,
+                done = subprocess.run([str(GAME), "-", "--saves", tmp, "--frames", str(frames), "--achievements", f"{tmp}/achievements.json", "--pad", pad], cwd=ROOT, capture_output=True, text=True,
                                       errors="replace", timeout=100, env={**os.environ, "RL_SESSION": launcher.name_})
                 self.assertEqual(done.returncode, 0, done.stderr[-500:])
                 self.assertEqual(re.findall(r"Level loaded (\w+)", done.stdout + done.stderr), ["intro", "e1l1a"])
@@ -291,7 +300,7 @@ class LauncherTest(unittest.TestCase):
 
     def test_nobody_there(self):  # as with a launcher that closed: the file keeps it, and the next time it goes as an earlier one
         _, _, file, _ = play(18, 60, "20:3F786C=1 40:1C0070(1,1)", environment={"RL_SESSION": "jlh-teste-ninguem"})
-        self.assertIn("variant-cover", json.loads(file)["conquistas"])
+        self.assertIn("variant-cover", json.loads(file)["achievements"])
 
 
 @READY
