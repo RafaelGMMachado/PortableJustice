@@ -2,8 +2,6 @@
 
 An unofficial PC port of Justice League Heroes: a native Windows version of the PlayStation 2 game (USA, `SLUS-21304`), built on a decompilation that rebuilds the original executable `SLUS_213.04` byte for byte. **You bring your own copy of the game.**
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
-
 ## Play
 
 1. Download the `.zip` from [Releases](https://github.com/RafaelGMMachado/PortableJustice/releases) and extract it to a folder you can write to.
