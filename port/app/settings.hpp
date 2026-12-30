@@ -95,7 +95,7 @@ constexpr const char* kSettingsText =
     "# the ones in the disc, what it does not translate stays in English too. The name of another file of the languages folder, without .txt, also works.\n"
     "language = english\n"
     "\n"
-    "# Your disc image (.iso), or the folder with its files (the one that has GAME inside). Empty: look near the program.\n"
+    "# Your disc image (.iso), of the PlayStation 2 (USA) or of the Xbox, or the folder with its files. Empty: look near the program.\n"
     "game =\n"
     "\n"
     "# Optional: your disc image (.iso) of the PSP version, or the folder with its files (the one that has PSP_GAME inside), for what only it has.\n"

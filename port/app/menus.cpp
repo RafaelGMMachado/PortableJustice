@@ -239,6 +239,21 @@ bool port_menu_open() { return at<int32_t>(0x003F786C) != 0 || g_menu || g_page;
 // De quem é o menu aberto: só o controle de quem pausou mexe nele.
 int port_menu_player() { return at<int32_t>(0x003FA174) == 1 ? 1 : 0; }
 
+// A quem fala um aviso que manda apertar START ou SELECT: a quem ficou sem controle; ao jogador 2, na tela em que ele entra; na dos atributos, a quem já
+// fechou a metade dele; ou a quem abriu o menu.
+int port_word_player() {
+    const auto padOf = [](int player) { return at<int8_t>(0x003FB1C8 + player) == 1 ? 1 : 0; };
+    if (at<int8_t>(0x003F798C)) return padOf(at<int32_t>(0x003FA230) == 1);
+    Movie* const movie = front();
+    if (!movie) return port_menu_player();
+    const std::string screen = variable(movie, "curScreen");
+    if (screen == "/ContSelect" || screen == "/cont_select") return 1;
+    if (at<int32_t>(0x003FABF0) == 2)
+        for (int half = 0; half < 2; ++half)
+            if (variable(movie, half ? "p2done" : "p1done") == "1") return padOf(half);
+    return port_menu_player();
+}
+
 void task_flashPlayerRun() {
     Movie* const movie = front();
     if (!movie) {

@@ -87,7 +87,7 @@ uistrings	gs168a	Atenção: todos os dados e o progresso desde o último ponto d
 uistrings	gs168b	Atenção: todos os dados e o progresso do jogo serão perdidos. Quer mesmo sair do jogo atual?
 uistrings	gs168c	Jogo Danificado
 uistrings	gs168d	Falha ao Salvar
-uistrings	gs168e	Memory Card Detectado
+uistrings	gs168e	Saves Encontrados
 uistrings	gs168f	Jogo Terminado
 uistrings	gs168g	Atenção: todos os dados e o progresso desde o início do episódio serão perdidos. Quer mesmo recomeçar este episódio?
 uistrings	gs169	NÃO
@@ -105,33 +105,33 @@ uistrings	gs180	Médio
 uistrings	gs181	Difícil
 uistrings	gs182	Elite
 uistrings	gs182b	Super-herói
-uistrings	gs183xb	Não desligue o console Xbox nem desconecte o controle.
-uistrings	gs183ps	Não retire o memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1, não desligue nem reinicie o console e não desconecte o controle analógico DUALSHOCK$btn("res")2.
-uistrings	gs183a	Procurando saves de JLH no disco rígido do Xbox.  $sref("gs183xb")
-uistrings	gs183b	Nenhum save de JLH no disco rígido do Xbox. Quer criar saves de JLH?
+uistrings	gs183xb	Não feche o jogo.
+uistrings	gs183ps	Não feche o jogo.
+uistrings	gs183a	Procurando saves de JLH.  $sref("gs183xb")
+uistrings	gs183b	Nenhum save de JLH encontrado. Quer criar saves de JLH?
 uistrings	gs183c	Criando saves de JLH… $sref("gs183xb")
-uistrings	gs183e	Erro ao ler o disco rígido do Xbox.
+uistrings	gs183e	Erro ao ler os saves.
 uistrings	gs183f	Aperte o botão $btn("ru")para continuar sem salvar.
 uistrings	gs183g	Aperte o botão $btn("rr")para continuar sem salvar.
 uistrings	gs184	Aperte o botão $btn("rl")para criar novos saves.  $sref("gs183g")
 uistrings	gs184a	Procurando dados de JLH.  $sref("gs183ps")
-uistrings	gs184a1	Lendo o disco rígido do Xbox.  $sref("gs183xb")
-uistrings	gs184a2	Lendo o memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1.  $sref("gs183ps")
-uistrings	gs184b	Nenhum save de JLH no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1. Quer criar saves de JLH?
+uistrings	gs184a1	Lendo os saves.  $sref("gs183xb")
+uistrings	gs184a2	Lendo os saves.  $sref("gs183ps")
+uistrings	gs184b	Nenhum save de JLH encontrado. Quer criar saves de JLH?
 uistrings	gs184c	Criando saves de JLH… $sref("gs183ps")
-uistrings	gs184d	Insira na entrada MEMORY CARD 1 um memory card (8MB) (para PlayStation$btn("res")2) que tenha saves de JLH.
-uistrings	gs184e	Nenhum memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1.
+uistrings	gs184d	Confira se a pasta de saves tem saves de JLH.
+uistrings	gs184e	A pasta de saves não foi encontrada.
 uistrings	gs184g	Quer criar saves de JLH?
 uistrings	gs184h	Aperte o botão $btn("rd")para tentar de novo ou o botão $btn("rr")para voltar ao jogo. 
 uistrings	gs184i	Aperte o botão $btn("rd")para tentar de novo ou o botão $btn("ru")para voltar ao jogo. 
-uistrings	gs185a	Saves de JLH encontrados no disco rígido do Xbox.
-uistrings	gs185b	Saves de JLH encontrados no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1.
+uistrings	gs185a	Saves de JLH encontrados.
+uistrings	gs185b	Saves de JLH encontrados.
 uistrings	gs185c	Saves de JLH criados.
-uistrings	gs185d	Nenhum save de JLH no disco rígido do Xbox.
-uistrings	gs185e	Nenhum save de JLH no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1.
-uistrings	gs185e1	O save de JLH não está no disco rígido do Xbox.
-uistrings	gs185e2	O arquivo de save de JLH não está no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1.
-uistrings	gs185f	Há saves de JLH corrompidos no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1.
+uistrings	gs185d	Nenhum save de JLH encontrado.
+uistrings	gs185e	Nenhum save de JLH encontrado.
+uistrings	gs185e1	Save de JLH não encontrado.
+uistrings	gs185e2	Save de JLH não encontrado.
+uistrings	gs185f	Há saves de JLH corrompidos.
 uistrings	gs185g	Este jogo precisa de pelo menos $memreq("total") KB. Quer criar os saves?
 uistrings	gs185h	Este save está danificado e não pode ser carregado.
 uistrings	gs185i	Este save está corrompido e não pode ser carregado.
@@ -147,30 +147,30 @@ uistrings	gs187	Desconhecido
 uistrings	gs187a	Ocorreu um erro.
 uistrings	gs187b	Erro ao criar os saves.
 uistrings	gs187c	Erro ou dados inválidos ao carregar o jogo escolhido.
-uistrings	gs187d	Falha ao carregar! Confira o memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1 e tente de novo.
-uistrings	gs188a	Faltam blocos livres no disco rígido do Xbox. Este jogo precisa de 7 blocos para salvar. Blocos que faltam:  $blockreq("add")
-uistrings	gs188a1	Faltam blocos livres no disco rígido do Xbox. São necessários pelo menos 12 blocos para criar o save.
-uistrings	gs188a2	Faltam blocos livres no disco rígido do Xbox. Este jogo precisa de 7 blocos para salvar.
-uistrings	gs188b	Falta espaço livre no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1. São necessários pelo menos $memreq("total") KB para criar saves de JLH.
-uistrings	gs188b1	Falta espaço livre no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1. Espaço que falta para criar saves de JLH: $blockreq("add")KB
-uistrings	gs188b2	Falta espaço livre no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1 para salvar o jogo. Espaço que falta:  $blockreq("add")KB
-uistrings	gs188c	Quer liberar mais blocos? Aperte o botão $btn("rl")para sair para o painel do Xbox. Aperte o botão $btn("ru")para continuar sem salvar.
-uistrings	gs189a	O memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1 não está formatado.
-uistrings	gs189a2	Outro memory card (8MB) (para PlayStation$btn("res")2) foi detectado na entrada MEMORY CARD 1. Ele já está formatado.
-uistrings	gs189b	Quer mesmo formatar o memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1?
-uistrings	gs189c	Formatando… $sref("gs183ps")
-uistrings	gs189d	O memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1 foi formatado.
-uistrings	gs189e	Erro ao formatar o memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1.
-uistrings	gs189f	Um memory card (8MB) (para PlayStation$btn("res")2) foi detectado na entrada MEMORY CARD 1.
+uistrings	gs187d	Falha ao carregar! Tente de novo.
+uistrings	gs188a	Falta espaço livre no disco para salvar o jogo.
+uistrings	gs188a1	Falta espaço livre no disco para criar saves de JLH.
+uistrings	gs188a2	Falta espaço livre no disco para salvar o jogo.
+uistrings	gs188b	Falta espaço livre no disco. São necessários pelo menos $memreq("total") KB para criar saves de JLH.
+uistrings	gs188b1	Falta espaço livre no disco. Espaço que falta para criar saves de JLH: $blockreq("add")KB
+uistrings	gs188b2	Falta espaço livre no disco para salvar o jogo. Espaço que falta:  $blockreq("add")KB
+uistrings	gs188c	Quer liberar mais espaço? Aperte o botão $btn("rl")para sair. Aperte o botão $btn("ru")para continuar sem salvar.
+uistrings	gs189a	A pasta de saves não pode ser usada.
+uistrings	gs189a2	A pasta de saves mudou. Ela já pode ser usada.
+uistrings	gs189b	Quer mesmo apagar todos os saves?
+uistrings	gs189c	Apagando os saves… $sref("gs183ps")
+uistrings	gs189d	Todos os saves foram apagados.
+uistrings	gs189e	Erro ao apagar os saves.
+uistrings	gs189f	A pasta de saves foi encontrada.
 uistrings	gs189g	Aperte o botão $btn("rd")para criar saves de JLH.
-uistrings	gs189h	Aperte o botão $btn("rl")para formatar o memory card. Aperte o botão $btn("rd")para continuar sem salvar.  
+uistrings	gs189h	Aperte o botão $btn("rl")para apagar todos os saves. Aperte o botão $btn("rd")para continuar sem salvar.  
 uistrings	gs189i	Erro ao apagar o jogo escolhido.
-uistrings	gs189j2	Erro ao salvar automaticamente no memory card (8MB) (para PlayStation$btn("res")2).
-uistrings	gs189jx	Erro ao salvar automaticamente no disco rígido do Xbox.
-uistrings	gs189k	Confira se há um memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1 e aperte o botão $btn("rd")para continuar.
+uistrings	gs189j2	Erro ao salvar automaticamente.
+uistrings	gs189jx	Erro ao salvar automaticamente.
+uistrings	gs189k	Confira se o jogo pode gravar na pasta de saves e aperte o botão $btn("rd")para continuar.
 uistrings	gs189l	Aperte o botão $btn("rd")para continuar.
-uistrings	gs189m	O progresso é salvo nos pontos de controle ao longo do jogo. Enquanto isso acontece (veja o ícone abaixo), não retire o memory card (8MB) (para PlayStation$btn("res")2) da entrada MEMORY CARD 1, não desligue nem reinicie o console e não desconecte o controle analógico DUALSHOCK$btn("res")2.
-uistrings	gs189n	Salvando o progresso. Enquanto o ícone abaixo estiver na tela, não retire o memory card (8MB) (para PlayStation$btn("res")2), não desconecte o controle analógico DUALSHOCK$btn("res")2 e não reinicie nem desligue o console.
+uistrings	gs189m	O progresso é salvo nos pontos de controle ao longo do jogo. Enquanto isso acontece (veja o ícone abaixo), não feche o jogo.
+uistrings	gs189n	Salvando o progresso. Enquanto o ícone abaixo estiver na tela, não feche o jogo.
 uistrings	gs190a	Episódio
 uistrings	gs200	PODERES
 uistrings	gs200a	ENCAIXAR  REFORÇO
@@ -426,19 +426,19 @@ uistrings	gsm64	Destrua os Parademônios o mais rápido possível.
 uistrings	gsm65	Derrote o máximo de Zangões que puder.
 uistrings	gsNoController	Não há nenhum controle ligado. Conecte um controle para continuar o jogo.
 uistrings	gsNoController1Title	Controle 1 Não Encontrado
-uistrings	gsNoController1	Reconecte o controle à entrada 1 e aperte o botão START para continuar.
+uistrings	gsNoController1	O controle 1 não está ligado. Conecte o controle e aperte o botão START para continuar.
 uistrings	gsDefaultTeleport	Teletransporte
 uistrings	gsE3Teleport1	Entrar na ventilação
 uistrings	gsE3Teleport2	Sair da ventilação
 uistrings	gsNoController2Title	Controle 2 Não Encontrado
-uistrings	gsNoController2	Reconecte o controle à entrada 2 e aperte o botão START para continuar.
+uistrings	gsNoController2	O controle 2 não está ligado. Conecte o controle e aperte o botão START para continuar.
 uistrings	gsNoController3Title	Controle 3 Não Encontrado
-uistrings	gsNoController3	Reconecte o controle à entrada 3 e aperte o botão START para continuar.
+uistrings	gsNoController3	O controle 3 não está ligado. Conecte o controle e aperte o botão START para continuar.
 uistrings	gsNoController4Title	Controle 4 Não Encontrado
-uistrings	gsNoController4	Reconecte o controle à entrada 4 e aperte o botão START para continuar.
-uistrings	gsNoControllerPS21	O controle analógico DUALSHOCK$btn("res")2 não foi detectado. Conecte o controle analógico DUALSHOCK$btn("res")2 à entrada 1 e aperte o botão START para continuar
-uistrings	gsNoControllerPS22	O controle analógico DUALSHOCK$btn("res")2 não foi detectado. Conecte o controle analógico DUALSHOCK$btn("res")2 à entrada 2 e aperte o botão START para continuar
-uistrings	gsProgressSaving	Salvando o progresso. Enquanto o ícone abaixo estiver na tela, não retire o memory card (8MB) (para PlayStation$btn("res")2), não desconecte o controle analógico DUALSHOCK$btn("res")2 e não reinicie nem desligue o console.
+uistrings	gsNoController4	O controle 4 não está ligado. Conecte o controle e aperte o botão START para continuar.
+uistrings	gsNoControllerPS21	O controle 1 não está ligado. Conecte o controle e aperte o botão START para continuar.
+uistrings	gsNoControllerPS22	O controle 2 não está ligado. Conecte o controle e aperte o botão START para continuar.
+uistrings	gsProgressSaving	Salvando o progresso. Enquanto o ícone abaixo estiver na tela, não feche o jogo.
 uistrings	gsProgressSavingTitle	Salvamento Automático
 uistrings	gsChooseControlTitle	Escolha do Controle
 uistrings	gsChooseControl	Jogador 2, aperte START no seu controle para continuar
@@ -1088,7 +1088,7 @@ MemoryUnit	muSave	Salvar
 MemoryUnit	muDelete	Apagando o Jogo Salvo
 MemoryUnit	muFormat	Formatando
 MemoryUnit	muBootTitle	Falta Espaço Livre
-MemoryUnit	muBootText	Falta espaço livre no memory card (8MB) (para PlayStation$btn("res")2) na entrada MEMORY CARD 1. Este jogo precisa de pelo menos $memreq("total") KB para salvar. Quer continuar sem salvar?
+MemoryUnit	muBootText	Falta espaço livre no disco. Este jogo precisa de pelo menos $memreq("total") KB para salvar. Quer continuar sem salvar?
 MemoryUnit	xboxDiscError	Há um problema com o disco. Ele pode estar sujo ou danificado. 
 powerText	ptd0	 (Use um ponto para liberar) 
 powerText	ptd5	 (Grau máximo) 

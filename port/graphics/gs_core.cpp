@@ -323,11 +323,11 @@ void Gs::loadClut(uint64_t tex0) {
     if (!load) return;
     spill();
     if (bits(tex0, 55, 1)) {
-        report_.note("CLUT CSM2 (não carregada)");
+        report_.note("CLUT CSM2 (not loaded)");
         return;
     }
     if (cpsm != PSMCT32 && cpsm != PSMCT16 && cpsm != PSMCT16S) {
-        report_.note("formato de CLUT não suportado");
+        report_.note("CLUT format not supported");
         return;
     }
     const unsigned entries = bits(tex0, 20, 6) == PSMT4 || bits(tex0, 20, 6) == 0x24 ||
@@ -520,11 +520,11 @@ void Gs::describeNow(Description& d) {
     target.fbw = bits(c.frame, 16, 6);
     target.fpsm = bits(c.frame, 24, 6);
     if (!target.fbw) {
-        discard("FRAME com largura zero");
+        discard("FRAME with no width");
         return;
     }
     if (target.fpsm != PSMCT32 && target.fpsm != PSMCT24 && target.fpsm != PSMCT16 && target.fpsm != PSMCT16S) {
-        discard("formato de framebuffer não suportado: " + std::to_string(target.fpsm));
+        discard("framebuffer format not supported: " + std::to_string(target.fpsm));
         return;
     }
     if (psmIs16(target.fpsm)) s.flags |= kTarget16;
@@ -561,7 +561,7 @@ void Gs::describeNow(Description& d) {
         target.zbp = bits(c.zbuf, 0, 9) * 32;
         target.zpsm = 0x30 | bits(c.zbuf, 24, 4);
         if (!psmSupported(target.zpsm)) {
-            discard("formato de Z não suportado: " + std::to_string(target.zpsm));
+            discard("Z format not supported: " + std::to_string(target.zpsm));
             return;
         }
         s.flags |= kDepth;
@@ -599,7 +599,7 @@ void Gs::describeNow(Description& d) {
         t.width = 1u << std::min(bits(c.tex0, 26, 4), 10u);
         t.height = 1u << std::min(bits(c.tex0, 30, 4), 10u);
         if (!psmSupported(t.psm)) {
-            discard("formato de textura não suportado: " + std::to_string(t.psm));
+            discard("texture format not supported: " + std::to_string(t.psm));
             return;
         }
         if (isIndexed(t.psm)) {
@@ -616,8 +616,8 @@ void Gs::describeNow(Description& d) {
         const uint32_t magnify = bits(c.tex1, 5, 1), minify = bits(c.tex1, 6, 3);
         if (magnify) s.flags |= kBilinear;
         if ((minify == 1 || minify >= 4) != (magnify != 0))
-            note("filtro de redução diferente do de ampliação (usado o de ampliação)");
-        if (bits(c.tex1, 2, 3)) note("mipmap (usado só o nível 0)");
+            note("reduction filter other than the enlargement one (the enlargement one is used)");
+        if (bits(c.tex1, 2, 3)) note("mipmap (only level 0 is used)");
         s.wrapU = bits(c.clamp, 0, 2);
         s.wrapV = bits(c.clamp, 2, 2);
         s.minU = static_cast<int32_t>(bits(c.clamp, 4, 10));
@@ -627,15 +627,15 @@ void Gs::describeNow(Description& d) {
     }
 
     const auto drawnNote = [&](const char* what) { d.drawn.push_back(&report_.unsupported[what]); };
-    if (bits(attributes, 5, 1)) drawnNote("névoa (fog) ignorada");
+    if (bits(attributes, 5, 1)) drawnNote("fog ignored");
     if (bits(attributes, 7, 1)) {  // the game only has it in blended lines without a texture
         const uint32_t kind = attributes & 7;
         if ((kind == kLine || kind == kLineStrip) && (s.flags & (kBlend | kTextured)) == kBlend) s.flags = (s.flags | kCoverage) & ~kDepthWrite;
-        else drawnNote("antialias (AA1) ignorado");
+        else drawnNote("antialias (AA1) ignored");
     }
-    if (target.useZ && target.zbp == target.fbp) drawnNote("cor e Z no mesmo endereço");
+    if (target.useZ && target.zbp == target.fbp) drawnNote("color and Z at the same address");
     if ((s.flags & kDepth) && s.depthMax > 0xFFFF)
-        d.coarseDepth = &report_.unsupported["Z de 24/32 bits interpolado em float (precisão reduzida)"];
+        d.coarseDepth = &report_.unsupported["24/32-bit Z interpolated in float (less precision)"];
 
     if (s.flags & kTextured) {
         Rect all;
@@ -674,7 +674,7 @@ void Gs::join(const Rect& area, const Rect& texels, bool mesh) {
         const PageSet source = Memory::pages(next.texture.psm, next.texture.tbp, next.texture.tbw, texels.x0, texels.y0, texels.x1, texels.y1);
         // Pages are a cheap first test; blocks decide (an unaligned texture can share a page with
         // the target without sharing a pixel).
-        if (reads(source, texels, area)) report_.note("primitiva que lê como textura o que ela mesma desenha (vê a imagem anterior a ela)");
+        if (reads(source, texels, area)) report_.note("primitive that reads as a texture what it draws itself (it sees the picture before it)");
         if (compatible && reads(source, texels, batch_.area)) {
             compatible = false;
             ++report_.feedbackSplits;
@@ -1884,7 +1884,7 @@ void Gs::startTransfer(uint32_t direction) {
     transfer_.rest.clear();
     if (direction == 3) return;
     if (direction == 1) {
-        report_.note("transferência local -> host ignorada");
+        report_.note("local -> host transfer ignored");
         return;
     }
     if (direction == 2) {
@@ -1902,7 +1902,7 @@ void Gs::startTransfer(uint32_t direction) {
     t.height = bits(r.trxreg, 32, 12);
     t.x = t.y = 0;
     if (!psmSupported(t.psm)) {
-        report_.note("upload em formato não suportado: " + std::to_string(t.psm));
+        report_.note("upload in a format not supported: " + std::to_string(t.psm));
         return;
     }
     if (!t.width || !t.height) return;
@@ -2045,7 +2045,7 @@ void Gs::copyLocal() {
     // TRXPOS.DIR: bit 0 runs bottom to top, bit 1 right to left. It matters when the areas overlap.
     const bool upwards = bits(r.trxpos, 59, 1) != 0, leftwards = bits(r.trxpos, 60, 1) != 0;
     if (!psmSupported(spsm) || !psmSupported(dpsm) || psmTransferBits(spsm) != psmTransferBits(dpsm)) {
-        report_.note("cópia local -> local em formato não suportado: " + std::to_string(spsm) + " -> " +
+        report_.note("local -> local copy in a format not supported: " + std::to_string(spsm) + " -> " +
                      std::to_string(dpsm));
         return;
     }
@@ -2153,7 +2153,7 @@ void Gs::spill() {
 void Gs::transferData(const uint8_t* data, size_t size) {
     Transfer& t = transfer_;
     if (!t.active) {
-        if (registers_.trxdir != 0) report_.note("bytes de imagem sem transferência ativa", size);
+        if (registers_.trxdir != 0) report_.note("image bytes without an active transfer", size);
         return;
     }
     if (t.clock != clock_ || !batch_.empty()) {  // something was drawn since the last chunk

@@ -31,6 +31,7 @@
 #include "translation.hpp"
 #include "video.hpp"
 #include "window.hpp"
+#include "xbox_data.hpp"
 
 extern "C" const uint32_t g_natives[][2];
 extern "C" int32_t port_tasks_ready;  // em FUN_001171a8.c
@@ -409,13 +410,13 @@ int run(int argc, char** argv) {
         else if (name == "--controls") loadControls(argv[i + 1]);
         else if (name == "--pick") pickIn(argv[i + 1]);
         else if (name == "--options") keepOptionsIn(argv[i + 1]);
-        else if (name == "--buttons") {
+        else if (name == "--buttons" || name == "--buttons2") {  // o segundo: o aparelho do jogador 2, nas palavras dos avisos
             std::istringstream list(argv[i + 1]);  // "xbox", ou "0:keyboard 20:xbox" para trocar no meio
             for (std::string step; list >> step;) {
                 const size_t colon = step.find(':');
                 ButtonStyle style;
-                if (!parseButtons(step.substr(colon + 1), style)) fail("--buttons expects auto, keyboard, xbox, playstation or ps2");
-                chooseButtons(style, colon == std::string::npos ? 0 : std::atoi(step.c_str()));
+                if (!parseButtons(step.substr(colon + 1), style)) fail("%s expects auto, keyboard, xbox, playstation or ps2", name.c_str());
+                chooseButtons(style, colon == std::string::npos ? 0 : std::atoi(step.c_str()), name == "--buttons2");
             }
         } else if (name == "--fine") g_video.fine = std::atoi(argv[i + 1]) != 0;
         else if (name == "--between") {  // "0.5", ou "0.3,1": cada quadro desenhado nestes pontos do caminho desde o anterior
@@ -429,6 +430,7 @@ int run(int argc, char** argv) {
     }
     reserve(0x10000000, 0x10000), reserve(0x11000000, 0x10000), reserve(0x12000000, 0x10000), reserve(kScratch, 0x4000), reserve(kExtra, kExtraSize + kImagesSize);
     if (const std::string wrong = openDisc(disc); !wrong.empty()) stop(kNoGame, "%s", wrong.c_str());
+    if (fromXbox() && VuProgram::checking) fail("--check-vu needs the programs of the PS2 disc");
     if (!extras.empty())
         if (const std::string wrong = openExtras(extras); !wrong.empty()) stop(kBadSettings, "%s", wrong.c_str());
     if (!movies.empty())
@@ -527,7 +529,7 @@ int main(int argc, char** argv) {
     SetThreadStackGuarantee(&reserve);  // um estouro de pilha também diz onde foi
     SetErrorMode(3);
     if (argc == 2 && (!std::strcmp(argv[1], "--help") || !std::strcmp(argv[1], "/?"))) {
-        std::fputs("usage: game [STATE|-] [--frames N] [--picture PREFIX] [--every K] [--pad SCRIPT] [--pad2 SCRIPT] [--language LANGUAGE] [--play CONTROLS] [--scale 1|2|4|8] [--wide 16:9] [--sharp 0..1] [--light 0|1] [--fine 0|1] [--steps 1..4] [--rate 0|60|...|-1] [--vsync 0|1] [--trail 0|1] [--heat 0|1] [--voice 0..100] [--between 0..1[,...]] [--window WxH] [--full 0|1] [--saves FOLDER] [--achievements FILE] [--textures FOLDER [--packs \"A | *B\"] [--textures-limit MB]] [--extract FOLDER] [--disc FOLDER] [--controls FILE --buttons keyboard|xbox|playstation|ps2]\nWithout arguments: plays, with the options of settings.txt. Also to play: game [--game ISO|FOLDER] [--data FOLDER] [--extract FOLDER]; the data folder keeps the settings, controls, saves, achievements and game.log.\n", stderr);
+        std::fputs("usage: game [STATE|-] [--frames N] [--picture PREFIX] [--every K] [--pad SCRIPT] [--pad2 SCRIPT] [--language LANGUAGE] [--play CONTROLS] [--scale 1|2|4|8] [--wide 16:9] [--sharp 0..1] [--light 0|1] [--fine 0|1] [--steps 1..4] [--rate 0|60|...|-1] [--vsync 0|1] [--trail 0|1] [--heat 0|1] [--voice 0..100] [--between 0..1[,...]] [--window WxH] [--full 0|1] [--saves FOLDER] [--achievements FILE] [--textures FOLDER [--packs \"A | *B\"] [--textures-limit MB]] [--extract FOLDER] [--disc FOLDER] [--controls FILE --buttons keyboard|xbox|playstation|ps2 [--buttons2 ...]]\nWithout arguments: plays, with the options of settings.txt. Also to play: game [--game ISO|FOLDER] [--data FOLDER] [--extract FOLDER]; the data folder keeps the settings, controls, saves, achievements and game.log.\n", stderr);
         return 2;
     }
     try {

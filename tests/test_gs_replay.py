@@ -472,7 +472,7 @@ class ReplayTest(unittest.TestCase):
 
     def test_local_copy_between_different_sizes_is_reported(self):
         report = self.run_dump(dump(local_copy((0, 0, 0), (TEXTURE, 0, 0), (8, 8), CT32, dpsm=CT16)))[0]
-        self.assertEqual(report["nao_suportado"], {"cópia local -> local em formato não suportado: 0 -> 2": 1})
+        self.assertEqual(report["nao_suportado"], {"local -> local copy in a format not supported: 0 -> 2": 1})
         self.assertEqual(report["copias_locais"], 0)
 
     # -- sampling what is being drawn --
@@ -502,7 +502,7 @@ class ReplayTest(unittest.TestCase):
         draw = setup() + stripes + ad((TEX0, tex0(0, 1, CT32, 6, 5)), (CLAMP, CLAMPED)) + self.copy_sprite(0, 4)
         report, pixels, _ = self.run_dump(dump(draw))
         self.assertEqual(report["nao_suportado"], {
-            "primitiva que lê como textura o que ela mesma desenha (vê a imagem anterior a ela)": 1})
+            "primitive that reads as a texture what it draws itself (it sees the picture before it)": 1})
         self.assertEqual([pixels[x, 4][0] for x in range(4, 12)], list(range(1, 9)))
 
     def strips(self, seed, regs, prepare, whole=True, flat=False, inside=False):
@@ -751,7 +751,7 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(report["primitivas_recebidas"], 4)
         self.assertEqual(report["primitivas_desenhadas"], {"sprite": 1, "linha": 1})
         self.assertEqual(report["primitivas_descartadas"], {"linha de comprimento zero": 1, "fora do scissor": 1})
-        self.assertEqual(report["nao_suportado"], {"antialias (AA1) ignorado": 1, "névoa (fog) ignorada": 1,
+        self.assertEqual(report["nao_suportado"], {"antialias (AA1) ignored": 1, "fog ignored": 1,
                                                    "registrador desconhecido 0x7F": 1})
 
     def test_two_runs_are_identical(self):

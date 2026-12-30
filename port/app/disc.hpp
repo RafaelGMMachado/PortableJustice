@@ -23,6 +23,8 @@ void nameExtras();                                            // sem eles: os sa
 bool hasExtras();                                             // entraram?
 bool onDisc(const std::string& name);                    // idem: existe?
 std::vector<uint8_t> discFile(const std::string& name);  // "NOME.EXT;1" inteiro
+bool fromXbox();                       // o disco aberto é o de Xbox
+std::vector<uint8_t> xboxProgram();  // o default.xbe dele
 struct DiscReader {  // para ler aos poucos, com o arquivo só para si; `read` lança std::runtime_error
     size_t size = 0;
     std::function<void(size_t at, size_t count, uint8_t* to)> read;

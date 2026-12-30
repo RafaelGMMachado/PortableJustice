@@ -40,7 +40,8 @@ Open `local-data/build/game-app/game.exe` with a double click, or without argume
 - The options of the port are in the menus of the game itself (`app/menus.cpp` and `app/options.cpp`), in the pause menu and in the first screen. "Options" joins the game's with the port's, in sections: "Graphics" (brightness, screen mode, aspect, resolution, frames per second, V-Sync, sharpness, trail, heat haze, extra lighting and "Texture Packs"), "Sound" (music, effects and voices), "Gameplay" (sharing of experience, damage numbers, "Cheats", only in the pause menu, and, once the story is finished, "Level Select"), "Controls" ("Change Buttons", with the keys of the character and the ones of the menus, the buttons shown, "One Controller" and vibration), "Achievements", "Language", "PSP Extras" and "Xbox Movies". The game's own change through the commands that the movie of the menu would send (`flash_command_set`), in steps of five, and are still kept in the save. "Quit to Windows" closes the program. When leaving "Options" it writes `settings.txt` and `controls.cfg` next to the program. With cheats on, the pause menu uses the line of "Quit to Windows" for them; it stays in the first screen.
 - Esc goes back in a menu and pauses outside one. If the controls file uses Esc, what is there counts.
 - The keys of the character are separate from the ones of the menus. The controls file has the sections `[heroes]` and `[menus]`; lines outside them count for both. The hero, the powers, the camera and the map read a pad of their own (`app/hero_pads.cpp`; the list of files is `HERO`, in `tools/game_image/build.py`), and the rest of the game reads the usual one.
-- The buttons that the game shows (in the texts, in the wheel of powers and in the menus) become the keys of the controls file or the Xbox or PlayStation buttons, at once, following what player 1 used last, or who opened the menu (`app/buttons.cpp`). The texts and the wheel show the keys of the character; the menus, the ones of the menus. `button_icons = keyboard`, `xbox`, `playstation` or `ps2` fixes one of them. PROVISIONAL: the words START and SELECT, written in some notices, stay as on the PS2.
+- The buttons that the game shows (in the texts, in the wheel of powers and in the menus) become the keys of the controls file or the Xbox or PlayStation buttons, at once, following what player 1 used last, or who opened the menu (`app/buttons.cpp`). The texts and the wheel show the keys of the character; the menus, the ones of the menus. `button_icons = keyboard`, `xbox`, `playstation` or `ps2` fixes one of them.
+- The words START and SELECT, written in some notices ("press the START button to continue"), change too: to the key of the menus in the controls file, Menu and View (Xbox) or Options and Share (PlayStation). `app/button_words.cpp` changes them when the text is measured and drawn, so the tables stay as they are and the lines break in the right place in every language. Only the whole word in capitals counts, and that is how a translation should write the two buttons. A notice for player 2 follows the controller of player 2; while player 2 has never had one, it keeps the word. Without a window, `--buttons2` chooses the ones of player 2, like `--buttons`.
 - Alt+Enter or F11 switches between full screen and window. Full screen is a window without borders, of the size of the screen ("Borderless"); there is no exclusive mode, which would not show the picture any sooner.
 - When it closes, the game keeps in `settings.txt` the size and place of the window, if they changed (`window` and `position`), and whether it was maximized (`window = 1280x720 maximized`). If the screen where it was does not exist any more, Windows chooses the place.
 - "Voice Volume" (`voice_volume`) lowers only the voices of the game: the reactions of the heroes and the ones of the scripts all play in the middle queue of the mixer, and nothing else plays there. The effects volume of the game still counts on top. In the movies the voice is already mixed in, and nothing changes.
@@ -52,7 +53,9 @@ Open `local-data/build/game-app/game.exe` with a double click, or without argume
 - With arguments, none of this counts: `game.exe STATE|- [options]`, with `-` for the game from the start and `--full 1` for full screen. `game.exe --help` lists the options.
 - `--levels "1800:e5l1"` asks for a level at a frame, for tests. Go from the start of the game: from a savestate the notices come out without text.
 
+- The game divides the same memory as on the PS2. When it is over, where the console would stop, a reserve of 16 MB enters (`FUN_0017b670` in `app/boot.cpp`), and `game.log` says so. Until then nothing changes, not even the addresses. `tests/test_port_memory.py` checks it.
 - Two notices of the PS2 about the memory card do not show up (`app/card_notices.c`): "Reading the memory card", which held the start for 2 seconds, and "Auto-Save System", at the first save.
+- The other texts about the memory card, the DUALSHOCK 2, the console and the Xbox hard disk are said for the PC (`app/pc_texts.hpp`): they are changed in memory when the game opens, and the disc stays as it is. The disc has the ones about the saves only in English, so they show in English in Spanish, German, French and Italian; the Portuguese file has its own. `tests/test_port_pc_texts.py` checks the tables and what the game has in memory in the six languages.
 
 ### Two players
 
@@ -68,7 +71,7 @@ The second one joins by pressing Start during a level, as on the console, and ta
 
 ### Package for another PC
 
-`python tools/package.py` puts together, in `local-data/pacote/PortableJustice`, a folder that runs on its own: the program, the importer of saves, the usual controls, the instructions and the files of the disc (`--no-disc` leaves these out; with them, the package is not to be shared). Doing it again updates the programs and keeps the settings, the controls and the saves that are already there.
+`python tools/package.py` puts together, in `local-data/package/PortableJustice`, a folder that runs on its own: the program, the importer of saves, the usual controls, the instructions and the files of the disc (`--no-disc` leaves these out; with them, the package is not to be shared). Doing it again updates the programs and keeps the settings, the controls and the saves that are already there.
 
 The saves are in the folder `saves`, next to the program. Earlier versions could use Saved Games: if `saves` is empty, the game copies to it what is there, without deleting it (`saves/old_saves.hpp`). The `saves =` line of `settings.txt` chooses another. The importer follows the same rule and does not write while the game is open.
 
@@ -96,6 +99,8 @@ Only once the story is finished, that is, in Continued Play (the game does not o
 - When a level in the middle of an episode with teams (6, 8 and 9) is chosen, the pair counts for all of its teams, which have not been put together yet.
 - The jump uses the mark of the game for "not by finishing the level" (`D_003F75C8`), which the achievements look at.
 - `tests/test_port_free_play.py` plays all of this, plus the save loaded again.
+- The armor of Wonder Woman, with the sword, which the game only puts on her in episode 11, becomes her fourth costume: "Costume" in the screen of the heroes changes it, like the ones of the shop, and the save keeps it (`app/armor.c`, `tests/test_port_armor.py`). In episode 11 she always wears it, as in the original.
+- With "Costume", in that screen, the hero on the pedestal changes clothes at once. On the PS2 only the portrait did (`app/select_costume.c`, `tests/test_port_costumes.py`). This one is not only for Continued Play.
 
 ### What only exists in the PSP version
 
@@ -117,9 +122,22 @@ Optional: with its disc, in the `psp =` line of `settings.txt` or in `--psp=ISO`
 - It does not convert models whose shadow is split into parts (enemies).
 - `tests/test_port_psp.py` and `tests/test_port_psp_levels.py` use the disc of `JLH_PSP`: the image, in the tests with the game, or the folder that has `PSP_GAME`, in the ones of the converter, which also use made-up files.
 
+### The game from the Xbox disc
+
+The disc of the game can be the PS2 one or the Xbox one (USA and Europe), and only one of them is needed. `openDisc` (`app/disc.cpp`) finds out which it is, from the image or from the folder that has `default.xbe` and `res`. From the Xbox one:
+
+- **The files** are converted to the formats of the PS2, in memory, when the game asks for each one (`ready`): scenery, models, textures, screens, fonts, sounds and voices (`app/xbox.cpp`, `app/xbox_sound.cpp`). The parts of a level go together, 1.3 to 3 seconds each time, and only the last two levels are kept. The voices (`MOUTH`) take 2 to 3 seconds, once. The log says what was converted and how long it took. Scripts, tables, texts and animations are already the same in both discs.
+- **The data of the program** (tables, names, numbers) come from `default.xbe`. `app/xbox_recipe.hpp` has only places and sizes: what to copy from it, and where each one goes; no data of the game. `app/xbox_program.cpp` follows it, and refuses a program whose copied parts are not the ones it knows. `app/xbox_data.cpp` completes what the Xbox does not have, or has in another shape, with the source of each one beside it. Some 130 small values that nobody knows stay zero: they are messages for the developers and things that the port does not use.
+- Three numbers there are ours: the brightness of the menus, of the movies and of the levels (`0x3CE768`), chosen by comparing pictures with the PS2 ones.
+- The levels of the PSP are also left for when they open.
+- The saves are the same: one made with a disc opens with the other.
+- What the two do not share: random things (who walks by, how a fight goes) take another course, and the pictures are almost the same, but not point by point: the textures of the levels are not exactly the ones of the PS2.
+- Tested: the 66 levels open and run, and their pictures were compared with the PS2 ones; the story was not played from start to end with this disc.
+- `tests/test_port_xbox.py` uses the discs of `JLH_XBOX` and of the PS2.
+
 ### The movies of the Xbox version
 
-Optional: with its disc, in the `xbox =` line of `settings.txt`, in `--xbox=ISO` or in "Options", "Xbox Movies" (`--movies`, in the tests), the movies come from there. They are the same 60, frame by frame, with 360 lines instead of 336 and twice the data. Nothing else from the disc is used, and without it nothing changes.
+Optional, for who plays from the PS2 disc: with the Xbox one, in the `xbox =` line of `settings.txt`, in `--xbox=ISO` or in "Options", "Xbox Movies" (`--movies`, in the tests), the movies come from there. They are the same 60, frame by frame, with 360 lines instead of 336 and twice the data. Nothing else from the disc is used, and without it nothing changes.
 
 - `openMovies` (`app/disc.cpp`) reads the image (XDVDFS, only the part of the game or the whole disc) or the folder that has `res`, and replaces the `.BIK` files in the list of the disc. The sounds of the menus are still the PS2's.
 - The movies are read one frame at a time (`discReader`): the largest one of the Xbox has 168 MB.

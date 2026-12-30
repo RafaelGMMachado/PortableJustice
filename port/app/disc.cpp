@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <chrono>
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
@@ -13,6 +14,8 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -22,8 +25,11 @@
 
 #include "console.hpp"
 #include "loading.hpp"
+#include "pc_texts.hpp"
 #include "psp.hpp"
 #include "translation.hpp"
+#include "xbox.hpp"
+#include "xbox_data.hpp"
 
 extern "C" int port_heroes;
 int port_heroes = 13;  // quantos modelos a tela de escolha carrega; ver character_select.c
@@ -53,15 +59,26 @@ struct CloseFile {
     void operator()(std::FILE* file) const { std::fclose(file); }
 };
 
+struct Later;
 struct Source {
     std::filesystem::path path;
     uint64_t from;  // onde começa: 0, menos numa imagem
     uint32_t size;
     bool data;      // de GAME\\DATA
-    std::shared_ptr<const Bytes> made{};  // convertido da versão de PSP: não está em arquivo
+    std::shared_ptr<const Bytes> made{};  // convertido da versão de PSP ou de Xbox: não está em arquivo
+    std::string pending{};                // com o disco de Xbox, ainda por converter: o nome que ready() converte. `size` é só um limite até lá
+    std::shared_ptr<const Later> later{};
 };
 using Files = std::map<std::string, Source>;
+// O lugar de um arquivo por converter, na lista do disco: os setores não existem, e sobrar não custa nada. Texturas comprimidas crescem até umas três vezes.
+uint32_t roomFor(uint32_t size) { return 6 * size + (4 << 20); }
+struct Later {  // o que ready() faz com um arquivo por converter, além de convertê-lo
+    std::function<void(Files&)> make;    // uma fase do PSP: faz os três arquivos dela
+    std::function<Bytes(Bytes&&)> patch;  // uma do Xbox em que algo muda
+};
 Files g_files;  // "NOME.EXT;1" -> arquivo
+Files g_xbox;   // quando o jogo sai do disco de Xbox: os arquivos dele, sem o ";1"
+std::recursive_mutex g_converting;  // o jogo e a conferência do disco de PSP, que roda em outra thread
 std::unique_ptr<std::FILE, CloseFile> g_open;
 std::filesystem::path g_openPath;
 uint32_t g_streamSector = 0;
@@ -78,7 +95,69 @@ const DiscEntry* find(const std::string& name) {
     return found == end ? nullptr : found;
 }
 
+// Um arquivo inteiro, sem usar o que o jogo tem aberto.
+Bytes whole(const Source& source, const std::string& name);
+
+// Do disco de Xbox, cada arquivo é convertido quando o jogo o pede pela primeira vez, na memória. Os três de uma fase vão juntos, e só as duas últimas ficam.
+void ready(const std::string& name) {
+    const std::lock_guard lock(g_converting);
+    const auto file = g_files.find(name);
+    if (file == g_files.end() || file->second.pending.empty() || file->second.made) return;
+    static std::vector<std::string> levels;
+    const std::string own = file->second.pending;
+    const auto raw = [&](const char* kind) {
+        const auto found = g_xbox.find(own + kind);
+        return found == g_xbox.end() ? Bytes{} : whole(found->second, found->first);
+    };
+    const auto keep = [&](const std::string& as, Bytes&& data) {
+        const auto kept = std::make_shared<const Bytes>(std::move(data));
+        for (auto& [listed, source] : g_files)  // um arquivo pode ter dois nomes
+            if (source.pending == own && listed.ends_with(as)) {
+                if (kept->size() > source.size) throw std::runtime_error("it is larger than its place in the disc");  // o jogo leria o arquivo seguinte pela metade
+                source.made = kept, source.size = static_cast<uint32_t>(kept->size());
+            }
+    };
+    const auto remember = [&] {  // as duas últimas fases
+        levels.push_back(own);
+        if (levels.size() <= 2) return;
+        for (auto& [listed, source] : g_files)
+            if (source.pending == levels.front()) source.made.reset();
+        levels.erase(levels.begin());
+    };
+    // No registro da partida: o que foi lido do disco e quanto custou.
+    const struct Clock {
+        const std::string& name;
+        const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+        ~Clock() { std::fprintf(stderr, "from the Xbox disc: %s, %d ms\n", name.c_str(), static_cast<int>(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count())); }
+    } clock{own};
+    const std::shared_ptr<const Later> later = file->second.later;
+    try {
+        if (later && later->make) {
+            Files made;
+            later->make(made);
+            for (auto& [listed, source] : made) {
+                if (source.size > g_files[listed].size) throw std::runtime_error("it is larger than its place in the disc");
+                g_files[listed].made = source.made, g_files[listed].size = source.size;
+            }
+            return remember();
+        }
+        if (g_xbox.contains(own + ".GOB")) {
+            XboxLevel level = levelFromXbox(raw(".GOB"), raw(".TEX"), raw(".VAT"));
+            if (const auto scene = g_files.find(own + ".GOB;1"); scene != g_files.end() && scene->second.later) level.gob = scene->second.later->patch(std::move(level.gob));
+            keep(".GOB;1", std::move(level.gob)), keep(".TEX;1", std::move(level.textures)), keep(".VAT;1", std::move(level.sounds));
+            return remember();
+        }
+        Bytes sounds = raw(".VAT");  // só MOUTH tem
+        Bytes lump = lumpFromXbox(own + ".LMP", raw(".LMP"), sounds.empty() ? nullptr : &sounds);
+        keep(".LMP;1", std::move(lump));
+        if (!sounds.empty()) keep(".VAT;1", std::move(sounds));
+    } catch (const std::exception& wrong) {
+        fail("could not convert %s: %s", own.c_str(), wrong.what());
+    }
+}
+
 void readFile(const std::string& name, uint32_t from, uint32_t size, uint8_t* to) {
+    ready(name);
     const auto file = g_files.find(name);
     if (file == g_files.end()) fail("the file %s is not in the disc (option --disc)", name.c_str());
     const Source& source = file->second;
@@ -170,13 +249,25 @@ void readSectors(uint32_t sector, uint32_t count, uint8_t* to) {
     fail("sector %u is not in any file of the game", sector);
 }
 
+Bytes whole(const Source& source, const std::string& name) {
+    if (source.made) return *source.made;
+    const std::unique_ptr<std::FILE, CloseFile> file(_wfopen(source.path.c_str(), L"rb"));
+    Bytes data(source.size);
+    if (!file || _fseeki64(file.get(), static_cast<int64_t>(source.from), SEEK_SET) || std::fread(data.data(), 1, data.size(), file.get()) != data.size())
+        throw std::invalid_argument("Could not read " + name + ".");
+    return data;
+}
+
 }  // namespace
 
 void readDisc(uint32_t sector, uint32_t count, uint8_t* to) { readSectors(sector, count, to); }
 
+static std::optional<std::string> useXbox(const std::filesystem::path& disc);
+
 std::string openDisc(const std::filesystem::path& disc) {
-    g_files.clear();
+    g_files.clear(), g_xbox.clear();
     g_open.reset();
+    if (const std::optional<std::string> xbox = useXbox(disc)) return *xbox;
     std::error_code error;
     const auto add = [](const std::filesystem::directory_entry& item) {
         if (!item.is_regular_file()) return;
@@ -193,40 +284,34 @@ std::string openDisc(const std::filesystem::path& disc) {
         for (const auto& item : std::filesystem::recursive_directory_iterator(disc / "GAME", error)) add(item);
         if (error || g_files.empty()) return "The folder of the disc is empty or does not exist.";
     }
-    if (!onDisc("SLUS_213.04;1")) return "This is not the USA PS2 disc of Justice League Heroes (SLUS-21304).";
+    if (!onDisc("SLUS_213.04;1")) return "This is not a disc of Justice League Heroes that the game can use: the USA one for the PS2 (SLUS-21304), or the one for the Xbox.";
     return {};
-}
-
-// Um arquivo inteiro, sem usar o que o jogo tem aberto: checkExtras roda em outra thread.
-static Bytes whole(const Source& source, const std::string& name) {
-    if (source.made) return *source.made;
-    const std::unique_ptr<std::FILE, CloseFile> file(_wfopen(source.path.c_str(), L"rb"));
-    Bytes data(source.size);
-    if (!file || _fseeki64(file.get(), static_cast<int64_t>(source.from), SEEK_SET) || std::fread(data.data(), 1, data.size(), file.get()) != data.size())
-        throw std::invalid_argument("Could not read " + name + ".");
-    return data;
 }
 
 static std::string readExtras(const std::filesystem::path& disc, Files& out) {
     constexpr const char* kOther = "This is not the PSP disc of Justice League Heroes.";
-    Files files;
+    const auto files = std::make_shared<Files>();
     std::error_code error;
-    if (std::filesystem::is_regular_file(disc, error)) openImage(files, "PSP_GAME", disc);
-    const auto fromPsp = [&](const std::string& name) {
+    if (std::filesystem::is_regular_file(disc, error)) openImage(*files, "PSP_GAME", disc);
+    // Por valor: com o disco de Xbox, as fases ficam para quando abrirem.
+    const auto find = [files, disc](const std::string& name) {
         Source source{};
-        if (const auto listed = files.find(name); listed != files.end()) source = listed->second;
+        if (const auto listed = files->find(name); listed != files->end()) source = listed->second;
         else {
             std::error_code missing;
             source.path = disc / "PSP_GAME" / "USRDIR" / name;
             source.size = static_cast<uint32_t>(std::filesystem::file_size(source.path, missing));
             if (missing) throw std::invalid_argument(kOther);
         }
-        return whole(source, name + " in the PSP disc");
+        return source;
     };
-    const auto fromPs2 = [&](const std::string& name) {
+    const auto fromPsp = [find](const std::string& name) { return whole(find(name), name + " in the PSP disc"); };
+    const auto fromPs2 = [](const std::string& name) {
+        const std::lock_guard lock(g_converting);  // do disco de Xbox, ele pode ter que ser convertido agora, e outra thread pode largar uma fase
         const auto file = g_files.find(name + ";1");
-        if (file == g_files.end()) throw std::invalid_argument("Missing: " + name + " in the PS2 disc.");
-        return whole(file->second, name + " in the PS2 disc");
+        if (file == g_files.end()) throw std::invalid_argument("Missing: " + name + " in the disc of the game.");
+        ready(name + ";1");
+        return whole(file->second, name + " in the disc of the game");
     };
     const auto made = [](Bytes&& data) {
         const auto kept = std::make_shared<const Bytes>(std::move(data));
@@ -236,16 +321,32 @@ static std::string readExtras(const std::filesystem::path& disc, Files& out) {
     struct Work { std::string name; std::function<void(Files&)> make; Files out; std::string wrong; };
     std::vector<Work> all;
     const auto add = [&](const std::string& name, std::function<void(Files&)> make) { all.push_back({name, std::move(make), {}, {}}); };
-    for (const NewLevel& level : kNewLevels)
-        add(level.name, [&, name = std::string(level.name), beside = std::string(level.musicOf)](Files& to) {
+    for (const NewLevel& level : kNewLevels) {
+        const std::string name = level.name, beside = level.musicOf;
+        const auto make = [=](Files& to) {
             Level done = levelFromPsp(fromPsp(name + ".GOB"), fromPsp(name + ".TEX"), fromPs2(beside + ".GOB"));
             to[name + ".GOB;1"] = made(std::move(done.gob)), to[name + ".TEX;1"] = made(std::move(done.textures));
+            const std::lock_guard lock(g_converting);
             const auto sound = g_files.find(beside + ".VAT;1");
-            if (sound == g_files.end()) throw std::invalid_argument("Missing: " + beside + ".VAT in the PS2 disc.");
+            if (sound == g_files.end()) throw std::invalid_argument("Missing: " + beside + ".VAT in the disc of the game.");
             to[name + ".VAT;1"] = sound->second;
-        });
+        };
+        if (!fromXbox()) add(name, make);
+        else for (const char* const kind : {".GOB", ".TEX", ".VAT"}) {
+            const uint32_t size = kind == std::string(".VAT") ? g_files[beside + ".VAT;1"].size : roomFor(find(name + kind).size);
+            out[name + kind + ";1"] = {{}, 0, size, true, {}, name, std::make_shared<const Later>(make, nullptr)};
+        }
+    }
     for (const std::string name : kExtras) add(name, [&, name](Files& to) { to[name + ";1"] = made(lumpFromPsp(fromPsp(name))); });
-    for (const std::string name : kBefore) add(name, [&, name](Files& to) { to[name + ";1"] = made(levelWithScript(fromPs2(name), fromPsp(name))); });
+    for (const std::string name : kBefore) {
+        if (!fromXbox()) add(name, [&, name](Files& to) { to[name + ";1"] = made(levelWithScript(fromPs2(name), fromPsp(name))); });
+        else {
+            Source later = g_files[name + ";1"];
+            later.size += find(name).size;  // o script de lá é maior
+            later.made.reset(), later.later = std::make_shared<const Later>(nullptr, [=](Bytes&& level) { return levelWithScript(level, fromPsp(name)); });
+            out[name + ";1"] = std::move(later);
+        }
+    }
     for (const std::string name : kWithRows) add(name, [&, name](Files& to) { to[name + ";1"] = made(lumpWithRows(fromPs2(name), fromPsp(name), isNewRow)); });
     const std::string menu = "FRONTEND.LMP";
     add(menu, [&](Files& to) { to[menu + ";1"] = made(menuWithChallenges(fromPs2(menu))); });
@@ -284,7 +385,7 @@ std::string openExtras(const std::filesystem::path& disc) {
     Files made;
     if (std::string wrong = readExtras(disc, made); !wrong.empty()) return wrong;
     for (const auto& [name, source] : made) g_files[name] = source;
-    if (!openShelves()) return "The screens of this PS2 disc are not the ones the port knows; empty the \"psp =\" line to play without the extras.";
+    if (!openShelves()) return "The screens of this disc are not the ones the port knows; empty the \"psp =\" line to play without the extras.";
     port_heroes = 15;
     return {};
 }
@@ -312,7 +413,8 @@ static void listXbox(Files& files, const std::filesystem::path& image, std::FILE
     }
 }
 
-static std::string readMovies(const std::filesystem::path& disc, Files& out) {
+// Os arquivos de "res", sem o ";1" dos nomes de PS2.
+static Files xboxFiles(const std::filesystem::path& disc) {
     Files files;
     std::error_code error;
     if (std::filesystem::is_regular_file(disc, error)) {
@@ -328,8 +430,15 @@ static std::string readMovies(const std::filesystem::path& disc, Files& out) {
     } else {
         for (const auto& one : std::filesystem::directory_iterator(disc / "res", error))
             if (std::error_code wrong; one.is_regular_file(wrong)) files[upper(one.path().filename().string())] = {one.path(), 0, static_cast<uint32_t>(one.file_size(wrong)), false};
+        if (std::filesystem::is_regular_file(disc / "default.xbe", error)) files["DEFAULT.XBE"] = {disc / "default.xbe", 0, static_cast<uint32_t>(std::filesystem::file_size(disc / "default.xbe", error)), false};
     }
-    for (const auto& [name, source] : files) {
+    return files;
+}
+
+Bytes xboxProgram() { return whole(g_xbox.at("DEFAULT.XBE"), "DEFAULT.XBE"); }
+
+static std::string readMovies(const std::filesystem::path& disc, Files& out) {
+    for (const auto& [name, source] : xboxFiles(disc)) {
         if (!name.ends_with(".BIK") || name.starts_with("MENU_")) continue;  // os sons dos menus são os mesmos
         if (const auto same = g_files.find(name + ";1"); same != g_files.end()) out[same->first] = source, out[same->first].data = same->second.data;
     }
@@ -337,8 +446,37 @@ static std::string readMovies(const std::filesystem::path& disc, Files& out) {
     return {};
 }
 
+// O jogo inteiro do disco de Xbox. Os nomes são os do PS2, que encurta dois deles; o aviso legal é o único pacote com outro nome.
+// Sem valor: não é um disco de Xbox. Um texto: o que está errado, ou nada.
+static std::optional<std::string> useXbox(const std::filesystem::path& disc) {
+    Files files = xboxFiles(disc);
+    if (!files.contains("DEFAULT.XBE")) return std::nullopt;
+    if (!files.contains("ENGINE.LMP") || !files.contains("E1L1A.GOB") || !files.contains("MOUTH.VAT")) return "This is not the Xbox disc of Justice League Heroes.";
+    try {
+        readXboxProgram(whole(files.at("DEFAULT.XBE"), "DEFAULT.XBE"));
+    } catch (const std::exception&) {
+        return "This is another version of the Xbox disc of Justice League Heroes. The game can only use the one for the USA and Europe.";
+    }
+    g_xbox = std::move(files);
+    for (const auto& [name, source] : g_xbox) {
+        const size_t dot = name.rfind('.');
+        const std::string own = name.substr(0, dot), kind = name.substr(dot + 1);
+        if (kind == "BIK") g_files[name + ";1"] = {source.path, source.from, source.size, true};
+        if (kind != "LMP" && kind != "GOB" && kind != "TEX" && kind != "VAT") continue;
+        // O tamanho certo só se sabe depois de converter.
+        const Source later{{}, 0, roomFor(source.size), true, {}, own};
+        for (const std::string& as : {own, std::string(own == "SCIENTIST" ? "SCIENT~1" : own == "SUBSAMPLE" ? "SUBSAM~1" : own == "XBX_LEGL" ? "LGL_PS2" : own)}) g_files[as + "." + kind + ";1"] = later;
+    }
+    // O ícone do save no navegador do PS2, que o jogo grava junto. Só existe no disco dele; vazio, o save só não teria desenho num PS2 de verdade.
+    constexpr uint32_t kIcon = 0x8398;  // o tamanho que saves.cpp confere
+    g_files["PS2ICON.ICO;1"] = {{}, 0, kIcon, true, std::make_shared<const Bytes>(kIcon)};
+    return "";
+}
+
+bool fromXbox() { return !g_xbox.empty(); }
+
 static bool g_movies = false;
-bool hasMovies() { return g_movies; }
+bool hasMovies() { return g_movies || fromXbox(); }
 
 std::string checkMovies(const std::filesystem::path& disc) {
     Files found;
@@ -354,6 +492,7 @@ std::string openMovies(const std::filesystem::path& disc) {
 }
 
 DiscReader discReader(const std::string& name) {
+    ready(name);
     const Source source = g_files.at(name);
     if (source.made) return {source.size, [source](size_t at, size_t count, uint8_t* to) { std::memcpy(to, source.made->data() + at, count); }};
     const std::shared_ptr<std::FILE> file(_wfopen(source.path.c_str(), L"rb"), [](std::FILE* open) { if (open) std::fclose(open); });
@@ -378,13 +517,19 @@ void nameExtras() {
 }
 
 std::string useLanguage(const Language& language) {
-    if (language.column == "english") return {};
     const auto change = [](const char* name, const std::function<Bytes(const Bytes&)>& make) {
         const auto file = g_files.find(name);
         if (file == g_files.end()) return;
         const auto made = std::make_shared<const Bytes>(make(whole(file->second, file->first)));
         file->second = {{}, 0, static_cast<uint32_t>(made->size()), true, made};
     };
+    const auto forPc = [&](const std::string& column) {
+        try {
+            change("GAMETEXT.LMP;1", [&](const Bytes& lump) { return lumpWithTexts(lump, pcTexts(column)); });
+        } catch (const std::exception&) {}  // ficam os do PS2
+    };
+    forPc("english");
+    if (language.column == "english") return {};
     constexpr const char* kTexts[] = {"GAMETEXT.LMP;1", "CHARTEXT.LMP;1"};
     if (language.file.empty()) {
         for (const char* const name : kTexts) {
@@ -392,6 +537,7 @@ std::string useLanguage(const Language& language) {
                 change(name, [&](const Bytes& lump) { return lumpInLanguage(lump, language.column); });
             } catch (const std::exception&) {}  // fica em inglês
         }
+        forPc(language.column);
         return {};
     }
     try {
@@ -420,6 +566,7 @@ bool hasExtras() { return port_heroes == 15; }
 bool onDisc(const std::string& name) { return g_files.contains(name); }
 
 std::vector<uint8_t> discFile(const std::string& name) {
+    ready(name);
     const auto file = g_files.find(name);
     std::vector<uint8_t> data(file == g_files.end() ? 0 : file->second.size);
     readFile(name, 0, static_cast<uint32_t>(data.size()), data.data());
@@ -452,8 +599,10 @@ extern "C" {
 
 // Procura um arquivo na tabela do disco: setor e tamanho.
 int32_t disc_find_file(const char* name, uint32_t* sector, uint32_t* size, int32_t) {
-    const DiscEntry* const entry = find(upper(name) + ";1");
+    const std::string file = upper(name) + ";1";
+    DiscEntry* const entry = const_cast<DiscEntry*>(find(file));
     if (!entry) return needsExtras(upper(name)), 0;
+    if (const auto listed = g_files.find(file); listed != g_files.end() && !listed->second.pending.empty()) ready(file), entry->size = listed->second.size;
     if (sector) *sector = entry->sector;
     if (size) *size = entry->size;
     return 1;

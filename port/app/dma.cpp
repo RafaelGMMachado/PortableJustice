@@ -231,7 +231,6 @@ bool Vif1::bones(uint32_t entry, uint32_t count, uint32_t& after) {
 // False: não é o caso comum, o programa roda.
 bool Vif1::mesh(int pc) {
     const MeshProgram& program = *meshProgram(pc);
-    if (!program_.loaded(vu::kVu1)) return false;
     const uint32_t* const memory = reinterpret_cast<const uint32_t*>(kVu1Data);
     const auto quad = [memory](uint32_t index) { return memory + 4 * (index & 0x3FF); };
     // [1019].w: outra versão do programa dos personagens. [1023].w: a cor mais clara.

@@ -187,7 +187,8 @@ class ConverterTest(unittest.TestCase):
                         elif not file.endswith(".world"):
                             self.assertEqual(ps2[file], data, file)
                     world = f"{name.lower()}.world"
-                    self.same_scenery(psp[world], ps2[world])
+                    shiny = self.same_scenery(psp[world], ps2[world])
+                    self.assertEqual(shiny > 0, name != "PSPE11", f"{name}: {shiny}")  # the pieces with a reflection
                     self.same_pictures((FOLDER / f"{name}.TEX").read_bytes(), out[1])
 
     def test_the_borders(self):
@@ -219,7 +220,7 @@ class ConverterTest(unittest.TestCase):
     def same_scenery(self, before, after):
         """Every triangle of every piece."""
         count, first, second = struct.unpack_from("<I", before)[0], struct.unpack_from("<I", before, 36)[0], struct.unpack_from("<I", after, 36)[0]
-        seen, triangles, thin = set(), 0, 0
+        seen, triangles, thin, shiny = set(), 0, 0, 0
         for i in range(count):
             old, new = before[first + 60 * i:first + 60 * (i + 1)], after[second + 60 * i:second + 60 * (i + 1)]
             self.assertEqual(old[8:], new[8:])
@@ -239,9 +240,16 @@ class ConverterTest(unittest.TestCase):
                     self.assertTrue(any(len(set(new)) < 3 for new in options), (i, triangle))
                     thin += 1
             self.assertFalse(+found, i)
+            flags = struct.unpack_from("<I", old, 0x24)[0]
+            pierced = flags & 0x410 == 0x400  # gratings, leaves and fences: test_port_xbox compares this with the PS2
+            shines = bool(struct.unpack_from("<I", old, 0x24)[0] & 0x10)
+            self.assertEqual(drawn_with(after, to, quads), {SHINY if shines else HOLES if pierced else PLAIN}, i)
+            self.assertEqual(struct.unpack_from("<I", after, to + 16 * (4 if shines else 3))[0], 0x582F5 if pierced else 0x587F4)
+            shiny += shines
             triangles += len(wanted)
         self.assertGreater(triangles, 5000)
         self.assertLess(thin, triangles / 100)
+        return shiny
 
     def same_pictures(self, before, after):
         self.assertEqual(len(before), len(after))
@@ -312,8 +320,38 @@ def scenery_psp(data, at):
             vertex += 14 * count
 
 
+SIZES = {0x69: 6, 0x6A: 3, 0x6D: 8, 0x6C: 16, 0x65: 4}
+# the program of the VU1, the step of the points of the texture and what the pieces of the disc of the PS2 have in the marks
+PLAIN = (0x46, 3, struct.pack("<3I", 0x30AE4000, 0x413, 0))
+HOLES = (0x46, 3, struct.pack("<3I", 0x308E4000, 0x413, 0))
+SHINY = (0x48, 4, struct.pack("<3I", 0x40AE4000, 0x41F3, 0) + struct.pack("<3I", 0x41AE4000, 0x413F, 0))
+
+
+def drawn_with(data, at, quads):
+    """In the order of the disc of the PS2: the program starts, and then the points of the texture go to the other half of the memory."""
+    end, out, step, marks, program = at + 16 * quads, set(), 0, b"", None
+    while at < end:
+        word = struct.unpack_from("<I", data, at)[0]
+        code, number, at = word >> 24 & 0x7F, word >> 16 & 255, at + 4
+        if code in (0x50, 0x51):
+            at += 16 * (word & 0xFFFF)
+        elif code in SIZES:
+            if code == 0x6C:
+                marks = b"".join(data[at + 16 * i + 4:at + 16 * i + 16] for i in range(number))
+                assert number == 1 or struct.unpack_from("<H", data, at)[0] & 0x7FFF <= 62, "too long for the memory of the VU1"
+            if code == 0x65:
+                out.add((program, step, marks))
+                program = None
+            at += -(-number * SIZES[code] // 4) * 4
+        elif code == 1 and word & 255 != 1:
+            step = word & 255
+        elif code == 0x14:
+            program = word & 0xFFFF
+    return out
+
+
 def scenery_ps2(data, at, quads):
-    sizes = {0x69: 6, 0x6A: 3, 0x6D: 8, 0x6C: 16, 0x65: 4}
+    sizes = SIZES
     end, unpacks = at + 16 * quads, []
     while at < end:
         word = struct.unpack_from("<I", data, at)[0]
@@ -327,15 +365,15 @@ def scenery_ps2(data, at, quads):
             continue
         points, rows = (u for u in unpacks if u[0] == 0x69)
         copies = next(u for u in unpacks if u[0] == 0x6D)
-        slots = {}
+        slots, step = {}, 4 if next(u for u in unpacks if u[0] == 0x6C)[1] == 2 else 3  # two marks: drawn again with the reflection
         for row in range(2, rows[1]):
             own, source, copy = struct.unpack_from("<3H", rows[2], 6 * row)
-            slots[(own & 0x7FFF) // 3] = (row - 2, own >> 15)
-            if (source & 0x7FFF) // 3 in slots:
-                slots[(copy & 0x7FFF) // 3] = (slots[(source & 0x7FFF) // 3][0], copy >> 15)
+            slots[(own & 0x7FFF) // step] = (row - 2, own >> 15)
+            if (source & 0x7FFF) // step in slots:
+                slots[(copy & 0x7FFF) // step] = (slots[(source & 0x7FFF) // step][0], copy >> 15)
         for i in range(struct.unpack_from("<H", copies[2])[0]):
             for source, copy in (struct.unpack_from("<2H", copies[2], 8 + 8 * i), struct.unpack_from("<2H", copies[2], 12 + 8 * i)):
-                slots[(copy & 0x7FFF) // 3] = (slots[(source & 0x7FFF) // 3][0], copy >> 15)
+                slots[(copy & 0x7FFF) // step] = (slots[(source & 0x7FFF) // step][0], copy >> 15)
         yield [(struct.unpack_from("<3h", points[2], 6 * slots[i][0]), not slots[i][1]) for i in range(number)]
         unpacks = []
 

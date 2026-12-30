@@ -5,10 +5,13 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your disc image (.iso) of the USA PlayStation 2 release, serial SLUS-21304.",
+      "label": "Your disc image (.iso): the USA PlayStation 2 release, serial SLUS-21304, or the Xbox release.",
       "formats": [{ "type": "file", "extensions": ["iso"] }],
-      "check": { "iso9660": "SLUS_213.04", "ids": ["SLUS-21304"] },
-      "dumps": [{ "name": "USA", "size": 2556166144, "crc32": "61abfc8b" }]
+      "check": { "ids": ["SLUS-21304"] },
+      "dumps": [
+        { "name": "PlayStation 2, USA", "size": 2556166144, "crc32": "61abfc8b" },
+        { "name": "Xbox, USA and Europe", "size": 4045406208, "crc32": "225d7812" }
+      ]
     },
     {
       "id": "psp", "role": "other", "optional": true,
@@ -19,7 +22,7 @@
     {
       "id": "xbox", "role": "other", "optional": true,
       "label": "Optional: your disc image (.iso) of the Xbox release.",
-      "help": "Plays its movies, which have a better picture.",
+      "help": "With the PlayStation 2 disc above, plays the movies of the Xbox release, which have a better picture.",
       "formats": [{ "type": "file", "extensions": ["iso"] }]
     }
   ],
@@ -181,7 +184,7 @@
     { "id": "saves", "label": "Open Saves Folder", "open": "saves" }
   ],
   "exit_codes": {
-    "20": "It couldn't read your copy of the game. It needs the USA PlayStation 2 disc image (.iso), serial SLUS-21304. Pick it again on the game's page.",
+    "20": "It couldn't read your copy of the game. It needs the disc image (.iso) of the USA PlayStation 2 release, serial SLUS-21304, or of the Xbox release. Pick it again on the game's page.",
     "21": "A line in the settings file isn't right. The newest log says which one."
   },
   "system": {

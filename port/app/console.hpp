@@ -21,8 +21,13 @@ template <class R = void, class... A> R call(uint32_t address, A... arguments) {
 constexpr uint32_t kExtra = 0x0C000000, kExtraSize = 24 << 20;
 constexpr uint32_t kImages = kExtra + kExtraSize, kImagesSize = 1 << 20;  // as figuras do port (achievements_draw.cpp)
 constexpr bool isExtra(uint32_t address) { return address - kExtra < kExtraSize + kImagesSize; }
+// A reserva: mais memória para o jogo repartir, que só entra na lista dele quando a do console acaba (boot.cpp). Até lá, tudo fica como no PS2.
+// Está dentro do programa porque o jogo confere que os endereços não passam de 0x08000000.
+constexpr uint32_t kReserveSize = 16 << 20;
+alignas(128) inline uint8_t g_reserve[kReserveSize];
+inline bool isReserve(uint32_t address) { return address - reinterpret_cast<uint32_t>(g_reserve) < kReserveSize; }
 inline uint8_t* physical(uint32_t address) {
-    if (isExtra(address)) return reinterpret_cast<uint8_t*>(address);
+    if (isExtra(address) || isReserve(address)) return reinterpret_cast<uint8_t*>(address);
     if (address >= kScratch) return reinterpret_cast<uint8_t*>(kScratch | (address & 0x3FF0));
     return reinterpret_cast<uint8_t*>(address & 0x01FFFFFF);
 }

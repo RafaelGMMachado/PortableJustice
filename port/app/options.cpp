@@ -109,6 +109,21 @@ enum ButtonsLine { whose, device, kHead };  // antes da lista de ações
 
 }  // namespace
 
+std::string buttonWord(Target target, ButtonStyle style, const PadConfig& config) {
+    std::string label;
+    if (style == ButtonStyle::keys) {
+        if (const int key = keyOf(config, target)) keyName(key, &label);
+    } else if (style == ButtonStyle::xbox || style == ButtonStyle::playstation) {
+        const uint32_t mask = buttonOf(config, target);
+        const bool sony = style == ButtonStyle::playstation;
+        if (!sony && mask == 0x0010) return "Menu";  // como está escrito nos controles de hoje
+        if (!sony && mask == 0x0020) return "View";
+        for (const Button& known : kButtons)
+            if (known.mask == mask) label = mask == 0x0020 ? known.sony : ours(sony ? known.sony : known.label);
+    }
+    return label;
+}
+
 Options::Options(Page page, const Settings& s, const PadConfig& heroNow, const PadConfig& menusNow, const PadConfig& heroUsual, const PadConfig& menusUsual)
     : settings(s), configs{menusNow, heroNow}, usual_{menusUsual, heroUsual}, page_(page) {}
 

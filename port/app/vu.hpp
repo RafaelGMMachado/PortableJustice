@@ -12,9 +12,11 @@ namespace jlh::app {
 
 class VuProgram {
 public:
-    explicit VuProgram(std::vector<const vu::Translated*> known) : known_(std::move(known)) {}
+    // `resident` está na VU desde o começo e nada o troca: a tradução dele vale sem o original, que só o interpretador lê. Os de `known` valem quando
+    // o microcódigo carregado é o que foi traduzido.
+    explicit VuProgram(const vu::Translated& resident, std::vector<const vu::Translated*> known = {}) : resident_(&resident), known_(std::move(known)), loaded_{&resident} {}
 
-    // O microcódigo mudou: confere se ainda é o que foi traduzido.
+    // O microcódigo mudou: confere quais dos traduzidos estão nele.
     void load(const std::vector<vu1::MicroPair>& micro);
     // Roda a partir de `pc` sobre `memory` (16 KB) e devolve o par seguinte ao último. Cada XGKICK chama `kick`.
     int run(vu1::Registers& registers, uint8_t* memory, int pc, vu::Kick kick, void* context);
@@ -27,7 +29,9 @@ public:
 private:
     int interpret(vu1::Registers& registers, uint8_t* memory, int pc, std::vector<int>& kicks, std::vector<std::vector<uint8_t>>* packets);
 
+    const vu::Translated* resident_;
     std::vector<const vu::Translated*> known_, loaded_;  // os que existem e os que estão na micromemória agora
+    bool original_ = false;  // a micromemória tem o original de resident_
     const std::vector<vu1::MicroPair>* micro_ = nullptr;
     std::unique_ptr<vu1::Program> program_;
 };

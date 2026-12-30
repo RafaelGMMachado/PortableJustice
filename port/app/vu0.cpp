@@ -1,6 +1,6 @@
 // A simulação da capa (FUN_00319dd0) usa a VU0: aqui ficam os registradores dela e as funções do jogo que só mexem neles.
 // PROVISÓRIO: os microprogramas da capa são a tradução automática deles para C++ (tools/vu_translate.py), e não código escrito para o port.
-// O microcódigo vem dos dados do jogo, na memória. No console a capa roda em paralelo com o processador; aqui cada chamada termina na hora, o
+// O microcódigo original, nos dados do jogo, só é lido com --check-vu. No console a capa roda em paralelo com o processador; aqui cada chamada termina na hora, o
 // que dá o mesmo resultado porque o jogo alterna dois bancos de registradores e só lê o de uma chamada depois da seguinte começar.
 #include "../../decomp/include/function_names.h"
 #include <cstring>
@@ -18,10 +18,10 @@ constexpr int kMemory = 4096;             // a VU0 tem 4 KB de dados
 vu1::Registers g_registers;
 alignas(16) uint8_t g_data[vu1::kDataBytes];
 std::vector<vu1::MicroPair> g_micro;
-VuProgram g_program{{&vu::kCape}};
+VuProgram g_program{vu::kCape};
 
 void loadProgram() {
-    if (!g_micro.empty()) return;
+    if (!VuProgram::checking || !g_micro.empty()) return;
     g_micro.assign(vu1::kMicroInstructions, {0x8000033C, 0x000002FF});
     const uint32_t* from = &at<uint32_t>(kUpload + 8);
     const uint32_t* const end = &at<uint32_t>(kUpload) + 4 * (1 + (word(kUpload) & 0xFFFF));

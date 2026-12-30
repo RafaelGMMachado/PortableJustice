@@ -21,6 +21,7 @@ static Place place;
 static Turn turn;
 static f32 shown;  // a proporção da última câmera desta tela; 0: fechada
 extern s32 port_select_open;
+extern void port_change_costumes(void);  // select_costume.c
 
 void port_select_camera(Place *position, Turn *rotation)
 {
@@ -33,6 +34,8 @@ void task_characterSelectRunTask(void)
 {
     port_select_task();
     port_select_open = D_003FA934 != 0;
+    if (port_select_open)
+        port_change_costumes();
     if (D_003FA934 == 0)
         shown = 0.0f;
     else if (shown != 0.0f && shown != port_across)

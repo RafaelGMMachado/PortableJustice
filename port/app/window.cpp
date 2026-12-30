@@ -37,7 +37,7 @@ input::PadConfig g_configs[2];  // dos menus e do personagem
 input::PadState g_pads[2][2];     // de cada jogador, nos menus e no personagem
 bool g_present[2] = {true};
 input::Players g_players;
-std::map<int, ButtonStyle> g_buttons;
+std::map<int, ButtonStyle> g_buttons[2];
 struct Scripted { input::PadState pads[2]; std::vector<int> keys; input::XInputPad raw; bool present = true; };
 std::map<int, Scripted> g_script[2];
 WINDOWPLACEMENT g_place = {sizeof g_place};  // da janela, para voltar da tela cheia
@@ -215,7 +215,7 @@ void updateOptions(Options& options, uint32_t menu, uint32_t held) {
 void keepOptions(const Options& options) {
     g_closed |= options.leave;
     useSettings(options.settings);
-    if (g_optionsPrefix.empty()) g_buttons = {{0, g_settings.buttons}};
+    if (g_optionsPrefix.empty()) g_buttons[0] = {{0, g_settings.buttons}};
     const std::string before = controlsText(g_configs[1], g_configs[0]), now = controlsText(options.configs[1], options.configs[0]);
     if (now != before) g_configs[0] = options.configs[0], g_configs[1] = options.configs[1], escapeUsed(), buttonsChanged();
     if (!g_optionsPrefix.empty()) {
@@ -238,7 +238,7 @@ void loadControls(const std::filesystem::path& controls) {
     escapeUsed();
 }
 
-void chooseButtons(ButtonStyle style, int frame) { g_buttons[frame] = style; }
+void chooseButtons(ButtonStyle style, int frame, int player) { g_buttons[player][frame] = style; }
 
 constexpr DWORD kFrame = WS_OVERLAPPEDWINDOW;
 // O lugar da janela, fora da tela cheia, como o Windows o guarda (sem a barra de tarefas): quem lê e quem grava usam o mesmo.
@@ -410,11 +410,21 @@ void nextPad(int frame) {
             if (!changed) g_keys.clear(), g_rawPad = {};
             g_keys.insert(g_keys.end(), now.keys.begin(), now.keys.end()), merge(g_rawPad, now.raw), changed = true;
         }
-    const auto chosen = g_buttons.upper_bound(frame);
-    ButtonStyle style = chosen == g_buttons.begin() ? ButtonStyle::automatic : std::prev(chosen)->second;
+    const auto chosen = [&](int player) {
+        const auto& all = g_buttons[player && !g_buttons[1].empty()];
+        const auto next = all.upper_bound(frame);
+        return next == all.begin() ? ButtonStyle::automatic : std::prev(next)->second;
+    };
+    const auto last = [&](int player) { return g_window && !scripted ? styleOf(g_players.used(player)) : ButtonStyle::automatic; };
     // Os textos são dos dois jogadores: valem os botões do 1, ou os de quem abriu o menu.
-    if (style == ButtonStyle::automatic && g_window && !scripted) style = styleOf(g_players.used(port_menu_player()));
-    showButtons(style, g_configs[1], g_configs[0]);
+    const ButtonStyle style = chosen(0);
+    showButtons(style == ButtonStyle::automatic ? last(port_menu_player()) : style, g_configs[1], g_configs[0]);
+    for (int player = 0; player < 2; ++player) {
+        ButtonStyle own = chosen(player);
+        if (own == ButtonStyle::automatic || (player && own == ButtonStyle::keys)) own = last(player);
+        if (player && own == ButtonStyle::keys) own = ButtonStyle::ps2;  // o teclado é só do 1: sem controle nenhum até aqui, fica a palavra
+        showWords(player, buttonWord(input::Target::Start, own, g_configs[0]), buttonWord(input::Target::Select, own, g_configs[0]));
+    }
 }
 
 void vibratePad(int port, bool small, uint8_t big) {

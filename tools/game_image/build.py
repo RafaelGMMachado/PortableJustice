@@ -52,6 +52,7 @@ GUARDED = False
 FLAGS = ["-target", build_port.TARGET, "-fno-strict-aliasing", "-fwrapv", "-mno-ms-bitfields", "-frounding-math", "-Dfabsf=__builtin_fabsf", "-w"]
 INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include[ \t]+"([^"\n]+)"', re.M)
 NAME = re.compile(r"_?(?:FUN|func)_([0-9a-fA-F]{8})$")
+CONSTRUCTOR = re.compile(r"\(\s*1\s*,\s*0xFFFF\s*\)", re.I)
 # Apelidos dados com asm("...") num .c e nomes do sistema do console.
 ALIASES = {"_D_X": 0x003F7B20, "_semaVblank": 0x003FAAA4, "_CreateThread": 0x00349000}
 
@@ -277,6 +278,9 @@ def link(repo, out, workers, app):
         if match:
             lines.append(f".globl {name}\n.set {name}, 0x{match[1]}")
     lines += ['.section .rdata,"dr"', ".globl _g_natives", "_g_natives:", *(f".long 0x{at:08x}, {name}" for at, name in sorted(natives.items())), ".long 0,0"]
+    # Quem monta os objetos globais, em ordem de endereço, como na lista do jogo: no C, são as funções que só chamam a iniciação de um arquivo.
+    makers = sorted(int(NAME.match(path.stem)[1], 16) for path in sources if CONSTRUCTOR.search(path.read_text(encoding="utf-8", errors="replace")))
+    lines += [".globl _g_constructors", "_g_constructors:", *(f".long 0x{at:08x}" for at in makers), ".long 0"]
     (out / "symbols.s").write_text("\n".join(lines) + "\n")
     # Pela linha de comando, passaria do limite do Windows.
     (out / "link.rsp").write_text(" ".join(["-target", build_port.TARGET, "-O1", "symbols.s", *(f"obj/{p.name}" for p in sorted(objects.glob("*.o"))),

@@ -8,7 +8,16 @@ An unofficial PC port of Justice League Heroes: a native Windows version of the 
 
 1. Download the `.zip` from [Releases](https://github.com/RafaelGMMachado/PortableJustice/releases) and extract it to a folder you can write to.
 2. Open `PortableJustice.exe` once. It creates `settings.txt` next to it.
-3. Write the path of your own disc image (`.iso`, USA version) in the `game =` line of that file, and open the game again. RecompLauncher asks for the image instead.
+3. Write the path of your own disc image (`.iso`) in the `game =` line of that file, and open the game again. RecompLauncher asks for the image instead.
+   It can be the PlayStation 2 disc (USA, `SLUS-21304`) or the Xbox one (USA and Europe): one of them is enough. To check yours, run `Get-FileHash game.iso` in PowerShell, with the path of your image. These SHA-256 are of images that work:
+
+   | Disc | SHA-256 |
+   |---|---|
+   | PlayStation 2 | `c264aa89d3681d0f7893d546d1a3c8d4d16078a268c8c5bab5b4ce47d4804a4d` |
+   | Xbox | `e6db7dab39c151efc561457f6b84d01b231ec0e0982a6ef341d97cc0306eb5ff` |
+| PSP (optional, see below) | `57fdb549e9f95d38b249b00db8d58b23cc64eadeffa9910fb0649556eb75cb0f` |
+
+   With the Xbox disc the game is the same one, with better movies, and each level takes one or two seconds more to open.
 
 It needs Windows 10 or 11 and a DirectX 11 graphics card. What the port adds:
 
@@ -16,7 +25,8 @@ It needs Windows 10 or 11 and a DirectX 11 graphics card. What the port adds:
 - **Controls:** keyboard, Xbox and PlayStation controllers (the PlayStation ones were not tested with a real controller yet), separate buttons for the heroes and for the menus, changed inside the game, and the right button icons on screen. Two people can play on the same PC.
 - **Languages:** the five that the disc has (English, Spanish, German, French and Italian) and Brazilian Portuguese. Others can be added with a text file. The voices are always in English.
 - **Saves:** normal files, in the folder of the game, with an importer for PCSX2 memory cards (`ImportSaves.exe`).
-- **After the story:** in Continued Play, any level and any hero can be chosen.
+- **After the story:** in Continued Play, any level and any hero can be chosen, and Wonder Woman can wear the armor of the last episode anywhere.
+- **Costumes:** in the screen of the heroes, the character changes clothes at once, and not only the portrait.
 - **Cheats:** the secret ones of the game, in a page of the pause menu. While one is on there are no achievements, and those that the save keeps turn them off in that save for good.
 - **Achievements:** 47, kept on your PC.
 - **Texture packs:** put them in the `textures` folder; `CreateTexturePack.exe` makes one from PNG images ([guide](port/textures/README.md)).
@@ -26,9 +36,30 @@ Everything is in Options, inside the game, and most of it is also in `settings.t
 Optional, with your own discs of the other versions, picked in the same menu:
 
 - **PSP:** Supergirl and Black Canary in the shop of the game, three more levels in the middle of the story and four challenge missions.
-- **Xbox:** its movies, which have a better picture.
+- **Xbox:** its movies, which have a better picture. This is for who plays from the PlayStation 2 disc; the Xbox one already has them.
 
-This is an early version: see the notes of the release for what is known to be missing.
+### Controls
+
+These are the ones it starts with. All of them can be changed in Options, inside the game.
+
+| Heroes | Keyboard | Xbox controller |
+|---|---|---|
+| Move | arrow keys | left stick |
+| Camera | W, A, S, D | right stick |
+| Jump | Space | Y |
+| Grab, throw, use | Z | X |
+| Light attack | X | A |
+| Heavy attack | C | B |
+| Block | V | RB |
+| Powers | hold Left Ctrl and press one of the five above | hold LB and press one of the five above |
+
+In the menus: arrow keys, Enter to confirm and Backspace to go back. Alt+Enter or F11 switches full screen.
+
+### Known issues
+
+- This is an early version. The story was not played from start to end with the Xbox disc, nor the PSP levels.
+- The PlayStation controllers were not tested with a real one.
+- With no save open, the PSP challenges start with every hero unlocked at level 20. We do not know how the PSP does it.
 
 ## Legal notice
 
@@ -51,7 +82,7 @@ python tools/asset-extractor/extract_iso_tree.py --iso "<path to your ISO>" --ou
 python tools/package.py --no-disc
 ```
 
-The game goes to `local-data/pacote/PortableJustice`. Part of the graphics code is translated from the disc's own programs at this moment, which is why the build needs your copy.
+The game goes to `local-data/package/PortableJustice`. Part of the graphics code is translated from the disc's own programs at this moment, which is why the build needs your copy.
 
 Requirements and details are in [docs/SETUP.md](docs/SETUP.md).
 
@@ -81,3 +112,10 @@ This project's own code is under the GNU GPL v3.0 ([`LICENSE`](LICENSE)); see th
 The video decoder (`port/video`) is a rewrite of parts of FFmpeg (LGPL 2.1 or later, used here under the GPL). `third_party/recomp-achievements/` is the achievements library of RecompLauncher, with rcheevos and cJSON; its license allows its use in GPL games.
 
 `third_party/newlib-1.8.2/` holds unedited files from the official newlib 1.8.2 tarball (the game's libc), only those the build needs. They keep their own copyright notices and are distributed under the terms in `third_party/newlib-1.8.2/COPYING.NEWLIB`; origin, SHA-256 and file list are in its `ORIGIN.md`. `third_party/newlib-1.8.2-shim/` has this project's minimal replacements for the GCC headers the compiler package does not ship. No Sony SDK or leaked material is used.
+
+## Acknowledgements
+
+- **Snowblind Studios**, for making *Justice League Heroes*, and everyone who worked on its versions.
+- [RecompLauncher](https://recomplauncher.com), for the launcher and the achievements library, and the authors of rcheevos and cJSON, which it uses.
+- [PCSX2](https://pcsx2.net), used to compare the port with the original.
+- [FFmpeg](https://ffmpeg.org), [newlib](https://sourceware.org/newlib/) and [zig](https://ziglang.org).

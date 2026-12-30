@@ -8,6 +8,7 @@
 #include "world_pieces.hpp"
 #include "disc.hpp"
 #include "video.hpp"
+#include "xbox_data.hpp"
 
 using namespace jlh::app;
 
@@ -56,14 +57,29 @@ void addGrid(Packet& packet, bool field, uint32_t left) {
 
 namespace jlh::app {
 
-void loadGame() {
-    const std::vector<uint8_t> elf = discFile("SLUS_213.04;1");
+namespace {
+
+// Os dados e o tamanho deles dentro do executável, que tem um trecho só.
+std::pair<const uint8_t*, uint32_t> imageOf(const std::vector<uint8_t>& elf) {
     const auto field = [&](size_t offset) { uint32_t value; std::memcpy(&value, &elf.at(offset), 4); return value; };
     if (elf.size() < 0x100 || field(0) != 0x464C457F) fail("the executable of the disc is not an ELF");
     const uint32_t header = field(0x1C), offset = field(header + 4), address = field(header + 8), size = field(header + 0x10);
     if (address != kRam || offset + size > elf.size() || address + field(header + 0x14) > 0x00716480) fail("the executable of the disc is not the game's");
+    return {&elf[offset], size};
+}
+
+}  // namespace
+
+void loadGame() {
     std::memset(reinterpret_cast<void*>(kRam), 0, kRamEnd - kRam);
-    std::memcpy(reinterpret_cast<void*>(kRam), &elf[offset], size);
+    if (fromXbox()) {
+        const std::vector<uint8_t> image = xboxImage(xboxProgram());
+        std::memcpy(reinterpret_cast<void*>(kRam), image.data(), image.size());
+        return;
+    }
+    const std::vector<uint8_t> elf = discFile("SLUS_213.04;1");
+    const auto [image, size] = imageOf(elf);
+    std::memcpy(reinterpret_cast<void*>(kRam), image, size);
 }
 
 }  // namespace jlh::app
@@ -102,6 +118,9 @@ void FUN_0034a310() {}
 void FUN_0034edb8() {}
 void FUN_00349298() {}
 
+constexpr uint32_t kMainHeap = 0x005CE6D8;
+static bool g_reserveJoined = false;
+
 // O bloco grande, em que o jogo aloca quase tudo: o cabeçalho dele e um único nó, livre, com a memória toda.
 void heap_init(uint32_t heap, uint32_t start, int32_t size, uint32_t align, int32_t kind, int32_t least) {
     call(0x0017B640, heap);
@@ -111,6 +130,28 @@ void heap_init(uint32_t heap, uint32_t start, int32_t size, uint32_t align, int3
     const uint32_t free[] = {1, node + header, size - header, 0, 0, 0x003D1058, 0x0ABCDEF0};
     std::memcpy(&word(node), free, sizeof free);
     call(0x0017C138, heap, node, heap, heap + 8);
+    if (heap == kMainHeap) g_reserveJoined = false;
+}
+
+// Pede memória. No console, sem um bloco que baste nem depois de juntar os vizinhos, o jogo para; aqui a reserva entra na lista.
+uint8_t* port_heap_take(uint32_t heap, uint32_t size, const char* name, int32_t high);
+uint8_t* FUN_0017b670(uint32_t heap, uint32_t size, const char* name, int32_t high) {
+    if (heap == kMainHeap && !g_reserveJoined) {
+        const uint32_t align = word(heap + 0x20), header = word(heap + 0x24), whole = (std::max<uint32_t>(size, word(heap + 0x1C)) + align - 1) / align * align;
+        const auto fits = [&] { return call<uint32_t>(0x0017BE58, heap) >= whole; };
+        if (!fits()) {
+            call(0x0017C068, heap);
+            if (!fits()) {
+                const uint32_t node = reinterpret_cast<uint32_t>(g_reserve), free[] = {1, node + header, kReserveSize - header, 0, 0, 0x003D1058, 0x0ABCDEF0};
+                std::memcpy(&word(node), free, sizeof free);
+                call(0x0017C138, heap, node, heap, heap + 8);
+                word(heap + 0x18) += kReserveSize - header;
+                g_reserveJoined = true;
+                std::printf("the memory of the console is over (%u bytes for %s): the reserve is in use\n", size, name ? name : "?");
+            }
+        }
+    }
+    return port_heap_take(heap, size, name, high);
 }
 
 // Modo de vídeo. Do que ele liga no GS, só o pontilhado do buffer de 16 bits não é escrito depois pelo jogo.
@@ -132,9 +173,14 @@ void heap_init_all(uint32_t start, int32_t size, int32_t align, int32_t least) {
 // Canais de DMA do GS, da VU0 e da VU1. Só os endereços: quem envia é o port.
 void dma_open_channels() { word(0x003FAA8C) = 0x1000A000, word(0x003FAA90) = 0x10008000, word(0x003FAA94) = 0x10009000; }
 
-// Constantes e programas da VU1. Os da VU0 são funções do PC (port/app/vu0.cpp).
+// Começo da VU1. Os programas dela são funções do PC, como os da VU0 (port/app/vu0.cpp); a lista do jogo, com os originais, só serve ao interpretador.
 void vu_reset() {
-    sendVif1(*g_video.vif, 0x003A0260);
+    if (VuProgram::checking) sendVif1(*g_video.vif, 0x003A0260);
+    else {
+        // Dois buffers de 379 quadwords a partir do 256: o segundo começa em 635 e acaba em 1014. O programa 0 prepara a memória da VU1.
+        static const uint32_t start[] = {0x03000000 | 256, 0x02000000 | 379, 0x14000000 | 0};  // BASE, OFFSET, MSCAL
+        g_video.vif->feed(start, 3), g_video.vif->runWaiting();
+    }
     word(0x1100FFB4) = 0x30AE4000, word(0x1100FFB8) = 0x30BE4000;
     static const int32_t empty[] = {0x8000, 0, 0, 0};  // o pacote dos modelos sem nada a mostrar
     std::memcpy(&word(0x1100FF60), empty, sizeof empty);

@@ -25,12 +25,15 @@ int packetLength(const uint8_t* memory, int address) {
 void VuProgram::load(const std::vector<vu1::MicroPair>& micro) {
     micro_ = &micro;
     program_.reset();
-    loaded_.clear();
+    const auto there = [&](const vu::Translated* one) { return vu::digestOf(micro.data() + one->first, one->count) == one->digest; };
+    original_ = there(resident_);
+    loaded_ = {resident_};
     for (const vu::Translated* one : known_)
-        if (vu::digestOf(micro.data() + one->first, one->count) == one->digest) loaded_.push_back(one);
+        if (there(one)) loaded_.push_back(one);
 }
 
 int VuProgram::interpret(vu1::Registers& registers, uint8_t* memory, int pc, std::vector<int>& kicks, std::vector<std::vector<uint8_t>>* packets) {
+    if (!original_) fail("VU em %d: o interpretador precisa do microprograma original, que só é carregado com --check-vu", pc);
     if (!program_) program_ = std::make_unique<vu1::Program>(micro_->data());
     vu1::Machine machine(*program_, memory, &registers);
     vu1::RunResult result = machine.run(pc);

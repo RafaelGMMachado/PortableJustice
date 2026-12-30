@@ -41,7 +41,7 @@ private:
 
     GsThread& gs_;
     std::vector<vu1::MicroPair> micro_;
-    VuProgram program_{{&vu::kVu1, &vu::kFloor, &vu::kMap, &vu::kSwoosh}};
+    VuProgram program_{vu::kVu1, {&vu::kFloor, &vu::kMap, &vu::kSwoosh}};
     vu1::Registers registers_;
     int next_ = 0;  // de onde o MSCNT continua
     bool waiting_ = false;

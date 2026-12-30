@@ -235,7 +235,7 @@ class SavesTest(unittest.TestCase):
 
     def test_package(self):
         base = Path(self.temporary.name)
-        disc, out, program = base / "d", base / "pacote", base / "p.exe"
+        disc, out, program = base / "d", base / "package", base / "p.exe"
         (disc / "GAME" / "DATA").mkdir(parents=True)
         (disc / "mc0").mkdir()
         for name in ("SLUS_213.04;1", "SYSTEM.CNF;1", "GAME/DATA/A.LMP;1", "mc0/save"):

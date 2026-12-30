@@ -22,7 +22,8 @@ std::multimap<int, std::string> g_steps;
 
 uint32_t readMemory(uint32_t address, uint8_t* out, uint32_t count, void*) {
     std::memset(out, 0, count);
-    if ((address >= kRam && address + count <= kRamEnd) || (isExtra(address) && isExtra(address + count - 1))) std::memcpy(out, reinterpret_cast<const void*>(address), count);
+    if ((address >= kRam && address + count <= kRamEnd) || (isExtra(address) && isExtra(address + count - 1)) ||
+        (isReserve(address) && isReserve(address + count - 1))) std::memcpy(out, reinterpret_cast<const void*>(address), count);
     return count;
 }
 

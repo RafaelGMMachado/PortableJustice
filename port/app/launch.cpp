@@ -150,7 +150,7 @@ Launch launch() {
     };
     if (!g_game.empty() ? !fs::exists(out.disc = g_game, error) : !resolve(out.disc, settings.disc, {"disc/GAME", "disco/GAME", "local-data/extracted-run1/GAME"}))
         g_code = kNoGame, g_problem = !g_game.empty() ? "Could not find " + utf8(g_game) + "." :
-            "Could not find the files of the game. Write in " + utf8(file) + ", in the \"game =\" line, where your disc image (.iso) is, or the folder with its files (the one that has GAME inside).";
+            "Could not find the files of the game. Write in " + utf8(file) + ", in the \"game =\" line, where your disc image (.iso) of the PlayStation 2 (USA) or of the Xbox is, or the folder with its files.";
     else if (out.disc.filename() == "GAME") out.disc = out.disc.parent_path();
     // Os discos opcionais: um que falta não passa em silêncio.
     const auto optional = [&](fs::path& path, const fs::path& given, const std::string& name, const char* console, const char* line, const char* folder) {

@@ -158,11 +158,15 @@ class StartTest(unittest.TestCase):
     def test_a_wrong_copy_says_so(self):
         (self.place / "outro.iso").write_bytes(image(["SLES_123.45;1"]))
         (self.place / "texto.iso").write_bytes(b"nada" * 20000)
-        for name in ("outro.iso", "texto.iso", "nao existe.iso"):
+        # Of the Xbox: another game, and this one with a program that the port does not know.
+        (self.place / "xbox.iso").write_bytes(xbox_disc.made_up({"intro.bik": b"BIKi"}))
+        (self.place / "versao.iso").write_bytes(xbox_disc.made_up({"e1l1a.gob": b"nada", "engine.lmp": b"nada", "mouth.vat": b"nada"}))
+        for name, message in (("outro.iso", "not a disc of Justice League Heroes"), ("texto.iso", "not a disc image"), ("nao existe.iso", "nao existe"), ("xbox.iso", "not the Xbox disc"),
+                              ("versao.iso", "another version of the Xbox disc")):
             with self.subTest(name):
                 self.assertEqual(self.start(self.place / name).wait(20), 20)
                 self.assertIn("20", MANIFEST["exit_codes"])
-                self.assertIn("nao existe" if "nao" in name else "disc", (self.place / "recompdata/game.log").read_text(encoding="utf-8"))
+                self.assertIn(message, (self.place / "recompdata/game.log").read_text(encoding="utf-8"))
 
     def test_a_wrong_setting_says_so(self):
         (self.place / "dados").mkdir()

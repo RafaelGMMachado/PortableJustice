@@ -196,6 +196,9 @@ class FileTest(unittest.TestCase):
         for name in ("GAMETEXT", "CHARTEXT"):
             cls.disc |= texts((DISC / f"GAME/DATA/{name}.LMP;1").read_bytes())
         cls.english = {place: row["english"] for place, row in cls.disc.items() if row.get("english")}
+        from test_port_pc_texts import MAIN as PC, pc_texts  # it uses this one
+        with tempfile.TemporaryDirectory(dir=TEMP, ignore_cleanup_errors=True) as tmp:
+            cls.english |= pc_texts(compile_(Path(tmp), PC), "english")
         cls.ours, cls.lines = translation()
 
     def test_every_key_once(self):

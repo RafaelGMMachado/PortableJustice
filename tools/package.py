@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Monta a pasta do jogo para levar a outro PC: o programa, o importador de saves e, por padrão, os arquivos do disco.
+"""Puts together the folder of the game to take to another PC: the program, the importer of saves and, by default, the files of the disc.
 
-    python tools/package.py [--out PASTA] [--disc PASTA | --no-disc]
-    python tools/package.py --release 1.0.0    # o .zip de uma versão, sem nada do disco, em local-data/pacote
+    python tools/package.py [--out FOLDER] [--disc FOLDER | --no-disc]
+    python tools/package.py --release 1.0.0    # the .zip of a version, with nothing from the disc, in local-data/package
 
-Repetir atualiza os programas e os arquivos do disco. Numa pasta já usada, a configuração, os controles e os saves dela ficam como estão.
-Os arquivos do disco são os do dono do jogo: o pacote com eles não é para distribuir.
+Running it again updates the programs and the files of the disc. In a folder already in use, its settings, controls and saves stay as they are.
+The files of the disc belong to the owner of the game: a package that has them is not to be shared.
 """
 import argparse
 import json
@@ -100,15 +100,15 @@ GPL-3.0 license (LICENSE.txt); third-party parts are in THIRD-PARTY-LICENSES.txt
 Source code: {source}
 """
 WITH_DISC = 'Ficam na pasta "disc". São do seu disco: não distribua esta pasta.'
-WITHOUT_DISC = """Este pacote não tem os arquivos do disco. Crie aqui uma pasta "disc" e copie para ela, do seu disco do jogo (versão americana,
-SLUS-21304), a pasta GAME e o arquivo SLUS_213.04. Ou abra o jogo uma vez e escreva, na linha "game =" de settings.txt, onde está
-a imagem do seu disco (.iso). No RecompLauncher, é só escolher a imagem.
+WITHOUT_DISC = """Este pacote não tem os arquivos do disco. Abra o jogo uma vez e escreva, na linha "game =" de settings.txt, onde está a imagem do
+seu disco (.iso): o de PlayStation 2 (versão americana, SLUS-21304) ou o de Xbox. Um deles basta. No RecompLauncher, é só escolher
+a imagem. Com o de PlayStation 2, também dá para criar aqui uma pasta "disc" com a pasta GAME e o arquivo SLUS_213.04 dele.
 Opcional: na linha "psp =", a imagem do seu disco da versão de PSP põe a Supergirl e a Canário Negro à venda na loja do jogo, três
 fases a mais na história e quatro desafios. Na linha "xbox =", a do seu disco da versão de Xbox troca os vídeos pelos dela, que têm mais qualidade."""
 WITH_DISC_ENGLISH = 'They are in the "disc" folder. They come from your disc: do not share this folder.'
-WITHOUT_DISC_ENGLISH = """This package does not have the files of the disc. Create a folder named "disc" in here and copy to it, from your own disc of the
-game (USA version, SLUS-21304), the GAME folder and the SLUS_213.04 file. Or open the game once and write, in the "game =" line of
-settings.txt, where the image of your disc (.iso) is. In RecompLauncher, just pick the image.
+WITHOUT_DISC_ENGLISH = """This package does not have the files of the disc. Open the game once and write, in the "game =" line of settings.txt, where the image
+of your own disc (.iso) is: the PlayStation 2 one (USA version, SLUS-21304) or the Xbox one. One of them is enough. In RecompLauncher,
+just pick the image. With the PlayStation 2 one, you can also create a folder named "disc" in here with its GAME folder and SLUS_213.04 file.
 Optional: in the "psp =" line, the image of your own disc of the PSP version puts Supergirl and Black Canary on sale in the shop of the game,
 and adds three levels to the story and four challenge missions. In the "xbox =" line, the image of your own disc of the Xbox version plays its movies, which have a better picture."""
 FFMPEG = """The video decoder (port/video in the source code) follows FFmpeg's libavcodec/bink.c, binkdsp.c, binkaudio.c and binkdata.h, rewritten.
@@ -152,7 +152,7 @@ def package(out, disc, game, importer, packer):
     if disc:
         missing = [name for name in DISC if not (disc / name).exists()]
         if missing:
-            raise SystemExit(f"faltam em {disc}: {', '.join(missing)}")
+            raise SystemExit(f"missing in {disc}: {', '.join(missing)}")
     out.mkdir(parents=True, exist_ok=True)
     # Uma pasta de antes, com nomes em português. O que é do jogador (configuração, controles, conquistas), o jogo mesmo passa para os nomes novos.
     for name in OLD:
@@ -182,7 +182,7 @@ def package(out, disc, game, importer, packer):
 def release(folder, version, game, importer, packer):
     """O .zip de uma versão: os programas e o que vem com eles, montados do zero, sem nada do disco nem do usuário."""
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        raise SystemExit(f"a versão é como 1.0.0, e não {version}")
+        raise SystemExit(f"the version is like 1.0.0, not {version}")
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"PortableJustice-v{version}-Windows-x64.zip"
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
@@ -198,17 +198,17 @@ def release(folder, version, game, importer, packer):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=ROOT / "local-data" / "pacote" / "PortableJustice")
+    parser.add_argument("--out", type=Path, default=ROOT / "local-data" / "package" / "PortableJustice")
     parser.add_argument("--disc", type=Path, default=ROOT / "local-data" / "extracted-run1")
-    parser.add_argument("--no-disc", action="store_true", help="sem os arquivos do disco: cada um põe os seus")
-    parser.add_argument("--release", metavar="VERSÃO")
+    parser.add_argument("--no-disc", action="store_true", help="without the files of the disc: each person adds their own")
+    parser.add_argument("--release", metavar="VERSION")
     parser.add_argument("--workers", type=int, default=3)
     options = parser.parse_args()
     # Numa pasta própria: o jogo que está em uso, em game-app, não é trocado.
     exe = build.build(ROOT, ROOT / "local-data" / "build" / "game-package", options.workers, True)[0]
     importer, packer = (build_port.build_tool(name) for name in ("import_tool", "pack_tool"))
     if options.release:
-        print(release(ROOT / "local-data" / "pacote", options.release, exe, importer, packer))
+        print(release(ROOT / "local-data" / "package", options.release, exe, importer, packer))
         raise SystemExit
     done = package(options.out.resolve(), None if options.no_disc else options.disc.resolve(), exe, importer, packer)
     size = sum(path.stat().st_size for path in done.rglob("*") if path.is_file())

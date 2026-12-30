@@ -87,6 +87,8 @@ private:
     uint32_t buttons_ = 0;
 };
 
+// O nome de um botão do console no teclado ou no controle, em Latin-1; vazio com os do PS2 ou se nada faz as vezes dele.
+std::string buttonWord(input::Target target, ButtonStyle style, const input::PadConfig& config);
 std::string controlsText(const input::PadConfig& hero, const input::PadConfig& menus);  // o arquivo de controles
 std::string settingsText(std::string text, const Settings& settings);                   // o de configuração, com os valores novos
 std::string settingsNow(const std::string& old);  // o arquivo de quando os nomes eram em português, com os de agora

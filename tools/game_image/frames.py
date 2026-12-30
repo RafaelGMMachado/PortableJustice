@@ -42,7 +42,7 @@ def explain(text, exe):
     import re
     import symbols
     name = symbols.load(exe.parent / "linked.pdb")
-    return "\n".join(re.sub(r"\b2[0-9a-f]{6}\b", lambda m: name(int(m[0], 16)) or m[0], line) if line.startswith(("queda", "preso", "escrita", "quadro")) else line
+    return "\n".join(re.sub(r"\b2[0-9a-f]{6}\b", lambda m: name(int(m[0], 16)) or m[0], line) if line.startswith(("crash", "stuck", "write", "frame")) else line
                      for line in text.splitlines())
 
 

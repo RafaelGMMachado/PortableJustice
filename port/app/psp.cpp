@@ -1,5 +1,6 @@
 // Os modelos do PSP são tiras de triângulos com até quatro ossos por vértice. Os do PS2 são blocos para a VU1 (programa 0x42): cada vértice vai uma vez,
 // com a lista dos lugares da tira em que aparece. Um bloco cabe em metade da memória dela: 129 quadwords e 83 lugares.
+#include "ps2_files.hpp"
 #include "psp.hpp"
 
 #include <algorithm>
@@ -16,34 +17,18 @@
 #include <utility>
 
 namespace jlh::app {
+using namespace ps2;
 namespace {
 
-constexpr size_t kQuads = 129, kSceneryQuads = 128, kSlots = 83;
+constexpr size_t kQuads = 129, kSceneryQuads = 128, kSlots = 83, kShinySlots = 62;
 constexpr uint32_t kSkipped = 1 << 15;  // o lugar não fecha um triângulo
 
-[[noreturn]] void bad(const std::string& what) { throw std::runtime_error(what); }
-
-template <class T> T get(const Bytes& from, size_t at) {
-    T value;
-    if (at > from.size() || from.size() - at < sizeof value) bad("the file ends too soon");
-    std::memcpy(&value, from.data() + at, sizeof value);
-    return value;
-}
-template <class T> void put(Bytes& to, T value) {
-    const auto* const bytes = reinterpret_cast<const uint8_t*>(&value);
-    to.insert(to.end(), bytes, bytes + sizeof value);
-}
-void align(Bytes& to, size_t unit) { to.resize((to.size() + unit - 1) / unit * unit); }
-void append(Bytes& to, const Bytes& more) { to.insert(to.end(), more.begin(), more.end()); }
 int nearest(double value) { return static_cast<int>(std::nearbyint(value)); }
 
 // --- texturas --------------------------------------------------------------------------------
 
-struct Size { int w, h; };
 Size sizeOf(const Bytes& texture) { return {get<uint16_t>(texture, 0), get<uint16_t>(texture, 2)}; }
 
-void gifTag(Bytes& to, uint64_t count, uint64_t kind, uint64_t registers) { put(to, count | 0x8000 | kind << 58 | registers << 60), put<uint64_t>(to, kind ? 0 : 0xE); }
-void gsWrite(Bytes& to, uint64_t reg, uint64_t value) { put(to, value), put(to, reg); }
 
 // 16 cores. No PSP os pontos vêm em blocos de 16x8 bytes e a cor 255 de transparência é opaca; no PS2, em linhas, e opaca é 0.
 Bytes texture(const Bytes& in) {
@@ -81,19 +66,6 @@ Bytes texture(const Bytes& in) {
 
 // --- modelos ---------------------------------------------------------------------------------
 
-using Weights = std::vector<std::pair<int, int>>;  // osso e peso, do mais forte ao mais fraco; somam 255
-struct Vertex {
-    std::array<int16_t, 3> position;
-    std::array<int8_t, 3> normal;
-    Weights bones;
-    auto operator<=>(const Vertex&) const = default;
-};
-struct Slot {
-    Vertex vertex;
-    std::array<int16_t, 2> uv;
-    bool skipped;
-};
-using Strip = std::vector<Slot>;
 
 std::array<int8_t, 3> normalized(const std::array<int, 3>& n) {
     const double length = std::sqrt(double(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]));
@@ -102,7 +74,8 @@ std::array<int8_t, 3> normalized(const std::array<int, 3>& n) {
     return out;
 }
 
-Weights normalized(const Weights& raw) {
+}  // namespace
+Weights ps2::normalized(const Weights& raw) {
     Weights out;
     int total = 0;
     for (const auto& [bone, weight] : raw) {
@@ -118,6 +91,7 @@ Weights normalized(const Weights& raw) {
     out[0].second += 255 - sum;
     return out;
 }
+namespace {
 
 // As tiras de uma parte do modelo: a lista de comandos do PSP. `cape`: a normal do pano é ao contrário.
 std::vector<Strip> strips(const Bytes& in, size_t at, Size size, bool cape) {
@@ -159,7 +133,7 @@ std::vector<Strip> strips(const Bytes& in, size_t at, Size size, bool cape) {
                     slot.vertex.position[j] = get<int16_t>(in, vertices + uv + 8 + 2 * j);
                 }
                 slot.vertex.normal = normalized(normal);
-                slot.vertex.bones = normalized(own);
+                slot.vertex.bones = ps2::normalized(own);
                 slot.uv = {static_cast<int16_t>(nearest(get<uint16_t>(in, vertices + uv) * double(size.w) / 2048)), static_cast<int16_t>(nearest(get<uint16_t>(in, vertices + uv + 2) * double(size.h) / 2048))};
                 strip.push_back(slot);
             }
@@ -231,12 +205,14 @@ Plan plan(const Strip& strip) {
     return out;
 }
 
-// `scenery`: uma peça do cenário, que não tem ossos.
-bool fits(const Strip& strip, bool scenery) {
-    if (strip.size() > kSlots) return false;
+struct Kind { bool scenery = false, shiny = false, holes = false; };  // as peças do cenário não têm ossos; o que tem brilho é desenhado duas vezes, a segunda com o reflexo
+
+bool fits(const Strip& strip, Kind kind) {
+    const bool scenery = kind.scenery;
+    if (strip.size() > (kind.shiny ? kShinySlots : kSlots)) return false;
     const Plan p = plan(strip);
     const size_t weights = scenery ? 0 : weightRows(p.vertices).size();
-    return 3 * p.vertices.size() + 2 + weights + 1 + (p.rest.size() + 1) / 2 + 1 <= (scenery ? kSceneryQuads : kQuads);
+    return 3 * p.vertices.size() + 2 + weights + 1 + (p.rest.size() + 1) / 2 + (kind.shiny ? 2 : 1) <= (scenery ? kSceneryQuads : kQuads);
 }
 
 void unpack(Bytes& to, uint32_t kind, size_t count, size_t address, uint32_t flags, const Bytes& data) {
@@ -245,11 +221,12 @@ void unpack(Bytes& to, uint32_t kind, size_t count, size_t address, uint32_t fla
     align(to, 4);
 }
 
-Bytes block(const Strip& strip, bool scenery) {
+Bytes block(const Strip& strip, Kind kind) {
+    const auto [scenery, shiny, holes] = kind;
     const Plan p = plan(strip);
     const size_t n = p.vertices.size();
-    const auto place = [](size_t slot) { return static_cast<uint16_t>(3 * slot); };
-    const auto marked = [&](size_t slot) { return static_cast<uint16_t>(3 * slot | (strip[slot].skipped ? kSkipped : 0)); };
+    const auto place = [&](size_t slot) { return static_cast<uint16_t>(shiny ? 4 * slot + 1 : 3 * slot); };  // o ponto do reflexo ocupa mais um lugar
+    const auto marked = [&](size_t slot) { return static_cast<uint16_t>(place(slot) | (strip[slot].skipped ? kSkipped : 0)); };
     const auto words = [](Bytes& to, std::initializer_list<uint16_t> values) { for (const uint16_t value : values) put(to, value); };
 
     Bytes positions, normals, indices, weights, copies, coordinates;
@@ -286,21 +263,28 @@ Bytes block(const Strip& strip, bool scenery) {
     unpack(out, 0x6D, 1 + rest.size() / 2, quad, 0xC000, copies);
     quad += 1 + rest.size() / 2;
     Bytes tag;
-    for (const uint32_t word : {uint32_t(0x8000 | strip.size()), 0x30AE4000u, 0x413u, 0u}) put(tag, word);
-    unpack(out, 0x6C, 1, quad, 0xC000, tag);
-    for (const uint32_t word : {0x1400001Cu, 0x01000103u}) put(out, word);
+    const uint32_t loops = uint32_t(0x8000 | strip.size());
+    if (shiny) for (const uint32_t word : {loops, 0x40AE4000u, 0x41F3u, 0u, loops, 0x41AE4000u, 0x413Fu, 0u}) put(tag, word);
+    else for (const uint32_t word : {loops, holes ? 0x308E4000u : 0x30AE4000u, 0x413u, 0u}) put(tag, word);
+    unpack(out, 0x6C, tag.size() / 16, quad, 0xC000, tag);
+    // As coordenadas vão para a outra metade da memória da VU1. No cenário, iniciar o programa da peça já troca de metade; num personagem, o programa 28, vazio, troca
+    // antes e destroca depois. É o que os arquivos do PS2 fazem, e rodar o 28 à toa custava o dobro de processador numa cidade.
+    if (scenery) put(out, 0x14000046u + (shiny ? 2 : 0));
+    else put(out, 0x1400001Cu);
+    put(out, shiny ? 0x01000104u : 0x01000103u);
     unpack(out, 0x65, strip.size(), 0x81, 0xC000, coordinates);
-    for (const uint32_t word : {0x01000101u, 0x1400001Cu, scenery ? 0x14000046u : 0x14000042u}) put(out, word);
+    put(out, 0x01000101u);
+    if (!scenery) put(out, 0x1400001Cu), put(out, 0x14000042u + (shiny ? 2 : 0));
     align(out, 16);
     return out;
 }
 
 // Junta as tiras em blocos. `apart`: um bloco por tira; o jogo regrava o pano da capa a cada quadro contando com isso.
-Bytes blocks(const std::vector<Strip>& all, bool apart, bool scenery = false) {
+Bytes blocks(const std::vector<Strip>& all, bool apart, Kind kind = {}) {
     Strip now;
     Bytes out;
     const auto close = [&] {
-        if (!now.empty()) append(out, block(now, scenery));
+        if (!now.empty()) append(out, block(now, kind));
         now.clear();
     };
     for (const Strip& strip : all) {
@@ -317,34 +301,12 @@ Bytes blocks(const std::vector<Strip>& all, bool apart, bool scenery = false) {
             Strip next = now;
             if (!open) next.push_back(a), next.push_back(b);
             next.push_back(c);
-            if (!fits(next, scenery)) close(), next = {a, b, c};
+            if (!fits(next, kind)) close(), next = {a, b, c};
             now = std::move(next);
             open = true;
         }
     }
     close();
-    return out;
-}
-
-// As esferas da sombra (x, y, z, osso, raio): soltas no PSP; no PS2, em pacotes de 45 que se alternam em dois lugares da VU1.
-Bytes shadow(const Bytes& in, size_t at, uint32_t count) {
-    const uint32_t packs = (count + 44) / 45;
-    Bytes data(4);
-    for (uint32_t pack = 0; pack < packs; ++pack) {
-        const uint32_t own = std::min(45u, count - pack * 45);
-        put(data, 0x6D000000 | (own + 1) << 16 | (pack & 1 ? 0x300 : 0x200));
-        for (const uint32_t word : {own, (packs - 1) & 1, 0u, 0u}) put(data, static_cast<uint16_t>(word));
-        for (uint32_t i = 0; i < own; ++i) {
-            const size_t sphere = at + 4 + 10 * (pack * 45 + i);
-            for (int j = 0; j < 3; ++j) put(data, get<int16_t>(in, sphere + 2 * j));
-            for (int j = 3; j < 5; ++j) put(data, static_cast<uint8_t>(get<int16_t>(in, sphere + 2 * j)));
-        }
-        put<uint32_t>(data, 0x14000030);
-    }
-    align(data, 16);
-    Bytes out;
-    for (const uint32_t word : {uint32_t(data.size() / 16), count, 0u, 0u}) put(out, word);
-    append(out, data);
     return out;
 }
 
@@ -357,32 +319,72 @@ Bytes header(const Bytes& in, size_t end) {
     const uint32_t count = at && at + 4 <= end ? get<uint32_t>(in, at) : 0;
     if (count && count < 4096 && at + 4 + 10 * count <= end) {
         if (parts && (get<uint8_t>(in, parts) != 1 || get<uint8_t>(in, parts + 1) != 255)) bad("shadow in parts");
-        for (const size_t field : {0x5A, 0x5C, 0x5E, 0x62})
-            if (get<uint16_t>(in, field) * size_t{16} > at) bad("table after the shadow");
         out.resize(at);
-        append(out, shadow(in, at, count));
+        putShadow(out, {{-1, balls(in, at + 4, count)}});
     }
-    align(out, 128);
     return out;
 }
 
 Bytes model(const Bytes& in, Size size, bool cape) {
-    const size_t count = (get<int8_t>(in, 0x4A) + 1) * std::max<size_t>(1, get<int8_t>(in, 0x64));
+    return ps2::model(header(in, get<uint32_t>(in, 0x68)), [&](size_t part) { return strips(in, get<uint32_t>(in, 0x68 + 4 * part), size, cape); }, [&](size_t) { return (get<uint8_t>(in, 0x48) & 0x10) != 0; }, cape);
+}
+
+}  // namespace
+
+std::vector<Ball> ps2::balls(const Bytes& in, size_t at, size_t count) {
+    std::vector<Ball> out;
+    for (size_t i = 0; i < count; ++i, at += 10) out.push_back({{get<int16_t>(in, at), get<int16_t>(in, at + 2), get<int16_t>(in, at + 4)}, get<int16_t>(in, at + 6), get<int16_t>(in, at + 8)});
+    return out;
+}
+
+// No PS2 as esferas vão em pacotes de 45, que se alternam em dois lugares da VU1. Cada grupo diz em que lugar começa e em que lugar acaba.
+void ps2::putShadow(Bytes& out, const Shadow& groups) {
+    for (const size_t field : {0x5A, 0x5C, 0x5E, 0x62})
+        if (get<uint16_t>(out, field) * size_t{16} > out.size()) bad("table after the shadow");
+    align(out, 16);
+    set(out, 0x60, static_cast<uint16_t>(out.size() / 16));
+    Bytes data, parts;
+    uint32_t total = 0, turn = 0;
+    put(parts, static_cast<uint8_t>(groups.size()));
+    for (const auto& [part, all] : groups) {
+        const uint32_t packs = static_cast<uint32_t>(all.size() + 44) / 45, first = turn, last = turn + packs - 1;
+        put<uint32_t>(data, 0);
+        for (uint32_t pack = 0; pack < packs; ++pack, ++turn) {
+            const uint32_t own = std::min<uint32_t>(45, static_cast<uint32_t>(all.size()) - pack * 45);
+            put(data, 0x6D000000 | (own + 1) << 16 | (turn & 1 ? 0x300 : 0x200));
+            for (const uint32_t word : {own, last & 1, first & 1, 0u}) put(data, static_cast<uint16_t>(word));
+            for (uint32_t i = 0; i < own; ++i) {
+                const Ball& ball = all[pack * 45 + i];
+                for (const int16_t x : ball.position) put(data, x);
+                put(data, static_cast<uint8_t>(ball.bone)), put(data, static_cast<uint8_t>(ball.radius));
+            }
+            put<uint32_t>(data, 0x14000030);
+        }
+        align(data, 16);
+        total += static_cast<uint32_t>(all.size());
+        put(parts, static_cast<int8_t>(part)), put<uint8_t>(parts, 0), put(parts, static_cast<uint16_t>(data.size() / 8));  // onde o grupo acaba
+    }
+    for (const uint32_t word : {uint32_t(data.size() / 16), total, 0u, 0u}) put(out, word);
+    append(out, data);
+    if (groups.size() == 1 && groups[0].first == -1) return;  // uma sombra só, que vale sempre
+    set(out, 0x30, static_cast<uint16_t>(out.size() / 16));
+    append(out, parts);
+}
+
+Bytes ps2::model(Bytes out, const std::function<std::vector<Strip>(size_t part)>& strips, const std::function<bool(size_t part)>& shines, bool cape) {
+    const size_t count = (get<int8_t>(out, 0x4A) + 1) * std::max<size_t>(1, get<int8_t>(out, 0x64));
     if (!count || count > 256) bad("unknown model header");
-    Bytes out = header(in, get<uint32_t>(in, 0x68));
+    align(out, 128);
     for (size_t i = 0; i < count; ++i) {
-        const auto start = static_cast<uint32_t>(out.size());  // o último é só o fim
-        std::memcpy(&out.at(0x68 + 4 * i), &start, 4);
+        set(out, 0x68 + 4 * i, static_cast<uint32_t>(out.size()));  // o último é só o fim
         if (i + 1 == count) break;
-        append(out, blocks(strips(in, get<uint32_t>(in, 0x68 + 4 * i), size, cape), cape));
+        append(out, blocks(strips(i), cape, {false, shines(i)}));
         align(out, 128);
     }
     return out;
 }
 
-using Files = std::vector<std::pair<std::string, Bytes>>;
-
-Files unpackLump(const Bytes& lump) {
+Files ps2::unpackLump(const Bytes& lump) {
     const auto count = get<uint32_t>(lump, 0);
     if (!count || count > 4096) bad("unknown package");
     Files files;
@@ -395,7 +397,7 @@ Files unpackLump(const Bytes& lump) {
     return files;
 }
 
-Bytes packLump(const Files& files) {
+Bytes ps2::packLump(const Files& files) {
     size_t text = 16 + 12 * files.size(), at = text;
     for (const auto& file : files) at += file.first.size() + 1;
     at = (at + 127) / 128 * 128;
@@ -415,15 +417,11 @@ Bytes packLump(const Files& files) {
 
 // --- fases -----------------------------------------------------------------------------------
 
-template <class T> void set(Bytes& to, size_t at, T value) {
-    if (at > to.size() || to.size() - at < sizeof value) bad("the file ends too soon");
-    std::memcpy(to.data() + at, &value, sizeof value);
-}
+namespace {
 
 // As texturas da fase (NOME.TEX) têm os mesmos blocos comprimidos nas duas versões. Mudam o registro de cada imagem e a paleta: a ordem das cores e a
 // transparência, que vai até 128. Guarda o tamanho das imagens, para as malhas.
 constexpr size_t kRecord = 64;
-using Images = std::map<uint32_t, std::vector<Size>>;  // por célula do mapa
 
 uint16_t videoBlocks(const Bytes& in, size_t cell, size_t list, int pages) {
     static constexpr int kOrder[4][8] = {{0, 1, 4, 5, 16, 17, 20, 21}, {2, 3, 6, 7, 18, 19, 22, 23}, {8, 9, 12, 13, 24, 25, 28, 29}, {10, 11, 14, 15, 26, 27, 30, 31}};
@@ -438,7 +436,9 @@ uint16_t videoBlocks(const Bytes& in, size_t cell, size_t list, int pages) {
     return static_cast<uint16_t>(last + 5);  // e quatro da paleta
 }
 
-Bytes levelTextures(const Bytes& in, Images& images) {
+}  // namespace
+
+Bytes ps2::levelTextures(const Bytes& in, Images& images, uint8_t (*alpha)(uint8_t)) {
     Bytes out = in;
     for (size_t entry = 4; get<uint32_t>(in, entry) != 0xFFFFFFFE; entry += 12) {
         const auto number = get<uint32_t>(in, entry), cell = get<uint32_t>(in, entry + 4), count = get<uint32_t>(in, cell);
@@ -461,18 +461,25 @@ Bytes levelTextures(const Bytes& in, Images& images) {
             for (size_t i = 0; i < 256; ++i) {
                 const size_t to = palette + 4 * ((i & ~size_t{24}) | (i & 8) << 1 | (i & 16) >> 1);
                 for (size_t c = 0; c < 3; ++c) set(out, to + c, get<uint8_t>(in, palette + 4 * i + c));
-                set(out, to + 3, static_cast<uint8_t>((get<uint8_t>(in, palette + 4 * i + 3) * 128 + 127) / 255));
+                set(out, to + 3, alpha(get<uint8_t>(in, palette + 4 * i + 3)));
             }
     }
     return out;
 }
 
+namespace {
+
+// Nas peças comuns, a transparência da textura escurece a cor; nas que têm grades, folhas ou cercas, os pontos transparentes não são desenhados, e aparece o que está
+// atrás. O PS2 usa esse modo só nos triângulos com furos; aqui ele vale para a peça toda, e dá no mesmo: nos outros triângulos dela, a transparência é sempre zero.
+bool hasHoles(uint32_t flags) { return (flags & 0x410) == 0x400; }
+
 // O começo da lista de uma malha: como as cores se misturam (ALPHA_1, TEST_1 e, nas peças com brilho, ALPHA_2).
 Bytes sceneryStart(uint32_t flags) {
     Bytes out(12), registers;
+    const bool holes = hasHoles(flags);
     if (flags & 0x10) gsWrite(registers, 0x43, 0x2A), gsWrite(registers, 0x42, 9);
-    else gsWrite(registers, 0x42, flags & 0x200 ? 1 : 2);
-    gsWrite(registers, 0x47, 0x587F4);
+    else gsWrite(registers, 0x42, flags & 0x200 || holes ? 1 : 2);
+    gsWrite(registers, 0x47, holes ? 0x582F5 : 0x587F4);
     put(out, static_cast<uint32_t>(0x50000001 + registers.size() / 16));
     put(out, uint64_t{0x1000000000008000} | registers.size() / 16), put<uint64_t>(out, 0xE);
     append(out, registers);
@@ -618,7 +625,9 @@ std::map<uint32_t, std::map<Point, Point>> joined(const std::map<uint32_t, std::
     return out;
 }
 
-Bytes world(const Bytes& in, const Images& images) {
+}  // namespace
+
+Bytes ps2::world(const Bytes& in, const Images& images, const Shapes& shapes) {
     constexpr size_t kPieceSize = 60, kFrameSize = 36;
     constexpr uint32_t kNoMesh = 0xC880;  // água, modelo com nome, animação e luz
     const auto field = [&](size_t at) { return get<uint32_t>(in, at); };
@@ -636,54 +645,73 @@ Bytes world(const Bytes& in, const Images& images) {
     for (size_t i = 0; i < pieceCount; ++i) {
         const size_t at = pieces + kPieceSize * i;
         if (!isMesh(at)) continue;
-        Mesh& mesh = meshes.try_emplace(field(at), Mesh{field(at + 0x24), {}, {}}).first->second;
         const Size size = sizeOfPiece(at);
+        Mesh& mesh = meshes.try_emplace(field(at), Mesh{field(at + 0x24), {}, {}}).first->second;
         if (std::none_of(mesh.sizes.begin(), mesh.sizes.end(), [&](Size s) { return s.w == size.w && s.h == size.h; })) mesh.sizes.push_back(size);
     }
 
     std::map<uint32_t, std::map<Point, Point>> corners;  // de cada malha: o canto do PSP e o que ele vira
     for (const auto& [start, mesh] : meshes)
-        for (const Strip& strip : strips(in, start, mesh.sizes[0], false))
+        for (const Strip& strip : shapes.strips(start, mesh.sizes[0]))
             for (const Slot& slot : strip) corners[start].emplace(slot.vertex.position, slot.vertex.position);
     std::vector<Placed> placed;
     for (size_t i = 0; i < pieceCount; ++i)
         if (const size_t at = pieces + kPieceSize * i; isMesh(at) && corners.contains(field(at)))
             placed.push_back({field(at), {get<int32_t>(in, at + 0x28), get<int32_t>(in, at + 0x2C), get<int32_t>(in, at + 0x30)}, get<uint16_t>(in, at + 0x36) & 7});
-    corners = joined(corners, placed);
+    if (shapes.rough) corners = joined(corners, placed);
 
     Bytes out;
-    std::vector<std::pair<size_t, size_t>> moved;  // de onde começa cada pedaço que ficou igual, e para onde foi
+    struct Moved { size_t from, to, size; };
+    std::vector<Moved> moved;  // cada pedaço que ficou igual, e para onde foi
     size_t done = 0;
     std::map<std::pair<uint32_t, size_t>, uint32_t> quads;
+    bool list = false;  // o último pedaço tirado foi uma lista, sem nada no lugar
+    const auto level = [&] {  // o que vem depois continua alinhado
+        size_t to = out.size() / 128 * 128 + done % 128;
+        if (to < out.size()) to += 128;
+        out.resize(to);
+    };
     const auto keep = [&](size_t end) {
         if (end < done || end > in.size()) bad("scenery meshes on top of each other");
-        moved.emplace_back(done, out.size());
+        if (list && end > done) level();
+        moved.push_back({done, out.size(), end - done});
         out.insert(out.end(), in.begin() + done, in.begin() + end);
         done = end;
     };
-    for (auto& [start, mesh] : meshes) {
-        keep(start);
+    struct Gone { size_t start, end; bool shape; };  // o que sai do arquivo; as malhas novas entram no lugar do primeiro pedaço de cada uma
+    std::vector<Gone> gone;
+    for (const auto& [start, mesh] : meshes)
+        for (const auto& [from, to] : shapes.places(start)) gone.push_back({from, to, from == start});
+    std::sort(gone.begin(), gone.end(), [](const Gone& a, const Gone& b) { return a.start < b.start; });
+    for (const Gone& part : gone) {
+        if (list && part.start >= done && part.start - done < 16) done = part.start;  // só o alinhamento entre duas listas
+        keep(part.start);
+        done = part.end;
+        if ((list = !part.shape)) continue;
+        const auto start = static_cast<uint32_t>(part.start);
+        Mesh& mesh = meshes.at(start);
         align(out, 16);
         for (size_t i = 0; i < mesh.sizes.size(); ++i) {
             const size_t to = out.size();
             mesh.places.push_back(static_cast<uint32_t>(to));
             append(out, sceneryStart(mesh.flags));
-            std::vector<Strip> shape = strips(in, start, mesh.sizes[i], false);
+            std::vector<Strip> shape = shapes.strips(start, mesh.sizes[i]);
             for (Strip& strip : shape)
                 for (Slot& slot : strip) slot.vertex.position = corners.at(start).at(slot.vertex.position);
-            append(out, blocks(shape, false, true));
+            append(out, blocks(shape, false, {true, (mesh.flags & 0x10) != 0, hasHoles(mesh.flags)}));
             align(out, 16);
             quads[{start, i}] = static_cast<uint32_t>((out.size() - to) / 16);
         }
-        done = start + field(start + 4) + field(start + 8);
-        out.resize((out.size() + 127) / 128 * 128 + done % 128);  // o que vem depois continua alinhado
+        level();
     }
     keep(in.size());
     align(out, 128);
 
     const auto place = [&](uint32_t from) {
-        const auto next = std::upper_bound(moved.begin(), moved.end(), from, [](size_t value, const auto& piece) { return value < piece.first; });
-        return static_cast<uint32_t>(from - std::prev(next)->first + std::prev(next)->second);
+        const auto next = std::upper_bound(moved.begin(), moved.end(), from, [](size_t value, const Moved& piece) { return value < piece.from; });
+        const Moved& piece = *std::prev(next);
+        if (from - piece.from > piece.size) bad("scenery address inside a mesh");
+        return static_cast<uint32_t>(from - piece.from + piece.to);
     };
     const auto fix = [&](size_t at) {
         if (const uint32_t value = field(at)) set(out, place(static_cast<uint32_t>(at)), place(value));
@@ -704,7 +732,7 @@ Bytes world(const Bytes& in, const Images& images) {
     for (const size_t at : {0x04, 0x18, 0x20, 0x24, 0x38, 0x4C, 0x54, 0x64, 0x78, 0x80}) fix(at);
     if (const uint32_t extra = field(0x6C)) {  // o mapa pequeno, que tem o mesmo formato das texturas dos personagens
         set(out, 0x6C, static_cast<uint32_t>(out.size()));
-        append(out, texture(Bytes(in.begin() + extra, in.end())));
+        append(out, shapes.picture(Bytes(in.begin() + extra, in.end())));
         align(out, 128);
     }
     return out;
@@ -712,7 +740,7 @@ Bytes world(const Bytes& in, const Images& images) {
 
 // Uma fase (NOME.GOB): vários pacotes, um atrás do outro, com uma lista no começo.
 constexpr size_t kGobEntry = 40, kSector = 2048;
-Files unpackLevel(const Bytes& in) {
+Files ps2::unpackLevel(const Bytes& in) {
     Files out;
     for (size_t at = 0; get<uint8_t>(in, at); at += kGobEntry) {
         const auto start = get<uint32_t>(in, at + 32), size = get<uint32_t>(in, at + 36);
@@ -722,7 +750,7 @@ Files unpackLevel(const Bytes& in) {
     }
     return out;
 }
-Bytes packLevel(const Files& files) {
+Bytes ps2::packLevel(const Files& files) {
     Bytes out(kSector);
     if (files.size() >= kSector / kGobEntry) bad("level with too many files");
     for (size_t i = 0; i < files.size(); ++i) {
@@ -733,6 +761,8 @@ Bytes packLevel(const Files& files) {
     }
     return out;
 }
+
+namespace {
 
 Bytes* fileIn(Files& files, const std::string& name) {
     const auto found = std::find_if(files.begin(), files.end(), [&](const auto& file) { return file.first == name; });
@@ -892,7 +922,7 @@ Bytes lumpFromPsp(const Bytes& lump) {
 Level levelFromPsp(const Bytes& gob, const Bytes& textures, const Bytes& likeIt) {
     Level out;
     Images images;
-    out.textures = levelTextures(textures, images);
+    out.textures = levelTextures(textures, images, [](uint8_t a) { return static_cast<uint8_t>((a * 128 + 127) / 255); });
     Files files = unpackLevel(gob), usual = unpackLevel(likeIt);
     if (usual.empty()) bad("empty PS2 level");
     Files sounds = unpackLump(usual.front().second);
@@ -903,7 +933,11 @@ Level levelFromPsp(const Bytes& gob, const Bytes& textures, const Bytes& likeIt)
         }
         Files inside = unpackLump(data);
         for (auto& [part, bytes] : inside) {
-            if (part.ends_with(".world")) bytes = world(bytes, images);
+            if (part.ends_with(".world")) {
+                const Shapes shapes{[&](uint32_t at, Size size) { return strips(bytes, at, size, false); },
+                                    [&](uint32_t at) { return std::vector{std::pair<size_t, size_t>(at, at + get<uint32_t>(bytes, at + 4) + get<uint32_t>(bytes, at + 8))}; }, true, texture};
+                bytes = world(bytes, images, shapes);
+            }
             else if (part.ends_with("_dialog.bin")) bytes = needed(sounds, part);
         }
         data = packLump(inside);

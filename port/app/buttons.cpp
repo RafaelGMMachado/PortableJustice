@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "console.hpp"
 #include "../graphics/gs_memory.hpp"
 
 namespace jlh::app {
@@ -65,6 +66,7 @@ struct Sheet {
     enum Side { hero, menus, words } side = hero;  // de quem são as teclas; `words`: dos menus quando há um aberto
     bool byMenus = false;
     int revision = 0;
+    bool xbox = false;  // convertida do disco de Xbox (xbox.cpp)
 };
 int g_revision;
 std::map<const uint8_t*, Sheet> g_sheets;
@@ -81,7 +83,7 @@ uint8_t* imageAfter(uint8_t* from, size_t reach) {
 uint8_t* dataOf(const uint8_t* texture) {
     uint32_t place;
     std::memcpy(&place, texture + 16, 4);
-    return place >= 0x00100000 && place < 0x01FF0000 && place % 4 == 0 ? reinterpret_cast<uint8_t*>(place) : nullptr;
+    return ((place >= 0x00100000 && place < 0x01FF0000) || isReserve(place)) && place % 4 == 0 ? reinterpret_cast<uint8_t*>(place) : nullptr;
 }
 
 // Uma imagem de 256 cores, com a largura e a altura em +0 e +2. `fields`: as linhas pares vêm antes das ímpares.
@@ -96,6 +98,17 @@ bool openSheet(const uint8_t* texture, bool fields, Sheet& sheet) {
     if (!sheet.texels) return false;
     // O jogo envia os 8 bits como se fossem 32, com metade da largura e da altura; o tamanho do envio está no pacote (TRXREG).
     uint32_t sent[3];
+    std::memcpy(sent, sheet.texels - 48, 12);
+    if (sent[2] == 0x52) {  // a de Xbox é enviada com 8 bits, em linhas, com a largura e a altura inteiras
+        sheet.xbox = true;
+        if (sent[0] < size[0] || sent[1] < size[1] || sent[0] > 256 || sent[1] > 256) return false;
+        sheet.oldPalette.assign(sheet.palette, sheet.palette + 1024);
+        sheet.oldTexels.assign(sheet.texels, sheet.texels + static_cast<size_t>(sent[0]) * sent[1]);
+        sheet.newPalette = sheet.oldPalette, sheet.newTexels = sheet.oldTexels;
+        for (int y = 0; y < sheet.height; ++y)
+            for (int x = 0; x < sheet.width; ++x) sheet.places.push_back((fields ? y / 2 + (y & 1) * ((sheet.height + 1) / 2) : y) * sent[0] + x);
+        return true;
+    }
     std::memcpy(sent, sheet.texels - 64, 12);
     if (sent[2] != 0x52 || sent[0] * 2 < size[0] || sent[1] * 2 < size[1] || sent[0] > 128 || sent[1] > 128) return false;
     const uint32_t buffer = (sent[0] + 63) / 64;
@@ -235,7 +248,8 @@ std::wstring keyName(int key) {
     }
 }
 
-Label labelOf(Target target, ButtonStyle style, const input::PadConfig& config) {
+// `xbox`: o desenho do jogo é o dos botões de Xbox, então os de PlayStation também são feitos aqui.
+Label labelOf(Target target, ButtonStyle style, const input::PadConfig& config, bool xbox) {
     if (style == ButtonStyle::keys) {
         static constexpr std::pair<Target, int> kArrows[] = {{Target::Left, VK_LEFT}, {Target::Right, VK_RIGHT}, {Target::Up, VK_UP}, {Target::Down, VK_DOWN}};
         for (const auto& key : config.keys) {
@@ -246,17 +260,22 @@ Label labelOf(Target target, ButtonStyle style, const input::PadConfig& config) 
         }
         return {};
     }
-    if (style == ButtonStyle::playstation) {  // o desenho do jogo já é o do botão que está no lugar de sempre
+    if (style == ButtonStyle::playstation || style == ButtonStyle::ps2) {  // o desenho do jogo já é o do botão que está no lugar de sempre
         static const struct { uint32_t mask; Target usual; Label label; } kSony[] = {
             {0x1000, Target::Cross, {L"\u00D7", 0x8FA8F0, true}}, {0x2000, Target::Circle, {L"\u25CB", 0xF06060, true}},
             {0x4000, Target::Square, {L"\u25A1", 0xF08CC8, true}}, {0x8000, Target::Triangle, {L"\u25B3", 0x50D0A0, true}},
             {0x0100, Target::L1, {L"L1"}}, {0x0200, Target::R1, {L"R1"}}, {0x0040, Target::L3, {L"L3", 0xE8E8E8, true}}, {0x0080, Target::R3, {L"R3", 0xE8E8E8, true}},
             {0x0010, Target::Start, {L"Op"}}, {0x0020, Target::Select, {L"Sh"}}, {0x10000, Target::L2, {L"L2"}}, {0x20000, Target::R2, {L"R2"}}};
+        if (style == ButtonStyle::ps2) {
+            for (const auto& known : kSony)
+                if (xbox && known.usual == target) return known.label;
+            return {};
+        }
         uint32_t place = target == config.left_trigger ? 0x10000 : target == config.right_trigger ? 0x20000 : 0;
         for (const auto& button : config.xinput_buttons)
             if (!place && button.target == target) place = button.mask;
         for (const auto& known : kSony)
-            if (known.mask == place) return known.usual == target ? Label{} : known.label;
+            if (known.mask == place) return known.usual == target && !xbox ? Label{} : known.label;
         return {};
     }
     if (target == config.left_trigger) return {L"LT"};
@@ -289,8 +308,7 @@ void apply(Sheet& sheet, ButtonStyle style, const input::PadConfig& config) {
     std::vector<Dot> dots;
     std::vector<bool> replaced(texels.size());
     for (const Cell& cell : sheet.cells) {
-        if (style == ButtonStyle::ps2) break;
-        Label label = labelOf(cell.target, style, config);
+        Label label = labelOf(cell.target, style, config, sheet.xbox && sheet.side != Sheet::menus);  // nos menus o disco de Xbox tem os de PlayStation
         if (label.text.empty() || cell.left < 0 || cell.top < 0 || cell.right > sheet.width || cell.bottom > sheet.height || cell.right <= cell.left || cell.bottom <= cell.top) continue;
         label.round |= cell.beside;
         const std::vector<Color> icon = draw(label, cell.right - cell.left, cell.bottom - cell.top, cell.beside ? 0 : 0.5f);
@@ -338,7 +356,6 @@ void apply(Sheet& sheet, ButtonStyle style, const input::PadConfig& config) {
     sheet.style = style;
 }
 
-template <class T> T at(uint32_t address) { return *reinterpret_cast<const T*>(address); }
 
 // O jogo está com a imagem que ficou aqui? Ele pode ter soltado a memória ou carregado outra no lugar.
 bool same(const Sheet& sheet, bool all) {
@@ -353,6 +370,7 @@ void add(const uint8_t* texture, bool fields, Sheet::Side side, std::vector<Cell
     Sheet sheet;
     if (!openSheet(texture, fields, sheet)) return;
     sheet.cells = std::move(cells), sheet.side = side;
+    if (sheet.xbox) sheet.revision = -1;
     g_sheets.emplace(texture, std::move(sheet));
 }
 
@@ -383,13 +401,16 @@ void addWheel() {
 void addMenus() {
     static constexpr struct { uint64_t digest; Target target; } kKnown[] = {
         {0xDAD5D7E0532D1858ull, Target::Cross},    {0x58EDB2402CDA79FEull, Target::Cross},    {0x225B711187D599E2ull, Target::Square}, {0x69BBB8945B5E333Dull, Target::Square},
-        {0x2FB1CC29D2A05CE1ull, Target::Triangle}, {0xC0E1C55A0FD33B9Bull, Target::Triangle}, {0xCB30FCEB1455FF27ull, Target::Circle}, {0x16D804855E7DD95Dull, Target::Circle}};
+        {0x2FB1CC29D2A05CE1ull, Target::Triangle}, {0xC0E1C55A0FD33B9Bull, Target::Triangle}, {0xCB30FCEB1455FF27ull, Target::Circle}, {0x16D804855E7DD95Dull, Target::Circle},
+        // Os mesmos, convertidos do disco de Xbox.
+        {0x59892F76C574E333ull, Target::Cross},    {0x792CE8E99A5E8C16ull, Target::Cross},    {0xAB7D15F31D378F08ull, Target::Square}, {0x54520BDD24E43936ull, Target::Square},
+        {0xEC9EAB302FB1D9C1ull, Target::Triangle}, {0x1250279C777B7156ull, Target::Triangle}, {0x5CCD303F79912873ull, Target::Circle}, {0x783A1FDA508E3E2Aull, Target::Circle}};
     struct Node { uint32_t packet, flags, texture, next; };  // da lista de desenho (FUN_0011a3e0): duas, uma por quadro
     const Node* const nodes = reinterpret_cast<const Node*>(0x004C2280);
     std::vector<uint32_t> seen;
     for (int i = 0; i < 2 * 0x800; ++i) {
         const uint32_t place = nodes[i].texture;
-        if (place < 0x00400000 || place > 0x01FFF000 || place % 4 || at<uint32_t>(place) != (32 | 32 << 16)) continue;
+        if (((place < 0x00400000 || place > 0x01FFF000) && !isReserve(place)) || place % 4 || at<uint32_t>(place) != (32 | 32 << 16)) continue;
         seen.push_back(place);
     }
     std::sort(seen.begin(), seen.end());
@@ -418,7 +439,7 @@ void addMenus() {
 void buttonsChanged() { ++g_revision; }
 
 void showButtons(ButtonStyle style, const input::PadConfig& hero, const input::PadConfig& menus) {
-    if (style == ButtonStyle::automatic || (style == ButtonStyle::ps2 && g_sheets.empty())) return;
+    if (style == ButtonStyle::automatic) return;
     addFonts(), addWheel(), addMenus();
     const bool menuOpen = at<int32_t>(0x003F786C) != 0;  // a pausa e tudo o que se abre dela
     for (auto next = g_sheets.begin(); next != g_sheets.end();) {
