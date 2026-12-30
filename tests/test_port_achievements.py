@@ -126,6 +126,21 @@ class ChallengeTest(unittest.TestCase):
             got = dict(zip(cases, pool.map(lambda case: play(18, 1510 if case[1] else 70, *case[:2])[0], cases.values())))
         self.assertEqual({name: "variant-cover" in events for name, events in got.items()}, {name: case[2] for name, case in cases.items()})
 
+    def test_the_notice_covers_the_map(self):
+        """The map in the lower part of the screen (mode 1 of the game) and no map (mode 2), with the same notice over it: the notice looks the same."""
+        def notice(mode):
+            with tempfile.TemporaryDirectory(dir=ROOT / "local-data/tmp") as tmp:
+                got = play(18, 281, f"20:1C0070(1,1) 30:3FABA8={mode}", extra=("--picture", f"{tmp}/a", "--every", "280"))[0]
+                self.assertEqual(got, ["variant-cover"])
+                data = Path(f"{tmp}/a280.ppm").read_bytes()
+            header = data.split(b"\n", 3)
+            across = int(header[1].split()[0])
+            return b"".join(header[3][3 * (y * across + 200):3 * (y * across + 440)] for y in range(356, 412))
+
+        with ThreadPoolExecutor(2) as pool:
+            with_map, without = pool.map(notice, (1, 2))
+        self.assertLessEqual(max(abs(a - b) for a, b in zip(with_map, without)), 24)  # o mapa só transparece pelo fundo
+
     def test_scene_elsewhere(self):
         self.assertEqual(play(18, 1400, self.FIGHT, pad=self.PAD)[0], [])
 

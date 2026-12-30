@@ -2,6 +2,7 @@
  * um alvo próximo, para a frente ou refletido. Nomes são hipóteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 struct VE { s16 d; s16 i; void *f; };
@@ -74,7 +75,7 @@ extern void *handle_target(void *);
 #ifdef __mips__
 extern void FUN_00322300(V3 *, s32, f32, f32, s64, struct List *, s32, f32, s32);
 #else
-extern void FUN_00322300(V3 *, s32, int, struct List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, struct List *, s32, s32, f32, f32, f32);
 #endif
 extern s32 lib_fixunssfsi(f32);
 

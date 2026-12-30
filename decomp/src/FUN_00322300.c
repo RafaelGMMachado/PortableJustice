@@ -1,8 +1,9 @@
 /* Copies the 12-byte vector *v to a local and forwards it with the short arg (sign-extended) to FUN_00322348. */
+#include "../include/target_mask.h"
 struct V { int a; int b; int c; };
-extern void FUN_00322348(struct V *, float, short, float, float, int, void *, void *, int, int, int);
+extern void FUN_00322348(struct V *, float, short, float, float, TargetMask, void *, void *, int, int, int);
 
-void FUN_00322300(struct V *v, short s, int a2, void *a3, void *a4, int a5, float r, float fov, float dist)
+void FUN_00322300(struct V *v, short s, TargetMask a2, void *a3, void *a4, int a5, float r, float fov, float dist)
 {
     struct V t = *v;
 

@@ -1,6 +1,7 @@
 /* Atualizacao por quadro do parceiro controlado pela IA: efeitos, comandos e estado. Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct V2 { f32 x, y; } V2;
@@ -57,7 +58,7 @@ extern void FUN_00181bb8(u64 *);
 #ifdef __mips__
 extern void FUN_001c9ed0(Hero *, s32, s64, s32, f32, f32, f32);
 #else
-extern void FUN_001c9ed0(Hero *, s32, int, s32, f32, f32, f32);
+extern void FUN_001c9ed0(Hero *, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern void FUN_00181bd0(void);
 extern void *handle_target(void *);

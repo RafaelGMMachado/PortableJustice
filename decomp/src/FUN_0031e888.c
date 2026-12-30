@@ -4,6 +4,7 @@
 #include "../include/common.h"
 #include "../include/ee_abi.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 asm(".extern D_003FA050, 8");
 asm(".extern D_003FA058, 8");
@@ -175,7 +176,7 @@ extern void FUN_0012a3e0(Obj *, f32, f32, f32, f32);
 extern void FUN_0012af60(Obj *, s32, s64, f32, f32);
 extern void FUN_00135d40(Obj *, f32);
 #else
-extern void FUN_0012af60(Obj *, f32, f32, s32, int);
+extern void FUN_0012af60(Obj *, f32, f32, s32, TargetMask);
 extern void FUN_00135d40(f32, Obj *);
 #endif
 extern s32 FUN_00148358(char *);

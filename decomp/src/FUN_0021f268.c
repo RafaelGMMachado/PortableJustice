@@ -2,6 +2,7 @@
    alvo (ou para a frente) e começa a rajada. Nomes são hipóteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct V2 { f32 x, y; } V2;
@@ -78,7 +79,7 @@ extern char *D_003F8C98;
 #ifdef __mips__
 extern Actor *FUN_001f4d80(Actor *, f32, f32, s32, f32, s32, s64, s32);
 #else
-extern Actor *FUN_001f4d80(Actor *, s32, s32, int, s32, f32, f32, f32);
+extern Actor *FUN_001f4d80(Actor *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern void FUN_0017e2c0(void *, V3 *, s32, void *, s32, V3 *, V3 *, f32);
 extern void FUN_00173298(Light *);

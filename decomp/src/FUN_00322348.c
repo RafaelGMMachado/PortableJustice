@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 /* Busca de entidades numa caixa em volta de `pos` (raio `r`), filtradas por flags, por um cone de visão
  * (`fov`, em graus, -1 = sem cone), por uma faixa lateral (`dist`, 0 = sem faixa), por "estar à frente"
@@ -53,7 +54,7 @@ static inline s32 rnd(f32 x)
     return (s32)(x >= 0.0f ? x + 0.5f : x - 0.5f);
 }
 
-void FUN_00322348(V3 *pos, f32 r, s16 ang, f32 fov, f32 dist, s32 mask, struct List *list,
+void FUN_00322348(V3 *pos, f32 r, s16 ang, f32 fov, f32 dist, TargetMask mask, struct List *list,
                   void *filt, s32 sort, s32 front, s32 flag)
 {
     V3 p;

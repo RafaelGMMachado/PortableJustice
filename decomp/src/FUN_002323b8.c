@@ -1,6 +1,7 @@
 /* FUN_002323b8 (SpellGrinders): procura um alvo na frente dos discos e aplica o dano. Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 /* entrada da vtable do g++ 2.95 */
@@ -122,7 +123,7 @@ extern void list_free_all(void *);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern short FUN_00142d70(f32 y, f32 x);
-extern void FUN_00322300(V3 *, s32, int, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, List *, s32, s32, f32, f32, f32);
 extern s64 actor_get_flags(void *);
 extern s32 FUN_00187f28(Actor *, Actor *);
 extern void FUN_00231e30(f32, V3 *, V3 *);

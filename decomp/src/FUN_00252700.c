@@ -1,6 +1,7 @@
 /* FUN_00252700 (irmã: FUN_00203ed0): atualização de um estado de arma: avança o tempo de carga, dispara o som quando a animação de preparo se repete e, no fim, toca o clipe seguinte. Nomes são hipóteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 /* entrada da vtable do g++ 2.95 */
 typedef struct VE {
@@ -74,7 +75,7 @@ extern void FUN_002520f0(Charge *, f32);
 #ifdef __mips__
 extern void FUN_001f4d80(Owner *, f32, s32, f32, s32, f32, s64, s32);
 #else
-extern void FUN_001f4d80(Owner *, s32, s32, int, s32, f32, f32, f32);
+extern void FUN_001f4d80(Owner *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern s32 FUN_0019f428(Charge *, s32);
 extern s32 FUN_001d2628(void *);

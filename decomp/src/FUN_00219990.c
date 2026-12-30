@@ -4,6 +4,7 @@
 asm(".extern D_003F8C34, 4");
 asm(".extern D_003F8C38, 4");
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 /* entrada da vtable do g++ 2.95 */
@@ -71,7 +72,7 @@ extern void handle_set(Handle *, Actor *);
 #ifdef __mips__
 extern Actor *FUN_001f4d80(Actor *, f32, f32, f32, s32, s32, s64, s32);
 #else
-extern Actor *FUN_001f4d80(Actor *, s32, s32, int, s32, f32, f32, f32);
+extern Actor *FUN_001f4d80(Actor *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern void Spell_construct(Self *, s32, Actor *, Def *, s32);
 extern void debug_print(s32, char *, ...);

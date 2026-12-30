@@ -2,6 +2,7 @@
  * partir do nivel 5. Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 /* entrada da vtable do g++ 2.95 */
@@ -70,7 +71,7 @@ extern void FUN_00221890(Self *);
 #ifdef __mips__
 extern void FUN_00322348(V3 *, s32, f32, f32, f32, s64, List *, s32, s32, s32, s32);
 #else
-extern void FUN_00322348(V3 *, f32, s32, f32, f32, int, List *, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s32, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 #endif
 
 #define VENT(v, off) ((VE *)(*(char **)(v) + (off)))

@@ -1,5 +1,6 @@
 /* FUN_00235d48: atualiza o objeto (animacao, raycast a frente e giro ate o alvo). Irma da FUN_00236b00, sem o som. */
 #include "../include/function_names.h"
+#include "../include/target_mask.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef int s64 __attribute__((mode(DI))); typedef float f32;
 
@@ -88,7 +89,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void FUN_00322300(V3 *, s32, f32, f32, s64, Hit *, s32, f32, s32);
 #else
-extern void FUN_00322300(V3 *, s32, int, Hit *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, Hit *, s32, s32, f32, f32, f32);
 #endif
 extern void FUN_001f8018(void *, s32, V3 *, V3 *);
 extern s16 FUN_00142d70(f32, f32);

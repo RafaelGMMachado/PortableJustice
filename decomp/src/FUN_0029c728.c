@@ -2,6 +2,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 {
     f32 x, y, z;
@@ -65,7 +66,7 @@ static inline void clear_mtx(Mat43 *m)
     lib_memset(m, 0, sizeof(Mat43));
 }
 
-Self *Prop_construct_0029c728(Self *self, BYREF_PARAM(V3, pos), s32 a, s32 b, s32 c, s32 flags, Mat43 *m)
+Self *Prop_construct_0029c728(Self *self, BYREF_PARAM(V3, pos), s32 a, s32 b, TargetMask c, s32 flags, Mat43 *m)
 { BYREF_LOCAL(V3, pos)
     GameObject_construct_00188550(self, 0, &pos, 0);
     self->vtbl = D_003BFBF8;

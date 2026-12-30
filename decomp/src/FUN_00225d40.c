@@ -2,6 +2,7 @@
    0x100000. Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -97,7 +98,7 @@ extern s64 actor_get_flags(void *);
 #ifdef __mips__
 extern void FUN_00322348(V3 *, s32, f32, f32, f32, s64, Node **, s32, s32, s32, s32);
 #else
-extern void FUN_00322348(V3 *, f32, s32, f32, f32, int, Node **, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s32, f32, f32, TargetMask, Node **, s32, s32, s32, s32);
 #endif
 extern void FUN_001e90a8(void *, Def *, s32, s32, f32, f32, f32, s32, s32);
 

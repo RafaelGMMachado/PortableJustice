@@ -2,6 +2,7 @@
    dono, move as esferas e passa o escudo aos aliados por perto. Nomes são hipóteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -133,7 +134,7 @@ extern s32 FUN_001e6168(void *, V3 *, void *, s32, s32, u16, u16, s32, f32);
 extern void FUN_00322348(V3 *, s32, f32, f32, f32, s64, Handle *, void *, s32, s32, s32);
 #define NEARBY(p, r, a, f, d, m, l) FUN_00322348(p, a, r, f, d, m, l, 0, 0, 0, 0)
 #else
-extern void FUN_00322348(V3 *, f32, s16, f32, f32, int, Handle *, void *, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s16, f32, f32, TargetMask, Handle *, void *, s32, s32, s32);
 #define NEARBY(p, r, a, f, d, m, l) FUN_00322348(p, r, a, f, d, m, l, 0, 0, 0, 0)
 #endif
 

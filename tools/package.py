@@ -39,11 +39,10 @@ OPÇÕES
 No jogo: Options (imagem, som, controles e idioma). Quase todas estão também em settings.txt, que o jogo cria.
 Alt+Enter ou F11 troca entre tela cheia e janela.
 
-CONQUISTAS
-A lista está em Options, "Achievements". As que você já tem ficam em achievements.json, que o jogo cria.
-
 SAVES
 Ficam na pasta "saves", aqui dentro. Para levar o progresso a outro PC, copie a pasta inteira do jogo ou só essa.
+A cada gravação, o jogo guarda os saves como estavam antes em "saves\\backup"; ficam as 20 cópias mais novas. Para voltar a uma delas,
+feche o jogo e arraste a pasta da cópia para cima de "ImportSaves.exe".
 Para trazer um save do PCSX2, feche o jogo e arraste o cartão de memória (arquivo .ps2) para cima de "ImportSaves.exe".
 O cartão não é alterado, e os saves que já estavam aqui são copiados antes para "saves\\backup".
 
@@ -78,11 +77,10 @@ OPTIONS
 In the game: Options (picture, sound, controls and language). Most of them are also in settings.txt, which the game creates.
 Alt+Enter or F11 switches between full screen and window.
 
-ACHIEVEMENTS
-The list is in Options, "Achievements". The ones you have are kept in achievements.json, which the game creates.
-
 SAVES
 They are in the "saves" folder, in here. To take your progress to another PC, copy the whole game folder or just that one.
+Each time the game saves, it keeps the saves as they were before in "saves\\backup"; the 20 newest copies stay. To go back to one,
+close the game and drag the folder of the copy onto "ImportSaves.exe".
 To bring a save from PCSX2, close the game and drag the memory card (.ps2 file) onto "ImportSaves.exe".
 The card is not changed, and the saves already here are first copied to "saves\\backup".
 

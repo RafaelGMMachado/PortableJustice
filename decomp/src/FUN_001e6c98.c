@@ -1,6 +1,7 @@
 /* FUN_001e6c98: Power::BuffSpeedBurst, atualização por quadro: acelera em 30 quadros, toca os sons e pisca no fim. Nomes são hipóteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 /* Entrada de vtable do g++ 2.95. */
 typedef struct VEnt {
@@ -65,7 +66,7 @@ extern void FUN_001a4038(s32 sound);
 #ifdef __mips__
 extern Actor *FUN_001f4d80(Actor *, f32, f32, f32, s32, s32, s64, s32);
 #else
-extern Actor *FUN_001f4d80(Actor *, s32, s32, int, s32, f32, f32, f32);
+extern Actor *FUN_001f4d80(Actor *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern s32 FUN_001f62b0(void *tint, u32 color);
 

@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 delta; s16 index; void *fn; } VE;
@@ -44,7 +45,7 @@ extern void StandardExternalForce_v2(char *, Hit *);
 #ifdef __mips__
 extern void FUN_0027b320(Self *, V3 *, s32, s64);
 #else
-extern void FUN_0027b320(Self *, V3 *, s32, int);
+extern void FUN_0027b320(Self *, V3 *, s32, TargetMask);
 #endif
 
 static inline s64 handle_flags(Handle *h, TmpHandle *t)

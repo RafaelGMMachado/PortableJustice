@@ -1,4 +1,5 @@
 #include "../include/function_names.h"
+#include "../include/target_mask.h"
 typedef signed short s16;
 typedef signed int s32;
 typedef unsigned int u32;
@@ -50,7 +51,7 @@ extern void *FUN_0017b380(s32);
 #ifdef __mips__
 extern Parte *PhProp_construct_0029e2f0(void *, V3 *, s32, s32, f32, u64, s32, s32);
 #else
-extern Parte *PhProp_construct_0029e2f0(void *, V3 *, f32, s32, s32, int, s32, s32);
+extern Parte *PhProp_construct_0029e2f0(void *, V3 *, f32, s32, s32, TargetMask, s32, s32);
 #endif
 extern void FUN_00188d68(V3 *, Self *);
 extern void FUN_0029e7b0(Parte *, s32);

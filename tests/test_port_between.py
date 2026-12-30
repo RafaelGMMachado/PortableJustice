@@ -35,12 +35,12 @@ namespace jlh::app { void fail(const char* format, ...) { va_list a; va_start(a,
 #define CHECK(what) do { if (!(what)) std::printf("linha %d: %s\n", __LINE__, #what), ++g_wrong; } while (0)
 int g_wrong = 0;
 
-// A strip of four vertices at x, y on the screen. `kind`: another geometry; `bend`: moves the vertices, as cloth does.
-void mesh(CommandList& list, float x, float y, int kind = 0, int bend = 0, float w = 1) {
+// A strip of four vertices at x, y on the screen. `kind`: another geometry; `bend`: moves the vertices, as cloth does; `turn`: -1 is turned the other way.
+void mesh(CommandList& list, float x, float y, int kind = 0, int bend = 0, float w = 1, float turn = 1) {
     gs::MeshRun run{};
     run.prim = 4;
     gs::MeshMatrix m{};
-    m.column[0][0] = m.column[1][1] = m.column[2][2] = 1, m.column[3][0] = x * w, m.column[3][1] = y * w, m.column[3][3] = w;
+    m.column[0][0] = m.column[1][1] = turn, m.column[2][2] = 1, m.column[3][0] = x * w, m.column[3][1] = y * w, m.column[3][3] = w;
     gs::MeshVertex v[4]{};
     for (int i = 0; i < 4; ++i) v[i].u = static_cast<uint16_t>(kind * 100 + i), v[i].place[0] = static_cast<int16_t>(i + bend), v[i].normal[1] = static_cast<int16_t>(10 * bend);
     uint8_t* const at = list.add(GsCommand::kMesh, sizeof run + sizeof m + sizeof v, 4 | 1ull << 32);
@@ -84,6 +84,15 @@ void meshes() {
     for (int i = 0; i < 40; ++i) mesh(c, 0, 0, i), mesh(d, i < 25 ? 10.0f : 400.0f, 0, i);
     between.match(c, d);
     CHECK(between.stats.cuts == 1 && look(between, d, 0.5f).x[0] == 10);
+
+    // Two lamps facing each other, both with the vertex looked at behind the camera: each goes with the one turned its way, and never with the other.
+    Between lamps;
+    CommandList e, f, g;
+    mesh(e, 500, 0, 0, 0, -1, -1), mesh(e, 10, 0, 0, 0, -1), mesh(f, 12, 0, 0, 0, -1), mesh(g, 16, 0, 0, 0, -1, -1);
+    lamps.match(e, f);
+    CHECK(look(lamps, f, 0.5f).x[0] == -11);
+    lamps.match(f, g);
+    CHECK(look(lamps, g, 0.5f).x[0] == -16);  // only the other one was there
 }
 
 void packets() {
@@ -91,11 +100,11 @@ void packets() {
     const auto place = [](uint64_t x, uint64_t y, uint64_t z) { return x | y << 16 | z << 32; };
     // PACKED: color, XYZF2 (z in bits 68 to 91) and A+D with XYZ2.
     const auto packed = [&](uint64_t x, uint64_t y, uint64_t z, uint64_t adc = 0) { return std::vector<uint64_t>{1 | kEnd | 3ull << 60, 0xE41, 1, 2, x | y << 32, z << 4 | adc << 47, place(x, y, z), 5}; };
-    const auto listed = [&](uint64_t x, uint64_t texel) { return std::vector<uint64_t>{2 | kEnd | 1ull << 58 | 2ull << 60, 0x53, texel, place(x, 32, 7), texel, place(x + 16, 32, 0xFFFFFFFF)}; };
+    const auto listed = [&](uint64_t x, uint64_t texel) { return std::vector<uint64_t>{2 | kEnd | 1ull << 58 | 2ull << 60, 0x53, texel, place(x, 32, 7), texel, place(x + 16, 32, 0xFFFFFFF0)}; };
     const std::vector<uint64_t> image{4 | 2ull << 58, 0, 5, 5, 5, 5}, rest{1 | kEnd | 3ull << 60, 0xE41, 9, 9};  // an image of four quadwords, two of them in the next transfer
     CommandList a, b;
-    packet(a, packed(1000, 500, 100)), packet(a, listed(100, 1)), packet(a, listed(100, 1), 1), packet(a, listed(100, 1), 1), packet(a, packed(0, 0, 0)), packet(a, image, 1), packet(a, rest, 1), packet(a, packed(10, 10, 10), 1), packet(a, packed(10, 10, 10), 2);
-    packet(b, packed(1100, 540, 300)), packet(b, listed(120, 2)), packet(b, listed(120, 1), 1), packet(b, listed(120, 2), 1), packet(b, packed(0, 80 * 16 + 1, 0)), packet(b, image, 1), packet(b, rest, 1), packet(b, packed(20, 10, 10), 1), packet(b, packed(20, 10, 10), 2);
+    packet(a, packed(1000, 500, 100)), packet(a, listed(100, 1)), packet(a, listed(100, 1), 1), packet(a, listed(100, 1), 1), packet(a, packed(0, 0, 0)), packet(a, image, 1), packet(a, rest, 1), packet(a, packed(10, 10, 11), 1), packet(a, packed(10, 10, 11), 2);
+    packet(b, packed(1100, 540, 300)), packet(b, listed(120, 2)), packet(b, listed(120, 1), 1), packet(b, listed(120, 2), 1), packet(b, packed(0, 80 * 16 + 1, 0)), packet(b, image, 1), packet(b, rest, 1), packet(b, packed(20, 10, 11), 1), packet(b, packed(20, 10, 11), 2);
     Between between;
     between.match(a, b);
     const Seen half = look(between, b, 0.5f);
@@ -106,10 +115,78 @@ void packets() {
     CHECK(half.packets[3] == listed(120, 2));  // another picture of the screen in front
     CHECK(half.packets[4] == packed(0, 80 * 16 + 1, 0));  // too far
     CHECK(half.packets[5] == image && half.packets[6] == rest);
-    CHECK(half.packets[7] == packed(15, 10, 10));
+    CHECK(half.packets[7] == packed(15, 10, 11));
     const auto same = [&](const std::vector<uint64_t>& p, const std::vector<uint64_t>& q) { return blendPacket(reinterpret_cast<const uint8_t*>(p.data()), reinterpret_cast<const uint8_t*>(q.data()), 8 * p.size(), 0.5f, false, nullptr); };
     CHECK(same(packed(1, 1, 1), packed(2, 2, 2)) && !same(packed(1, 1, 1), packed(2, 2, 2, 1)));  // it ends no triangle
-    CHECK(half.packets[1][5] >> 32 == 0xFFFFFFFF);
+    CHECK(half.packets[1][5] >> 32 == 0xFFFFFFF0);
+
+    // Equal packets, as the circles of a shadow: the place and the size say which is which, not the order.
+    const auto ball = [&](uint64_t x, uint64_t wide) { return std::vector<uint64_t>{2 | kEnd | 1ull << 58 | 2ull << 60, 0x53, 1, place(x, 32, 7), 1, place(x + wide, 32 + wide, 7)}; };
+    Between circles;
+    CommandList c, d, e;
+    packet(c, ball(100, 16)), packet(c, ball(400, 16)), packet(d, ball(410, 16)), packet(e, ball(420, 1600));
+    circles.match(c, d);
+    CHECK(look(circles, d, 0.5f).packets[0] == ball(405, 16));  // the first one went away
+    circles.match(d, e);
+    CHECK(look(circles, e, 0.5f).packets[0] == ball(420, 1600));  // another size is another thing
+
+    // Two equal glows, one on each shield: the one born on a shield is not the one that died on the other, although both are within what a piece may move.
+    const auto glow = [&](uint64_t x, uint64_t y) { return std::vector<uint64_t>{2 | kEnd | 1ull << 58 | 2ull << 60, 0x53, 1, place(x, y, 7), 1, place(x + 30 * 16, y + 30 * 16, 7)}; };
+    Between shields;
+    CommandList other, first, second;
+    packet(other, glow(1240, 1992)), packet(first, glow(1000, 1000)), packet(second, glow(1000 + 12 * 16, 1000 + 8 * 16));
+    shields.match(other, first);
+    CHECK(look(shields, first, 0.5f).packets[0] == glow(1000, 1000));  // 62 pixels down: another shield
+    shields.match(first, second);
+    CHECK(look(shields, second, 0.5f).packets[0] == glow(1000 + 6 * 16, 1000 + 4 * 16));  // what the camera moves is followed
+
+    // A piece that turns or changes shape (a glow, a circle of a shadow): halfway between two shapes it would shrink to a blot.
+    const auto turned = [&](uint64_t x, uint64_t y) { return std::vector<uint64_t>{2 | kEnd | 1ull << 58 | 2ull << 60, 0x53, 1, place(x + 30 * 16, y, 7), 1, place(x, y + 30 * 16, 7)}; };
+    Between spinning;
+    CommandList before, after;
+    packet(before, glow(1000, 1000)), packet(after, turned(1000, 1000));
+    spinning.match(before, after);
+    CHECK(look(spinning, after, 0.5f).packets[0] == turned(1000, 1000));
+    // The shadows are put together at the depth of a layer of the HUD (0): the same there.
+    const auto flat = [](std::vector<uint64_t> p) { p[3] &= 0xFFFFFFFF, p[5] &= 0xFFFFFFFF; return p; };
+    Between shadow;
+    CommandList lit, moved;
+    packet(lit, flat(glow(1000, 1000))), packet(moved, flat(turned(1000, 1000)));
+    shadow.match(lit, moved);
+    CHECK(look(shadow, moved, 0.5f).packets[0] == flat(turned(1000, 1000)));
+
+    // The HUD (depth 0, 10 or the last one, by which the wide picture knows it): its depth is never a mix, and it goes by steps of two pixels from the
+    // place of the new frame (half of a scroll of 10 pixels would be 5, and the letters would come out jagged).
+    Between hud;
+    CommandList f, g;
+    packet(f, packed(1600, 1000, 0)), packet(f, packed(3200, 1000, 0)), packet(f, packed(4800, 1000, 2000));
+    packet(g, packed(1600, 1160, 0)), packet(g, packed(3200, 1320, 10)), packet(g, packed(4800, 1320, 10));
+    hud.match(f, g);
+    const Seen layers = look(hud, g, 0.5f);
+    CHECK(layers.packets[0] == packed(1600, 1064, 0));
+    CHECK(layers.packets[1] == packed(3200, 1160, 10));
+    CHECK(layers.packets[2] == packed(4800, 1160, 10));
+
+    // The same letters in every row of a list: the one of the row that has just come in is not the one of a row far away.
+    const auto letter = [&](uint64_t y) { return std::vector<uint64_t>{2 | kEnd | 1ull << 58 | 2ull << 60, 0x53, 1, place(1000, y, 7), 1, place(1160, y + 224, 7)}; };
+    Between rows;
+    CommandList h, i, j;
+    packet(h, letter(1000)), packet(i, letter(1160)), packet(j, letter(1928));
+    rows.match(h, i);
+    CHECK(look(rows, i, 0.5f).packets[0] == letter(1080));
+    rows.match(i, j);
+    CHECK(look(rows, j, 0.5f).packets[0] == letter(1928));
+
+    // The pictures of the menus (path 1): the icons of a list are alike in everything but the texture they show, and the highlight jumps from row to row.
+    const auto icon = [&](uint64_t texture, uint64_t y) { return std::vector<uint64_t>{2 | kEnd | 1ull << 58 | 2ull << 60, 0x56, texture, place(1000, y, 0), texture, place(2024, y + 1024, 0)}; };
+    Between icons, highlight;
+    CommandList k, l, m, n;
+    packet(k, icon(1, 1000), 1), packet(k, icon(2, 1800), 1), packet(l, icon(2, 1160), 1);
+    icons.match(k, l);
+    CHECK(look(icons, l, 0.5f).packets[0] == icon(2, 1480));
+    packet(m, icon(3, 1000), 1), packet(n, icon(3, 1896), 1);
+    highlight.match(m, n);
+    CHECK(look(highlight, n, 0.5f).packets[0] == icon(3, 1896));
 }
 
 // Every frame is drawn at least once and in order, actions of a single time run once, and it can be turned on and off, or waited for, at any time.

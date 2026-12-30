@@ -147,10 +147,13 @@ std::vector<Options::Row> Options::rows() const {
     std::vector<Row> out;
     if (page_ == levels) return places;
     if (page_ == quit) return {{ours("No"), ""}, {ours("Yes"), ""}};
-    if (page_ == sections)
-        return {{ours("Graphics"), ""}, {ours("Sound"), ""}, {ours("Gameplay"), ""}, {ours("Controls"), ""}, {ours("Achievements"), ""},
+    if (page_ == sections) {
+        out = {{ours("Graphics"), ""}, {ours("Sound"), ""}, {ours("Gameplay"), ""}, {ours("Controls"), ""}, {ours("Achievements"), ""},
                 {ours("Language"), g_languages[settings.language].label, true}, {ours("PSP Extras"), ours(extras || !settings.extras.empty() ? "Added" : "Add")},
                 {ours("Xbox Movies"), ours(movies || !settings.movies.empty() ? "Added" : "Add")}};
+        if (!achievementsOn) out.erase(out.begin() + toAchievements);
+        return out;
+    }
     if (page_ == graphics)
         return {{names[kBrightness], std::to_string(game.brightness), true},
                 {ours("Screen Mode"), ours(settings.fullScreen ? "Borderless" : "Window"), true},
@@ -289,10 +292,10 @@ void Options::trick(bool confirmed, bool sure) {
     const Cheat& one = kCheats[line_];
     if (!one.kept) {
         cheat = one.code, cheatOn = !(cheating & one.bit);
-        note_ = ours(cheatsKept ? "This save has no achievements." : cheatOn ? "Achievements are off." : "Achievements return in the next level.");
+        if (achievementsOn) note_ = ours(cheatsKept ? "This save has no achievements." : cheatOn ? "Achievements are off." : "Achievements return in the next level.");
     } else if (confirmed && !(cheating & one.bit)) {
-        if (sure) cheat = one.code, cheatOn = true, note_ = ours("Done. No achievements in this save.");
-        else sure_ = true, note_ = ours(cheatsKept ? "The save keeps it. Confirm again." : "No achievements in this save. Sure?");
+        if (sure) cheat = one.code, cheatOn = true, note_ = achievementsOn ? ours("Done. No achievements in this save.") : "";
+        else sure_ = true, note_ = ours(cheatsKept || !achievementsOn ? "The save keeps it. Confirm again." : "No achievements in this save. Sure?");
     }
 }
 
@@ -351,7 +354,7 @@ void Options::choose(int side) {
     } else if (page_ == gameplay) switch (line_ + (line_ >= codes && !canCheat)) {
         case split: slide(game.split, 50); break;
         case damage: game.damage = !game.damage; break;
-        case codes: if (!side) open(cheats), note_ = ours(cheatsKept ? "This save has no achievements." : "With a cheat on, no achievements."); break;
+        case codes: if (!side) open(cheats), note_ = achievementsOn ? ours(cheatsKept ? "This save has no achievements." : "With a cheat on, no achievements.") : ""; break;
         case jump: if (!side) open(levels), line_ = here, note_ = ours("The save goes on from there."); break;
         default: break;
     } else if (page_ == controls) switch (line_) {
@@ -360,7 +363,7 @@ void Options::choose(int side) {
         case alone: settings.padSecond = !settings.padSecond, note_ = ours(settings.padSecond ? "Player 1 stays on the keyboard." : "Player 1 has it and the keyboard."); break;
         case vibration: game.vibration = !game.vibration; break;
         default: break;
-    } else switch (line_) {
+    } else switch (line_ + (line_ >= toAchievements && !achievementsOn)) {
         case toGraphics: if (!side) open(graphics); break;
         case toSound: if (!side) open(sound); break;
         case words: settings.language = turn(settings.language, static_cast<int>(g_languages.size())), note_ = ours("Used the next time you play."); break;

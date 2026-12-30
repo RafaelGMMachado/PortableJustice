@@ -1,6 +1,7 @@
 /* FUN_0011eb58: fabrica: se a lista do ator ainda nao tem o item, cria um (FUN_0011ec78, 48 bytes) e o adiciona. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct VEntry {
     s16 d;
@@ -43,7 +44,7 @@ static inline s32 List_add(List *l, Item *p)
     return ((AddFn)VENT(l, 0x10)->f)((char *)l + VENT(l, 0x10)->d, p);
 }
 
-s32 FUN_0011eb58(Actor *self, s32 a, s32 b, s32 c)
+s32 FUN_0011eb58(Actor *self, TargetMask a, s32 b, s32 c)
 {
     Item *p = 0;
     List *l;

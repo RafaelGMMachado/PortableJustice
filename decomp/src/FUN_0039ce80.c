@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct { f32 x, y, z; } V3;
 
@@ -52,7 +53,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void FUN_00322348(V3 *, void *, u64, List *, s32, s32, s32, s32, f32, f32, f32);
 #else
-extern void FUN_00322348(V3 *, f32, void *, f32, f32, int, List *, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, void *, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 #endif
 extern void FUN_0030c530(Obj *);
 extern u64 actor_get_flags(Obj *);

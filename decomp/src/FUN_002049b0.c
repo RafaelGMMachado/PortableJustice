@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 /* Entrada de vtable do g++ 2.95. */
 typedef struct VEnt {
@@ -26,7 +27,7 @@ typedef struct Hero {
 #ifdef __mips__
 extern void FUN_001c9ed0(Hero *, f32, s32, f32, f32, s64, s32);
 #else
-extern void FUN_001c9ed0(Hero *, s32, int, s32, f32, f32, f32);
+extern void FUN_001c9ed0(Hero *, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern void list_free_all(Hit **);
 

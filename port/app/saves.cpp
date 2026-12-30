@@ -30,6 +30,7 @@ fs::path g_folder;  // vazia: a pasta pedida não existe
 std::FILE* g_file = nullptr;
 fs::path g_writing;  // o arquivo que g_file vai substituir; vazia: só leitura
 bool g_failed = false;
+bool g_copied = false;  // a gravação em andamento já tem a sua cópia de segurança
 
 enum : int32_t { kMissing = -4, kDenied = -5, kShortRead = -50 };
 enum Operation { kOpen, kClose, kSeek, kRead, kReadAny, kWrite, kList, kDelete, kInfo, kFormat, kUnformat, kEnter, kCreate, kStop };
@@ -91,8 +92,7 @@ int32_t list() {
     return static_cast<int32_t>(paths.size());
 }
 
-// Uma gravação vai para um arquivo à parte, que só toma o lugar do antigo depois de completo: uma queda no meio não estraga o save. O antigo
-// fica em "backup", ao lado da pasta do save.
+// Uma gravação vai para um arquivo à parte, que só toma o lugar do antigo depois de completo: uma queda no meio não estraga o save.
 fs::path draftOf(fs::path path) { return path += ".new"; }
 
 bool sameContent(const fs::path& a, const fs::path& b) {
@@ -101,12 +101,47 @@ bool sameContent(const fs::path& a, const fs::path& b) {
     return one && two && std::equal(Bytes(one), Bytes(), Bytes(two), Bytes());
 }
 
-void keepOld(const fs::path& path) {
+// A cópia de segurança: a pasta do save como estava antes da primeira mudança de cada gravação, em "backup/save <data>", que o ImportSaves.exe
+// sabe trazer de volta. Ficam as kCopies mais novas; o que mais houver em "backup" não é tocado.
+constexpr std::size_t kCopies = 20;
+
+void keepCopy(const fs::path& folder) {
+    if (std::exchange(g_copied, true)) return;
+    const std::time_t now = std::time(nullptr);
+    char date[64];
+    std::strftime(date, sizeof date, "save %Y-%m-%d %Hh%Mm%Ss", std::localtime(&now));
+    const fs::path root = g_root / "backup";
     std::error_code error;
-    const fs::path folder = g_root / "backup" / path.parent_path().filename();
-    fs::create_directories(folder, error);
-    fs::copy_file(path, folder / path.filename(), fs::copy_options::overwrite_existing, error);
-    if (error) std::fprintf(stderr, "save: no backup of %s\n", path.filename().string().c_str());
+    fs::path copy = root / date;
+    for (int i = 2; fs::exists(copy, error); ++i) copy = root / (std::string(date) + (i < 10 ? " 0" : " ") + std::to_string(i));
+    const fs::path to = copy / folder.filename();
+    fs::create_directories(to, error);
+    for (fs::directory_iterator file(folder, error), end; !error && file != end; file.increment(error))
+        if (file->is_regular_file() && file->path().extension() != ".new") fs::copy_file(file->path(), to / file->path().filename(), error);
+    if (error) return void(std::fprintf(stderr, "save: no backup of %s\n", folder.filename().string().c_str()));
+    std::vector<fs::path> copies;
+    for (const auto& entry : fs::directory_iterator(root, error))
+        if (entry.is_directory() && entry.path().filename().native().starts_with(L"save ")) copies.push_back(entry.path());
+    std::sort(copies.begin(), copies.end());
+    for (std::size_t i = 0; i + kCopies < copies.size(); ++i) fs::remove_all(copies[i], error);
+}
+
+// Uma linha no game.log e em saves/history.log a cada save lido ou gravado, com o bastante para saber quando um mudou sem querer.
+void note(const char* what, const fs::path& path) {
+    if (!path.filename().string().starts_with("slot")) return;
+    std::ifstream in(path, std::ios::binary);
+    uint8_t head[0x23C] = {};  // até o fim da tabela do que se junta (os escudos são o item 42)
+    if (!in.read(reinterpret_cast<char*>(head), sizeof head)) return;
+    int shields = 0;
+    for (int i = 0; i < 32; ++i)
+        if (head[0x1BC + 4 * i] == 42 && !head[0x1BD + 4 * i]) shields = head[0x1BE + 4 * i] | head[0x1BF + 4 * i] << 8;
+    const std::time_t now = std::time(nullptr);
+    char when[32], line[200];
+    std::strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S", std::localtime(&now));
+    std::snprintf(line, sizeof line, "save: %s %s %s: heroes %d (level %d) and %d (level %d), difficulty %d, %d shields", when, what, path.filename().string().c_str(), head[0x38], head[0x3C], head[0x100], head[0x104], head[0x0C], shields);
+    std::puts(line);
+    std::fflush(stdout);
+    std::ofstream(g_root / "history.log", std::ios::app) << line << '\n';  // o game.log recomeça a cada abertura
 }
 
 bool close() {
@@ -119,9 +154,10 @@ bool close() {
             std::error_code error;
             good = written && !g_failed;
             if (good && !sameContent(draft, g_writing)) {
-                if (fs::exists(g_writing, error)) keepOld(g_writing);
+                if (fs::exists(g_writing, error)) keepCopy(g_writing.parent_path());
                 fs::rename(draft, g_writing, error);
                 good = !error;
+                if (good) note("wrote", g_writing);
             }
             fs::remove(draft, error);
         }
@@ -141,7 +177,7 @@ int32_t open(const Request& r) {
     std::error_code error;
     if (!write) {
         g_file = _wfopen(path.c_str(), L"rb");
-        if (g_file && path.filename().string().starts_with("slot")) achievementsSaveLoaded();
+        if (g_file && path.filename().string().starts_with("slot")) achievementsSaveLoaded(), note("read", path);
     } else if (const bool exists = fs::is_regular_file(path, error); exists || r.b & 0x200) {
         const fs::path draft = draftOf(path);
         if (exists) fs::copy_file(path, draft, fs::copy_options::overwrite_existing, error);
@@ -166,7 +202,7 @@ int32_t info(const Request& r) {
 int32_t wipe() {
     std::error_code error;
     for (const auto& file : fs::directory_iterator(g_root / "BASLUS-21304", error))
-        if (file.is_regular_file()) keepOld(file.path()), fs::remove(file.path(), error);
+        if (file.is_regular_file()) keepCopy(file.path().parent_path()), fs::remove(file.path(), error);
     return 0;
 }
 
@@ -190,7 +226,7 @@ int32_t execute(const Request& r) {
     case kDelete: {
         if (g_folder.empty()) return kMissing;
         const fs::path path = inside(r.a);
-        if (fs::is_regular_file(path, error)) keepOld(path);
+        if (fs::is_regular_file(path, error)) keepCopy(path.parent_path());
         return fs::remove(path, error) ? 0 : kMissing;
     }
     case kInfo: return info(r);
@@ -225,6 +261,7 @@ void card_log(int32_t operation, uint32_t a, uint32_t b, uint32_t c) {
 
 // Executa a fila. Um erro abandona o resto, menos ao entrar numa pasta ou listar: quem pergunta se há save conta com isso.
 int32_t card_update(int32_t* result) {
+    g_copied = false;  // o jogo enfileira cada gravação inteira de uma vez
     while (g_first != g_next) {
         const Request request = requests()[g_first];
         g_first = (g_first + 1) % kRequests;

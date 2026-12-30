@@ -1,4 +1,5 @@
 #include "../include/function_names.h"
+#include "../include/target_mask.h"
 typedef signed short s16;
 typedef signed int s32;
 typedef unsigned int u32;
@@ -40,7 +41,7 @@ extern void list_free_all(void *);
 extern s32 lib_fixunssfsi(f32);
 extern s32 FUN_00163408(f32, f32, Obj *, Obj *, u32, s32, s32, s32, V3 *);
 extern void FUN_001acd30(Obj *, Obj *, const char *);
-extern void FUN_00322348(V3 *, f32, s16, f32, f32, int, List *, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s16, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 extern u64 actor_get_flags(Obj *);
 extern void FUN_001ad6f8(V3 *, s32, s32, s32, s32, u32, f32);
 

@@ -275,10 +275,14 @@ def compiler() -> str | None:
     return shutil.which("zig")
 
 
+WITH_ICON = ("import_tool", "pack_tool")  # as que vão no pacote, com o ícone do jogo (port/app/icon.rc)
+
+
 def stamp_of(name: str, zig: str) -> str:
     """Of all that a tool may be made of: it only changes with the sources."""
     files = [Path(__file__), *(p for p in PORT.rglob("*") if p.suffix in SOURCE_SUFFIXES), *(ROOT / "decomp" / "include").glob("*.h"),
-             *(ROOT / "decomp" / "src" / f"{f}.c" for f in DECOMP_SOURCES.get(name, ()))]
+             *(ROOT / "decomp" / "src" / f"{f}.c" for f in DECOMP_SOURCES.get(name, ())),
+             *((PORT / "app" / "icon.rc", PORT / "app" / "icon.ico") if name in WITH_ICON else ())]
     digest = hashlib.sha1(zig.encode())
     for path in sorted(files):
         digest.update(str(path.relative_to(ROOT)).encode() + hashlib.sha1(path.read_bytes()).digest())
@@ -364,6 +368,10 @@ def compile_tool(name: str, zig: str, sources: list[Path], libraries, objects: P
 
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:  # each .c is independent of the others
         sources += pool.map(compile_function, DECOMP_SOURCES.get(name, ()))
+    if name in WITH_ICON:
+        resources = objects / "icon.res"
+        run_zig([zig, "rc", "/fo", str(resources), str(PORT / "app" / "icon.rc")], PORT / "app", env)
+        sources.append(resources)
     command = [zig, "c++", "-target", TARGET, "-std=c++20", "-O2", "-mno-ms-bitfields", "-Wall", "-Wextra",
                # relative to the working folder: with full paths the line passes the 32K limit of Windows
                *[str(p.relative_to(out_dir)) if p.is_relative_to(out_dir) else str(p) for p in sources], "-o", str(made),

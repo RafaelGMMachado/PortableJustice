@@ -15,7 +15,7 @@ An unofficial PC port of Justice League Heroes: a native Windows version of the 
    |---|---|
    | PlayStation 2 | `c264aa89d3681d0f7893d546d1a3c8d4d16078a268c8c5bab5b4ce47d4804a4d` |
    | Xbox | `e6db7dab39c151efc561457f6b84d01b231ec0e0982a6ef341d97cc0306eb5ff` |
-| PSP (optional, see below) | `57fdb549e9f95d38b249b00db8d58b23cc64eadeffa9910fb0649556eb75cb0f` |
+   | PSP (optional, see below) | `57fdb549e9f95d38b249b00db8d58b23cc64eadeffa9910fb0649556eb75cb0f` |
 
    With the Xbox disc the game is the same one, with better movies, and each level takes one or two seconds more to open.
 
@@ -27,8 +27,8 @@ It needs Windows 10 or 11 and a DirectX 11 graphics card. What the port adds:
 - **Saves:** normal files, in the folder of the game, with an importer for PCSX2 memory cards (`ImportSaves.exe`).
 - **After the story:** in Continued Play, any level and any hero can be chosen, and Wonder Woman can wear the armor of the last episode anywhere.
 - **Costumes:** in the screen of the heroes, the character changes clothes at once, and not only the portrait.
-- **Cheats:** the secret ones of the game, in a page of the pause menu. While one is on there are no achievements, and those that the save keeps turn them off in that save for good.
-- **Achievements:** 47, kept on your PC.
+- **Cheats:** the secret ones of the game, in a page of the pause menu. Those that the save keeps will turn achievements off in that save for good.
+- **Achievements:** 47, turned off in this version while some of them are being fixed.
 - **Texture packs:** put them in the `textures` folder; `CreateTexturePack.exe` makes one from PNG images ([guide](port/textures/README.md)).
 
 Everything is in Options, inside the game, and most of it is also in `settings.txt`.

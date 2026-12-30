@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 /* Desenha o marcador no chão: sobe até o topo dos objetos próximos (no máximo 12) e emite o sprite. */
 
@@ -49,7 +50,7 @@ extern void lib_memset(void *, s32, s32);
 extern f32 FUN_001b59c8(void *, Self *);
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
-extern void FUN_00322348(V3 *, f32, s32, f32, f32, s32, List *, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s32, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 extern void gads_manager_create(void);
 extern Str *string_key_make(Str *out, const char *key);
 extern void FUN_00140fb0(Mtx *);

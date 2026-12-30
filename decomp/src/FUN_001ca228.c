@@ -1,6 +1,7 @@
 #include "../include/function_names.h"
 #include "../include/ee_abi.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct { s16 d; s16 i; void *(*f)(); } VE;
 typedef s32 (*PFI)();
@@ -41,7 +42,7 @@ f32 FUN_001cc7b0(Actor *a);
 #ifdef __mips__
 void FUN_001c9ed0(Actor *a, s32 b, f32 x, f32 y, f32 z, s64 flags, s32 d);
 #else
-void FUN_001c9ed0(Actor *a, s32 b, int flags, s32 d, f32 x, f32 y, f32 z);
+void FUN_001c9ed0(Actor *a, s32 b, TargetMask flags, s32 d, f32 x, f32 y, f32 z);
 #endif
 
 static inline void *get_list(Actor *a)

@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -52,7 +53,7 @@ extern void FUN_001a36b8(s32);
 extern void FUN_001a4038(s32);
 extern void FUN_001894d0(V3 *, void *, s32);
 extern void particle_add(char *, V3 *, V3 *, f32);
-extern void FUN_00322348(BYREF(V3), f32, s16, f32, f32, s32, List *, s32, s32, s32, s32);
+extern void FUN_00322348(BYREF(V3), f32, s16, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 extern void FUN_00163408(f32, f32, void *, void *, u32, s32, s32, s32, s32);
 extern void *EffectFrozen_type(void);
 extern s32 FUN_0011c960(void *, s32, s32, f32);

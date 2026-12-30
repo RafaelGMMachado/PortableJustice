@@ -1,4 +1,5 @@
 #include "../include/function_names.h"
+#include "../include/target_mask.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32; typedef double f64;
 typedef int s64 __attribute__((mode(DI)));
@@ -37,7 +38,7 @@ typedef struct Self {
 #ifdef __mips__
 extern void FUN_00322300(V3 *, void *, s64, Handle *, s32, s32, f32, f32, f32);
 #else
-extern void FUN_00322300(V3 *, void *, int, Handle *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, void *, TargetMask, Handle *, s32, s32, f32, f32, f32);
 #endif
 extern void handle_set(Handle *, void *);
 extern void list_free_all(Handle *);

@@ -7,6 +7,7 @@ asm(".extern D_003F8D7C, 4");
 asm(".extern D_003F8D80, 4");
 
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -143,7 +144,7 @@ extern s32 FUN_00163408(f32, f32, void *, void *, u32, s32, f32 *, s32 *, V3 *);
 #ifdef __mips__
 extern void FUN_00322348(f32, f32, V3 *, s32, s64, List *, f32, s32, s32, s32, s32);
 #else
-extern void FUN_00322348(V3 *, f32, s32, f32, f32, int, List *, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s32, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 #endif
 
 extern char D_003DDE30[];

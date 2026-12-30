@@ -1,6 +1,7 @@
 /* Solta os itens que o personagem carrega, um objeto por bit (hipotese). */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Mat43 { f32 m[4][3]; } Mat43;
@@ -15,7 +16,7 @@ extern void *FUN_0017b380(s32);
 #ifdef __mips__
 extern Item *Prop_construct_0029c728(void *, V3 *, void *, void *, s64, s32, Mat43 *);
 #else
-extern Item *Prop_construct_0029c728(void *, V3 *, void *, void *, int, s32, Mat43 *);
+extern Item *Prop_construct_0029c728(void *, V3 *, void *, void *, TargetMask, s32, Mat43 *);
 #endif
 
 typedef Obj *(*GetFn)(void *);

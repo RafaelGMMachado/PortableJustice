@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -69,7 +70,7 @@ extern void *FUN_0017b380(s32);
 #ifdef __mips__
 extern Item *PhProp_construct_0029e2f0(void *, V3, f32, s32, s32, s64, s32, s32);
 #else
-extern Item *PhProp_construct_0029e2f0(void *, BYREF(V3), f32, s32, s32, int, s32, s32);
+extern Item *PhProp_construct_0029e2f0(void *, BYREF(V3), f32, s32, s32, TargetMask, s32, s32);
 #endif
 extern void FUN_0029eac8(void *, s32);
 extern void FUN_0029e7b0(void *, s32);

@@ -46,7 +46,7 @@ int main(int, char** names) {  // the translation, then pairs of files; a FONT.L
                 Fonts fonts = fontsWithLetters(lump, words.letters + u"\\u00F1\\u00E7");  // the list of languages has two of its own
                 for (const char16_t letter : fonts.missing) std::printf("missing %X\\n", letter);
                 out = fonts.lump;
-            } else if (std::string(names[0]).find("STATS") != std::string::npos) out = lumpWithRank(lump, words.texts.at({"uistrings", "gs206"}));
+            } else if (std::string(names[0]).find("STATS") != std::string::npos) out = lumpWithMovieWords(lump, words);
             else out = lumpWithTexts(lump, words.texts);
             std::ofstream(names[1], std::ios::binary).write(reinterpret_cast<const char*>(out.data()), out.size());
         }
@@ -235,6 +235,9 @@ class FileTest(unittest.TestCase):
                 self.assertLessEqual(small(name), 154, name)
         for number in (161, 162, 163, 164):  # and these options, a bar
             self.assertLessEqual(medium(self.ours["uistrings", f"gs{number}"]), 124)
+        # The buttons under the screen of powers, side by side: with up to four of them, there is little room to grow.
+        for key in ("gs15", "gs16", "gs17"):
+            self.assertLessEqual(medium(self.ours["uistrings", key]), medium(self.english["uistrings", key]) + 8, self.ours["uistrings", key])
 
     def test_no_english(self):
         same = {text for place, text in self.ours.items() if text == self.english[place] and len(text.split()) > 3 and "$" not in text}
@@ -302,13 +305,25 @@ class LettersTest(unittest.TestCase):
 
     @unittest.skipUnless(DISC.is_dir(), "sem o disco")
     def test_rank(self):
-        """The one word that is in the movie of the screen, and in no table."""
+        """The two words that are in the movie of the screen, and in no table."""
         code, said, [lump] = self.run_tool(FILE, "STATS")
         before = (DISC / "GAME/DATA/STATS.LMP;1").read_bytes()
         rank = translation()[0]["uistrings", "gs206"].encode("latin-1")
         self.assertEqual((code, len(rank)), (0, 5), said)
         self.assertGreater(before.count(b"\x96\7\0\0rank \0"), 3)
-        self.assertEqual(lump, before.replace(b"\x96\7\0\0rank \0", b"\x96\7\0\0" + rank + b"\0"))
+        points = translation()[0]["uistrings", "gs204"].encode("latin-1")
+        self.assertEqual(len(points), 6)
+        self.assertEqual(before.count(b"\x96\x09\0\0 points\0"), 2)
+        words = before.replace(b"\x96\7\0\0rank \0", b"\x96\7\0\0" + rank + b"\0").replace(b"\x96\x09\0\0 points\0", b"\x96\x09\0\0 " + points + b"\0")
+        # What else changes is where the buttons under the screen are: "Pronto" is longer than "Done", so it and its button go 10 pixels to the left.
+        self.assertEqual(len(lump), len(words))
+        old, new = bar_places(words), bar_places(lump)
+        self.assertEqual(len(old), len(new))
+        moved = [(a, b) for a, b in zip(old, new) if a != b]
+        self.assertGreater(len(moved), 20)
+        self.assertEqual({round(a[1] - b[1], 3) for a, b in moved}, {10})
+        self.assertTrue(all(a[0] == b[0] and a[2] == b[2] for a, b in moved))
+        self.assertLess(sum(a != b for a, b in zip(words, lump)), 4 * len(moved))  # nothing but those places
 
     def test_a_wrong_file_says_where(self):
         for text, line in (("language\tX\nuistrings\tgs3", "line 2"), ("language\tX\nuistrings\tgs3\ta\nuistrings\tgs3\tb", "line 3"), ("uistrings\tgs3\ta", "language")):
@@ -371,6 +386,48 @@ class PortTextsTest(unittest.TestCase):
             with self.subTest(title):
                 self.assertLessEqual(width(self.ours[title]), 225)
                 self.assertLessEqual(lines(self.ours[wanted]), lines(wanted))
+
+
+def bar_places(lump):
+    """(sprite and record, x, y) of everything that the bar of buttons of the screen of powers places."""
+    movie = unpack(lump)["stats.swb"]
+
+    def take(bit, count):
+        value = 0
+        for at in range(bit, bit + count):
+            value = value << 1 | movie[at // 8] >> (7 - at % 8) & 1
+        return bit + count, value - (1 << count) if count and value >> (count - 1) else value
+
+    def tags(at, end):
+        while at + 2 <= end:
+            head = struct.unpack_from("<H", movie, at)[0]
+            code, size, at = head >> 6, head & 63, at + 2
+            if size == 63:
+                size, at = struct.unpack_from("<I", movie, at)[0], at + 4
+            if not code:
+                return
+            yield code, at, size
+            at += size
+
+    places = []
+    for code, at, size in tags(8 + (5 + 4 * (movie[8] >> 3) + 7) // 8 + 4, len(movie)):
+        if code != 39 or not any(c == 43 and movie[a:a + n] == b"swappointslotdone\0" for c, a, n in tags(at + 4, at + size)):
+            continue
+        for number, (inner, a, _) in enumerate(tags(at + 4, at + size)):
+            if inner != 26 or not movie[a] & 4:
+                continue
+            bit = 8 * (a + 3 + (2 if movie[a] & 2 else 0))
+            for _ in range(2):
+                bit, has = take(bit, 1)
+                if has:
+                    bit, count = take(bit, 5)
+                    bit += 2 * (count % 32)
+            bit, count = take(bit, 5)
+            count %= 32
+            bit, x = take(bit, count)
+            bit, y = take(bit, count)
+            places.append(((at, number), x / 20, y / 20))
+    return places
 
 
 def press(button, *frames):

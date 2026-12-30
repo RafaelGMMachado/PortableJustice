@@ -26,8 +26,9 @@ struct Fonts {
 };
 Fonts fontsWithLetters(const Bytes& lump, std::u16string wanted);
 
-// O STATS.LMP com o "rank " da lista de poderes trocado: ele está escrito no próprio filme, fora das tabelas. Só com um texto de cinco letras, como o de lá.
-Bytes lumpWithRank(Bytes lump, const std::u16string& rank);
+// O STATS.LMP com o "rank " da lista de poderes e o " points" da contagem trocados: os dois estão escritos no próprio filme, fora das tabelas. Só com um
+// texto do mesmo tamanho do de lá.
+Bytes lumpWithMovieWords(Bytes lump, const Translation& words);
 
 void addLanguages(const std::filesystem::path& folder);  // cada .txt da pasta entra em g_languages, com o nome do arquivo na configuração
 // Os textos que o port escreve, da tabela "port" do arquivo, onde a chave é o texto em inglês. Em Latin-1, como as fontes; o que falta fica em inglês.

@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 asm(".extern D_003F8B80, 4");
 asm(".extern D_003F8B84, 4");
@@ -65,7 +66,7 @@ extern void handle_set(Handle *, Actor *);
 #ifdef __mips__
 extern void FUN_00322300(V3, s32, f32, f32, s64, List *, f32, s32, s32);
 #else
-extern void FUN_00322300(BYREF(V3), s32, int, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(BYREF(V3), s32, TargetMask, List *, s32, s32, f32, f32, f32);
 #endif
 extern s32 FUN_001f4ba0(Actor *, char *, char *, s32, s32, void **, f32);
 extern s32 FUN_00108660(void *, s32, f32);

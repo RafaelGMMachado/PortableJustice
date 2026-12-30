@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 /* entrada da vtable do g++ 2.95 */
@@ -84,7 +85,7 @@ extern f32 FUN_001ac028(s32, s32, Info *, void *, s32);
 #ifdef __mips__
 extern Owner *FUN_001f4d80(Owner *, f32, f32, f32, s32, s32, s64, s32);
 #else
-extern Owner *FUN_001f4d80(Owner *, s32, s32, int, s32, f32, f32, f32);
+extern Owner *FUN_001f4d80(Owner *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern void FUN_0027d468(Shot *, f32);
 extern s32 lib_fixunssfsi(f32);

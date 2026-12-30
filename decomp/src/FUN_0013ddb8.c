@@ -2,6 +2,7 @@
  * com um empurrao em direcao aleatoria. Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 /* entrada da vtable do g++ 2.95 */
 typedef struct VEnt {
@@ -37,7 +38,7 @@ extern void *FUN_0017b380(s32);
 #ifdef __mips__
 extern Debris *PhProp_construct_0029e230(void *, V3 *, f32, char *, char *, char *, s64, s32, s32);
 #else
-extern Debris *PhProp_construct_0029e230(void *, V3 *, f32, char *, char *, char *, int, s32, s32);
+extern Debris *PhProp_construct_0029e230(void *, V3 *, f32, char *, char *, char *, TargetMask, s32, s32);
 #endif
 extern void FUN_0029e7b0(Debris *, s32);
 

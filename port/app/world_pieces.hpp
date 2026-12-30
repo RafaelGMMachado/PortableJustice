@@ -10,7 +10,9 @@ struct Piece {  // de quem é cada pedaço, e o próximo do mesmo dono
     uint32_t texture;
     uint32_t next;
 };
-constexpr int kGamePieces = 0x500, kPieces = kGamePieces + (kExtraSize >> 12);
+// Os pedaços daqui começam 0x70 depois de kExtra: um a menos, para o último não passar do fim e apagar as figuras do port, que vêm logo depois.
+constexpr int kGamePieces = 0x500, kExtraPieces = (kExtraSize >> 12) - 1, kPieces = kGamePieces + kExtraPieces;
+static_assert(0x70 + (kExtraPieces << 12) <= kExtraSize);
 extern Piece g_extraPieces[kPieces - kGamePieces];
 
 inline Piece& pieceAt(int index) { return index < kGamePieces ? (&at<Piece>(0x006B45C0))[index] : g_extraPieces[index - kGamePieces]; }

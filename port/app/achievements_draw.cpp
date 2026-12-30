@@ -24,6 +24,7 @@ namespace jlh::app {
 namespace {
 
 constexpr int kSide = 64, kLayer = 5;
+constexpr int kNoticeLayer = 6;  // o aviso passa por cima do minimapa, que também é desenhado na camada 5
 constexpr uint32_t kMedium = 0x003F7584, kSmall = 0x003F7588;                      // as fontes
 constexpr uint32_t kGold = 0x7F00607F, kWhite = 0x7F7F7F7F, kPlain = 0x7F5B513C;  // ABGR, com 0x7F no lugar de 255
 
@@ -115,8 +116,8 @@ Image* icon(int index, bool unlocked) {
 
 int widthOf(uint32_t font, const std::string& text) { return text_width(at<void*>(font), text.c_str(), static_cast<int32_t>(text.size())); }
 
-void write(uint32_t font, int x, int y, const std::string& text, uint32_t color) {
-    text_batch_begin(at<void*>(font), kLayer, color, 0x7F);
+void write(uint32_t font, int x, int y, const std::string& text, uint32_t color, int layer = kLayer) {
+    text_batch_begin(at<void*>(font), layer, color, 0x7F);
     text_draw_ascii(x, y, text.c_str(), static_cast<int32_t>(text.size()));
     text_batch_end();
 }
@@ -130,11 +131,11 @@ void drawNotice(int index) {
     constexpr int kTiles = 5, kX = 320 - kTiles * kSide / 2, kY = 352;
     const Achievement& a = kAchievements[index];
     const std::string points = std::to_string(a.points), title = ours(a.title);
-    write(kSmall, kX + 74, kY + 22, ours("Achievement Unlocked"), kGold);
-    write(kSmall, kX + kTiles * kSide - 14 - widthOf(kSmall, points), kY + 22, points, kGold);
-    write(widthOf(kMedium, title) <= kTiles * kSide - 88 ? kMedium : kSmall, kX + 74, kY + 46, title, kWhite);
-    sprite_draw(icon(index, true), kX + 4, kY, kLayer, 0x80808080);
-    for (int i = 0; i < kTiles; ++i) sprite_draw(image(i == 0 ? kLeft : i == kTiles - 1 ? kRight : kMiddle), kX + i * kSide, kY, kLayer, 0x80808080);
+    write(kSmall, kX + 74, kY + 22, ours("Achievement Unlocked"), kGold, kNoticeLayer);
+    write(kSmall, kX + kTiles * kSide - 14 - widthOf(kSmall, points), kY + 22, points, kGold, kNoticeLayer);
+    write(widthOf(kMedium, title) <= kTiles * kSide - 88 ? kMedium : kSmall, kX + 74, kY + 46, title, kWhite, kNoticeLayer);
+    sprite_draw(icon(index, true), kX + 4, kY, kNoticeLayer, 0x80808080);
+    for (int i = 0; i < kTiles; ++i) sprite_draw(image(i == 0 ? kLeft : i == kTiles - 1 ? kRight : kMiddle), kX + i * kSide, kY, kNoticeLayer, 0x80808080);
 }
 
 void drawAchievement(int index, int x, int y) {

@@ -71,9 +71,13 @@ HOOKS = {int(name, 16): f"-DFUN_{name}=game_{name}" for name in (
     "001115d8 001ad2b0 001ad3a8 001ad4c0 0011b418 0011b728 001154c0 00119268 0013ad40 00162668 00163408 00165ec8 001aa820 001abe48 001c0070 001c47e0 001e70d0 001eabf0 001ebf78 00202960 00204118 002209f0 0021ec60 0022a4c0 0022c0e8 0022c5f8 002323b8 0025db88 00262580 002b8770 00338800").split()}
 
 
+# Os que só se mexem com um herói perto: com a imagem mais larga o alcance cresce (port/app/reach.c). Emblemas (JLH) e objetos de animação simples.
+NEAR = {int(name, 16): "-DFUN_00181f50=port_near" for name in "002a3548 002a4158".split()}
+
+
 def changed(source, app):
     match = app and source.suffix == ".c" and source.parent.name == "src" and NAME.match(source.stem)
-    return [table[int(match[1], 16)] for table in (HERO, HOOKS) if match and int(match[1], 16) in table]
+    return [table[int(match[1], 16)] for table in (HERO, HOOKS, NEAR) if match and int(match[1], 16) in table]
 
 
 ASM = re.compile(r'\b(?:asm|__asm__)\s*(?:volatile|__volatile__)?\s*\(\s*"\s*((?!\.extern|D_|F_)[^"\s$][^"]*)"')
@@ -243,7 +247,8 @@ def link(repo, out, workers, app):
     sources = sorted((repo / "decomp" / "src").glob("*.c"))
     own, libraries = program(repo, app)
     everything = [*own, *HERE.glob("*.py"), *sources]
-    stamp = hashlib.sha1("".join(digest_of(path, repo) for path in everything).encode()).hexdigest()
+    icon = repo / "port" / "app" / "icon.rc"  # o ícone do programa, o do arquivo e o da janela
+    stamp = hashlib.sha1("".join(digest_of(path, repo) for path in everything).encode() + (icon.with_suffix(".ico").read_bytes() if app else b"")).hexdigest()
     done = out / "done.json"
     if done.exists() and (out / "game.exe").exists():
         before = json.loads(done.read_text())
@@ -283,7 +288,13 @@ def link(repo, out, workers, app):
     lines += [".globl _g_constructors", "_g_constructors:", *(f".long 0x{at:08x}" for at in makers), ".long 0"]
     (out / "symbols.s").write_text("\n".join(lines) + "\n")
     # Pela linha de comando, passaria do limite do Windows.
-    (out / "link.rsp").write_text(" ".join(["-target", build_port.TARGET, "-O1", "symbols.s", *(f"obj/{p.name}" for p in sorted(objects.glob("*.o"))),
+    resources = []
+    if app:
+        code, error = run(["zig", "rc", "/fo", str(out / "icon.res"), str(icon)], icon.parent)
+        if code:
+            raise SystemExit(f"o ícone não compila:\n{error[:3000]}")
+        resources = ["icon.res"]
+    (out / "link.rsp").write_text(" ".join(["-target", build_port.TARGET, "-O1", "symbols.s", *(f"obj/{p.name}" for p in sorted(objects.glob("*.o"))), *resources,
                                             "-o", "linked.exe", f"-Wl,--image-base={ram_section.LINKED:#x}", "-Wl,--no-dynamicbase", *(f"-l{name}" for name in libraries)]))
     code, error = run(["zig", "c++", "@link.rsp"], out)
     if code:

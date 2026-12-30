@@ -191,6 +191,32 @@ class ConverterTest(unittest.TestCase):
                     self.assertEqual(shiny > 0, name != "PSPE11", f"{name}: {shiny}")  # the pieces with a reflection
                     self.same_pictures((FOLDER / f"{name}.TEX").read_bytes(), out[1])
 
+    @unittest.skipUnless(FOLDER.is_dir() and DISC.is_dir(), "sem a pasta do disco de PSP em JLH_PSP")
+    def test_the_picture_of_the_map(self):
+        """The picture inside the scenery, which the map draws with: as in the PS2 levels it only multiplies the colour, and lets the scene show."""
+        ours = next(DISC.glob("GAME/*/E1L2.GOB*")).read_bytes()
+        theirs = (FOLDER / "E1L2.GOB").read_bytes()
+        out = self.convert("level", theirs, (FOLDER / "E1L2.TEX").read_bytes(), ours)
+        self.assertIsInstance(out, tuple, out)
+        psp, new, ps2 = (unpack(unpack_level(gob)["e1l2.lmp"])["e1l2.world"] for gob in (theirs, out[0], ours))
+
+        def pictures(world):
+            """(width, height) -> (the mode of the texture, the transparency of its 16 colors)."""
+            found = {}
+            for at in range(0, len(world) - 300, 16):
+                width, height, _, _, _, zero, mode = struct.unpack_from("<6HI", world, at)
+                if not zero and 0 < width <= 512 and height == 160 and mode >> 6 & 63 == 0x14 and mode & 63 == 2 * ((width + 127) // 128):
+                    found[width, height] = mode >> 20, world[at + 128 + 96 + 3:at + 128 + 96 + 64:4]
+            return found
+
+        converted, usual = pictures(new), pictures(ps2)
+        self.assertIn((20, 160), usual)
+        self.assertEqual({mode for mode, _ in usual.values()}, {1})
+        self.assertEqual({size: mode for size, (mode, _) in converted.items()}, {size: 1 for size in usual})
+        at = psp.index(struct.pack("<2H", 20, 160))
+        colors = at + struct.unpack_from("<H", psp, at + 8)[0]
+        self.assertEqual(converted[20, 160][1], bytes((a * 128 + 127) // 255 for a in psp[colors + 3:colors + 64:4]))
+
     def test_the_borders(self):
         """The PSP cut the fractions of the corners: without them the background shows between two pieces. E1L2 is in both discs."""
         ours = next(DISC.glob("GAME/*/E1L2.GOB*")).read_bytes()

@@ -2,6 +2,7 @@
  * jogadores ao alcance, dispara uma salva e solta destrocos em volta. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -52,7 +53,7 @@ extern s32 FUN_00188c60(Self *);
 extern s32 lib_fixunssfsi(f32);
 extern void FUN_00126068(Self *, s32, V3 *, s32, f32);
 extern void *FUN_0017b380(s32);
-extern Debris *PhProp_construct_0029e230(void *, V3 *, f32, char *, char *, char *, s32, s32, s32);
+extern Debris *PhProp_construct_0029e230(void *, V3 *, f32, char *, char *, char *, TargetMask, s32, s32);
 extern void FUN_0029d0b8(Debris *, s32);
 extern void FUN_0029d108(Debris *, s32);
 

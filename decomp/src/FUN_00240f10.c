@@ -2,6 +2,7 @@
    cone a frente do dono; por sorteio, tambem empurra o alvo. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 /* Entrada de vtable do g++ 2.95: { delta, indice, funcao }. */
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -124,7 +125,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void FUN_00322348(V3 *, s32, f32, f32, f32, s64, List *, s32, s32, s32, s32);
 #else
-extern void FUN_00322348(V3 *, f32, s32, f32, f32, int, List *, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s32, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 #endif
 extern f32 FUN_0019f790(Warcry *);
 #ifdef __mips__

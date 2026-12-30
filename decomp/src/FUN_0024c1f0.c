@@ -2,6 +2,7 @@
    angulo, le o alcance, procura um alvo a frente e toca a animacao de subida; devolve self. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Info { char p0[0x48]; u8 kind; } Info;
@@ -64,7 +65,7 @@ extern void list_free_all(H *);
 extern f32 FUN_001ac028(u8, u8, char *, char *, char *);
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
-extern void *FUN_001f4d80(Owner *, s32, s32, int, s32, f32, f32, f32);
+extern void *FUN_001f4d80(Owner *, s32, s32, TargetMask, s32, f32, f32, f32);
 extern void *lump_get_entry(char *, char *, s32);
 extern void FUN_00106a88(f32, void *, void *, s32);
 extern s32 FUN_001085f8(void *);

@@ -357,7 +357,7 @@ int run(int argc, char** argv) {
         g_video.scale = settings.scale, g_video.widest = settings.widest, g_video.sharpness = settings.sharpness;
         chooseButtons(settings.buttons);
         savesChosen = true, openSaves(found.saves);
-        achievements = found.achievements, textures = found.textures, extract = found.extract;
+        achievementsOn = false, textures = found.textures, extract = found.extract;  // sem as conquistas (achievements.hpp)
     } else addLanguages("port/languages");
     for (int i = 2; !launched && i + 1 < argc; i += 2) {
         const std::string name = argv[i];
@@ -428,7 +428,7 @@ int run(int argc, char** argv) {
         else if (name == "--full") settings.fullScreen = std::atoi(argv[i + 1]) != 0;
         else fail("unknown option: %s", argv[i]);
     }
-    reserve(0x10000000, 0x10000), reserve(0x11000000, 0x10000), reserve(0x12000000, 0x10000), reserve(kScratch, 0x4000), reserve(kExtra, kExtraSize + kImagesSize);
+    reserve(0x10000000, 0x10000), reserve(0x11000000, 0x10000), reserve(0x12000000, 0x10000), reserve(kScratch, 0x4000), reserve(kExtra, kBeyond);
     if (const std::string wrong = openDisc(disc); !wrong.empty()) stop(kNoGame, "%s", wrong.c_str());
     if (fromXbox() && VuProgram::checking) fail("--check-vu needs the programs of the PS2 disc");
     if (!extras.empty())

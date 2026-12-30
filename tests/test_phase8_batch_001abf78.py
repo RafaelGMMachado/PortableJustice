@@ -13,7 +13,7 @@ START, END = 0x001ABF78, 0x001CD518
 EMPTY_ASM = {"FUN_001ad6f8", "FUN_001c0750", "FUN_001c5478", "FUN_001cd318"}
 # Instruções do PS2 aceitas em asm, sempre dentro de #ifdef __mips__, com a versão em C para o PC ao lado.
 MIPS_ASM = {"max.s %0,%1,%2", "min.s %0,%1,%2", "abs.s %0,%1", "sync", "sync.p", "add %0,$0,$28", ""}
-HEADERS = {"common.h", "ee_abi.h", "ee_float.h"}
+HEADERS = {"common.h", "ee_abi.h", "ee_float.h", "target_mask.h"}
 ASM = re.compile(r'\b(?:asm|__asm__)\s*(?:(?:volatile|__volatile__)\s*)?\(\s*"([^"]*)"')
 
 

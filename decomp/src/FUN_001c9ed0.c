@@ -2,6 +2,7 @@
    Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct { s16 d; s16 pad; void *(*f)(void *); } VEnt;
 typedef struct { f32 x, y, z; } V3;
@@ -23,7 +24,7 @@ extern void FUN_00174dc8(Iter *);
 extern void FUN_00174d78(Iter *, s32);
 extern void FUN_00174bc8(void *, void *, Actor *);
 extern s64 actor_get_flags(Actor *);
-extern void FUN_00322300(V3 *, s32, void *, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, List *, s32, s32, f32, f32, f32);
 extern f32 sqrtf(f32);
 
 static inline V3 *pos(Actor *o) { return (V3 *)o->vt[1].f((char *)o + o->vt[1].d); }
@@ -32,7 +33,7 @@ static inline f32 height(Actor *o) { return ((f32 (*)(void *))o->vt[7].f)((char 
 static inline void v3_set(V3 *r, f32 x, f32 y, f32 z) { r->x = x; r->y = y; r->z = z; }
 static inline f32 v3_len(V3 *a) { return sqrtf(a->x * a->x + a->y * a->y + a->z * a->z); }
 
-void FUN_001c9ed0(Actor *self, s32 above, void *filter, s32 only, f32 unused, f32 range, f32 h)
+void FUN_001c9ed0(Actor *self, s32 above, TargetMask filter, s32 only, f32 unused, f32 range, f32 h)
 {
     List near;
     Actor *found[256];

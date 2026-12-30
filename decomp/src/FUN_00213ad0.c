@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V2 { f32 x, y; } V2;
 typedef struct V3 { f32 x, y, z; } V3;
@@ -90,7 +91,7 @@ extern f32 FUN_00142d50(s32);
 #ifdef __mips__
 extern Actor *FUN_001f4d80(Actor *, f32, f32, f32, s32, s32, s64, s32);
 #else
-extern Actor *FUN_001f4d80(Actor *, s32, s32, int, s32, f32, f32, f32);
+extern Actor *FUN_001f4d80(Actor *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 /* lista de efeitos do ator: busca pelo tipo e inclui */
 typedef struct Effect { char p00[8]; VE *vt; s32 fC, f10, f14, f18, f1C, f20, f24; } Effect;

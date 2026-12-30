@@ -20,7 +20,11 @@ template <class R = void, class... A> R call(uint32_t address, A... arguments) {
 // Memória a mais, que o console não tem; o DMA também a alcança.
 constexpr uint32_t kExtra = 0x0C000000, kExtraSize = 24 << 20;
 constexpr uint32_t kImages = kExtra + kExtraSize, kImagesSize = 1 << 20;  // as figuras do port (achievements_draw.cpp)
-constexpr bool isExtra(uint32_t address) { return address - kExtra < kExtraSize + kImagesSize; }
+// As cópias dos quadrados distantes do cenário, para a imagem mais larga que 4:3 (world_textures.cpp).
+constexpr int kFarCells = 15;  // os quadrados mais próximos em volta da câmera
+constexpr uint32_t kFar = kImages + kImagesSize, kFarCellSize = 0x180000;
+constexpr uint32_t kBeyond = kExtraSize + kImagesSize + kFarCells * kFarCellSize;  // tudo o que há a partir de kExtra
+constexpr bool isExtra(uint32_t address) { return address - kExtra < kBeyond; }
 // A reserva: mais memória para o jogo repartir, que só entra na lista dele quando a do console acaba (boot.cpp). Até lá, tudo fica como no PS2.
 // Está dentro do programa porque o jogo confere que os endereços não passam de 0x08000000.
 constexpr uint32_t kReserveSize = 16 << 20;

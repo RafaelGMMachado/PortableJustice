@@ -1,6 +1,7 @@
 /* FUN_0012be40: construtor de um efeito que acompanha um ator (base FUN_0011b358). Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 pad; void (*fn)(); } VE;
@@ -62,7 +63,7 @@ extern void *handle_target(void *);
 extern void *FUN_0017b380(s32);
 extern void *LightEffect_construct(void *, V3 *, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern void FUN_00181bb8(s64 *);
-extern void FUN_00322348(V3 *, f32, s16, f32, f32, int, List *, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s16, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 extern void FUN_00181bd0(void);
 extern void *lump_get_entry(char *, char *, s32);
 extern s32 FUN_001a43f8(void *, s32, f32);

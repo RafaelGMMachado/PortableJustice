@@ -2,6 +2,7 @@
  * com a distância, a normal e o ator. Nomes são hipóteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -128,7 +129,7 @@ extern short FUN_00142d70(f32 y, f32 x);
 #ifdef __mips__
 extern void FUN_00322300(V3 *, s32, f32, f32, s64, List *, s32, f32, s32);
 #else
-extern void FUN_00322300(V3 *, s32, int, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, List *, s32, s32, f32, f32, f32);
 #endif
 extern s32 FUN_001457f8(Ray2 *, Box *, f32 *, V2 *, V2 *);
 extern s32 FUN_00145630(Ray2 *, Circle *, f32 *);

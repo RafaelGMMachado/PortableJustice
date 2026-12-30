@@ -2,6 +2,7 @@
    animação, escolhe o alvo à frente do ator e toca o som. Nomes são hipóteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 asm(".extern D_003F8FB0, 4");
 asm(".extern D_003F8FB4, 4");
@@ -57,7 +58,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void *FUN_001f4d80(Actor *, f32, f32, s32, f32, s32, s64, s32);
 #else
-extern void *FUN_001f4d80(Actor *, s32, s32, int, s32, f32, f32, f32);
+extern void *FUN_001f4d80(Actor *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern void *lump_get_entry(void *, char *, s32);
 extern s32 FUN_001a43f8(void *, Actor *, f32);

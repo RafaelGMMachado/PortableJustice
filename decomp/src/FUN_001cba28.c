@@ -2,6 +2,7 @@
  * Tipos e inlines seguem a irma FUN_001ca728. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -66,7 +67,7 @@ extern s32 FUN_00167d10(void);
 #ifdef __mips__
 extern void FUN_00322300(V3 *, s32, f32, f32, s64, List *, s32, f32, s32);
 #else
-extern void FUN_00322300(V3 *, s32, int, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, List *, s32, s32, f32, f32, f32);
 #endif
 extern float sqrtf(float);
 

@@ -1,6 +1,7 @@
 /* FUN_0022eff0 (SpellCage): procura um alvo se nao tiver e guarda onde a jaula vai cair. Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -86,7 +87,7 @@ extern f32 FUN_00142d50(s32);
 #ifdef __mips__
 extern Actor *FUN_001f4d80(Actor *, f32, s32, f32, s32, f32, s64, s32);
 #else
-extern Actor *FUN_001f4d80(Actor *, s32, s32, int, s32, f32, f32, f32);
+extern Actor *FUN_001f4d80(Actor *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 
 #define VENT(v, off) ((VE *)(*(char **)(v) + (off)))

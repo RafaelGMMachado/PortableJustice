@@ -2,6 +2,7 @@
  * a distância, e solta partículas em volta do corpo. Nomes são hipóteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -45,7 +46,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void FUN_00322348(V3 *, f32, s16, f32, f32, s64, List *, void *, s32, s32, s32);
 #else
-extern void FUN_00322348(V3 *, f32, s16, f32, f32, int, List *, void *, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s16, f32, f32, TargetMask, List *, void *, s32, s32, s32);
 #endif
 extern void list_free_all(List *);
 extern s64 actor_get_flags(void *);

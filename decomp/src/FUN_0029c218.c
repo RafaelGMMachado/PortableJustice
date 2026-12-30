@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 delta; s16 index; void *fn; } VE;
@@ -82,7 +83,7 @@ static inline s32 vget(Sprite *s, s32 off)
 }
 
 /* Construtor. Nomes são hipóteses. */
-Self *Prop_construct_0029c218(Self *self, V3 *pos, s32 a, s32 b, s32 c, s32 flags)
+Self *Prop_construct_0029c218(Self *self, V3 *pos, s32 a, s32 b, TargetMask c, s32 flags)
 {
     V3 p = *pos;
     s32 x0, y0, z0, x1, y1, z1;

@@ -1,6 +1,7 @@
 /* FUN_00252948: atualiza o ataque carregado da arma: quando a animação de preparo termina, aplica a área,
  * o dano (com crítico sorteado) e o tremor; depois espera a animação acabar. Nomes são hipóteses. */
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 {
     f32 x, y, z;
@@ -102,7 +103,7 @@ extern s32 FUN_00108660(void *, s32, f32);
 #ifdef __mips__
 extern void FUN_001c9ed0(void *, s32, s64, s32, f32, f32, f32);
 #else
-extern void FUN_001c9ed0(void *, s32, int, s32, f32, f32, f32);
+extern void FUN_001c9ed0(void *, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern f32 FUN_0019f790(void *);
 extern f32 FUN_001ac028(s32, s32, Info *, void *, s32);

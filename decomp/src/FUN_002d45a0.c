@@ -102,7 +102,13 @@ typedef void (*PFVF)(void *, f32);
 #define MODEL(o) VCALL(PFP, o, 0x138)
 
 /* Instantes da sequência: estáticos da função no C++ (constantes com guarda de inicialização). */
+/* Os marcos da troca de forma sao preenchidos na primeira chamada (INIT), atraves de um cast. O `const` e so para o
+   casamento: no PC ele fazia o compilador apagar as nove gravacoes, e o Brainiac nunca passava para a segunda forma. */
+#ifdef __mips__
 extern const s32 D_003FBBC8, D_003FBBD0, D_003FBBD8, D_003FBBE0, D_003FBBE8, D_003FBBF0, D_003FBBF8, D_003FBC00, D_003FBC08;
+#else
+extern s32 D_003FBBC8, D_003FBBD0, D_003FBBD8, D_003FBBE0, D_003FBBE8, D_003FBBF0, D_003FBBF8, D_003FBC00, D_003FBC08;
+#endif
 extern s32 D_003FBBCC, D_003FBBD4, D_003FBBDC, D_003FBBE4, D_003FBBEC, D_003FBBF4, D_003FBBFC, D_003FBC04, D_003FBC0C;
 extern u32 D_003F7278;
 extern s32 D_003F736C;

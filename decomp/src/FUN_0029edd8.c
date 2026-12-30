@@ -2,6 +2,7 @@
  * vertices da caixa com o chao, parede, e a troca pelo objeto quebrado ou parado no fim. Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VEnt { s16 delta; s16 pad; void *(*fn)(); } VEnt;
@@ -117,7 +118,7 @@ extern Prop *Prop_construct_0029c490(void *, V3 *, void *, void *, void *, u64, 
 #ifdef __mips__
 extern Prop *Prop_construct_0029c728(void *, V3 *, void *, void *, u64, s32, f32 (*)[3]);
 #else
-extern Prop *Prop_construct_0029c728(void *, V3 *, void *, void *, int, s32, f32 (*)[3]);
+extern Prop *Prop_construct_0029c728(void *, V3 *, void *, void *, TargetMask, s32, f32 (*)[3]);
 #endif
 extern void debug_print(s32, const char *, ...);
 

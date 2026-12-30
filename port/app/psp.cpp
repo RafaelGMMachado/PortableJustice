@@ -30,8 +30,10 @@ int nearest(double value) { return static_cast<int>(std::nearbyint(value)); }
 Size sizeOf(const Bytes& texture) { return {get<uint16_t>(texture, 0), get<uint16_t>(texture, 2)}; }
 
 
-// 16 cores. No PSP os pontos vêm em blocos de 16x8 bytes e a cor 255 de transparência é opaca; no PS2, em linhas, e opaca é 0.
-Bytes texture(const Bytes& in) {
+// 16 cores. No PSP os pontos vêm em blocos de 16x8 bytes e a cor 255 de transparência é opaca; no PS2, em linhas. As imagens dos personagens guardam no PS2 a
+// transparência ao contrário (opaca é 0) e misturam a cor com realce. A que vai dentro do cenário (a névoa do minimapa) não: é a metade da do PSP e só
+// multiplica a cor, senão o mapa sai opaco.
+Bytes texture(const Bytes& in, bool scenery = false) {
     const auto [w, h] = sizeOf(in);
     const size_t colors = get<uint16_t>(in, 8);
     if ((get<uint8_t>(in, 4) & ~0x10) || (get<uint8_t>(in, 5) & 0x7F) != 0x20 || !w || !h) bad("texture in another format");
@@ -47,7 +49,8 @@ Bytes texture(const Bytes& in) {
     gifTag(data, 4, 2, 0);
     for (int i = 0; i < 16; ++i) {
         for (int c = 0; c < 3; ++c) data.push_back(in[colors + i * 4 + c]);
-        data.push_back(static_cast<uint8_t>(((255 - in[colors + i * 4 + 3]) * 128 + 127) / 255));
+        const int alpha = in[colors + i * 4 + 3];
+        data.push_back(static_cast<uint8_t>(((scenery ? alpha : 255 - alpha) * 128 + 127) / 255));
     }
     gifTag(data, 3, 0, 1);
     gsWrite(data, 0x50, (bw | 0x1400) << 48), gsWrite(data, 0x52, rw | uint64_t(rh) << 32), gsWrite(data, 0x53, 0);
@@ -57,12 +60,14 @@ Bytes texture(const Bytes& in) {
 
     Bytes out;
     for (const int value : {w, h, pages * ((rh + 127) / 128) * 32 + 5, int(data.size() / 16), 0x2010, 0}) put(out, static_cast<uint16_t>(value));
-    put(out, static_cast<uint32_t>(bw | 0x14 << 6 | widthLog << 12 | heightLog << 16 | 7 << 20));
+    put(out, static_cast<uint32_t>(bw | 0x14 << 6 | widthLog << 12 | heightLog << 16 | (scenery ? 1 : 7) << 20));
     put<uint32_t>(out, 128);
     out.resize(128);
     append(out, data);
     return out;
 }
+
+Bytes sceneryPicture(const Bytes& in) { return texture(in, true); }
 
 // --- modelos ---------------------------------------------------------------------------------
 
@@ -935,7 +940,7 @@ Level levelFromPsp(const Bytes& gob, const Bytes& textures, const Bytes& likeIt)
         for (auto& [part, bytes] : inside) {
             if (part.ends_with(".world")) {
                 const Shapes shapes{[&](uint32_t at, Size size) { return strips(bytes, at, size, false); },
-                                    [&](uint32_t at) { return std::vector{std::pair<size_t, size_t>(at, at + get<uint32_t>(bytes, at + 4) + get<uint32_t>(bytes, at + 8))}; }, true, texture};
+                                    [&](uint32_t at) { return std::vector{std::pair<size_t, size_t>(at, at + get<uint32_t>(bytes, at + 4) + get<uint32_t>(bytes, at + 8))}; }, true, sceneryPicture};
                 bytes = world(bytes, images, shapes);
             }
             else if (part.ends_with("_dialog.bin")) bytes = needed(sounds, part);

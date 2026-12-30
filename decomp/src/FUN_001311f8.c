@@ -2,6 +2,7 @@
  * Devolve 0 quando o efeito se apaga. Nomes e layout sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 struct VE { s16 d; s16 i; void *f; };
@@ -57,7 +58,7 @@ extern Actor *handle_target(Handle *h);
 #ifdef __mips__
 extern void FUN_00322348(V3 *pos, f32 r, s16 ang, f32 fov, f32 dist, s64 mask, List *list, void *p, s32 a, s32 b, s32 c);
 #else
-extern void FUN_00322348(V3 *pos, f32 r, s16 ang, f32 fov, f32 dist, int mask, List *list, void *p, s32 a, s32 b, s32 c);
+extern void FUN_00322348(V3 *pos, f32 r, s16 ang, f32 fov, f32 dist, TargetMask mask, List *list, void *p, s32 a, s32 b, s32 c);
 #endif
 extern void list_free_all(List *l);
 

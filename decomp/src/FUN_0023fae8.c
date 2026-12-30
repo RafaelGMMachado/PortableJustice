@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 /* Entrada de vtable do g++ 2.95: { delta, indice, funcao }. */
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -187,7 +188,7 @@ extern f32 FUN_0019f790(ThanaStrike *);
 #ifdef __mips__
 extern void FUN_00322300(V3 *, s32, f32, f32, s64, List *, s32, f32, s32);
 #else
-extern void FUN_00322300(V3 *, s32, int, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, List *, s32, s32, f32, f32, f32);
 #endif
 extern void FUN_00155c80(V3 *, f32, s32, void *, void *, s32);
 extern void FUN_0011dd38(void *, f32, s32, void *, s32, s32, s32);

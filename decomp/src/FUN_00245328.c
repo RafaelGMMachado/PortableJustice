@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 /* entrada da vtable do g++ 2.95 */
@@ -103,7 +104,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void FUN_00322300(V3, f32, s16, f32, f32, s64, List *, s32, s32);
 #else
-extern void FUN_00322300(BYREF(V3), s16, int, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(BYREF(V3), s16, TargetMask, List *, s32, s32, f32, f32, f32);
 #endif
 extern s64 actor_get_flags(void *);
 extern s32 FUN_00108860(Pool *, void *, s32, s32);

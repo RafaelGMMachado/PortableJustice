@@ -2,6 +2,7 @@
  * Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -51,7 +52,7 @@ extern void FUN_001ad6f8(void *, s32, s32, void *, void *, u32, f32);
 extern void FUN_00163408(f32, f32, Obj *, Obj *, s32, s32, s32, s32, s32);
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
-extern void FUN_00322348(V3 *, f32, s16, f32, f32, int, List *, void *, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s16, f32, f32, TargetMask, List *, void *, s32, s32, s32);
 
 static inline void *vptr(Obj *o, s32 slot)
 {

@@ -544,8 +544,7 @@ std::string useLanguage(const Language& language) {
         const Bytes file = whole({language.file, 0, static_cast<uint32_t>(std::filesystem::file_size(language.file)), false}, "the file");
         const Translation words = readTranslation({file.begin(), file.end()});
         for (const char* const name : kTexts) change(name, [&](const Bytes& lump) { return lumpWithTexts(lump, words.texts); });
-        if (const auto rank = words.texts.find({"uistrings", "gs206"}); rank != words.texts.end())
-            change("STATS.LMP;1", [&](const Bytes& lump) { return lumpWithRank(lump, rank->second); });
+        change("STATS.LMP;1", [&](const Bytes& lump) { return lumpWithMovieWords(lump, words); });
         std::u16string letters = words.letters;
         for (const Language& other : g_languages)  // os nomes deles, na lista de idiomas
             for (const char letter : other.label) letters.push_back(static_cast<uint8_t>(letter));

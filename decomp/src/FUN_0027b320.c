@@ -2,6 +2,7 @@
  * com os objetos ao redor. Retorna 1 (bateu no chao) | 2 (acertou alguem). */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct V2 { s32 a, b; } V2;
@@ -99,7 +100,7 @@ static inline s32 above(f32 z, f32 ground)
     return ground <= z;
 }
 
-s32 FUN_0027b320(Obj *self, V3 *vel, Obj *owner, s32 mask)
+s32 FUN_0027b320(Obj *self, V3 *vel, Obj *owner, TargetMask mask)
 {
     V3 v = *vel;
     V3 p;

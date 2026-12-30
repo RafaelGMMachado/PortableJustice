@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct Key { s32 name; s32 hash; s32 pad[2]; } Key;
@@ -51,7 +52,7 @@ extern Key *string_key_make(Key *, char *);
 extern void FUN_001e3798(Self *);
 extern void handle_set(Handle *, Ent *);
 extern Ent *handle_target(Handle *);
-extern void FUN_00322300(V3 *, s32, int, Handle *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, Handle *, s32, s32, f32, f32, f32);
 extern Any *D_003F7540;
 
 static inline V3 *vpos(void *o) { VEnt *e = &((Any *)o)->vt[1]; return ((V3 *(*)(void *))e->fn)((char *)o + e->delta); }

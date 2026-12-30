@@ -17,6 +17,8 @@ extern const Achievement kAchievements[];  // achievements_list.cpp
 extern const int kAchievementCount;
 extern const uint32_t kAchievementIcons[][1280];  // 64 x 64: a paleta e os pontos
 
+// Quem joga não as tem nesta versão: há avisos na hora errada. Os testes as ligam com --achievements.
+inline bool achievementsOn = true;
 void openAchievements(const std::filesystem::path& file);  // onde fica o que já saiu; sem chamar isto não há conquistas
 void unlockAchievement(const char* event);                 // de novo não faz nada
 void countAchievement(const char* event);                  // mais uma vez; na última, libera

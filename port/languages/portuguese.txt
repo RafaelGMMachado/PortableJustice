@@ -8,7 +8,7 @@ uistrings	gs3	Continuar
 uistrings	gs4	OK
 uistrings	gs5	Iniciar
 uistrings	gs6	Escolher
-uistrings	gs6b	Desmarcar
+uistrings	gs6b	Desfazer
 uistrings	gs7	Voltar
 uistrings	gs8	Cancelar
 uistrings	gs9	Apagar
@@ -16,10 +16,10 @@ uistrings	gs10	Pronto
 uistrings	gs11	Trocar
 uistrings	gs12	Trocar de Herói
 uistrings	gs13	Ponto
-uistrings	gs14	Usar um Ponto
-uistrings	gs15	Espaço
-uistrings	gs16	Encaixar este Reforço
-uistrings	gs17	Encaixar um Reforço
+uistrings	gs14	Usar Ponto
+uistrings	gs15	Usar
+uistrings	gs16	Encaixar este
+uistrings	gs17	Usar Reforço
 uistrings	gs18	Combinar
 uistrings	gs19	Gastar . . . 
 uistrings	gs20	Confirmar
@@ -333,7 +333,7 @@ uistrings	gsul23	Nova Heroína: Canário Negro
 uistrings	gsulcost	Custo =
 uistrings	gsulown	  (comprado)
 uistrings	gsbuy1	Compre trajes e heróis.
-uistrings	gsselected	Traje escolhido para a próxima fase.
+uistrings	gsselected	Traje da próxima fase.
 uistrings	gsdeselect	Traje desmarcado.
 uistrings	gsbuy2	escudos para gastar
 uistrings	gstoopoor	Faltam escudos para isto.

@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 struct V3__FUN_0029e2f0
 {
@@ -21,12 +22,12 @@ struct Obj__FUN_0029e2f0
   u8 f245;
 };
 extern char D_003BFA88[];
-void Prop_construct_0029c218(struct Obj__FUN_0029e2f0 *, struct V3__FUN_0029e2f0 *, s32, s32, s32, s32);
+void Prop_construct_0029c218(struct Obj__FUN_0029e2f0 *, struct V3__FUN_0029e2f0 *, s32, s32, TargetMask, s32);
 void FUN_00397e50(void *);
 s64 actor_get_flags(struct Obj__FUN_0029e2f0 *);
 s32 FUN_00188fd0(struct Obj__FUN_0029e2f0 *, volatile u64);
 void FUN_0029e7b0(struct Obj__FUN_0029e2f0 *, s32);
-struct Obj__FUN_0029e2f0 *PhProp_construct_0029e2f0(struct Obj__FUN_0029e2f0 *o, struct V3__FUN_0029e2f0 *v, f32 ang, s32 u3, s32 u4, s32 u5, s32 last)
+struct Obj__FUN_0029e2f0 *PhProp_construct_0029e2f0(struct Obj__FUN_0029e2f0 *o, struct V3__FUN_0029e2f0 *v, f32 ang, s32 u3, s32 u4, TargetMask u5, s32 last)
 {
   struct V3__FUN_0029e2f0 t = *v;
   Prop_construct_0029c218(o, &t, u3, u4, u5, last);

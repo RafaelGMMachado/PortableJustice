@@ -32,7 +32,10 @@ private:
         const GsCommand* command;
         uint64_t key;
         float x, y;     // na tela, em pixels do GS
-        bool placed;    // está à frente da câmera
+        bool placed;    // está à frente da câmera (um pacote: tem vértices)
+        float width = 0, height = 0;  // só dos pacotes
+        bool flat = false;  // uma imagem dos menus ou do painel, toda numa camada do HUD
+        bool layer = false;  // um pacote todo numa camada do HUD, venha de onde vier
         int next = -1;  // outra igual
         bool used = false;
     };

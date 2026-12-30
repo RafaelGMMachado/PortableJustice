@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 /* Entrada de vtable do g++ 2.95. */
 typedef struct VEnt {
@@ -25,7 +26,7 @@ typedef struct Hero {
 
 extern void FUN_00181bb8(s64 *);
 extern void FUN_00181bd0(void);
-extern void *FUN_001f4d80(Hero *, s32, s32, int, s32, f32, f32, f32);
+extern void *FUN_001f4d80(Hero *, s32, s32, TargetMask, s32, f32, f32, f32);
 extern void list_free_all(Hit **);
 
 /* SkillFlyingStrike: procura um alvo a frente e solta o handle da busca. */

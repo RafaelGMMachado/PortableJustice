@@ -6,6 +6,7 @@ asm(".extern D_003F8D4C, 4");
 
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -80,7 +81,7 @@ extern s32 FUN_00108860(void *, void *, s32, s32);
 #ifdef __mips__
 extern void FUN_001f4d80(void *, f32, s32, f32, s32, f32, s64, s32);
 #else
-extern void FUN_001f4d80(void *, s32, s32, int, s32, f32, f32, f32);
+extern void FUN_001f4d80(void *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 
 extern void *lump_get_entry(char *, char *, s32);

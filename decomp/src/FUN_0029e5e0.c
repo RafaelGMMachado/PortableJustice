@@ -2,6 +2,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct {
     f32 x, y, z;
@@ -30,7 +31,7 @@ typedef struct {
 } Obj;
 
 extern char D_003BFA88[];
-extern void Prop_construct_0029c218(Obj *self, V3 *pos, s32 u3, s32 u4, s32 u5, s32 last);
+extern void Prop_construct_0029c218(Obj *self, V3 *pos, s32 u3, s32 u4, TargetMask u5, s32 last);
 extern void FUN_00397e50(void *p);
 extern s64 actor_get_flags(Obj *self);
 extern s32 FUN_00188fd0(Obj *self, volatile u64 flags);

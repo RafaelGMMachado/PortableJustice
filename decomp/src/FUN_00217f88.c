@@ -2,6 +2,7 @@
  * particulas e explode). Nomes sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 asm(".extern D_003F8C30, 4");
 
 typedef struct { f32 x, y, z; } Vec3;
@@ -75,7 +76,7 @@ extern s32 debug_print(s32, char *, ...);
 extern f32 FUN_00142c98(s32);
 extern f32 FUN_00142d50(s32);
 extern f32 lib_powf(f32, f32);
-extern s32 FUN_0027b320(void *, Vec3 *, s32, s32);
+extern s32 FUN_0027b320(void *, Vec3 *, s32, TargetMask);
 extern u32 FUN_00188c60(void *);
 extern f32 FUN_00188c88(void *);
 extern Vec3 FUN_00188d68(void *);

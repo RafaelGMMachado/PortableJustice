@@ -165,7 +165,9 @@ void FUN_001ba550(void *self, Obj *o, s32 itop)
         tex = (Tex *)(D_006B0440[D_006A6800[o->u.id]] + o->tex);
         if (!tex->f14) {
             FUN_001b34b0(tex, o->u.id);
-            tex = 0;
+#ifdef __mips__
+            tex = 0;  /* no console uma thread prepara a textura; no PC ela já fica pronta aqui, e a peça sai neste quadro */
+#endif
             D_003F8535 = 0;
         }
     } else {

@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 {
     f32 x, y, z;
@@ -50,7 +51,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void FUN_00322348(V3, s32, f32, f32, s64, List *, f32, s32, s32, s32, s32);
 #else
-extern void FUN_00322348(BYREF(V3), f32, s32, f32, f32, int, List *, s32, s32, s32, s32);
+extern void FUN_00322348(BYREF(V3), f32, s32, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 #endif
 extern s32 lib_fixunssfsi(f32);
 extern void FUN_001acd30(Actor *, Actor *, char *);

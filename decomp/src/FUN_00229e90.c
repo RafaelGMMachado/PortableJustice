@@ -3,6 +3,7 @@
 
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -81,7 +82,7 @@ extern void handle_set(Handle *, void *);
 
 extern s64 actor_get_flags(void *);
 
-extern void FUN_001c9ed0(void *, s32, int, s32, f32, f32, f32);
+extern void FUN_001c9ed0(void *, s32, TargetMask, s32, f32, f32, f32);
 
 #define VENT(v, off) ((VE *)(*(char **)(v) + (off)))
 

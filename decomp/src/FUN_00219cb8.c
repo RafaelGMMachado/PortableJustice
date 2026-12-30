@@ -6,6 +6,7 @@ asm(".extern D_003FB3A8, 4");
 asm(".extern D_003FB3AC, 4");
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 /* entrada da vtable do g++ 2.95 */
@@ -87,7 +88,7 @@ extern void FUN_001424a8(V3 *, Mat33 *, V3 *);
 #ifdef __mips__
 extern Actor *FUN_001f4d80(Actor *, f32, f32, f32, s32, s32, s64, s32);
 #else
-extern Actor *FUN_001f4d80(Actor *, s32, s32, int, s32, f32, f32, f32);
+extern Actor *FUN_001f4d80(Actor *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern void *lump_get_entry(void *, char *, s32);
 extern s32 FUN_001a43f8(void *, Actor *, f32);

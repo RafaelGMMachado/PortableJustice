@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 struct VEnt { s16 delta; s16 index; void *fn; };
 typedef struct Obj { struct VEnt *vt; } Obj;
@@ -26,7 +27,7 @@ extern void *FUN_00108660(void *, s32, f32);
 #ifdef __mips__
 extern void FUN_00322348(f32, V3 *, f32, void *, f32, s64, List *, s32, s32, s32, s32);
 #else
-extern void FUN_00322348(V3 *, f32, void *, f32, f32, int, List *, s32, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, void *, f32, f32, TargetMask, List *, s32, s32, s32, s32);
 #endif
 extern void FUN_00163408(f32, f32, void *, Obj *, s32, s32, s32, s32, s32);
 extern void list_free_all(List *);

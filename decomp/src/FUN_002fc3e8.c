@@ -2,6 +2,7 @@
  * tempo e, ao zerar, explode em area. Nomes e layout sao hipoteses. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct VEnt { s16 d; s16 i; void *f; } VEnt;
 typedef struct Obj { VEnt *vt; } Obj;
@@ -44,7 +45,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void FUN_00322348(f32, V3 *, f32, s32, f32, s64, List *, Self *, s32, s32, s32);
 #else
-extern void FUN_00322348(V3 *, f32, s32, f32, f32, int, List *, Self *, s32, s32, s32);
+extern void FUN_00322348(V3 *, f32, s32, f32, f32, TargetMask, List *, Self *, s32, s32, s32);
 #endif
 extern void list_free_all(List *);
 

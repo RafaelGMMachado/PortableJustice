@@ -268,6 +268,7 @@ void openWindow(const std::filesystem::path& controls, const Settings& settings)
     kind.lpfnWndProc = handle;
     kind.hInstance = GetModuleHandleA(nullptr);
     kind.hCursor = LoadCursorA(nullptr, reinterpret_cast<LPCSTR>(IDC_ARROW));
+    kind.hIcon = LoadIconA(kind.hInstance, MAKEINTRESOURCEA(1));  // port/app/icon.rc
     kind.lpszClassName = "JLH";
     RegisterClassA(&kind);
     RECT area = {0, 0, settings.width, settings.height};

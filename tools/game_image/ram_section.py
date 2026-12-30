@@ -22,7 +22,7 @@ def move(source, target):
     sections = [[long(table + 40 * i + k) for k in (8, 12, 16, 20)] for i in range(count)]
     offset = lambda at: next(raw + at - start for size, start, stored, raw in sections if start <= at < start + max(size, stored))
     folders = [(long(optional + 96 + 8 * i), long(optional + 100 + 8 * i)) for i in range(long(optional + 92))]
-    assert {i for i, (at, _) in enumerate(folders) if at} <= {1, 5, 6, 9, 10, 12}, "diretório desconhecido"
+    assert {i for i, (at, _) in enumerate(folders) if at} <= {1, 2, 5, 6, 9, 10, 12}, "diretório desconhecido"
     if folders[1][0]:  # importações
         at = offset(folders[1][0])
         while long(at + 12):
@@ -36,6 +36,16 @@ def move(source, target):
                 if long(at + k):
                     put(at + k, long(at + k) + delta)
             at += 20
+    if folders[2][0]:  # recursos (o ícone): na árvore, só o lugar de cada um é endereço da imagem
+        first = offset(folders[2][0])
+        def walk(at):
+            for entry in range(at + 16, at + 16 + 8 * (half(at + 12) + half(at + 14)), 8):
+                below = long(entry + 4)
+                if below >> 31:
+                    walk(first + (below & 0x7FFFFFFF))
+                else:
+                    put(first + below, long(first + below) + delta)
+        walk(first)
     if folders[6][0]:  # depuração
         first = offset(folders[6][0])
         for at in range(first, first + folders[6][1], 28):

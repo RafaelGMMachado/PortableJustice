@@ -4,6 +4,7 @@
 asm(".extern D_003F8988, 8");
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct VE { s16 d; s16 i; void *f; } VE;
@@ -104,7 +105,7 @@ extern void FUN_00181bd0(void);
 #ifdef __mips__
 extern void FUN_00322300(V3, s32, f32, f32, s64, List *, f32, s32, s32);
 #else
-extern void FUN_00322300(BYREF(V3), s32, int, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(BYREF(V3), s32, TargetMask, List *, s32, s32, f32, f32, f32);
 #endif
 extern float sqrtf(float);
 extern void debug_print(s32, char *, ...);

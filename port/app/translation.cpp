@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 #include <fstream>
+#include <map>
 #include <optional>
 #include <set>
 #include <stdexcept>
@@ -342,11 +343,118 @@ Fonts fontsWithLetters(const Bytes& lump, std::u16string wanted) {
     return out;
 }
 
-Bytes lumpWithRank(Bytes lump, const std::u16string& rank) {
-    constexpr uint8_t kPush[] = {0x96, 7, 0, 0, 'r', 'a', 'n', 'k', ' ', 0};  // a instrução que põe o texto na pilha
-    const std::string text = latin(rank);
-    if (text.size() != 5) return lump;
-    for (auto at = lump.begin(); (at = std::search(at, lump.end(), std::begin(kPush), std::end(kPush))) != lump.end();) at = std::copy(text.begin(), text.end(), at + 4);
+namespace {
+
+// Os botões debaixo da tela de poderes estão no filme (um SWF dentro do STATS.LMP): cada quadro da barra é uma combinação deles, com cada um no seu
+// lugar. A barra é o filme de dentro que tem um quadro com este nome.
+constexpr char kBarFrame[] = "swappointslotdone";
+
+struct Placed {
+    size_t at;  // o bit onde começa o deslocamento, na matriz
+    int x, bits;  // em vigésimos de pixel do filme
+};
+
+uint32_t take(const Bytes& data, size_t& bit, int count) {
+    uint32_t value = 0;
+    for (; count--; ++bit) value = value << 1 | (data.at(bit / 8) >> (7 - bit % 8) & 1);
+    return value;
+}
+int signedTake(const Bytes& data, size_t& bit, int count) {
+    const int value = static_cast<int>(take(data, bit, count));
+    return count && value >> (count - 1) ? value - (1 << count) : value;
+}
+
+// Chama `each(código, início, tamanho)` para cada marca do SWF entre `at` e `end`.
+template <typename Each> void tags(const Bytes& data, size_t at, size_t end, Each each) {
+    while (at + 2 <= end) {
+        const unsigned head = data[at] | data[at + 1] << 8;
+        size_t size = head & 63;
+        at += 2;
+        if (size == 63) {
+            if (at + 4 > end) return;
+            size = data[at] | data[at + 1] << 8 | data[at + 2] << 16 | static_cast<size_t>(data[at + 3]) << 24, at += 4;
+        }
+        if (!(head >> 6) || size > end - at) return;
+        each(head >> 6, at, size);
+        at += size;
+    }
+}
+
+// O botão da direita (o desenho e a palavra) de cada combinação vai `by` pixels para a esquerda.
+void moveLastButton(Bytes& data, size_t start, size_t end, int by) {
+    std::map<unsigned, Placed> shown;  // por camada
+    std::set<size_t> moved;
+    tags(data, start, end, [&](unsigned code, size_t at, size_t) {
+        if (code == 28) shown.erase(data[at] | data[at + 1] << 8);  // RemoveObject2
+        if (code == 26) {  // PlaceObject2
+            const unsigned flags = data[at], depth = data[at + 1] | data[at + 2] << 8;
+            if (!(flags & 4)) return;
+            size_t bit = 8 * (at + 3 + (flags & 2 ? 2 : 0));
+            for (int part = 0; part < 2; ++part)  // escala e rotação
+                if (take(data, bit, 1)) {
+                    const int count = static_cast<int>(take(data, bit, 5));
+                    bit += 2 * count;
+                }
+            const int count = static_cast<int>(take(data, bit, 5));
+            const size_t here = bit;
+            shown[depth] = {here, signedTake(data, bit, count), count};
+        }
+        if (code != 1 || shown.empty()) return;  // ShowFrame
+        int right = INT32_MIN;
+        for (const auto& [depth, one] : shown) right = std::max(right, one.x);
+        std::vector<const Placed*> pair;
+        for (const auto& [depth, one] : shown)
+            if (one.x >= right - 25 * 20) pair.push_back(&one);  // o desenho fica uns 16 pixels antes da palavra
+        const auto fits = [&](const Placed* one) { return one->x - 20 * by >= -(1 << (one->bits - 1)); };
+        if (!std::all_of(pair.begin(), pair.end(), fits)) return;
+        for (const Placed* const one : pair) {
+            if (!moved.insert(one->at).second) continue;
+            const uint32_t value = static_cast<uint32_t>(one->x - 20 * by);
+            for (int i = 0; i < one->bits; ++i) {
+                const size_t bit = one->at + i;
+                const uint8_t mask = static_cast<uint8_t>(0x80 >> bit % 8);
+                data[bit / 8] = static_cast<uint8_t>(value >> (one->bits - 1 - i) & 1 ? data[bit / 8] | mask : data[bit / 8] & ~mask);
+            }
+        }
+    });
+}
+
+void moveLastButtons(Bytes& lump, int by) {
+    constexpr uint8_t kSwf[] = {'F', 'W', 'S', 4};
+    for (auto found = lump.begin(); (found = std::search(found, lump.end(), std::begin(kSwf), std::end(kSwf))) != lump.end(); ++found) {
+        const size_t file = static_cast<size_t>(found - lump.begin());
+        if (lump.size() - file < 32) return;
+        const size_t length = lump[file + 4] | lump[file + 5] << 8 | lump[file + 6] << 16 | static_cast<size_t>(lump[file + 7]) << 24;
+        const size_t rect = (5 + 4 * (lump[file + 8] >> 3) + 7) / 8;  // o tamanho da tela
+        tags(lump, file + 8 + rect + 4, std::min(lump.size(), file + length), [&](unsigned code, size_t at, size_t size) {
+            if (code != 39 || size < 4) return;  // DefineSprite
+            bool bar = false;
+            tags(lump, at + 4, at + size, [&](unsigned inner, size_t name, size_t bytes) {
+                bar |= inner == 43 && bytes >= sizeof kBarFrame && !std::memcmp(lump.data() + name, kBarFrame, sizeof kBarFrame);
+            });
+            if (bar) moveLastButton(lump, at + 4, at + size, by);
+        });
+    }
+}
+
+}  // namespace
+
+Bytes lumpWithMovieWords(Bytes lump, const Translation& words) {
+    // A instrução que põe o texto na pilha: o código, o tamanho, o tipo (texto), o texto e o zero.
+    const auto change = [&](const char* key, const std::string& before, size_t skip) {
+        const auto word = words.texts.find({"uistrings", key});
+        if (word == words.texts.end()) return;
+        const std::string text = latin(word->second);
+        if (text.size() != before.size() - skip) return;
+        std::string push = {'\x96', static_cast<char>(before.size() + 2), 0, 0};
+        push += before + '\0';
+        const auto same = [](uint8_t a, char b) { return a == static_cast<uint8_t>(b); };
+        for (auto at = lump.begin(); (at = std::search(at, lump.end(), push.begin(), push.end(), same)) != lump.end();) at = std::copy(text.begin(), text.end(), at + 4 + skip);
+    };
+    change("gs206", "rank ", 0);
+    change("gs204", " points", 1);  // depois de gastar um ponto, o filme escreve a contagem sozinho
+    // O último botão da barra ("Done" no de lá) tem o lugar contado para a palavra em inglês: com uma mais longa, passaria da ponta.
+    if (const auto done = words.texts.find({"uistrings", "gs10"}); done != words.texts.end() && done->second.size() > 4) moveLastButtons(lump, 10);
     return lump;
 }
 

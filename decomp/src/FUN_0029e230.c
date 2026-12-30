@@ -1,5 +1,6 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 struct V3__FUN_0029e230
 {
@@ -31,7 +32,7 @@ void FUN_00397e50(void *);
 s64 actor_get_flags(struct Obj__FUN_0029e230 *);
 s32 FUN_00188fd0(struct Obj__FUN_0029e230 *, volatile u64);
 void FUN_0029e7b0(struct Obj__FUN_0029e230 *, s32);
-struct Obj__FUN_0029e230 *PhProp_construct_0029e230(struct Obj__FUN_0029e230 *o, struct V3__FUN_0029e230 *v, f32 ang, char *file, char *anim1, char *anim2, Color color, s32 last)
+struct Obj__FUN_0029e230 *PhProp_construct_0029e230(struct Obj__FUN_0029e230 *o, struct V3__FUN_0029e230 *v, f32 ang, char *file, char *anim1, char *anim2, TargetMask color, s32 last)
 {
   struct V3__FUN_0029e230 t = *v;
   Prop_construct_0029bf68(o, &t, file, anim1, anim2, color, last);

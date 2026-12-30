@@ -1,6 +1,7 @@
 /* Fabrica: cria o item (FUN_0012b090, 0x20 bytes) e poe na lista do ator. */
 #include "../include/function_names.h"
 #include "../include/common.h"
+#include "../include/target_mask.h"
 
 typedef struct VEntry__FUN_0012d858 {
     s16 d;
@@ -39,7 +40,7 @@ static inline s32 List_add(Obj__FUN_0012d858 *l, Item__FUN_0012d858 *p)
     return ((AddFn__FUN_0012d858)VENT(l, 0x10)->f)((char *)l + VENT(l, 0x10)->d, p);
 }
 
-s32 FUN_0012af60(Obj__FUN_0012d858 *self, f32 x, f32 y, s32 a, s32 b)
+s32 FUN_0012af60(Obj__FUN_0012d858 *self, f32 x, f32 y, s32 a, TargetMask b)
 {
     Item__FUN_0012d858 *p = 0;
     Obj__FUN_0012d858 *l;

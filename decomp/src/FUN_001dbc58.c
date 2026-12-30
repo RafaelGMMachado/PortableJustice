@@ -3,6 +3,7 @@
 #include "../include/function_names.h"
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V2 { f32 x, y; } V2;
 typedef struct V3 { f32 x, y, z; } V3;
@@ -53,7 +54,7 @@ extern void FUN_00181bd0(void);
 extern s64 actor_get_flags(void *);
 extern Key *string_key_make(Key *, char *);
 extern s32 FUN_001ccca8(s32);
-extern void FUN_00322300(V3 *, s32, int, List *, s32, s32, f32, f32, f32);
+extern void FUN_00322300(V3 *, s32, TargetMask, List *, s32, s32, f32, f32, f32);
 extern s32 lib_strcasecmp(char *, char *);
 
 asm(".extern D_003F88A8, 8");

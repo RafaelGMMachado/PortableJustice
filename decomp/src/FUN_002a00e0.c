@@ -1,7 +1,8 @@
 #include "../include/function_names.h"
+#include "../include/target_mask.h"
 struct Vec { int a; int b; int c; } __attribute__((packed, aligned(4)));
 extern char D_003E5108[], D_003E5118[], D_003E5128[], D_003BF918[];
-extern void PhProp_construct_0029e230(int *, struct Vec *, float, char *, char *, char *, int, int, int);
+extern void PhProp_construct_0029e230(int *, struct Vec *, float, char *, char *, char *, TargetMask, int, int);
 
 int *LooseIceChunk_construct(int *self, struct Vec *src, int mode)
 {

@@ -5,6 +5,7 @@ asm(".extern D_003F8E60, 4");
 
 #include "../include/common.h"
 #include "../include/ee_abi.h"
+#include "../include/target_mask.h"
 
 typedef struct V3 { f32 x, y, z; } V3;
 
@@ -104,7 +105,7 @@ extern char D_006C6488[];
 #ifdef __mips__
 extern Actor *FUN_001f4d80(Actor *, f32, f32, f32, s32, s32, s64, s32);
 #else
-extern Actor *FUN_001f4d80(Actor *, s32, s32, int, s32, f32, f32, f32);
+extern Actor *FUN_001f4d80(Actor *, s32, s32, TargetMask, s32, f32, f32, f32);
 #endif
 extern void *FUN_00294700(void);
 extern Shot *FUN_00294ec8(void *, Actor *, V3 *, V3 *, s32, char *);

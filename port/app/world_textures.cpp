@@ -6,11 +6,16 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <utility>
 
 #include "console.hpp"
+#include "disc.hpp"
 #include "world_pieces.hpp"
 
 using namespace jlh::app;
+
+extern "C" float port_across;  // camera.c: menor que 1 quando a imagem é mais larga que 4:3
+extern "C" int32_t disc_find_file(const char* name, uint32_t* sector, uint32_t* size, int32_t);
 
 namespace {
 
@@ -179,6 +184,82 @@ void read() {
     g_loaded[g_slot] = g_wanted;
 }
 
+// Com a imagem mais larga aparecem quadrados além dos oito vizinhos, e a parede de um quadrado sem textura não é desenhada: surgia de repente quando a
+// câmera chegava perto. O port guarda, fora da memória do jogo, uma cópia dos quadrados até duas colunas e duas fileiras da câmera (a de duas fileiras é o
+// prédio do fundo), os mais próximos primeiro, e só aponta para ela quando o jogo não tem a dele; o que o jogo carrega e descarta fica como no console.
+// Cabem 15: as posições 17 a 31 de g_headers estão livres (em 32 começa a pilha de uma thread).
+constexpr int kFarFirst = kAllSlots, kFarReach = 2;
+static_assert(kFarFirst + kFarCells <= 32);
+struct FarCell {
+    int32_t cell = -1;
+    int leaving = 0;  // chamadas desde que deixou de ser dos escolhidos
+} g_far[kFarCells];
+
+void forgetFarCells() {
+    for (FarCell& far : g_far) far = {};
+}
+
+void farCells() {
+    if (g_alwaysCount > kFarFirst - kSlots) return;
+    const float* const camera = &at<float>(0x006BC900);
+    const int32_t column = static_cast<int32_t>(std::floor(camera[0] / g_world->cellSize)) + 50;
+    const int32_t row = static_cast<int32_t>(std::floor(camera[1] / g_world->cellSize)) + 50;
+    const auto header = [](int i) { return reinterpret_cast<CellHeader*>(kFar + i * kFarCellSize); };
+
+    // Os escolhidos: dos que têm textura em volta da câmera, os mais próximos. Há quadrados vazios, sem posição no arquivo, que não contam.
+    std::pair<float, int32_t> wanted[(2 * kFarReach + 1) * (2 * kFarReach + 1)];
+    int count = 0;
+    for (int32_t r = row - kFarReach; r <= row + kFarReach; ++r)
+        for (int32_t c = std::max(column - kFarReach, 0); c <= std::min(column + kFarReach, 99); ++c) {
+            const int32_t cell = r * 100 + c;
+            if (cell < g_world->firstCell || cell > g_world->lastCell || !cellOf(cell).offset || !cellOf(cell).size || static_cast<uint32_t>(cellOf(cell).size) > kFarCellSize) continue;
+            const float x = (static_cast<float>(c - 50) + 0.5f) * g_world->cellSize - camera[0], y = (static_cast<float>(r - 50) + 0.5f) * g_world->cellSize - camera[1];
+            wanted[count++] = {x * x + y * y, cell};
+        }
+    std::sort(wanted, wanted + count);
+    count = std::min(count, kFarCells);
+    const auto isWanted = [&](int32_t cell) { return std::any_of(wanted, wanted + count, [&](const auto& one) { return one.second == cell; }); };
+
+    for (int i = 0; i < kFarCells; ++i) {
+        FarCell& far = g_far[i];
+        if (far.cell == -1) continue;
+        if (!isWanted(far.cell)) {
+            // Primeiro o jogo deixa de apontar; a memória só é solta depois que o quadro já montado foi desenhado, como o jogo faz com as dele.
+            if (g_slotOf[far.cell] == kFarFirst + i) g_slotOf[far.cell] = -1;
+            if (++far.leaving < 3) continue;
+            for (int32_t k = 0; k < header(i)->count; ++k) call(0x001B3560, &header(i)->textures[k]);
+            g_headers[kFarFirst + i] = nullptr;
+            far = {};
+        } else {
+            far.leaving = 0;
+            if (g_slotOf[far.cell] == -1) g_slotOf[far.cell] = static_cast<int8_t>(kFarFirst + i);
+        }
+    }
+
+    // Uma por chamada, a mais próxima primeiro. A leitura é a do port, direto do disco: a do jogo troca de tela enquanto espera.
+    if (port_across >= 1.0f) return;
+    int free = 0;
+    while (free < kFarCells && g_far[free].cell != -1) ++free;
+    if (free == kFarCells) return;
+    const auto missing = std::find_if(wanted, wanted + count, [](const auto& one) {
+        return std::none_of(g_far, g_far + kFarCells, [&](const FarCell& far) { return far.cell == one.second; });
+    });
+    if (missing == wanted + count) return;
+    const int32_t cell = missing->second;
+    uint8_t inOrder[kPages];
+    for (int i = 0; i < kPages; ++i) inOrder[i] = static_cast<uint8_t>(i);
+    CellHeader* const data = header(free);
+    char name[80];
+    std::snprintf(name, sizeof name, "%s.tex", &at<char>(0x004D5B28));
+    uint32_t sector = 0, size = 0;
+    if (!disc_find_file(name, &sector, &size, 0)) return;
+    readDisc(sector + (cellOf(cell).offset >> 11), (cellOf(cell).size + 0x7FF) >> 11, reinterpret_cast<uint8_t*>(data));
+    for (int32_t k = 0; k < data->count; ++k) call(0x001AEEC0, g_world, &data->textures[k], inOrder, data);
+    g_far[free].cell = cell;
+    g_headers[kFarFirst + free] = data;
+    if (g_slotOf[cell] == -1) g_slotOf[cell] = static_cast<int8_t>(kFarFirst + free);
+}
+
 }  // namespace
 
 extern "C" {
@@ -191,6 +272,7 @@ void world_textures_stream(int32_t only) {
         case kEvict: evict(); break;
         case kWait: g_state = kEvict; break;
     }
+    if (only == -1) farCells();
 }
 
 // Na carga da fase: as células sempre presentes, cada uma no seu bloco de memória, fora das páginas.
@@ -237,6 +319,7 @@ void world_textures_reset() {
     for (int32_t i = 0; i < g_alwaysCount; ++i)
         if (g_always[i].header) call(0x0017B458, g_always[i].header), g_always[i].header = nullptr;
     forgetPieces();
+    forgetFarCells();
     std::fill(g_slotOf, g_slotOf + kCells, -1);
     std::fill(g_loaded, g_loaded + kAllSlots, -1);
     std::memset(g_pageLists, kNoPage, sizeof(PageList) * kAllSlots);
