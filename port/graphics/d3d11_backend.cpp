@@ -61,8 +61,9 @@ cbuffer State : register(b0) {
 #define imageScale FIXED_IMAGE_SCALE
 #endif
 Texture2D<uint> image : register(t0);
-RasterizerOrderedTexture2D<uint> colorBuffer : register(u0);
-RasterizerOrderedTexture2D<uint> depthBuffer : register(u1);
+// From u1 on: the shader compiler of Wine takes u0 for the first render target, even without any.
+RasterizerOrderedTexture2D<uint> colorBuffer : register(u1);
+RasterizerOrderedTexture2D<uint> depthBuffer : register(u2);
 
 struct Input {
     float2 position : POSITION;
@@ -757,18 +758,22 @@ struct Picture {
 
 namespace {
 
+// Under Wine (Proton), DXVK makes the card wait for each draw before the next one. The shaders already keep the order of the pixels (Overlap), so it need
+// not. Set here, and not only in tools/run_linux.sh, so that it also holds when something else opens the game. DXVK reads it when the device is made.
+void tuneForWine() {
+    const HMODULE ntdll = GetModuleHandleA("ntdll.dll");
+    if (!ntdll || !GetProcAddress(ntdll, "wine_get_version") || GetEnvironmentVariableA("DXVK_CONFIG", nullptr, 0)) return;
+    SetEnvironmentVariableA("DXVK_CONFIG", "d3d11.relaxedGraphicsBarriers=True");
+    std::fputs("Wine: DXVK_CONFIG=d3d11.relaxedGraphicsBarriers=True\n", stderr);
+}
+
 class D3D11Backend final : public Backend {
 public:
     D3D11Backend(bool hardware, int scale, Fixed fixed, std::atomic<uint64_t>* fixedDraws) : fixed_(fixed), fixedDraws_(fixedDraws), scale_(scale) {
         if (scale != 1 && scale != 2 && scale != 4 && scale != 8) throw std::runtime_error("D3D11: the scale has to be 1, 2, 4 or 8");
-        const D3D_FEATURE_LEVEL levels[] = {D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0};
-        check(D3D11CreateDevice(nullptr, hardware ? D3D_DRIVER_TYPE_HARDWARE : D3D_DRIVER_TYPE_WARP, nullptr, 0,
-                                levels, 2, D3D11_SDK_VERSION, device_.out(), nullptr, context_.out()),
-              "create the device");
-        D3D11_FEATURE_DATA_D3D11_OPTIONS2 options{};
-        check(device_->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS2, &options, sizeof options),
-              "ask for the features");
-        if (!options.ROVsSupported) throw std::runtime_error("D3D11: the driver has no rasterizer ordered views");
+        tuneForWine();
+        check(openDevice(nullptr, hardware ? D3D_DRIVER_TYPE_HARDWARE : D3D_DRIVER_TYPE_WARP), "create the device");
+        if (!ordersPixels() && !(hardware && openAnotherCard())) throw std::runtime_error("D3D11: no graphics card here has rasterizer ordered views");
         if (hardware) overlap_.open(context_.get());
 
         const Com<ID3DBlob> vertexCode = compile(kShader, "vertexMain", "vs_5_0");
@@ -1051,6 +1056,17 @@ private:
         lastPlace_ = place, bound_.picture = &picture;
     }
 
+    // Null if the compiler does not know the doubles, like the one of Wine.
+    static Com<ID3DBlob> compileMeshes() {
+        const std::string source = std::string(kShader) + kMeshShader;
+        try {
+            return compile(source.c_str(), "meshMain", "vs_5_0");
+        } catch (const std::runtime_error&) {
+            std::fputs("the processor transforms the meshes: their shader does not compile here\n", stderr);
+            return {};
+        }
+    }
+
     // Without precise doubles in the shaders the processor transforms the meshes.
     void openMeshes() {
         D3D11_FEATURE_DATA_DOUBLES doubles{};
@@ -1059,8 +1075,8 @@ private:
         if (FAILED(device_->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS, &options, sizeof options)) || !options.ExtendedDoublesShaderInstructions ||
             !options.MapNoOverwriteOnDynamicBufferSRV)
             return;
-        const std::string source = std::string(kShader) + kMeshShader;
-        const Com<ID3DBlob> code = compile(source.c_str(), "meshMain", "vs_5_0");
+        const Com<ID3DBlob> code = compileMeshes();
+        if (!code.get()) return;
         const D3D11_INPUT_ELEMENT_DESC layout[] = {
             {"PLACE", 0, DXGI_FORMAT_R16G16B16A16_SINT, 0, offsetof(MeshVertex, place), D3D11_INPUT_PER_VERTEX_DATA, 0},
             {"NORMAL", 0, DXGI_FORMAT_R16G16B16A16_SINT, 0, offsetof(MeshVertex, normal), D3D11_INPUT_PER_VERTEX_DATA, 0},
@@ -1214,7 +1230,7 @@ private:
         ID3D11UnorderedAccessView* views[2] = {target.view.get(), depth >= 0 ? targets_.at(depth).view.get() : nullptr};
         if (views[0] != bound_.views[0] || views[1] != bound_.views[1]) {
             overlap_.set(false);
-            context_->OMSetRenderTargetsAndUnorderedAccessViews(0, nullptr, nullptr, 0, 2, views, nullptr);
+            context_->OMSetRenderTargetsAndUnorderedAccessViews(0, nullptr, nullptr, 1, 2, views, nullptr);
             std::copy(views, views + 2, bound_.views);
         }
         overlap_.set(true);
@@ -1391,7 +1407,7 @@ private:
         ID3D11ShaderResourceView* const noImages[2] = {};
         ID3D11Buffer* const buffer = copyConstants_.get();
         context_->PSSetShaderResources(0, 1, noImages);
-        context_->OMSetRenderTargetsAndUnorderedAccessViews(0, nullptr, nullptr, 0, 2, none, nullptr);
+        context_->OMSetRenderTargetsAndUnorderedAccessViews(0, nullptr, nullptr, 1, 2, none, nullptr);
         context_->RSSetState(nullptr);
         context_->IASetInputLayout(nullptr);
         context_->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -1522,7 +1538,7 @@ private:
         // What is written cannot stay bound to the pixel shader, and what is read cannot be a target.
         ID3D11UnorderedAccessView* const none[2] = {};
         ID3D11ShaderResourceView* const noImages[3] = {};
-        context_->OMSetRenderTargetsAndUnorderedAccessViews(0, nullptr, nullptr, 0, 2, none, nullptr);
+        context_->OMSetRenderTargetsAndUnorderedAccessViews(0, nullptr, nullptr, 1, 2, none, nullptr);
         context_->PSSetShaderResources(0, 1, noImages);
         bound_.views[0] = bound_.views[1] = nullptr, bound_.image = -2;
         context_->CSSetShader(shader, nullptr, 0);
@@ -1541,6 +1557,30 @@ private:
             throw std::runtime_error(std::string("shader: ") +
                                      (errors.get() ? static_cast<const char*>(errors->GetBufferPointer()) : entry));
         return code;
+    }
+
+    HRESULT openDevice(IDXGIAdapter* adapter, D3D_DRIVER_TYPE type) {
+        const D3D_FEATURE_LEVEL levels[] = {D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0};
+        device_.reset(), context_.reset();
+        return D3D11CreateDevice(adapter, type, nullptr, 0, levels, 2, D3D11_SDK_VERSION, device_.out(), nullptr, context_.out());
+    }
+
+    bool ordersPixels() {
+        D3D11_FEATURE_DATA_D3D11_OPTIONS2 options{};
+        return SUCCEEDED(device_->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS2, &options, sizeof options)) && options.ROVsSupported;
+    }
+
+    // A laptop may have an old card, that is the usual one, next to a newer one in the processor.
+    bool openAnotherCard() {
+        Com<IDXGIFactory1> factory;
+        if (FAILED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(factory.out())))) return false;
+        for (UINT i = 0;; ++i) {
+            Com<IDXGIAdapter1> adapter;
+            if (FAILED(factory->EnumAdapters1(i, adapter.out()))) return false;
+            DXGI_ADAPTER_DESC1 about{};
+            if (FAILED(adapter->GetDesc1(&about)) || about.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) continue;
+            if (SUCCEEDED(openDevice(adapter.get(), D3D_DRIVER_TYPE_UNKNOWN)) && ordersPixels()) return true;
+        }
     }
 
     void create(Surface& surface, int width, int height) {

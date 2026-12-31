@@ -205,6 +205,14 @@ class ConverterTest(unittest.TestCase):
         self.assertGreater(len(pairs), 8)
         self.assertLess(sum(len(found) for found in pairs.values()) / len(pairs), 4)
 
+    def test_the_hud(self):
+        """The portrait of the Xbox has one line less, and the two halves of the texture must be of the same size; each power has its place in the wheel."""
+        ours = unpack(self.run_tool("HUD_SM.LMP", from_xbox("res/hud_sm.lmp"))[1]["out"])["portrait.tex"]
+        theirs = unpack(next(DISC.rglob("HUD_SM.LMP*")).read_bytes())["portrait.tex"]
+        self.assertEqual(ours[:4], theirs[:4])
+        made = self.run_tool("program", self.xbe)[1]["out"]
+        self.assertEqual(struct.unpack_from("<5I", made, 0x3CEA28 - BASE), (102, 55, 9, 55, 9))
+
     def test_a_level(self):
         parts = [from_xbox(f"res/e4l3.{kind}") for kind in ("gob", "tex")]
         text, made = self.run_tool("level", *parts, b"")
@@ -284,6 +292,17 @@ class GameTest(unittest.TestCase):
                 a, b = ours[frame][-640 * 448 * 3::7], theirs[frame][-640 * 448 * 3::7]
                 self.assertGreater(max(b) - min(b), 60)
                 self.assertLess(sum(abs(x - y) for x, y in zip(a, b)) / len(a), 9)
+
+    def test_in_portuguese_with_xbox_buttons(self):
+        """The translation reads files not converted yet and adds letters to the converted font; the buttons of the menus are found in the converted pictures."""
+        args = ["--language", "portuguese", "--controls", "port/input/pad_default.cfg"]
+        looks = []
+        for style in ("ps2", "xbox"):
+            pictures, _, text = self.play(f"portuguese-{style}", XBOX, 501, NEW, more=[*args, "--buttons", style])
+            self.assertNotIn("error in the translation", text)
+            self.assertNotIn("does not have the letter", text)  # the smallest font of the Xbox disc has less room
+            looks.append([pictures[frame][-640 * 448 * 3:] for frame in (300, 400, 500)])
+        self.assertNotEqual(*looks)  # the buttons under the title and the menus after it
 
     def test_a_save(self):
         """Kept with one disc and opened with the other."""

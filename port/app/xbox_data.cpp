@@ -283,7 +283,7 @@ void values(Image& to) {
     to.shorts(0x003F8E80, {50, 200, 50, 0}), to.shorts(0x003F8F50, {45, 255, 14, 0}), to.shorts(0x003F9998, {16, 16, 16, 0}), to.shorts(0x003F99C8, {0, 100, 255, 220});
     to.words(0x003D9B6C, {1, 2, 3, 4, 5, 6});                       // dez ossos, do 0 ao 9: a receita traz o primeiro e os três últimos
     to.shorts(0x003F7930, {128, 128}), to.shorts(0x003F7938, {-3, -3});                  // pouca vida: o código pisca entre 32 e 128; o passo dá um segundo
-    to.words(0x003CEA28, {0, 0, 0, 0, 0});                          // altura dos cinco poderes no painel, sem desvio
+    to.words(0x003CEA28, {102, 55, 9, 55, 9});                      // altura dos cinco poderes na roda: baixo, direita, cima, esquerda e o quinto; como no PS2
     to.floats(0x003CE804, {0.5f});                                  // o segundo modo do mapa, entre o primeiro (0,9) e o terceiro (0)
     to.text(0x003F7AC0, "A"), to.text(0x003A6608, " ");             // a letra que mede a altura da linha e o texto de um nome que não existe
     to.text(0x003FA7F0, "cr");                                      // código: o prefixo dos textos dos créditos; HIPÓTESE

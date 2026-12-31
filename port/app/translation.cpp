@@ -100,8 +100,11 @@ public:
         std::vector<size_t> spare;
         for (size_t i = 0; i < glyphs_.size(); ++i)
             if (const char16_t code = glyphs_[i].code; ((code >= 0xC0 && code <= 0xFF) || code == u'œ') && wanted.find(code) == std::u16string::npos) spare.push_back(i);
-        std::vector<bool> taken(static_cast<size_t>(width_) * height_);
-        const auto take = [&](int left, int top, int right, int bottom) {  // com um ponto de folga, como as do disco
+        // `taken`: com um ponto de folga em volta, como as do disco; `covered`: só os pontos de cada letra, para quando a imagem não dá para isso.
+        std::vector<bool> taken(static_cast<size_t>(width_) * height_), covered = taken;
+        const auto take = [&](int left, int top, int right, int bottom) {
+            for (int y = top; y < bottom; ++y)
+                for (int x = left; x < right; ++x) covered[static_cast<size_t>(y) * width_ + x] = true;
             for (int y = std::max(0, top - 1); y < std::min(height_, bottom + 1); ++y)
                 for (int x = std::max(0, left - 1); x < std::min(width_, right + 1); ++x) taken[static_cast<size_t>(y) * width_ + x] = true;
         };
@@ -109,7 +112,9 @@ public:
             if (const Glyph& g = glyphs_[i]; g.right > g.left && std::find(spare.begin(), spare.end(), i) == spare.end()) take(g.left, g.top, g.right, g.bottom);
         std::stable_sort(made.begin(), made.end(), [](const New& a, const New& b) { return a.picture.dots.size() > b.picture.dots.size(); });
         for (const New& one : made) {
-            const auto place = spare.empty() ? std::nullopt : room(taken, one.picture.width, one.picture.height);
+            auto place = spare.empty() ? std::nullopt : room(taken, one.picture.width, one.picture.height);
+            // A fonte pequena do disco de Xbox tem 4 linhas a menos que a do PS2: as últimas letras encostam nas vizinhas.
+            if (!place && !spare.empty()) place = room(covered, one.picture.width, one.picture.height);
             if (!place) {
                 missing.push_back(one.letter);
                 continue;
@@ -156,7 +161,9 @@ private:
             return at + 24;
         };
         const size_t palette = after(texture + get<uint32_t>(texture + 16)), texels = after(palette + 1024);
-        const uint32_t w = get<uint32_t>(texels - 64), h = get<uint32_t>(texels - 60), buffer = (w + 63) / 64;
+        // O tamanho do envio (TRXREG); no pacote convertido do disco de Xbox, ele vem um registro mais perto dos pontos.
+        const size_t sent = get<uint64_t>(texels - 40) == 0x52 ? texels - 48 : texels - 64;
+        const uint32_t w = get<uint32_t>(sent), h = get<uint32_t>(sent + 4), buffer = (w + 63) / 64;
         if (!width_ || !height_ || width_ > 256 || height_ > 256 || w * 2 < static_cast<uint32_t>(width_) || h * 2 < static_cast<uint32_t>(height_) || w > 128 || h > 128 ||
             texels + size_t{w} * h * 4 > size_) bad("unknown font");
         for (uint32_t i = 0; i < 256; ++i) {

@@ -140,9 +140,11 @@ Bytes pictureFromXbox(const Bytes& in, const std::string& name, bool effect) {
         const bool deep = kind & 0x40 || more & 4;
         return screenFromXbox(in, w, h, colors, (kind & 0x40) | (deep ? 0x20 : 0x80) | (more & 0x17) << 8);
     }
-    const int rw = (w + 15) / 16 * 16, rh = (h + 3) / 4 * 4, pages = (rw + 127) / 128;
-    const uint64_t bw = pages * 2;
     const bool model = kind & 0x10, lines = kind & 0x40 && !model && !(more & 4) && !effect;  // modelos: a transparência é ao contrário; telas: as linhas pares na metade de cima
+    // As metades das telas têm o mesmo número de linhas: o jogo acha a segunda na metade da altura. O retrato do Xbox tem 45 e o do PS2, 46; a que falta vai vazia.
+    const int tall = lines ? (h + 1) / 2 * 2 : h;
+    const int rw = (w + 15) / 16 * 16, rh = (tall + 3) / 4 * 4, pages = (rw + 127) / 128;
+    const uint64_t bw = pages * 2;
 
     Bytes data;
     gifTag(data, 4, 0, 1);
@@ -163,11 +165,14 @@ Bytes pictureFromXbox(const Bytes& in, const std::string& name, bool effect) {
     gifTag(data, rw * rh / 16, 2, 0);
     const size_t start = data.size();
     data.resize(start + size_t(rw) * rh);
-    for (int y = 0; y < h; ++y) {
-        const int row = lines ? y / 2 + (h + 1) / 2 * (y % 2) : y;
+    int empty = -1;  // uma cor transparente, para a linha que falta; sem ela, repete a última
+    for (int i = 255; i >= 0; --i)
+        if (!in[colors + 4 * size_t(i) + 3]) empty = i;
+    for (int y = 0; y < tall; ++y) {
+        const int row = lines ? y / 2 + tall / 2 * (y % 2) : y;
         for (int x = 0; x < w; ++x) {
             const auto [across, down, byte] = kStored[row % 16][x % 16];
-            data[start + 4 * (size_t(rw / 2) * (row / 16 * 8 + down) + x / 16 * 8 + across) + byte] = in[pixels + size_t(w) * y + x];
+            data[start + 4 * (size_t(rw / 2) * (row / 16 * 8 + down) + x / 16 * 8 + across) + byte] = y >= h && empty >= 0 ? uint8_t(empty) : in[pixels + size_t(w) * std::min(y, h - 1) + x];
         }
     }
 
@@ -177,7 +182,7 @@ Bytes pictureFromXbox(const Bytes& in, const std::string& name, bool effect) {
         for (int x = 0; x < rw / 16; ++x) last = std::max(last, (y / 4 * pages + x / 8) * 32 + kOrder[y % 4][x % 8]);
     const auto log = [](int size) { return uint32_t(std::bit_width(unsigned(size) - 1)); };
     Bytes out;
-    for (const size_t value : {size_t(w), size_t(h), size_t(last + 5), data.size() / 16, size_t(kind | (more & 0x17) << 8), size_t{0}}) put(out, static_cast<uint16_t>(value));
+    for (const size_t value : {size_t(w), size_t(tall), size_t(last + 5), data.size() / 16, size_t(kind | (more & 0x17) << 8), size_t{0}}) put(out, static_cast<uint16_t>(value));
     put(out, static_cast<uint32_t>(bw | 0x13 << 6 | log(w) << 12 | log(h) << 16 | (model ? 7 : 1) << 20));
     put<uint32_t>(out, 128);
     out.resize(128);

@@ -492,7 +492,7 @@ class GameTest(unittest.TestCase):
 
     def test_beside_the_program(self):
         """Opened as the player does, with the folder `languages` of the package: the names of the files are the ones `language` takes. Wrong on purpose, so that no window opens."""
-        shutil.copy(GAME, self.folder / "game.exe")
+        shutil.copy(GAME, self.folder / "game.exe"), shutil.copy(GAME.with_name("SDL3.dll"), self.folder)
         shutil.copy(ROOT / "port/input/controls_default.cfg", self.folder / "default_controls.cfg")
         shutil.copytree(FILE.parent, self.folder / "languages")
         shutil.copy(FILE, self.folder / "languages/portuguese.txt")

@@ -63,11 +63,36 @@ The second one joins by pressing Start during a level, as on the console, and ta
 
 - With two controllers, the first is player 1's, along with the keyboard, and the second is player 2's. With only one, it is player 1's; in "One Controller" (`one_controller = player2`) it goes to player 2, and player 1 stays on the keyboard. Whoever is already playing with a controller keeps it (`input/players.cpp`).
 - If the controller of someone who is playing drops out, the game stops with the notice of the console until it comes back. Player 1 can also go on by pressing any key; if they were playing on the keyboard, there is no notice.
-- Xbox controllers and compatible ones are read through XInput. DualShock 4 and DualSense, by USB or Bluetooth, directly through HID (`input/playstation.cpp` and `playstation_sources.cpp`), with vibration and without a new library. **Provisional**: it was written from the public description of the format and tested with reports made by hand, never with a real device. `pad_tool controllers` shows what the PC sees.
+- All controllers are read through SDL3 (`input/pad_sources.cpp`), with vibration. **Provisional**: tested with controllers made up by SDL (`pad_tool virtual`), never with a real PlayStation one. `pad_tool controllers` shows what the PC sees.
 - Programs such as DS4Windows show the same controller twice, as an Xbox one and as a PlayStation one. If there is an Xbox one, the PlayStation one only counts after a press that the other did not repeat.
-- Left out: the wireless adapter of the DualShock 4, controllers of other brands that are not Xbox ones, the touch pad, the light and the triggers of the DualSense.
+- Left out: the touch pad, the light and the triggers of the DualSense.
 - With a single player, the partner writes their commands in the pad of the second port; the heroes read that one, and not the device (`app/hero_pads.cpp`).
 - Without a window, `--pad2 SCRIPT` gives buttons to the second player, and `-` in a step (`600:-`) takes the controller away.
+
+### Linux
+
+The window, the keyboard, the controllers and the sound go through SDL3. The program is still a 32-bit Windows one, and the picture is still Direct3D 11: on Linux it runs under Proton, which needs "Proton Experimental" and "Steam Linux Runtime 4.0" installed in Steam.
+
+It can be built there, with Python and zig 0.17 on the PATH, from the image of the PlayStation 2 disc. The tools of the decompilation are not needed:
+
+```sh
+python3 tools/asset-extractor/extract_iso_tree.py --iso game.iso --output local-data/extracted-run1 --manifest local-data/manifest-run1.json
+mkdir -p local-data/target && cp "local-data/extracted-run1/SLUS_213.04;1" local-data/target/SLUS_213.04
+python3 tools/package.py --no-disc
+tools/run_linux.sh local-data/package/PortableJustice game.iso
+```
+
+- The graphics card needs rasterizer ordered views (in Vulkan, `VK_EXT_fragment_shader_interlock`): Intel from Skylake on, NVIDIA from the second Maxwell on. If the first card does not have them, the port looks for another one.
+- Under Wine, the game sets `DXVK_CONFIG=d3d11.relaxedGraphicsBarriers=True` by itself, unless it is already set, so that the card does not wait for each draw, even when a launcher opens the game. **Provisional**: not run under Proton yet.
+- The shader compiler of Wine does not know the doubles that the meshes need, so there the processor transforms them, with the same result (`openMeshes`). `test_gs_mesh` fails under Wine because of it.
+- On an Intel UHD 620 the first level draws about 30 pictures per second in a window at 1x; the game keeps its speed.
+- With the screen of the desktop at 125% or 150%, the full screen is larger than the real one, and slower. 100% or 200%, or a window, avoid it.
+
+**To do: a native Linux version, with Vulkan.** What is missing:
+
+- a Vulkan backend for `graphics/gs_backend.hpp`, next to `d3d11_backend.cpp`, with its shaders (HLSL compiled while the game runs, today) in SPIR-V; `Backend::present` receives an `HWND`, which `app/window.cpp` takes from SDL;
+- a 32-bit Linux target in `tools/build_port.py` and `tools/game_image/`: the symbols have no `_` in front there, and `ram_section.py` and the renaming of objects only know PE and COFF. It has to stay 32-bit, because the code of the game keeps its pointers in 32 bits, at the addresses of the console;
+- the rest of what is asked of Windows: fibers (`app/loading.cpp`), reserved memory, crash reports and the clock (`app/main.cpp`, `app/gs_thread.cpp`), folders (`app/launch.cpp`, `app/saves.cpp`), text drawn with GDI (`app/buttons.cpp`) and images opened with WIC (`textures/images.cpp`).
 
 ### Package for another PC
 

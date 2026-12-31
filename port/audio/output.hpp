@@ -1,4 +1,4 @@
-// A saída de som do Windows (WASAPI, compartilhada): pede as amostras em blocos curtos, numa thread própria.
+// A saída de som (SDL3): pede as amostras em blocos curtos, numa thread própria.
 #pragma once
 
 #include <cstddef>
@@ -7,7 +7,7 @@
 
 namespace jlh::audio {
 
-// `render` preenche N quadros estéreo de 16 bits a 48 kHz. Sem placa de som, continua sendo chamado no mesmo ritmo e o resultado é descartado.
+// Na thread da janela. `render` preenche N quadros estéreo de 16 bits a 48 kHz. Sem placa de som, continua sendo chamado no mesmo ritmo e o resultado é descartado.
 void startOutput(std::function<void(size_t, int16_t*)> render);
 
 }  // namespace jlh::audio

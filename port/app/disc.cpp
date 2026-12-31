@@ -520,6 +520,7 @@ std::string useLanguage(const Language& language) {
     const auto change = [](const char* name, const std::function<Bytes(const Bytes&)>& make) {
         const auto file = g_files.find(name);
         if (file == g_files.end()) return;
+        ready(name);  // com o disco de Xbox, converter antes de ler
         const auto made = std::make_shared<const Bytes>(make(whole(file->second, file->first)));
         file->second = {{}, 0, static_cast<uint32_t>(made->size()), true, made};
     };

@@ -12,14 +12,12 @@ import argparse
 import functools
 import hashlib
 import json
-import msvcrt
 import os
 import re
 import shutil
 import struct
 import subprocess
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -27,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 import build_port  # noqa: E402
 import ram_section  # noqa: E402
+import sdl3  # noqa: E402
 import vu_translate  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -206,19 +205,8 @@ def build(repo=ROOT, out=None, workers=3, app=False):
     """(o executável, as funções nativas, {arquivo: erro de compilação})."""
     repo, out = Path(repo).resolve(), Path(out or Path(repo) / "local-data" / "build" / ("game-app" if app else "game-image")).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    with open(out / "lock", "a+b") as lock:  # uma ligação por vez em cada pasta
-        while True:
-            try:
-                lock.seek(0)
-                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
-                break
-            except OSError:
-                time.sleep(1)
-        try:
-            return link(repo, out, workers, app)
-        finally:
-            lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+    with build_port.only_one(out / "lock"):  # uma ligação por vez em cada pasta
+        return link(repo, out, workers, app)
 
 
 def achievements_library(repo):
@@ -235,15 +223,25 @@ def program(repo, app):
         return [*libraries, HERE / "stops.c", HERE / "driver.c"], []
     graphics = [repo / "port" / "graphics" / f"{name}.cpp" for name in ("gs_core", "gs_memory", "gs_mesh", "d3d11_backend", "queued_backend", "vu1_interp")]
     graphics += [repo / "port" / "audio" / f"{name}.cpp" for name in ("mixer", "output")] + [repo / "port" / "video" / "bink.cpp"]
-    graphics += [repo / "port" / "input" / f"{name}.cpp" for name in ("pad", "pad_sources", "players", "playstation", "playstation_sources")]
+    graphics += [repo / "port" / "input" / f"{name}.cpp" for name in ("pad", "pad_sources", "players")]
     graphics += [repo / "port" / "textures" / f"{name}.cpp" for name in ("images", "packs")]
     graphics += achievements_library(repo)
     data = MAIN / "local-data"
     graphics += vu_translate.generate(repo / "local-data" / "build" / "vu", data / "target/SLUS_213.04", data / "extracted-run1/GAME/DATA/VU.LMP;1")
-    return [*sorted((repo / "port" / "app").glob("*.c*")), repo / "port" / "game" / "math.cpp", repo / "port" / "game" / "pose_vu0.cpp", repo / "port" / "game" / "water.cpp", *libraries, *graphics], [*build_port.LIBRARIES, "comdlg32", "gdi32", "ole32", "shell32", "user32", "windowscodecs", "winmm"]
+    return [*sorted((repo / "port" / "app").glob("*.c*")), repo / "port" / "game" / "math.cpp", repo / "port" / "game" / "pose_vu0.cpp", repo / "port" / "game" / "water.cpp", *libraries, *graphics], [*build_port.LIBRARIES, "gdi32", "ole32", "shell32", "user32", "windowscodecs", "winmm"]
+
+
+SDL_SOURCES = {("app", "window.cpp"), ("audio", "output.cpp"), ("input", "pad_sources.cpp")}
+
+
+def with_sdl(source, flags):
+    """As opções de um arquivo do programa, com as do SDL3 para os que o usam. A versão está no caminho: trocá-la os recompila."""
+    return [*flags, *sdl3.FLAGS] if (source.parent.name, source.name) in SDL_SOURCES else flags
 
 
 def link(repo, out, workers, app):
+    if app:
+        sdl3.put_dll(out)
     sources = sorted((repo / "decomp" / "src").glob("*.c"))
     own, libraries = program(repo, app)
     everything = [*own, *HERE.glob("*.py"), *sources]
@@ -260,7 +258,7 @@ def link(repo, out, workers, app):
     include = ["-std=gnu99", "-O2", *([GUARD] if GUARDED else []), "-include", str(repo / "decomp" / "include" / "host_check.h")]
     # As bibliotecas nativas testadas valem no lugar do C do jogo.
     vendor = achievements_library(repo) if app else {}
-    jobs = [*((s, repo, vendor[s] if s in vendor else ["-O2"] if s.suffix == ".c" else FAST if s.parent.name in ("app", "graphics", "audio", "textures", "video") else ["-std=c++20", "-O2"] if s.suffix == ".cpp" else ["-O2"]) for s in own), *((s, repo, [*include, *changed(s, app)]) for s in sources)]
+    jobs = [*((s, repo, with_sdl(s, vendor[s] if s in vendor else ["-O2"] if s.suffix == ".c" else FAST if s.parent.name in ("app", "graphics", "audio", "textures", "video") else ["-std=c++20", "-O2"] if s.suffix == ".cpp" else ["-O2"])) for s in own), *((s, repo, [*include, *changed(s, app)]) for s in sources)]
     natives, used, errors = {}, set(ALIASES), {}
     with ThreadPoolExecutor(workers) as pool:
         for source, compiled, error in pool.map(lambda job: compile_one(*job), jobs):
@@ -295,7 +293,7 @@ def link(repo, out, workers, app):
             raise SystemExit(f"o ícone não compila:\n{error[:3000]}")
         resources = ["icon.res"]
     (out / "link.rsp").write_text(" ".join(["-target", build_port.TARGET, "-O1", "symbols.s", *(f"obj/{p.name}" for p in sorted(objects.glob("*.o"))), *resources,
-                                            "-o", "linked.exe", f"-Wl,--image-base={ram_section.LINKED:#x}", "-Wl,--no-dynamicbase", *(f"-l{name}" for name in libraries)]))
+                                            "-o", "linked.exe", f"-Wl,--image-base={ram_section.LINKED:#x}", "-Wl,--no-dynamicbase", *([f'"{sdl3.LIBRARY.as_posix()}"'] if app else []), *(f"-l{name}" for name in libraries)]))
     code, error = run(["zig", "c++", "@link.rsp"], out)
     if code:
         raise SystemExit("a ligação falhou:\n" + "\n".join(line for line in error.splitlines() if "error" in line)[:3000])

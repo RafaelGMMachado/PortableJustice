@@ -106,8 +106,8 @@ class ManifestTest(unittest.TestCase):
             path = package.release(Path(tmp) / "saida", "1.2.3", program, program, program)
             self.assertEqual([item.name for item in path.parent.iterdir()], ["PortableJustice-v1.2.3-Windows-x64.zip"])
             with zipfile.ZipFile(path) as archive:
-                self.assertEqual(set(archive.namelist()), {package.GAME, package.IMPORTER, package.PACKER, "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"})
-                for name, sure in (("THIRD-PARTY-LICENSES.txt", ("Konstantin Shishkov", "Ripalda", "Dave Gamble", "LLVM Exceptions", "mingw-w64")), ("README.txt", ("SLUS-21304", MANIFEST["repo"])), ("LEIA-ME.txt", ("SLUS-21304", MANIFEST["repo"])), ("LICENSE.txt", ("GNU GENERAL PUBLIC LICENSE",))):
+                self.assertEqual(set(archive.namelist()), {package.GAME, package.IMPORTER, package.PACKER, "SDL3.dll", "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"})
+                for name, sure in (("THIRD-PARTY-LICENSES.txt", ("Sam Lantinga", "Konstantin Shishkov", "Ripalda", "Dave Gamble", "LLVM Exceptions", "mingw-w64")), ("README.txt", ("SLUS-21304", MANIFEST["repo"])), ("LEIA-ME.txt", ("SLUS-21304", MANIFEST["repo"])), ("LICENSE.txt", ("GNU GENERAL PUBLIC LICENSE",))):
                     text = archive.read(name).decode("utf-8")
                     self.assertEqual([word for word in sure if word not in text], [], name)
                 self.assertEqual(json.loads(archive.read("recomplauncher.json")), MANIFEST)
@@ -239,7 +239,7 @@ class StartTest(unittest.TestCase):
     def test_what_was_next_to_the_program(self):
         """Without a folder given, everything is in recompdata; what an earlier version left next to the program is copied there, once. The disc is wrong on purpose."""
         program = self.place / "game.exe"
-        shutil.copy(GAME, program)
+        shutil.copy(GAME, program), shutil.copy(GAME.with_name("SDL3.dll"), program.parent)
         old = {"settings.txt": b"game = nada.iso\n", "controls.cfg": b"[personagens]\nkey X = CROSS\n", "saves/BASLUS-21304/slot0.bin": b"progresso"}
         for name, data in old.items():
             (self.place / name).parent.mkdir(parents=True, exist_ok=True)

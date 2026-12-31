@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
-import msvcrt
 import os
 import shutil
 import subprocess
@@ -17,6 +16,14 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+try:
+    import fcntl
+    msvcrt = None
+except ImportError:  # Windows
+    import msvcrt
+
+import sdl3
 
 ROOT = Path(__file__).resolve().parents[1]
 PORT = ROOT / "port"
@@ -30,7 +37,7 @@ TOOLS = {
     "gs_replay": ("graphics", LIBRARIES),
     "ee_tool": ("platform", ()),
     "fs_tool": ("filesystem", ()),
-    "pad_tool": ("input", ("user32",)),
+    "pad_tool": ("input", ("SDL3",)),
     "vu1_tool": ("graphics", ()),
     "water_tool": ("game", ()),
     "script_tool": ("game", ()),
@@ -283,7 +290,7 @@ def stamp_of(name: str, zig: str) -> str:
     files = [Path(__file__), *(p for p in PORT.rglob("*") if p.suffix in SOURCE_SUFFIXES), *(ROOT / "decomp" / "include").glob("*.h"),
              *(ROOT / "decomp" / "src" / f"{f}.c" for f in DECOMP_SOURCES.get(name, ())),
              *((PORT / "app" / "icon.rc", PORT / "app" / "icon.ico") if name in WITH_ICON else ())]
-    digest = hashlib.sha1(zig.encode())
+    digest = hashlib.sha1(zig.encode() + sdl3.SHA256.encode())
     for path in sorted(files):
         digest.update(str(path.relative_to(ROOT)).encode() + hashlib.sha1(path.read_bytes()).digest())
     return digest.hexdigest()
@@ -293,6 +300,10 @@ def stamp_of(name: str, zig: str) -> str:
 def only_one(path: Path):
     """One process at a time in here."""
     with open(path, "a+b") as lock:
+        if msvcrt is None:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # closing the file lets it go
+            yield
+            return
         while True:
             try:
                 lock.seek(0)
@@ -372,10 +383,14 @@ def compile_tool(name: str, zig: str, sources: list[Path], libraries, objects: P
         resources = objects / "icon.res"
         run_zig([zig, "rc", "/fo", str(resources), str(PORT / "app" / "icon.rc")], PORT / "app", env)
         sources.append(resources)
+    links = ["-l" + lib for lib in libraries if lib != "SDL3"]
+    if "SDL3" in libraries:
+        sdl3.put_dll(out_dir)
+        links = [*sdl3.FLAGS, str(sdl3.LIBRARY), *links]
     command = [zig, "c++", "-target", TARGET, "-std=c++20", "-O2", "-mno-ms-bitfields", "-Wall", "-Wextra",
                # relative to the working folder: with full paths the line passes the 32K limit of Windows
                *[str(p.relative_to(out_dir)) if p.is_relative_to(out_dir) else str(p) for p in sources], "-o", str(made),
-               *["-l" + lib for lib in libraries]]
+               *links]
     run_zig(command, out_dir, env)
     put_in_place(made, exe)
 

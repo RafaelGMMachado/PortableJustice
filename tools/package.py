@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "game_image")]
 import build  # noqa: E402
 import build_port  # noqa: E402
+import sdl3  # noqa: E402
 
 GAME, IMPORTER, PACKER = "PortableJustice.exe", "ImportSaves.exe", "CreateTexturePack.exe"
 DISC = ("SLUS_213.04;1", "SYSTEM.CNF;1", "GAME")
@@ -119,7 +120,8 @@ FFmpeg offers them under the GNU LGPL, version 2.1 or later. Here they are under
 def notices():
     """As licenças do que vai dentro dos programas, inclusive a parte do compilador."""
     library, zig = ROOT / "third_party" / "recomp-achievements", compiler_library()
-    parts = [("Recomp Achievements", library / "LICENSE"), ("rcheevos", library / "rcheevos" / "LICENSE"), ("cJSON", library / "cjson" / "LICENSE"),
+    sdl3.fetch()
+    parts = [("SDL", sdl3.LICENSE), ("Recomp Achievements", library / "LICENSE"), ("rcheevos", library / "rcheevos" / "LICENSE"), ("cJSON", library / "cjson" / "LICENSE"),
              ("LLVM libc++, libc++abi, libunwind, compiler-rt", zig / "libcxx" / "LICENSE.TXT"), ("Zig", zig.parent / "LICENSE"), ("mingw-w64", zig / "libc" / "mingw" / "COPYING")]
     texts = [("FFmpeg", FFMPEG), *((name, path.read_text(encoding="utf-8")) for name, path in parts)]
     return "\n\n".join(f"{name}\n{'=' * len(name)}\n\n{text.strip()}\n" for name, text in texts)
@@ -160,6 +162,7 @@ def package(out, disc, game, importer, packer):
     copy(game, out / GAME)
     copy(importer, out / IMPORTER)
     copy(packer, out / PACKER)
+    sdl3.put_dll(out)
     copy(ROOT / "port" / "input" / "controls_default.cfg", out / "default_controls.cfg")
     copy(ROOT / "port" / "languages", out / "languages")  # as traduções que o disco não traz
     copy(ROOT / "LICENSE", out / "LICENSE.txt")

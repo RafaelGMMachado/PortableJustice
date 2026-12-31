@@ -1,4 +1,4 @@
-// Todos os controles ligados ao PC: os do XInput e os de PlayStation, lidos direto por HID.
+// Todos os controles ligados ao PC, pelo SDL3: os de Xbox, os de PlayStation e os outros que ele conhece.
 #pragma once
 
 #include <vector>
@@ -7,13 +7,8 @@
 
 namespace jlh::input {
 
-std::vector<Controller> poll_controllers();  // os do XInput primeiro
-void controllers_changed();                  // o Windows avisou que um aparelho entrou ou saiu
-void vibrate(int id, bool small, uint8_t big);
-
-// playstation_sources.cpp. Os números começam em 100; de 0 a 3 são os do XInput.
-void poll_sony(std::vector<Controller>& out);
-void find_sony();
-void vibrate_sony(int id, bool small, uint8_t big);
+void open_devices();                         // antes de tudo, na thread da janela; sem isso não há controle nenhum
+std::vector<Controller> poll_controllers();  // os de PlayStation por último; como estavam na última vez que os eventos foram tratados
+void vibrate(int id, bool small, uint8_t big);  // os dois motores: o fino (liga e desliga) e o forte (0..255)
 
 }  // namespace jlh::input

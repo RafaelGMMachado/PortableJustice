@@ -19,7 +19,7 @@ An unofficial PC port of Justice League Heroes: a native Windows version of the 
 
    With the Xbox disc the game is the same one, with better movies, and each level takes one or two seconds more to open.
 
-It needs Windows 10 or 11 and a DirectX 11 graphics card. What the port adds:
+It needs Windows 10 or 11 and a DirectX 11 graphics card. On Linux, it runs under Proton; a native version, with Vulkan, is planned ([port/README.md](port/README.md#linux)). What the port adds:
 
 - **Picture:** resolution up to 8x the original, widescreen (16:9, 16:10, 21:9 and 32:9), full screen, and more than 60 pictures per second on faster screens, with the game running at its own speed. V-Sync, sharpness, motion trail and heat haze can be changed, and there is an optional lighting effect that the original does not have.
 - **Controls:** keyboard, Xbox and PlayStation controllers (the PlayStation ones were not tested with a real controller yet), separate buttons for the heroes and for the menus, changed inside the game, and the right button icons on screen. Two people can play on the same PC.
@@ -108,6 +108,8 @@ local-data/    on your machine only: files of the disc, builds, cache, local set
 ## Third-party code and license
 
 This project's own code is under the GNU GPL v3.0 ([`LICENSE`](LICENSE)); see the legal notice above for what it does not cover.
+
+The window, the controls and the sound use [SDL3](https://libsdl.org) (zlib license), which the build downloads.
 
 The video decoder (`port/video`) is a rewrite of parts of FFmpeg (LGPL 2.1 or later, used here under the GPL). `third_party/recomp-achievements/` is the achievements library of RecompLauncher, with rcheevos and cJSON; its license allows its use in GPL games.
 

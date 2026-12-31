@@ -99,17 +99,8 @@ bool openSheet(const uint8_t* texture, bool fields, Sheet& sheet) {
     // O jogo envia os 8 bits como se fossem 32, com metade da largura e da altura; o tamanho do envio está no pacote (TRXREG).
     uint32_t sent[3];
     std::memcpy(sent, sheet.texels - 48, 12);
-    if (sent[2] == 0x52) {  // a de Xbox é enviada com 8 bits, em linhas, com a largura e a altura inteiras
-        sheet.xbox = true;
-        if (sent[0] < size[0] || sent[1] < size[1] || sent[0] > 256 || sent[1] > 256) return false;
-        sheet.oldPalette.assign(sheet.palette, sheet.palette + 1024);
-        sheet.oldTexels.assign(sheet.texels, sheet.texels + static_cast<size_t>(sent[0]) * sent[1]);
-        sheet.newPalette = sheet.oldPalette, sheet.newTexels = sheet.oldTexels;
-        for (int y = 0; y < sheet.height; ++y)
-            for (int x = 0; x < sheet.width; ++x) sheet.places.push_back((fields ? y / 2 + (y & 1) * ((sheet.height + 1) / 2) : y) * sent[0] + x);
-        return true;
-    }
-    std::memcpy(sent, sheet.texels - 64, 12);
+    sheet.xbox = sent[2] == 0x52;  // no pacote convertido do disco de Xbox (xbox.cpp), ele vem um registro mais perto dos pontos
+    if (!sheet.xbox) std::memcpy(sent, sheet.texels - 64, 12);
     if (sent[2] != 0x52 || sent[0] * 2 < size[0] || sent[1] * 2 < size[1] || sent[0] > 128 || sent[1] > 128) return false;
     const uint32_t buffer = (sent[0] + 63) / 64;
     const size_t count = static_cast<size_t>(sent[0]) * sent[1] * 4;
@@ -397,6 +388,35 @@ void addWheel() {
     if (const uint8_t* const fifth = at<const uint8_t*>(0x003F7940); sized(fifth, 72, 44)) add(fifth, true, Sheet::hero, {{Target::R1, 5, 18, 33, 39}});
 }
 
+// O resumo de uma imagem de 32x32 de um menu: da paleta e dos pontos.
+uint64_t digestOf(const uint8_t* palette, const uint8_t* texels) {
+    uint64_t digest = 0xCBF29CE484222325ull;
+    for (const uint8_t* part : {palette, texels})
+        for (int i = 0; i < 1024; i += 4) {
+            uint32_t word;
+            std::memcpy(&word, part + i, 4);
+            digest = (digest ^ word) * 0x100000001B3ull, digest ^= digest >> 31;
+        }
+    return digest;
+}
+
+// Os pontos de uma imagem de 32x32 do disco de Xbox na ordem das linhas, que é a dos resumos dela abaixo: o envio é de 16x16 pontos de 32 bits.
+void inLines(const uint8_t* texels, uint8_t* out) {
+    static const auto places = [] {
+        std::map<uint32_t, int> from;
+        for (int y = 0; y < 16; ++y)
+            for (int x = 0; x < 16; ++x) from[gs::Memory::address(gs::PSMCT32, 0, 1, x, y)] = (y * 16 + x) * 4;
+        std::vector<int> made;
+        for (int y = 0; y < 32; ++y)
+            for (int x = 0; x < 32; ++x) {
+                const uint32_t at = gs::Memory::address(gs::PSMT8, 0, 2, x, y);
+                made.push_back(from.at(at / 4) + static_cast<int>(at % 4));
+            }
+        return made;
+    }();
+    for (int i = 0; i < 1024; ++i) out[i] = texels[places[i]];
+}
+
 // Os menus são filmes Flash, cada um com as suas imagens. Os botões são reconhecidos entre as que o último quadro usou.
 void addMenus() {
     static constexpr struct { uint64_t digest; Target target; } kKnown[] = {
@@ -422,13 +442,14 @@ void addMenus() {
         uint8_t* const palette = data ? imageAfter(data, 512) : nullptr;
         const uint8_t* const texels = palette ? imageAfter(palette + 1024, 512) : nullptr;
         if (!texels) continue;
-        uint64_t digest = 0xCBF29CE484222325ull;
-        for (const uint8_t* part : {static_cast<const uint8_t*>(palette), texels})
-            for (int i = 0; i < 1024; i += 4) {
-                uint32_t word;
-                std::memcpy(&word, part + i, 4);
-                digest = (digest ^ word) * 0x100000001B3ull, digest ^= digest >> 31;
-            }
+        uint64_t digest = digestOf(palette, texels);
+        uint32_t reg;
+        std::memcpy(&reg, texels - 40, 4);
+        if (reg == 0x52) {  // do disco de Xbox
+            uint8_t lines[1024];
+            inLines(texels, lines);
+            digest = digestOf(palette, lines);
+        }
         for (const auto& known : kKnown)
             if (known.digest == digest) add(texture, false, Sheet::menus, {{known.target, 4, 4, 27, 27}});
     }

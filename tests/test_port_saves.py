@@ -272,7 +272,7 @@ class SavesTest(unittest.TestCase):
             (disc / name).write_bytes(name.encode())
         program.write_bytes(b"um")
         names = lambda: {str(path.relative_to(out)).replace("\\", "/") for path in out.rglob("*") if path.is_file()}
-        usual = {package.GAME, package.IMPORTER, package.PACKER, "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"}
+        usual = {package.GAME, package.IMPORTER, package.PACKER, "SDL3.dll", "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"}
         package.package(out, None, program, self.tool, self.tool)
         self.assertEqual(names(), usual)
         self.assertFalse((out / "saves").exists())

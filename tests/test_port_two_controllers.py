@@ -1,30 +1,17 @@
-"""port/input: whose is each controller, and the HID reports of the DualShock 4 and of the DualSense. No device is needed: the reports are made here by
-the public description of the format, not captured from one."""
+"""port/input: whose is each controller, and how each one is read. No device is needed: SDL makes them up."""
 import subprocess
 import sys
 import unittest
-import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_port  # noqa: E402
 
-# (byte of the three of buttons, bit) and the button of an Xbox controller in the same place
-BUTTONS = {"square": (0, 0x10, 0x4000), "cross": (0, 0x20, 0x1000), "circle": (0, 0x40, 0x2000), "triangle": (0, 0x80, 0x8000), "l1": (1, 0x01, 0x0100), "r1": (1, 0x02, 0x0200),
-           "share": (1, 0x10, 0x0020), "options": (1, 0x20, 0x0010), "l3": (1, 0x40, 0x0040), "r3": (1, 0x80, 0x0080)}
-KINDS = [(model, link, full) for model in ("ds4", "ds5") for link, full in (("usb", True), ("bt", False), ("bt", True))]
-
-
-def report(model, link, full, sticks=(128, 128, 128, 128), buttons=(8, 0, 0), triggers=(0, 0)):
-    """The first bytes of a report, filled as Windows gives them, and `0xEE` where the program has nothing to read."""
-    if model == "ds5" and (full or link == "usb"):
-        common = bytes([*sticks, *triggers, 0xEE, *buttons, 0xEE])
-    else:
-        common = bytes([*sticks, *buttons, *triggers, 0xEE])
-    head = b"\x01" if link == "usb" or not full else b"\x11\xc0\x00" if model == "ds4" else b"\x31\x10"
-    size = 64 if link == "usb" else 78 if full or model == "ds5" else 547
-    return (head + common).ljust(size, b"\xee")
+# The number of each button in SDL, and the bit of the same place in an Xbox controller.
+BUTTONS = {"south": (0, 0x1000), "east": (1, 0x2000), "west": (2, 0x4000), "north": (3, 0x8000), "back": (4, 0x0020), "start": (6, 0x0010), "left stick": (7, 0x0040),
+           "right stick": (8, 0x0080), "left shoulder": (9, 0x0100), "right shoulder": (10, 0x0200), "up": (11, 1), "down": (12, 2), "left": (13, 4), "right": (14, 8)}
+KINDS = {"xbox": "xbox", "ds4": "playstation", "ds5": "playstation"}
 
 
 @unittest.skipUnless(build_port.compiler(), "sem compilador (zig) no PATH")
@@ -39,10 +26,14 @@ class ToolTest(unittest.TestCase):
         return done.stdout.strip()
 
 
-class ReportTest(ToolTest):
-    def read(self, kind, **parts):
-        out = self.tool("sony", kind[0], kind[1], report(*kind, **parts).hex())
-        values = dict(part.split("=") for part in out.split())
+class DeviceTest(ToolTest):
+    """A controller that SDL makes up, read as the real ones are."""
+    def read(self, kind, *parts):
+        lines = self.tool("virtual", kind, *parts).splitlines()
+        self.assertEqual(lines[1:], ["rumble=5a5a,ffff", "rumble=0000,0000"])  # and it is gone after being taken away
+        name, *values = lines[0].split()
+        self.assertEqual(name, KINDS[kind])
+        values = dict(part.split("=") for part in values)
         return {name: int(value, 16 if name == "buttons" else 10) for name, value in values.items()}
 
     def test_nothing_pressed(self):
@@ -51,42 +42,17 @@ class ReportTest(ToolTest):
                 self.assertEqual(set(self.read(kind).values()), {0})
 
     def test_each_button(self):
-        for kind in KINDS:
-            for name, (byte, bit, wanted) in BUTTONS.items():
-                with self.subTest(kind=kind, button=name):
-                    buttons = [8, 0, 0]
-                    buttons[byte] |= bit
-                    self.assertEqual(self.read(kind, buttons=buttons)["buttons"], wanted)
-
-    def test_the_cross_goes_around(self):
-        up, down, left, right = 1, 2, 4, 8
-        for kind in KINDS:
-            got = [self.read(kind, buttons=(i, 0, 0))["buttons"] for i in range(9)]
-            self.assertEqual(got, [up, up | right, right, right | down, down, down | left, left, left | up, 0], kind)
+        for name, (number, wanted) in BUTTONS.items():
+            with self.subTest(name):
+                self.assertEqual(self.read("ds5", f"b{number}")["buttons"], wanted)
+        self.assertEqual(self.read("xbox", "b0", "b14")["buttons"], 0x1008)
 
     def test_sticks_and_triggers(self):
         for kind in KINDS:
             with self.subTest(kind):
-                got = self.read(kind, sticks=(0, 0, 255, 255), triggers=(17, 255))
-                self.assertEqual((got["lx"], got["ly"], got["rx"], got["ry"]), (-32768, 32767, 32766, -32766))  # up is 0 there and positive here
-                self.assertEqual((got["lt"], got["rt"]), (17, 255))
-
-    def test_other_reports_are_left_alone(self):
-        good = report("ds4", "bt", True)
-        for model, link, data in (("ds4", "bt", b"\x12" + good[1:]), ("ds4", "usb", good), ("ds4", "bt", good[:10]), ("ds5", "usb", report("ds5", "bt", True)), ("ds4", "usb", b"\x01"), ("ds5", "bt", b"")):
-            self.assertIn("outro", self.tool("sony", model, link, data.hex()))
-
-    def test_vibration(self):
-        for model, link, size, start, motors in (("ds4", "usb", 32, "0501", 4), ("ds5", "usb", 48, "0203", 3), ("ds4", "bt", 78, "11c00001", 6), ("ds5", "bt", 78, "31301003", 5)):
-            with self.subTest(model=model, link=link):
-                out = bytes.fromhex(self.tool("rumble", model, link, "1", "90", "3"))
-                self.assertEqual(len(out), size)
-                self.assertTrue(out.hex().startswith(start), out.hex())
-                self.assertEqual(tuple(out[motors:motors + 2]), (255, 90))
-                end = size - 4 if link == "bt" else size
-                self.assertFalse(any(out[motors + 2:end]))  # the light stays as it is
-                if link == "bt":
-                    self.assertEqual(int.from_bytes(out[end:], "little"), zlib.crc32(b"\xa2" + out[:end]))
+                got = self.read(kind, "a0=-32768", "a1=-32768", "a2=32767", "a3=32767", "a4=32767", "a5=-32768")
+                self.assertEqual((got["lx"], got["ly"], got["rx"], got["ry"]), (-32768, 32767, 32767, -32767))  # up is negative in SDL and positive here
+                self.assertEqual((got["lt"], got["rt"]), (255, 0))
 
 
 class PlayersTest(ToolTest):

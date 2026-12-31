@@ -1,9 +1,9 @@
 # port/input
 
-Pad do PS2 (formato do buffer do `scePad`) alimentado por teclado e controle XInput. Núcleo portável em `pad.{hpp,cpp}`; leitura
-do teclado (`GetAsyncKeyState`) e do XInput (carregado em tempo de execução, sem `xinput.lib`) em `pad_sources.cpp`;
-consulta por linha de comando em `pad_tool.cpp`. `players.{hpp,cpp}` decide de quem é cada controle, `playstation.{hpp,cpp}` tem o formato dos
-relatórios do DualShock 4 e do DualSense, e `playstation_sources.cpp` os lê por HID (`controllers.hpp` junta tudo).
+Pad do PS2 (formato do buffer do `scePad`) alimentado por teclado e controle. Núcleo portável em `pad.{hpp,cpp}`; leitura do teclado e de todos
+os controles (Xbox, PlayStation e os outros que o SDL conhece) pelo SDL3 em `pad_sources.cpp`, com `controllers.hpp`;
+consulta por linha de comando em `pad_tool.cpp`. `players.{hpp,cpp}` decide de quem é cada controle. O SDL3 vem de `tools/sdl3.py`.
+Os nomes `xinput` no arquivo de controles e no código são só a numeração dos botões: valem para qualquer controle.
 
 Compilar: `python tools/build_port.py pad_tool`. Testes: `python -m unittest tests.test_port_input tests.test_port_two_controllers`.
 
@@ -12,6 +12,7 @@ pad_tool check-config port/input/pad_default.cfg
 pad_tool encode port/input/pad_default.cfg dualshock2 keys=W,K xbuttons=A lt=200 lx=20000
 pad_tool live port/input/pad_default.cfg dualshock2 frames=120    # lê o teclado e o controle 0 ao vivo
 pad_tool controllers 10                                                # os controles ligados e o que está apertado neles
+pad_tool virtual ds5 b0 a4=32767                                       # um controle de mentira, com os números do SDL
 ```
 
 ## Formato do buffer (32 bytes; conhecimento do SDK público, a confirmar contra o uso do jogo)
@@ -49,7 +50,6 @@ o cabeçalho do arquivo lista todos os nomes). Erros saem com número de linha. 
 
 - Ligação com o código do jogo: `scePadInit/PortOpen/Read/GetState`, `scePadSetMainMode` (qual modo o jogo pede é HIPÓTESE; o port deve entregar o modo pedido), troca de pad ligado/desligado.
 - Uma configuração de botões para cada jogador.
-- Botões de combinação da interface do SO (Esc/Alt+F4), DirectInput/outros controles.
 - A pressão dos botões digitais é fixa em 255; sticks de controle XInput geram deflexão contínua mas não pressão nos botões do direcional.
 
 ## Depende de decisão da pessoa

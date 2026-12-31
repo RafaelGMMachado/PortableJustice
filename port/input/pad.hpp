@@ -1,5 +1,5 @@
-// Pad do PS2: formato do buffer do scePad (32 bytes) e o mapeamento teclado/XInput -> pad.
-// O núcleo (este cabeçalho e pad.cpp) não depende do Windows; a leitura do teclado e do XInput fica em
+// Pad do PS2: formato do buffer do scePad (32 bytes) e o mapeamento teclado/controle -> pad.
+// O núcleo (este cabeçalho e pad.cpp) não depende de biblioteca nenhuma; a leitura do teclado e dos controles, pelo SDL3, fica em
 // pad_sources.cpp. O mapeamento padrão é uma PROPOSTA (decisão da pessoa): fica em pad_default.cfg.
 //
 // Formato do buffer (conhecimento do SDK público do PS2, a confirmar contra o uso real no jogo):
@@ -55,7 +55,7 @@ enum class Target : uint8_t {
 Target target_from_name(const std::string& name);
 const char* target_name(Target target);
 
-// Estado de um controle XInput, independente do Windows (os bits de buttons são os de XINPUT_GAMEPAD_*).
+// Estado de um controle, na forma do XInput (os bits de buttons são os de XINPUT_GAMEPAD_*).
 struct XInputPad {
     bool connected = false;
     uint16_t buttons = 0;
@@ -83,9 +83,9 @@ int vk_from_name(const std::string& name);
 // Combina teclado (códigos VK apertados) e controle (pode ser nulo) em um PadState.
 PadState map_inputs(const PadConfig& config, const std::vector<int>& keys_down, const XInputPad* pad);
 
-// Leitura do hardware (Windows; fora dele, devolvem vazio/desconectado).
+// Leitura do hardware (SDL3). Só com uma janela do programa em foco, e como estava na última vez que os eventos foram tratados.
+constexpr int kKeyEnter = 0x0D, kKeyTab = 0x09, kKeyEscape = 0x1B;
+constexpr int kUnnamedKey = 0x100;                                // daqui em diante: teclas que o arquivo de controles não conhece
 void poll_keyboard(std::vector<int>& keys_down);                  // VKs apertados, em ordem crescente
-void vibrate_xinput(int user, bool small, uint8_t big);           // os dois motores: o fino (liga e desliga) e o forte (0..255)
-bool poll_xinput(int user, XInputPad& out);                       // false se o controle não existe
 
 }  // namespace jlh::input
