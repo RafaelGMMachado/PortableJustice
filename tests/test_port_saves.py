@@ -83,9 +83,11 @@ class SavesTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.game = Path(self.temporary.name) / "Liga da Justiça"
-        (self.game / "saves").mkdir(parents=True)
+        self.data = self.game / "recompdata"  # there the game keeps everything
+        self.game.mkdir()
         shutil.copy(self.tool, self.game / "importar.exe")
-        self.mine = self.game / "saves" / NAME
+        (self.data / "saves").mkdir(parents=True)
+        self.mine = self.data / "saves" / NAME
         self.source = save({0: (entry("e1l1b"), slot(1)), 1: (entry("e6l1", 8, 7, 5), slot(2)), 3: (entry("e2l1"), slot(3, wrong=1))})
 
     def run_tool(self, source, answers, language="pt"):
@@ -113,7 +115,7 @@ class SavesTest(unittest.TestCase):
                 want = save({4: (entry("e6l1", 8, 7, 5), slot(2))})
                 self.assertEqual(self.files(), digests(want))
                 self.assertTrue(path.read_bytes() == data, "mexeu no cartão")
-                self.assertFalse((self.game / "saves" / "backup").exists())
+                self.assertFalse((self.data / "saves" / "backup").exists())
 
     def test_in_english(self):
         path = self.write(card({NAME: self.source}))
@@ -138,7 +140,7 @@ class SavesTest(unittest.TestCase):
         code, text = self.run_tool(path, ["1", "3", "s", "2", "2", "0"])
         self.assertEqual(code, 0, text)
         self.assertEqual(self.files(), digests(save({0: (entry("e3l1"), slot(7)), 1: (entry("e6l1", 8, 7, 5), slot(2)), 2: (entry("e1l1b"), slot(1))})))
-        kept = list((self.game / "saves" / "backup").iterdir())
+        kept = list((self.data / "saves" / "backup").iterdir())
         self.assertEqual(len(kept), 1)
         self.assertEqual(self.files(kept[0] / NAME), digests(before))
 
@@ -152,11 +154,39 @@ class SavesTest(unittest.TestCase):
             self.assertEqual(self.run_tool(source, ["1", "1", "0"])[0], 0)
             self.assertEqual(self.files(), digests(save({0: (entry("e1l1b"), slot(1))})))
 
-    def test_installed_by_the_launcher(self):
-        (self.game / "recompdata").mkdir()  # there the game keeps everything in this folder
-        self.assertEqual(self.run_tool(self.write(card({NAME: self.source})), ["1", "1", "0"])[0], 0)
-        self.assertEqual(self.files(self.game / "recompdata" / "saves" / NAME), digests(save({0: (entry("e1l1b"), slot(1))})))
+    def test_the_saves_of_before(self):
+        """An earlier version kept everything next to the program: it goes to the data folder first, so that what comes in does not hide it."""
+        shutil.rmtree(self.data)
+        before = save({0: (entry("e3l1"), slot(7))})
+        (self.game / "saves" / NAME).mkdir(parents=True)
+        for name, data in before.items():
+            (self.game / "saves" / NAME / name).write_bytes(data)
+        self.assertEqual(self.run_tool(self.write(card({NAME: self.source})), ["1", "2", "0"])[0], 0)
+        self.assertEqual(self.files(), digests(save({0: (entry("e3l1"), slot(7)), 1: (entry("e1l1b"), slot(1))})))
+        self.assertEqual(self.files(self.game / "saves" / NAME), digests(before))
+
+    def test_the_setup_of_the_launcher(self):
+        """The step of recomplauncher.json: no questions; every good save of the card, only into a game that has none."""
+        def setup(*args):
+            done = subprocess.run([str(self.game / "importar.exe"), "--setup", *args, f"--data={self.data}"], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+            return done.returncode, done.stdout.decode("utf-8")
+
+        self.assertEqual(setup()[0], 0)  # no card picked
+        (self.data / "setup.done").unlink()  # "prepare.done": written at every run that works
         self.assertFalse(self.mine.exists())
+        code, text = setup(f"--card={self.write(b'x' * 5000, 'texto.ps2')}")
+        self.assertEqual((code, text.startswith("wrong-input memcard ")), (1, True), text)
+        self.assertFalse(self.mine.exists())
+        path = self.write(card({NAME: self.source}))
+        code, text = setup(f"--card={path}")
+        self.assertEqual((code, "progress 1 2 save(s) imported" in text), (0, True), text)
+        want = digests(save({0: (entry("e1l1b"), slot(1)), 1: (entry("e6l1", 8, 7, 5), slot(2))}))  # the damaged one stays out
+        self.assertEqual(self.files(), want)
+        self.assertTrue((self.data / "setup.done").is_file())
+        other = self.write(card({NAME: save({0: (entry("e3l1"), slot(7))})}), "outro.ps2")
+        code, text = setup(f"--card={other}")
+        self.assertEqual((code, "stay as they are" in text), (0, True), text)
+        self.assertEqual(self.files(), want)
 
     def test_the_folder_of_the_settings(self):
         """`saves =` of the file of now; before the game opens for the first time after an update there is only the one of before."""
@@ -165,9 +195,9 @@ class SavesTest(unittest.TestCase):
         for file, text, folder in (("configuracao.txt", "escala = 2\nsaves = antes\n", "antes"), ("settings.txt", "scale = 2\nsaves = agora\n", "agora")):
             (self.game / file).write_text(text, encoding="utf-8")
             self.assertEqual(self.run_tool(path, ["1", "1", "0"])[0], 0)
-            self.assertEqual(self.files(self.game / folder / NAME), expected)
+            self.assertEqual(self.files(self.data / folder / NAME), expected)
         self.assertFalse(self.mine.exists())
-        (self.game / "settings.txt").write_text("scale = 3\n", encoding="utf-8")
+        (self.data / "settings.txt").write_text("scale = 3\n", encoding="utf-8")
         self.assertIn("há um erro em settings.txt, linha 1", self.run_tool(path, ["1", "1", "0"])[1])
 
     def test_nothing_changes_when_it_cannot(self):
@@ -245,7 +275,8 @@ class SavesTest(unittest.TestCase):
         usual = {package.GAME, package.IMPORTER, package.PACKER, "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"}
         package.package(out, None, program, self.tool, self.tool)
         self.assertEqual(names(), usual)
-        self.assertTrue((out / "saves").is_dir())
+        self.assertFalse((out / "saves").exists())
+        (out / "saves").mkdir()  # as a folder of an earlier version has
         self.assertIn("não tem os arquivos do disco", (out / "LEIA-ME.txt").read_text(encoding="utf-8"))
         own = {"saves/x": b"progresso", "settings.txt": b"window = 640x480", "controls.cfg": b"meus"}
         for name, data in own.items():

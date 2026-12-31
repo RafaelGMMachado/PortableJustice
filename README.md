@@ -2,10 +2,12 @@
 
 An unofficial PC port of Justice League Heroes: a native Windows version of the PlayStation 2 game (USA, `SLUS-21304`), built on a decompilation that rebuilds the original executable `SLUS_213.04` byte for byte. **You bring your own copy of the game.**
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 ## Play
 
 1. Download the `.zip` from [Releases](https://github.com/RafaelGMMachado/PortableJustice/releases) and extract it to a folder you can write to.
-2. Open `PortableJustice.exe` once. It creates `settings.txt` next to it.
+2. Open `PortableJustice.exe` once. It creates a `recompdata` folder next to it, with `settings.txt` inside. Everything the game writes stays in that folder.
 3. Write the path of your own disc image (`.iso`) in the `game =` line of that file, and open the game again. RecompLauncher asks for the image instead.
    It can be the PlayStation 2 disc (USA, `SLUS-21304`) or the Xbox one (USA and Europe): one of them is enough. To check yours, run `Get-FileHash game.iso` in PowerShell, with the path of your image. These SHA-256 are of images that work:
 
@@ -22,14 +24,14 @@ It needs Windows 10 or 11 and a DirectX 11 graphics card. What the port adds:
 - **Picture:** resolution up to 8x the original, widescreen (16:9, 16:10, 21:9 and 32:9), full screen, and more than 60 pictures per second on faster screens, with the game running at its own speed. V-Sync, sharpness, motion trail and heat haze can be changed, and there is an optional lighting effect that the original does not have.
 - **Controls:** keyboard, Xbox and PlayStation controllers (the PlayStation ones were not tested with a real controller yet), separate buttons for the heroes and for the menus, changed inside the game, and the right button icons on screen. Two people can play on the same PC.
 - **Languages:** the five that the disc has (English, Spanish, German, French and Italian) and Brazilian Portuguese. Others can be added with a text file. The voices are always in English.
-- **Saves:** normal files, in the folder of the game, with an importer for PCSX2 memory cards (`ImportSaves.exe`).
+- **Saves:** normal files, in `recompdata/saves`, with an importer for PCSX2 memory cards (`ImportSaves.exe`; RecompLauncher can also bring them while it installs).
 - **After the story:** in Continued Play, any level and any hero can be chosen, and Wonder Woman can wear the armor of the last episode anywhere.
 - **Costumes:** in the screen of the heroes, the character changes clothes at once, and not only the portrait.
 - **Cheats:** the secret ones of the game, in a page of the pause menu. Those that the save keeps will turn achievements off in that save for good.
 - **Achievements:** 47, turned off in this version while some of them are being fixed.
-- **Texture packs:** put them in the `textures` folder; `CreateTexturePack.exe` makes one from PNG images ([guide](port/textures/README.md)).
+- **Texture packs:** put them in `recompdata/textures`; `CreateTexturePack.exe` makes one from PNG images ([guide](port/textures/README.md)).
 
-Everything is in Options, inside the game, and most of it is also in `settings.txt`.
+Everything is in Options, inside the game, and most of it is also in `recompdata/settings.txt`.
 
 Optional, with your own discs of the other versions, picked in the same menu:
 

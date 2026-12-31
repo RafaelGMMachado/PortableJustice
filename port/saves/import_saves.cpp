@@ -231,18 +231,21 @@ fs::path programFolder() {
     return fs::path(name).parent_path();
 }
 
-// A pasta que o jogo ao lado usa, pelo mesmo arquivo de configuração. Instalado pelo RecompLauncher, tudo o que o jogo grava fica em recompdata.
-fs::path savesOfTheGame() {
+// A pasta que o jogo ao lado usa, pelo mesmo arquivo de configuração: tudo o que ele grava fica em recompdata. O que uma versão anterior deixou ao
+// lado do programa passa para lá antes, como o jogo faz: senão, o que se traz aqui esconderia os saves de antes.
+fs::path savesOfTheGame(const fs::path& data = {}) {
     std::error_code error;
-    const fs::path data = programFolder() / "recompdata";
-    const bool launcher = fs::is_directory(data, error);
-    const fs::path here = launcher ? data : programFolder(), file = here / (fs::exists(here / "settings.txt", error) || !fs::exists(here / "configuracao.txt", error) ? "settings.txt" : "configuracao.txt");
+    const fs::path here = data.empty() ? jlh::dataFolder(programFolder()) : data;
+    if ((data.empty() || fs::equivalent(here, jlh::dataFolder(programFolder()), error)) && !jlh::bringData(programFolder(), jlh::dataFolder(programFolder()))) throw Problem(say("could not copy your files to ", "não consegui copiar os seus arquivos para ") + utf8(here));
+    const fs::path file = here / (fs::exists(here / "settings.txt", error) || !fs::exists(here / "configuracao.txt", error) ? "settings.txt" : "configuracao.txt");
     jlh::app::Settings settings;
     if (fs::exists(file, error)) {
         const Bytes data = readFile(file);
         if (const std::string wrong = jlh::app::parseSettings(std::string(data.begin(), data.end()), settings); !wrong.empty()) throw Problem(say("there is an error in ", "há um erro em ") + utf8(file.filename()) + ", " + wrong);
     }
-    return settings.saves.empty() ? here / "saves" : here / fs::path(wide(settings.saves));
+    if (settings.saves.empty()) return here / "saves";
+    const fs::path in = here / fs::path(wide(settings.saves)), by = programFolder() / fs::path(wide(settings.saves));
+    return !fs::exists(in, error) && fs::exists(by, error) ? by : in;
 }
 
 // O jogo guarda a lista de saves na memória e gravaria por cima.
@@ -381,6 +384,51 @@ void talk(const fs::path& given) {
     }
 }
 
+// A etapa de instalação do RecompLauncher (recomplauncher.json, "prepare"): sem janela e sem perguntas, e de novo a cada versão. Os saves do cartão
+// entram todos, nos mesmos espaços, e só num jogo que ainda não tem nenhum: o progresso de quem joga não é substituído.
+int setup(const fs::path& card, fs::path data) {
+    if (data.empty()) {
+        const wchar_t* const given = _wgetenv(L"RECOMPLAUNCHER_DATA");
+        data = given ? fs::path(given) : jlh::dataFolder(programFolder());
+    }
+    // O arquivo de "prepare.done" diz ao launcher que a etapa terminou.
+    const auto done = [&](const char* text) {
+        std::error_code error;
+        fs::create_directories(data, error);
+        std::ofstream(data / "setup.done") << text << '\n';
+        return std::printf("progress 1 %s\n", text), 0;
+    };
+    if (card.empty()) return done("No memory card to import");
+    try {
+        const fs::path root = savesOfTheGame(data), folder = root / kName;
+        std::error_code error;
+        const Save mine = fromFolder(folder);
+        bool taken = mine.empty() && fs::exists(folder, error) && !fs::is_empty(folder, error);  // arquivos sem a lista: não é nossa para mexer
+        for (int i = 0; !mine.empty() && i < kSlots; ++i) taken |= !emptySlot(mine, i);
+        if (taken) return done("Your saves stay as they are");
+        const Save source = fromAnywhere(card);
+        Save fresh = blank(source);
+        int count = 0;
+        for (int i = 0; i < kSlots; ++i) {
+            if (emptySlot(source, i) || !source.count(slotName(i)) || !soundSlot(source.at(slotName(i)))) continue;
+            fresh[slotName(i)] = source.at(slotName(i));
+            std::memcpy(&fresh[kName][kEntry * i], entryOf(source, i), kEntry);
+            ++count;
+        }
+        if (!count) return done("No saves on that memory card");
+        if (gameIsOpen()) throw Problem("the game is open; close it and try again");
+        if (!mine.empty()) backup(root);
+        fs::create_directories(folder, error);
+        for (const auto& [name, bytes] : fresh)  // a lista por último
+            if (name != kName) writeFile(folder / name, bytes);
+        writeFile(folder / kName, fresh[kName]);
+        return done((std::to_string(count) + " save(s) imported").c_str());
+    } catch (const std::exception& error) {
+        std::printf("wrong-input memcard %s\n", error.what());
+        return 1;
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -389,6 +437,15 @@ int main() {
     int count = 0;
     wchar_t** const words = CommandLineToArgvW(GetCommandLineW(), &count);
     int result = 0;
+    if (count > 1 && std::wstring(words[1]) == L"--setup") {
+        fs::path card, data;
+        for (int i = 2; i < count; ++i) {
+            const std::wstring word = words[i];
+            if (word.starts_with(L"--card=")) card = word.substr(7);
+            else if (word.starts_with(L"--data=")) data = word.substr(7);
+        }
+        return setup(card, data);
+    }
     try {
         talk(count > 1 ? fs::path(words[1]) : fs::path());
     } catch (const std::exception& error) {

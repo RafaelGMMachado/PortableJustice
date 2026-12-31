@@ -36,18 +36,18 @@ Precisa do Windows 10 ou 11 e de uma placa de vídeo com DirectX 11. Não é pre
 Deixe a pasta num lugar em que você possa gravar, como Documentos ou outro disco (Arquivos de Programas não serve).
 
 OPÇÕES
-No jogo: Options (imagem, som, controles e idioma). Quase todas estão também em settings.txt, que o jogo cria.
+No jogo: Options (imagem, som, controles e idioma). Quase todas estão também em recompdata\\settings.txt, que o jogo cria.
 Alt+Enter ou F11 troca entre tela cheia e janela.
 
 SAVES
-Ficam na pasta "saves", aqui dentro. Para levar o progresso a outro PC, copie a pasta inteira do jogo ou só essa.
-A cada gravação, o jogo guarda os saves como estavam antes em "saves\\backup"; ficam as 20 cópias mais novas. Para voltar a uma delas,
+Ficam em "recompdata\\saves". Tudo o que o jogo grava fica na pasta "recompdata"; o que uma versão anterior deixou fora dela é copiado para lá. Para levar o progresso a outro PC, copie a pasta inteira do jogo ou só essa.
+A cada gravação, o jogo guarda os saves como estavam antes em "recompdata\\saves\\backup"; ficam as 20 cópias mais novas. Para voltar a uma delas,
 feche o jogo e arraste a pasta da cópia para cima de "ImportSaves.exe".
 Para trazer um save do PCSX2, feche o jogo e arraste o cartão de memória (arquivo .ps2) para cima de "ImportSaves.exe".
-O cartão não é alterado, e os saves que já estavam aqui são copiados antes para "saves\\backup".
+O cartão não é alterado, e os saves que já estavam aqui são copiados antes para "recompdata\\saves\\backup".
 
 PACOTES DE TEXTURAS
-Ponha a pasta do pacote dentro de uma pasta "textures", aqui, e abra o jogo. Para fazer um, arraste a pasta com as suas imagens PNG para
+Ponha a pasta do pacote dentro da pasta "recompdata\\textures", e abra o jogo. Para fazer um, arraste a pasta com as suas imagens PNG para
 cima de "CreateTexturePack.exe". O guia está no código-fonte, em port/textures.
 
 ARQUIVOS DO JOGO
@@ -74,18 +74,18 @@ GAME FILES
 {disc}
 
 OPTIONS
-In the game: Options (picture, sound, controls and language). Most of them are also in settings.txt, which the game creates.
+In the game: Options (picture, sound, controls and language). Most of them are also in recompdata\\settings.txt, which the game creates.
 Alt+Enter or F11 switches between full screen and window.
 
 SAVES
-They are in the "saves" folder, in here. To take your progress to another PC, copy the whole game folder or just that one.
-Each time the game saves, it keeps the saves as they were before in "saves\\backup"; the 20 newest copies stay. To go back to one,
+They are in "recompdata\\saves". Everything the game writes is in the "recompdata" folder; what an older version left outside of it is copied there. To take your progress to another PC, copy the whole game folder or just that one.
+Each time the game saves, it keeps the saves as they were before in "recompdata\\saves\\backup"; the 20 newest copies stay. To go back to one,
 close the game and drag the folder of the copy onto "ImportSaves.exe".
 To bring a save from PCSX2, close the game and drag the memory card (.ps2 file) onto "ImportSaves.exe".
-The card is not changed, and the saves already here are first copied to "saves\\backup".
+The card is not changed, and the saves already here are first copied to "recompdata\\saves\\backup".
 
 TEXTURE PACKS
-Put the folder of the pack inside a folder named "textures", in here, and open the game. To make one, drag the folder with your PNG
+Put the folder of the pack inside the "recompdata\\textures" folder, and open the game. To make one, drag the folder with your PNG
 images onto "CreateTexturePack.exe". The guide is in the source code, in port/textures.
 
 IF SOMETHING GOES WRONG
@@ -98,13 +98,13 @@ GPL-3.0 license (LICENSE.txt); third-party parts are in THIRD-PARTY-LICENSES.txt
 Source code: {source}
 """
 WITH_DISC = 'Ficam na pasta "disc". São do seu disco: não distribua esta pasta.'
-WITHOUT_DISC = """Este pacote não tem os arquivos do disco. Abra o jogo uma vez e escreva, na linha "game =" de settings.txt, onde está a imagem do
+WITHOUT_DISC = """Este pacote não tem os arquivos do disco. Abra o jogo uma vez e escreva, na linha "game =" de recompdata\\settings.txt, onde está a imagem do
 seu disco (.iso): o de PlayStation 2 (versão americana, SLUS-21304) ou o de Xbox. Um deles basta. No RecompLauncher, é só escolher
 a imagem. Com o de PlayStation 2, também dá para criar aqui uma pasta "disc" com a pasta GAME e o arquivo SLUS_213.04 dele.
 Opcional: na linha "psp =", a imagem do seu disco da versão de PSP põe a Supergirl e a Canário Negro à venda na loja do jogo, três
 fases a mais na história e quatro desafios. Na linha "xbox =", a do seu disco da versão de Xbox troca os vídeos pelos dela, que têm mais qualidade."""
 WITH_DISC_ENGLISH = 'They are in the "disc" folder. They come from your disc: do not share this folder.'
-WITHOUT_DISC_ENGLISH = """This package does not have the files of the disc. Open the game once and write, in the "game =" line of settings.txt, where the image
+WITHOUT_DISC_ENGLISH = """This package does not have the files of the disc. Open the game once and write, in the "game =" line of recompdata\\settings.txt, where the image
 of your own disc (.iso) is: the PlayStation 2 one (USA version, SLUS-21304) or the Xbox one. One of them is enough. In RecompLauncher,
 just pick the image. With the PlayStation 2 one, you can also create a folder named "disc" in here with its GAME folder and SLUS_213.04 file.
 Optional: in the "psp =" line, the image of your own disc of the PSP version puts Supergirl and Black Canary on sale in the shop of the game,
@@ -165,7 +165,6 @@ def package(out, disc, game, importer, packer):
     copy(ROOT / "LICENSE", out / "LICENSE.txt")
     (out / "THIRD-PARTY-LICENSES.txt").write_text(notices(), encoding="utf-8")
     copy(ROOT / "recomplauncher.json", out / "recomplauncher.json")  # em toda versão, ao lado do programa
-    (out / "saves").mkdir(exist_ok=True)  # a que o jogo e o importador usam (port/app/launch.cpp)
     there = disc or (out / "disc" / "GAME").exists()
     source = "https://github.com/" + json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))["repo"]
     (out / "LEIA-ME.txt").write_text(README.format(disc=WITH_DISC if there else WITHOUT_DISC, source=source), encoding="utf-8")
@@ -186,7 +185,6 @@ def release(folder, version, game, importer, packer):
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         files = package(Path(tmp) / "game", None, game, importer, packer)
         with zipfile.ZipFile(Path(tmp) / "zip", "w", zipfile.ZIP_DEFLATED) as out:
-            out.mkdir("saves")
             for path in sorted(files.rglob("*")):
                 if path.is_file():
                     out.write(path, path.relative_to(files).as_posix())

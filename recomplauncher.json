@@ -24,8 +24,20 @@
       "label": "Optional: your disc image (.iso) of the Xbox release.",
       "help": "With the PlayStation 2 disc above, plays the movies of the Xbox release, which have a better picture.",
       "formats": [{ "type": "file", "extensions": ["iso"] }]
+    },
+    {
+      "id": "memcard", "role": "other", "optional": true,
+      "label": "Save files (optional): your PCSX2 memory card (.ps2).",
+      "help": "Brings your saves, only while the game has none.",
+      "formats": [{ "type": "file", "extensions": ["ps2"] }]
     }
   ],
+  "prepare": {
+    "program": ["ImportSaves.exe"],
+    "args": ["--setup", "--card={input:memcard}", "--data={data}"],
+    "label": "Bringing your saves",
+    "done": ["{data}/setup.done"]
+  },
   "start": {
     "program": ["PortableJustice.exe"],
     "args": ["--game", "{input:game}", "--data", "{data}", "--psp={input:psp}", "--xbox={input:xbox}"],

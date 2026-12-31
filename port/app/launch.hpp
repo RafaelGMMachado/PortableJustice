@@ -22,7 +22,7 @@ struct Launch {
 //   --data PASTA    onde fica tudo o que o jogo grava: configuração, controles, saves e game.log. Também vale RECOMPLAUNCHER_DATA
 //   --extract PASTA para quem faz pacotes de texturas (port/textures/README.md): grava ali as que aparecerem
 bool wantsLaunch();
-Launch launch();                 // lê (ou cria) settings.txt ao lado do programa, ou na pasta de dados, e acha os arquivos; a saída vai para game.log. Os arquivos com os nomes de antes, em português, passam para os de agora
+Launch launch();                 // lê (ou cria) settings.txt na pasta de dados (recompdata, ao lado do programa, se ninguém disser outra), e acha os arquivos; a saída vai para game.log. Os arquivos com os nomes de antes, em português, passam para os de agora
 void tell(const char* message);  // só com g_launched: mostra a caixa e espera
 std::filesystem::path usualControls();  // o arquivo de controles que vem com o port; vazio se não está por perto
 bool saveOptions(const Settings& settings, const input::PadConfig* hero, const input::PadConfig* menus);  // só com g_launched; controles nulos: não mudaram

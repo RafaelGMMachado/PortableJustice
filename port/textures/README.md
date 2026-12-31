@@ -4,10 +4,10 @@ A pack replaces images of the game (scenery, characters, HUD and menus) with oth
 
 ## Installing
 
-Put the folder of the pack inside `textures`, next to the program (with RecompLauncher, in the data folder), and open the game:
+Put the folder of the pack inside `textures`, in the `recompdata` folder next to the program, and open the game:
 
 ```
-textures/
+recompdata/textures/
   Sharper streets/
     pack.json
     scenery/0a1b2c3d4e5f6071-8899aabb.png

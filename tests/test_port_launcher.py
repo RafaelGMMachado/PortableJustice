@@ -4,6 +4,7 @@ import ctypes
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -105,7 +106,7 @@ class ManifestTest(unittest.TestCase):
             path = package.release(Path(tmp) / "saida", "1.2.3", program, program, program)
             self.assertEqual([item.name for item in path.parent.iterdir()], ["PortableJustice-v1.2.3-Windows-x64.zip"])
             with zipfile.ZipFile(path) as archive:
-                self.assertEqual(set(archive.namelist()), {"saves/", package.GAME, package.IMPORTER, package.PACKER, "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"})
+                self.assertEqual(set(archive.namelist()), {package.GAME, package.IMPORTER, package.PACKER, "default_controls.cfg", "LICENSE.txt", "THIRD-PARTY-LICENSES.txt", "LEIA-ME.txt", "README.txt", "recomplauncher.json", "languages/portuguese.txt"})
                 for name, sure in (("THIRD-PARTY-LICENSES.txt", ("Konstantin Shishkov", "Ripalda", "Dave Gamble", "LLVM Exceptions", "mingw-w64")), ("README.txt", ("SLUS-21304", MANIFEST["repo"])), ("LEIA-ME.txt", ("SLUS-21304", MANIFEST["repo"])), ("LICENSE.txt", ("GNU GENERAL PUBLIC LICENSE",))):
                     text = archive.read(name).decode("utf-8")
                     self.assertEqual([word for word in sure if word not in text], [], name)
@@ -234,6 +235,27 @@ class StartTest(unittest.TestCase):
                         process.wait(4)
                     process.kill(), process.wait()
             (self.place / name).unlink(missing_ok=True)
+
+    def test_what_was_next_to_the_program(self):
+        """Without a folder given, everything is in recompdata; what an earlier version left next to the program is copied there, once. The disc is wrong on purpose."""
+        program = self.place / "game.exe"
+        shutil.copy(GAME, program)
+        old = {"settings.txt": b"game = nada.iso\n", "controls.cfg": b"[personagens]\nkey X = CROSS\n", "saves/BASLUS-21304/slot0.bin": b"progresso"}
+        for name, data in old.items():
+            (self.place / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.place / name).write_bytes(data)
+        data = self.place / "recompdata"
+        for given in ({}, {"RECOMPLAUNCHER_DATA": str(data)}):  # opened by itself, and by a launcher that says the same folder
+            with self.subTest(given=bool(given)):
+                shutil.rmtree(data, ignore_errors=True)
+                env = {**{key: value for key, value in os.environ.items() if key != "RECOMPLAUNCHER_DATA"}, "RECOMPLAUNCHER": "1", **given}
+                self.assertEqual(subprocess.run([str(program)], env=env, cwd=self.place, capture_output=True, timeout=20).returncode, 20)
+                for name, was in old.items():
+                    self.assertEqual((data / name).read_bytes(), was, name)
+                    self.assertEqual((self.place / name).read_bytes(), was, name)
+        (data / "saves/BASLUS-21304/slot0.bin").write_bytes(b"mais novo")
+        self.assertEqual(subprocess.run([str(program)], env=env, cwd=self.place, capture_output=True, timeout=20).returncode, 20)
+        self.assertEqual((data / "saves/BASLUS-21304/slot0.bin").read_bytes(), b"mais novo")
 
     @unittest.skipUnless(FOLDER.exists(), "sem os arquivos do disco")
     def test_everything_goes_to_the_data_folder(self):

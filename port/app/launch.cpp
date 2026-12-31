@@ -53,7 +53,7 @@ std::wstring variable(const wchar_t* name) {
 // O jogo foi aberto por um programa que mostra os erros e pode estar sendo usado só com o controle.
 bool underLauncher() { return variable(L"RECOMPLAUNCHER") == L"1"; }
 
-fs::path folderOfData() { return g_data.empty() ? folderOfProgram() : g_data; }
+fs::path folderOfData() { return g_data.empty() ? dataFolder(folderOfProgram()) : g_data; }
 
 // O primeiro que existir, na pasta do programa e nas de cima.
 fs::path findAbove(fs::path folder, std::initializer_list<const char*> names) {
@@ -123,8 +123,10 @@ bool wantsLaunch() {
 Launch launch() {
     g_launched = true;
     std::error_code error;
-    if (!g_data.empty()) fs::create_directories(g_data, error);
-    const fs::path here = folderOfData();
+    const fs::path here = folderOfData(), usual = dataFolder(folderOfProgram());
+    fs::create_directories(here, error);
+    // Antes de gravar qualquer coisa: o que está ao lado do programa passa para a pasta dele, também quando o launcher a diz.
+    const bool brought = (here != usual && !fs::equivalent(here, usual, error)) || bringData(folderOfProgram(), here);
     DWORD other;
     if (GetConsoleProcessList(&other, 1) == 1) FreeConsole();  // o terminal que o Windows abriu só para o jogo
     _wfreopen((here / "game.log").c_str(), L"w", stdout);
@@ -138,14 +140,21 @@ Launch launch() {
     const fs::path file = here / "settings.txt";
     bringOld(here / "conquistas.json", out.achievements);
     bringOld(here / "configuracao.txt", file, settingsNow);
+    if (!brought) return g_problem = "Could not copy your files from " + utf8(folderOfProgram()) + " to " + utf8(here) + ".", out;
     if (!fs::exists(file, error)) std::ofstream(file, std::ios::binary) << kSettingsText;
     addLanguages(findAbove(folderOfProgram(), {"languages", "port/languages"}));  // no pacote e no repositório
     std::ifstream in(file, std::ios::binary);
     const std::string text{std::istreambuf_iterator<char>(in), {}};
     if (const std::string wrong = parseSettings(text, settings); !wrong.empty()) return g_problem = "There is an error in " + utf8(file) + ", " + wrong + ".", out;
 
+    // Um caminho relativo da configuração: na pasta de dados; o que só está ao lado do programa continua valendo.
+    const auto beside = [&](const std::string& name) {
+        const fs::path in = here / fs::path(wide(name)), by = folderOfProgram() / fs::path(wide(name));
+        return !fs::exists(in, error) && fs::exists(by, error) ? by : in;
+    };
+    if (!fs::exists(out.textures, error) && fs::exists(folderOfProgram() / "textures", error)) out.textures = folderOfProgram() / "textures";
     const auto resolve = [&](fs::path& path, const std::string& name, std::initializer_list<const char*> usual) {
-        path = name.empty() ? findAbove(folderOfProgram(), usual) : here / fs::path(wide(name));
+        path = name.empty() ? findAbove(folderOfProgram(), usual) : beside(name);
         return !path.empty() && fs::exists(path, error);
     };
     if (!g_game.empty() ? !fs::exists(out.disc = g_game, error) : !resolve(out.disc, settings.disc, {"disc/GAME", "disco/GAME", "local-data/extracted-run1/GAME"}))
@@ -168,7 +177,7 @@ Launch launch() {
     // O que vem com o port fica como está: os escolhidos vão para um arquivo ao lado do programa.
     const fs::path chosen = out.controls.filename();
     g_controls = chosen == "controls_default.cfg" || chosen == kUsualControls[0] ? here / "controls.cfg" : out.controls;
-    out.saves = settings.saves.empty() ? here / "saves" : here / fs::path(wide(settings.saves));  // port/saves faz igual
+    out.saves = settings.saves.empty() ? here / "saves" : beside(settings.saves);  // port/saves faz igual
     if (g_problem.empty() && settings.saves.empty() && g_data.empty() && !bringSaves(oldSaves(), out.saves))
         g_problem = "Could not copy your saves from " + utf8(oldSaves()) + " to " + utf8(out.saves) + ".";
     return out;
